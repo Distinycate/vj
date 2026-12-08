@@ -76,8 +76,8 @@ export async function POST(request: Request) {
     const earnedCoins = isFirstClear ? PUZZLE_REWARD_COINS : 5;
     const earnedExp = isFirstClear ? PUZZLE_REWARD_EXP : 10;
 
-    // Record stage attempt
-    await supabaseAdmin.from('stage_attempts').insert({
+    // Record stage attempt (fail loudly if persistence fails)
+    const { error: attemptInsertErr } = await supabaseAdmin.from('stage_attempts').insert({
       student_id: session.subjectId,
       stage_number: stageNumber,
       mission_level: PUZZLE_MISSION_LEVEL,
@@ -91,6 +91,14 @@ export async function POST(request: Request) {
       completed_at: new Date().toISOString(),
     });
 
+    if (attemptInsertErr) {
+      console.error('Puzzle stage_attempts insert failed:', attemptInsertErr);
+      return NextResponse.json(
+        { error: 'บันทึกผลการผ่านด่านปริศนาไม่สำเร็จ กรุณาลองใหม่' },
+        { status: 500 }
+      );
+    }
+
     // Update student learning_paths balance
     const { data: pathRow } = await supabaseAdmin
       .from('learning_paths')
@@ -99,7 +107,7 @@ export async function POST(request: Request) {
       .maybeSingle();
 
     if (pathRow) {
-      await supabaseAdmin
+      const { error: lpErr } = await supabaseAdmin
         .from('learning_paths')
         .update({
           coins: Number(pathRow.coins || 0) + earnedCoins,
@@ -108,6 +116,9 @@ export async function POST(request: Request) {
           last_active_date: new Date().toISOString(),
         })
         .eq('student_id', session.subjectId);
+      if (lpErr) {
+        console.error('Puzzle learning_paths update failed:', lpErr);
+      }
     }
 
     const nextStage = Math.min(PUZZLE_TOTAL_STAGES, stageNumber + 1);

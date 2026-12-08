@@ -347,9 +347,9 @@ export const LOCAL_DICTIONARY: Record<string, WordDefinition> = {
     "note": "Please forgive me for arriving twenty minutes late."
   },
   "punctual / punctuality": {
-    "word": "Punctual / Punctuality",
-    "meaning": "adj./n.",
-    "pos": "",
+    "word": "punctual / punctuality",
+    "meaning": "ตรงต่อเวลา / ความตรงต่อเวลา",
+    "pos": "คำคุณศัพท์ / คำนาม (adj. / n.)",
     "note": "Punctuality is considered an essential social value."
   },
   "complicated": {
@@ -419,10 +419,10 @@ export const LOCAL_DICTIONARY: Record<string, WordDefinition> = {
     "note": "O-NET 2568"
   },
   "average": {
-    "word": "Average",
-    "meaning": "adj./n.",
-    "pos": "",
-    "note": "The national average score in English remained at 30%."
+    "word": "average",
+    "meaning": "ค่าเฉลี่ย / โดยเฉลี่ย / ปานกลาง",
+    "pos": "คำนาม / คำคุณศัพท์ (n. / adj.)",
+    "note": "The national average score remained steady."
   },
   "hide": {
     "word": "hide",
@@ -516,63 +516,63 @@ export const LOCAL_DICTIONARY: Record<string, WordDefinition> = {
   },
   "smell": {
     "word": "smell",
-    "meaning": "ฉันดมกลิ่นดอกไม้",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M1"
+    "meaning": "ดมกลิ่น / มีกลิ่น / กลิ่น",
+    "pos": "คำกริยา / คำนาม (v. / n.)",
+    "note": "มักใช้เป็น Linking Verb ตามด้วย Adj. เช่น It smells good."
   },
   "fish": {
     "word": "fish",
-    "meaning": "พวกเขาวางแผนจะไปตกปลาที่ทะเลสาบสุดสัปดาห์นี้",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M1"
+    "meaning": "ปลา / ตกปลา",
+    "pos": "คำนาม / คำกริยา (n. / v.)",
+    "note": "fish เป็นคำนามรูปเดิมทั้งเอกพจน์และพหูพจน์ (1 fish / 2 fish)"
   },
   "shake": {
     "word": "shake",
-    "meaning": "แผ่นดินไหวทำให้พื้นดินสั่นสะเทือนใต้ฝ่าเท้า",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M1"
+    "meaning": "เขย่า / สั่นสะเทือน / จับมือ (shake hands)",
+    "pos": "คำกริยา (v.)",
+    "note": "ช่อง 2: shook, ช่อง 3: shaken"
   },
   "ring": {
     "word": "ring",
-    "meaning": "คุณสามารถโทรหาฉันได้ตอนประมาณ 2 ทุ่ม",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M1"
+    "meaning": "โทรหา / ส่งเสียงกริ่ง / แหวน",
+    "pos": "คำกริยา / คำนาม (v. / n.)",
+    "note": "ring up = โทรศัพท์หา"
   },
   "hurt": {
     "word": "hurt",
-    "meaning": "ระวังอย่าทำให้ตัวเองบาดเจ็บกับหินแหลมคมก้อนนั้น",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M1"
+    "meaning": "ทำให้เจ็บ / บาดเจ็บ / เจ็บปวด",
+    "pos": "คำกริยา (v.)",
+    "note": "ช่อง 1-2-3 รูปเดิม: hurt - hurt - hurt"
   },
   "boil": {
     "word": "boil",
-    "meaning": "อย่าลืมต้มน้ำก่อนชงชา",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M1"
+    "meaning": "ต้ม / เดือด",
+    "pos": "คำกริยา (v.)",
+    "note": "Water boils at 100°C."
   },
   "wait": {
     "word": "wait",
-    "meaning": "พวกเราต้องยืนรอรถประจำทางในอากาศหนาวตอนเช้า",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M1"
+    "meaning": "รอคอย",
+    "pos": "คำกริยา (v.)",
+    "note": "มักใช้คู่กับ for เช่น wait for the bus"
   },
   "dreamed": {
     "word": "dreamed",
-    "meaning": "เมื่อคืนนี้ ฉันฝันถึงคุณ",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M1"
+    "meaning": "ฝัน (รูปอดีตของ dream)",
+    "pos": "คำกริยา (v.2/v.3)",
+    "note": "สามารถสะกดได้ทั้ง dreamed และ dreamt"
   },
   "shut": {
     "word": "shut",
-    "meaning": "อย่าลืมปิดหน้าต่างก่อนออกจากบ้าน",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M1"
+    "meaning": "ปิด (ประตู/หน้าต่าง)",
+    "pos": "คำกริยา (v.)",
+    "note": "ช่อง 1-2-3 รูปเดิม: shut - shut - shut"
   },
   "fail": {
     "word": "fail",
-    "meaning": "แม้จะตั้งใจเรียนอย่างหนัก แต่เขาก็ยังสอบตกวิชาสะกดคำ",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M1"
+    "meaning": "สอบตก / ล้มเหลว / พลาด",
+    "pos": "คำกริยา (v.)",
+    "note": "ตรงข้ามกับ pass (สอบผ่าน) / succeed (สำเร็จ)"
   },
   "attack": {
     "word": "attack",
@@ -582,9 +582,9 @@ export const LOCAL_DICTIONARY: Record<string, WordDefinition> = {
   },
   "shout": {
     "word": "shout",
-    "meaning": "กรุณาอย่าตะโกนในห้องเรียน ให้ยกมือขึ้นแทน",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M1"
+    "meaning": "ตะโกน / ร้องเสียงดัง",
+    "pos": "คำกริยา / คำนาม (v. / n.)",
+    "note": "shout at = ตะโกนใส่ (โกรธ), shout to = ตะโกนเรียก"
   },
   "dead": {
     "word": "dead",
@@ -744,9 +744,9 @@ export const LOCAL_DICTIONARY: Record<string, WordDefinition> = {
   },
   "loudly": {
     "word": "loudly",
-    "meaning": "คุณครูพูดเสียงดังเพื่อให้ทุกคนได้ยิน",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M1"
+    "meaning": "อย่างเสียงดัง",
+    "pos": "คำกริยาวิเศษณ์ (adv.)",
+    "note": "ขยายคำกริยา เช่น speak loudly"
   },
   "badly": {
     "word": "badly",
@@ -756,9 +756,9 @@ export const LOCAL_DICTIONARY: Record<string, WordDefinition> = {
   },
   "happily": {
     "word": "happily",
-    "meaning": "เธอเต้นรำอย่างมีความสุขในงานปาร์ตี้โรงเรียน",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M1"
+    "meaning": "อย่างมีความสุข",
+    "pos": "คำกริยาวิเศษณ์ (adv.)",
+    "note": "ขยายคำกริยา เช่น live happily ever after"
   },
   "suddenly": {
     "word": "Suddenly",
@@ -774,93 +774,93 @@ export const LOCAL_DICTIONARY: Record<string, WordDefinition> = {
   },
   "correctly": {
     "word": "correctly",
-    "meaning": "เขาตอบคำถามได้อย่างถูกต้องและได้รับรางวัล",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M1"
+    "meaning": "อย่างถูกต้อง",
+    "pos": "คำกริยาวิเศษณ์ (adv.)",
+    "note": "ขยายคำกริยา เช่น answer correctly"
   },
   "quietly": {
     "word": "quietly",
-    "meaning": "นักเรียนอ่านหนังสืออย่างเงียบๆ ในห้องสมุด",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M1"
+    "meaning": "อย่างเงียบๆ",
+    "pos": "คำกริยาวิเศษณ์ (adv.)",
+    "note": "ขยายคำกริยา เช่น read quietly"
   },
   "normally": {
-    "word": "Normally",
-    "meaning": "โดยปกติแล้ว ฉันตื่นนอนเวลา 6 โมงเช้าทุกวัน",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M1"
+    "word": "normally",
+    "meaning": "โดยปกติ / ตามปกติ",
+    "pos": "คำกริยาวิเศษณ์ (adv.)",
+    "note": "มักใช้วางต้นประโยคหรือหน้ากริยาแท้"
   },
   "actually": {
-    "word": "Actually",
-    "meaning": "อันที่จริงแล้ว ฉันไม่ค่อยชอบอาหารรสเผ็ดเท่าไหร่",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M1"
+    "word": "actually",
+    "meaning": "อันที่จริงแล้ว / ความจริงคือ",
+    "pos": "คำกริยาวิเศษณ์ (adv.)",
+    "note": "ระวัง! ไม่ได้แปลว่า ปัจจุบัน (currently)"
   },
   "easily": {
     "word": "easily",
-    "meaning": "เธอแก้ปริศนาได้อย่างง่ายดายเพราะมันง่ายมาก",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M1"
+    "meaning": "อย่างง่ายดาย",
+    "pos": "คำกริยาวิเศษณ์ (adv.)",
+    "note": "มาจากคำคุณศัพท์ easy (เปลี่ยน y เป็น i + ly)"
   },
   "exactly": {
     "word": "exactly",
-    "meaning": "นั่นคือสิ่งที่ฉันอยากได้เป๊ะเลย!",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M1"
+    "meaning": "อย่างแน่นอน / เป๊ะ / ถูกต้องตรงเผง",
+    "pos": "คำกริยาวิเศษณ์ (adv.)",
+    "note": "ใช้ตอบตกลงได้แปลว่า ถูกต้องเลย!"
   },
   "clearly": {
     "word": "clearly",
-    "meaning": "เธออธิบายกติกาอย่างชัดเจนจนทุกคนเล่นเกมได้",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M1"
+    "meaning": "อย่างชัดเจน",
+    "pos": "คำกริยาวิเศษณ์ (adv.)",
+    "note": "เช่น explain clearly = อธิบายอย่างชัดเจน"
   },
   "nearly": {
     "word": "nearly",
-    "meaning": "ฉันอ่านหนังสือเกือบจบแล้ว เหลืออีกแค่บทเดียว",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M1"
+    "meaning": "เกือบจะ / แทบจะ (synonym: almost)",
+    "pos": "คำกริยาวิเศษณ์ (adv.)",
+    "note": "ระวัง! ไม่ได้แปลว่า ใกล้ๆ (near)"
   },
   "finally": {
     "word": "finally",
-    "meaning": "หลังจากเดินทางมาทั้งวัน ในที่สุดพวกเราก็มาถึงโรงแรม",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M1"
+    "meaning": "ในที่สุด / สุดท้ายนี้",
+    "pos": "คำกริยาวิเศษณ์ (adv.)",
+    "note": "คำเชื่อมบอกลำดับเหตุการณ์สุดท้าย (O-NET ออกบ่อย)"
   },
   "especially": {
     "word": "especially",
-    "meaning": "เขาซ้อมกีฬาทุกวัน โดยเฉพาะอย่างยิ่งว่ายน้ำและบาสเกตบอล",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M1"
+    "meaning": "โดยเฉพาะอย่างยิ่ง",
+    "pos": "คำกริยาวิเศษณ์ (adv.)",
+    "note": "ใช้เน้นย้ำสิ่งที่สำคัญเป็นพิเศษ"
   },
   "mostly": {
     "word": "mostly",
-    "meaning": "ฉันกินอาหารเพื่อสุขภาพ ซึ่งส่วนใหญ่เป็นผักและผลไม้",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M1"
+    "meaning": "ส่วนใหญ่ / โดยมาก",
+    "pos": "คำกริยาวิเศษณ์ (adv.)",
+    "note": "synonym: mainly, generally"
   },
   "already": {
     "word": "already",
-    "meaning": "ฉันทำความสะอาดห้องเสร็จเรียบร้อยแล้วก่อนมื้อเย็น",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M1"
+    "meaning": "เรียบร้อยแล้ว / แล้ว",
+    "pos": "คำกริยาวิเศษณ์ (adv.)",
+    "note": "มักพบใน Present Perfect (has/have + already + V.3)"
   },
   "fortunately": {
     "word": "fortunately",
-    "meaning": "เราตกรถเมล์ แต่โชคดีที่คันใหม่มาถึงอย่างรวดเร็ว",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M1"
+    "meaning": "โชคดีที่...",
+    "pos": "คำกริยาวิเศษณ์ (adv.)",
+    "note": "ตรงข้ามกับ unfortunately (โชคร้ายที่)"
   },
   "unfortunately": {
-    "word": "Unfortunately",
-    "meaning": "น่าเสียดาย/โชคร้ายที่เมื่อคืนฉันทำการบ้านไม่เสร็จ",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M1"
+    "word": "unfortunately",
+    "meaning": "น่าเสียดายที่ / โชคร้ายที่...",
+    "pos": "คำกริยาวิเศษณ์ (adv.)",
+    "note": "ใช้วางต้นประโยคบอกข่าวร้ายหรือผลลบ"
   },
   "certainly": {
     "word": "certainly",
-    "meaning": "ถ้าคุณตั้งใจเรียน คุณจะสอบผ่านอย่างแน่นอน",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M1"
+    "meaning": "อย่างแน่นอน / ได้เลย (ตอบรับสุภาพ)",
+    "pos": "คำกริยาวิเศษณ์ (adv.)",
+    "note": "ใช้ตอบรับคำขอในบทสนทนา (Conversation) แปลว่า ได้เลยครับ/ค่ะ"
   },
   "architect": {
     "word": "architect",
@@ -1002,93 +1002,93 @@ export const LOCAL_DICTIONARY: Record<string, WordDefinition> = {
   },
   "device": {
     "word": "device",
-    "meaning": "ฉันใช้อุปกรณ์อิเล็กทรอนิกส์เพื่อเล่นเกมโปรด",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M1"
+    "meaning": "อุปกรณ์ / เครื่องมืออิเล็กทรอนิกส์",
+    "pos": "คำนาม (n.)",
+    "note": "เช่น electronic device, mobile device"
   },
   "data": {
     "word": "data",
-    "meaning": "พวกเรารวบรวมข้อมูลเกี่ยวกับสัตว์สำหรับโครงงานโรงเรียน",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M1"
+    "meaning": "ข้อมูล / ข้อเท็จจริง",
+    "pos": "คำนาม (n.)",
+    "note": "ใช้เป็นคำนามนับไม่ได้ในภาษาอังกฤษสมัยใหม่"
   },
   "system": {
     "word": "system",
-    "meaning": "ระบบสัญญาณกันขโมยช่วยให้บ้านของเราปลอดภัย",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M1"
+    "meaning": "ระบบ",
+    "pos": "คำนาม (n.)",
+    "note": "เช่น operating system, solar system"
   },
   "laptop": {
     "word": "laptop",
-    "meaning": "คุณพ่อเปิดคอมพิวเตอร์พกพาและทำงานในออฟฟิศ",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M1"
+    "meaning": "คอมพิวเตอร์โน้ตบุ๊ก / คอมพิวเตอร์พกพา",
+    "pos": "คำนาม (n.)",
+    "note": ""
   },
   "network": {
     "word": "network",
-    "meaning": "ห้องเรียนของเรามีเครือข่ายอินเทอร์เน็ตสำหรับการเรียนรู้",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M1"
+    "meaning": "เครือข่าย",
+    "pos": "คำนาม (n.)",
+    "note": "เช่น social network, Wi-Fi network"
   },
   "digital": {
     "word": "digital",
-    "meaning": "โรงเรียนนำเสนอแพลตฟอร์มดิจิทัลสำหรับการเรียนรู้",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M1"
+    "meaning": "ดิจิทัล / เกี่ยวกับเทคโนโลยีตัวเลข",
+    "pos": "คำคุณศัพท์ (adj.)",
+    "note": "เช่น digital literacy, digital media"
   },
   "platform": {
     "word": "platform",
-    "meaning": "เว็บไซต์นี้เป็นแพลตฟอร์มสำหรับแชร์ไฟล์ออนไลน์",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M1"
+    "meaning": "แพลตฟอร์ม / ชานชาลา",
+    "pos": "คำนาม (n.)",
+    "note": "ในออนไลน์หมายถึงเว็บไซต์หรือแอป, ที่สถานีหมายถึงชานชาลา"
   },
   "mobile": {
     "word": "mobile",
-    "meaning": "คุณแม่ใช้โทรศัพท์มือถือโทรหาคุณยายทุกวัน",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M1"
+    "meaning": "โทรศัพท์มือถือ / ที่เคลื่อนที่ได้",
+    "pos": "คำนาม / คำคุณศัพท์ (n. / adj.)",
+    "note": "mobile phone = โทรศัพท์มือถือ"
   },
   "program": {
     "word": "program",
-    "meaning": "รายการทีวีโปรดของฉันเกี่ยวกับธรรมชาติและสัตว์",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M1"
+    "meaning": "โปรแกรม / รายการ (ทีวี/วิทยุ) / โครงการ",
+    "pos": "คำนาม / คำกริยา (n. / v.)",
+    "note": ""
   },
   "smartphone": {
     "word": "smartphone",
-    "meaning": "สมาร์ตโฟนของคุณพ่อมีหน้าจอใหญ่และถ่ายรูปสวย",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M1"
+    "meaning": "สมาร์ตโฟน / โทรศัพท์มือถืออัจฉริยะ",
+    "pos": "คำนาม (n.)",
+    "note": "พบใน O-NET 2568 ข้อ 24-27 (Smartphone ownership)"
   },
   "screen": {
     "word": "screen",
-    "meaning": "พวกเราดูภาพยนตร์บนจอภาพขนาดใหญ่ที่โรงหนัง",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M1"
+    "meaning": "หน้าจอ / คัดกรอง",
+    "pos": "คำนาม / คำกริยา (n. / v.)",
+    "note": "on the screen = บนหน้าจอ"
   },
   "search": {
     "word": "search",
-    "meaning": "การค้นหาซอฟต์แวร์ที่เหมาะสมใช้เวลาหลายชั่วโมง",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M1"
+    "meaning": "ค้นหา / การค้นหา",
+    "pos": "คำกริยา / คำนาม (v. / n.)",
+    "note": "search for = ค้นหา"
   },
   "background": {
     "word": "background",
-    "meaning": "เสียงเพลงบรรเลงคลอเบาๆ เป็นพื้นหลังระหว่างคาบศิลปะ",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M1"
+    "meaning": "พื้นหลัง / ภูมิหลัง / ประวัติความเป็นมา",
+    "pos": "คำนาม (n.)",
+    "note": ""
   },
   "user": {
     "word": "user",
-    "meaning": "ผู้ใช้งานแต่ละคนต้องสร้างบัญชีก่อนใช้แอปพลิเคชัน",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M1"
+    "meaning": "ผู้ใช้งาน / ผู้ใช้",
+    "pos": "คำนาม (n.)",
+    "note": ""
   },
   "control": {
     "word": "control",
-    "meaning": "ฉันใช้รีโมตคอนโทรลเปิดทีวีเพื่อดูการ์ตูน",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M1"
+    "meaning": "ควบคุม / การควบคุม",
+    "pos": "คำกริยา / คำนาม (v. / n.)",
+    "note": "out of control = เกินควบคุม, in control = ควบคุมได้"
   },
   "physics": {
     "word": "physics",
@@ -1116,9 +1116,9 @@ export const LOCAL_DICTIONARY: Record<string, WordDefinition> = {
   },
   "uniform": {
     "word": "uniform",
-    "meaning": "เครื่องแบบนักเรียน",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M1"
+    "meaning": "เครื่องแบบ / ชุดนักเรียน / เป็นรูปแบบเดียวกัน",
+    "pos": "คำนาม / คำคุณศัพท์ (n. / adj.)",
+    "note": "school uniform = ชุดนักเรียน"
   },
   "poster": {
     "word": "poster",
@@ -1236,33 +1236,33 @@ export const LOCAL_DICTIONARY: Record<string, WordDefinition> = {
   },
   "themselves": {
     "word": "themselves",
-    "meaning": "เด็กๆ แต่งตัวด้วยตัวเองเพื่อไปงานปาร์ตี้",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M1"
+    "meaning": "ด้วยตัวของพวกเขาเอง / ตัวพวกเขาเอง",
+    "pos": "คำสรรพนาม (pron.)",
+    "note": "ใช้เมื่อประธานคือ They หรือคำนามพหูพจน์"
   },
   "hers": {
     "word": "hers",
-    "meaning": "จักรยานสีแดงเป็นของเจน มันเป็นของเธอ",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M1"
+    "meaning": "ของเธอ (ใช้แทนคำนามโดยไม่ต้องมีคำนามตามหลัง)",
+    "pos": "คำสรรพนาม (pron.)",
+    "note": "เช่น This bag is hers. (ไม่ต้องใส่ her bag ซ้ำ)"
   },
   "herself": {
     "word": "herself",
-    "meaning": "เธอแนะนำตัวเองกับเพื่อนบ้านใหม่",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M1"
+    "meaning": "ตัวเธอเอง / ด้วยตัวของเธอเอง",
+    "pos": "คำสรรพนาม (pron.)",
+    "note": "ใช้เมื่อประธานคือ She"
   },
   "ourselves": {
     "word": "ourselves",
-    "meaning": "พวกเราต้องทำโครงงานนี้ด้วยตัวพวกเราเอง",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M1"
+    "meaning": "ตัวพวกเราเอง / ด้วยตัวพวกเราเอง",
+    "pos": "คำสรรพนาม (pron.)",
+    "note": "ใช้เมื่อประธานคือ We"
   },
   "itself": {
     "word": "itself",
-    "meaning": "แมวเลียทำความสะอาดตัวเองหลังจากกินอาหารเสร็จ",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M1"
+    "meaning": "ตัวมันเอง / ด้วยตัวมันเอง",
+    "pos": "คำสรรพนาม (pron.)",
+    "note": "ใช้เมื่อประธานคือ It"
   },
   "himself": {
     "word": "himself",
@@ -1278,21 +1278,21 @@ export const LOCAL_DICTIONARY: Record<string, WordDefinition> = {
   },
   "myself": {
     "word": "myself",
-    "meaning": "ฉันตัดสินใจด้วยตัวของฉันเอง",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M1"
+    "meaning": "ตัวฉันเอง / ด้วยตัวฉันเอง",
+    "pos": "คำสรรพนาม (pron.)",
+    "note": "ใช้เมื่อประธานคือ I"
   },
   "mine": {
     "word": "mine",
-    "meaning": "หนังสือเล่มนั้นเป็นของฉัน ไม่ใช่ของคุณ",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M1"
+    "meaning": "ของฉัน (ใช้แทนคำนามโดยไม่ต้องมีคำนามตามหลัง)",
+    "pos": "คำสรรพนาม (pron.)",
+    "note": "เช่น That book is mine."
   },
   "zero": {
     "word": "zero",
-    "meaning": "ฉันเหลือแอปเปิ้ล 0 ลูกในกล่องข้าวเพราะกินหมดแล้ว",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M1"
+    "meaning": "เลขศูนย์ (0)",
+    "pos": "คำนาม / จำนวน (n. / num.)",
+    "note": ""
   },
   "billions": {
     "word": "billions",
@@ -1302,15 +1302,15 @@ export const LOCAL_DICTIONARY: Record<string, WordDefinition> = {
   },
   "first": {
     "word": "first",
-    "meaning": "ซาร่าห์เป็นคนแรกที่วาดรูปเสร็จในคาบศิลปะ",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M1"
+    "meaning": "ลำดับที่หนึ่ง / ครั้งแรก / ก่อนอื่น",
+    "pos": "คำคุณศัพท์ / คำกริยาวิเศษณ์",
+    "note": "at first = ในตอนแรก, first of all = ประการแรก"
   },
   "second": {
     "word": "second",
-    "meaning": "เธอวิ่งเข้าเส้นชัยเป็นอันดับที่ 2 ในการวิ่งมาราธอน",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M1"
+    "meaning": "ลำดับที่สอง / วินาที",
+    "pos": "คำคุณศัพท์ / คำนาม",
+    "note": "depends on context: second (ที่ 2) หรือ seconds (วินาที)"
   },
   "thirds": {
     "word": "thirds",
@@ -1319,16 +1319,16 @@ export const LOCAL_DICTIONARY: Record<string, WordDefinition> = {
     "note": "คำศัพท์ระดับ M1"
   },
   "firstly": {
-    "word": "Firstly",
-    "meaning": "ลำดับแรก ฉันทำอาหารเช้า",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M1"
+    "word": "firstly",
+    "meaning": "ประการแรก / ลำดับแรก",
+    "pos": "คำกริยาวิเศษณ์ (adv.)",
+    "note": "ใช้เรียงลำดับเหตุผลหรือขั้นตอน (First, Secondly, Finally)"
   },
   "secondly": {
     "word": "secondly",
-    "meaning": "และลำดับที่สอง ฉันทำความสะอาดห้องครัว",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M1"
+    "meaning": "ประการที่สอง / ลำดับที่สอง",
+    "pos": "คำกริยาวิเศษณ์ (adv.)",
+    "note": ""
   },
   "bean": {
     "word": "bean",
@@ -1380,9 +1380,9 @@ export const LOCAL_DICTIONARY: Record<string, WordDefinition> = {
   },
   "manner": {
     "word": "manner",
-    "meaning": "เธอพูดกับเขาด้วยท่าที/มารยาทที่สุภาพ",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M1"
+    "meaning": "มารยาท / ท่าทาง / วิธีการ",
+    "pos": "คำนาม (n.)",
+    "note": "good manners = มารยาทดี, in a polite manner = อย่างสุภาพ"
   },
   "female": {
     "word": "female",
@@ -1392,27 +1392,27 @@ export const LOCAL_DICTIONARY: Record<string, WordDefinition> = {
   },
   "habit": {
     "word": "habit",
-    "meaning": "การตื่นเช้ากลายเป็นนิสัย/กิจวัตรประจำวันของเธอ",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M1"
+    "meaning": "นิสัย / กิจวัตรที่ทำเป็นประจำ",
+    "pos": "คำนาม (n.)",
+    "note": "healthy habits = นิสัยรักสุขภาพ"
   },
   "diary": {
     "word": "diary",
-    "meaning": "เธอเขียนบันทึกประจำวันทุกคืนก่อนนอน",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M1"
+    "meaning": "สมุดบันทึกประจำวัน (ไดอารี่)",
+    "pos": "คำนาม (n.)",
+    "note": "ระวังสับสนกับ dairy (ผลิตภัณฑ์นม)"
   },
   "birth": {
     "word": "birth",
-    "meaning": "การถือกำเนิดของน้องสาวเป็นช่วงเวลาแห่งความสุขของครอบครัว",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M1"
+    "meaning": "การเกิด / กำเนิด",
+    "pos": "คำนาม (n.)",
+    "note": "give birth = ให้กำเนิด, date of birth = วันเกิด"
   },
   "behavior": {
     "word": "behavior",
-    "meaning": "ความประพฤติที่ดีเป็นสิ่งสำคัญทั้งที่โรงเรียนและที่บ้าน",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M1"
+    "meaning": "พฤติกรรม / ความประพฤติ",
+    "pos": "คำนาม (n.)",
+    "note": ""
   },
   "feature": {
     "word": "feature",
@@ -1422,51 +1422,51 @@ export const LOCAL_DICTIONARY: Record<string, WordDefinition> = {
   },
   "charity": {
     "word": "charity",
-    "meaning": "พวกเขาบริจาคเงินให้องค์กรการกุศลในท้องถิ่นเพื่อช่วยเหลือผู้ยากไร้",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M1"
+    "meaning": "การกุศล / องค์กรการกุศล",
+    "pos": "คำนาม (n.)",
+    "note": "raise money for charity = ระดมทุนเพื่อการกุศล"
   },
   "ability": {
     "word": "ability",
-    "meaning": "ความสามารถทางศิลปะของเขาทำให้เขาวาดภาพที่สวยงามได้",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M1"
+    "meaning": "ความสามารถ",
+    "pos": "คำนาม (n.)",
+    "note": "มาจากคำว่า able; have the ability to + V.1"
   },
   "weight": {
     "word": "weight",
-    "meaning": "การออกกำลังกายและอาหารที่ดีช่วยรักษาน้ำหนักตัวให้เหมาะสม",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M1"
+    "meaning": "น้ำหนัก",
+    "pos": "คำนาม (n.)",
+    "note": "lose weight = ลดน้ำหนัก, gain weight = น้ำหนักเพิ่ม"
   },
   "wedding": {
     "word": "wedding",
-    "meaning": "พวกเขาจัดงานแต่งงานที่สวยงามริมชายหาด",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M1"
+    "meaning": "งานแต่งงาน / พิธีสมรส",
+    "pos": "คำนาม (n.)",
+    "note": ""
   },
   "male": {
     "word": "male",
-    "meaning": "สิงโตตัวผู้เป็นที่รู้จักในฐานะจ่าฝูงที่ทรงพลัง",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M1"
+    "meaning": "เพศชาย / ตัวผู้",
+    "pos": "คำนาม / คำคุณศัพท์ (n. / adj.)",
+    "note": "ตรงข้ามกับ female (เพศหญิง/ตัวเมีย)"
   },
   "human": {
     "word": "human",
-    "meaning": "พวกเราทุกคนล้วนเป็นมนุษย์และทำผิดพลาดกันได้บ้าง",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M1"
+    "meaning": "มนุษย์ / เกี่ยวกับมนุษย์",
+    "pos": "คำนาม / คำคุณศัพท์ (n. / adj.)",
+    "note": "human beings = มวลมนุษย์"
   },
   "guy": {
     "word": "guy",
-    "meaning": "ผู้ชายตัวสูงที่สวมแว่นตาช่วยฉันตามหาสุนัขที่หลงทาง",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M1"
+    "meaning": "ผู้ชาย / เพื่อน / พวกเรา (guys)",
+    "pos": "คำนาม (n.)",
+    "note": "ภาษาพูด: Hey guys = นี่ทุกคน"
   },
   "experience": {
     "word": "experience",
-    "meaning": "การเดินทางไปต่างประเทศมอบประสบการณ์ที่มีค่าให้กับคุณ",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M1"
+    "meaning": "ประสบการณ์ / ได้รับประสบการณ์",
+    "pos": "คำนาม / คำกริยา (n. / v.)",
+    "note": "เช่น an unforgettable experience = ประสบการณ์ที่ลืมไม่ลง"
   },
   "skin": {
     "word": "skin",
@@ -1608,87 +1608,87 @@ export const LOCAL_DICTIONARY: Record<string, WordDefinition> = {
   },
   "starred": {
     "word": "starred",
-    "meaning": "ทอม ฮอลแลนด์ แสดงนำในภาพยนตร์เรื่อง Spider-Man",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M1"
+    "meaning": "แสดงนำ / รับบทนำ (รูปอดีตของ star)",
+    "pos": "คำกริยา (v.2/v.3)",
+    "note": "starred in a movie = แสดงนำในภาพยนตร์"
   },
   "comedy": {
     "word": "comedy",
-    "meaning": "เธอได้แสดงนำในซีรีส์ตลกสุดฮิตที่ทำให้ทุกคนหัวเราะ",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M1"
+    "meaning": "ละครตลก / ภาพยนตร์ตลก / ความขบขัน",
+    "pos": "คำนาม (n.)",
+    "note": ""
   },
   "lifestyle": {
     "word": "lifestyle",
-    "meaning": "นิตยสารแนะนำเคล็ดลับหลากหลายในการพัฒนาวิถีชีวิตของคุณ",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M1"
+    "meaning": "วิถีชีวิต / รูปแบบการใช้ชีวิต",
+    "pos": "คำนาม (n.)",
+    "note": ""
   },
   "rock": {
     "word": "rock",
-    "meaning": "ฉันอยากเป็นมือกีตาร์นำในวงดนตรีร็อกชื่อดัง",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M1"
+    "meaning": "หิน / ดนตรีร็อก / เขย่า",
+    "pos": "คำนาม / คำกริยา (n. / v.)",
+    "note": ""
   },
   "celebrity": {
     "word": "celebrity",
-    "meaning": "นักแสดงหน้าใหม่หลายคนฝันอยากเป็นคนดังในฮอลลีวูด",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M1"
+    "meaning": "คนดัง / ดารา / ผู้มีชื่อเสียง",
+    "pos": "คำนาม (n.)",
+    "note": "เรียกสั้นๆ ว่า celeb"
   },
   "fiction": {
     "word": "fiction",
-    "meaning": "การเขียนเรื่องแต่ง/นวนิยายช่วยให้เธอได้สำรวจจินตนาการ",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M1"
+    "meaning": "เรื่องแต่ง / นวนิยาย / เรื่องสมมติ",
+    "pos": "คำนาม (n.)",
+    "note": "science fiction (sci-fi) = นิยายวิทยาศาสตร์; non-fiction = สารคดี/เรื่องจริง"
   },
   "column": {
     "word": "column",
-    "meaning": "ฉันอ่านคอลัมน์ของเธอในหนังสือพิมพ์ท้องถิ่นเสมอ",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M1"
+    "meaning": "คอลัมน์ (บทความประจำในหนังสือพิมพ์) / เสา",
+    "pos": "คำนาม (n.)",
+    "note": ""
   },
   "joke": {
     "word": "joke",
-    "meaning": "เขาเล่ามุกตลกที่ขำมากจนเพื่อนทั้งห้องหัวเราะลั่น",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M1"
+    "meaning": "เรื่องตลก / มุกตลก / พูดเล่น",
+    "pos": "คำนาม / คำกริยา (n. / v.)",
+    "note": "tell a joke = เล่าเรื่องตลก, Just joking! = ล้อเล่นน่า"
   },
   "drama": {
     "word": "drama",
-    "meaning": "คุณแม่ชอบดูละครดราม่าเกาหลีซึ้งๆ ทางทีวี",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M1"
+    "meaning": "ละครเวที / ละครดราม่า / เรื่องสะเทือนอารมณ์",
+    "pos": "คำนาม (n.)",
+    "note": ""
   },
   "novel": {
     "word": "novel",
-    "meaning": "แฮร์รี่ พอตเตอร์ เป็นนวนิยายแฟนตาซีชื่อดังที่มีคนอ่านนับล้าน",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M1"
+    "meaning": "นวนิยาย / แปลกใหม่",
+    "pos": "คำนาม / คำคุณศัพท์ (n. / adj.)",
+    "note": "รูปพหูพจน์ novels = นวนิยายหลายเรื่อง (O-NET 2568 ข้อ 29)"
   },
   "cartoon": {
     "word": "cartoon",
-    "meaning": "เด็กๆ ชอบดูตัวละครการ์ตูนแอนิเมชันอย่างทอมแอนด์เจอร์รี่",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M1"
+    "meaning": "การ์ตูน / ภาพล้อเลียน",
+    "pos": "คำนาม (n.)",
+    "note": ""
   },
   "jazz": {
     "word": "jazz",
-    "meaning": "แซกโซโฟนและทรัมเป็ตเป็นเครื่องดนตรียอดนิยมในดนตรีแจ๊ส",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M1"
+    "meaning": "ดนตรีแจ๊ส",
+    "pos": "คำนาม (n.)",
+    "note": ""
   },
   "consider": {
     "word": "consider",
-    "meaning": "กรุณาพิจารณาตัวเลือกทั้งหมดก่อนตัดสินใจ",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M2"
+    "meaning": "พิจารณา / ไตร่ตรอง / ถือว่า",
+    "pos": "คำกริยา (v.)",
+    "note": "be considered + ... = ถูกมองว่า/ถือว่าเป็น (มักตามด้วย V-ing)"
   },
   "affect": {
     "word": "affect",
-    "meaning": "ความคิดเห็นของคุณจะไม่ส่งผลกระทบต่อการตัดสินใจของฉัน",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M2"
+    "meaning": "ส่งผลกระทบต่อ",
+    "pos": "คำกริยา (v.)",
+    "note": "affect (คำกริยา) ≠ effect (คำนาม = ผลกระทบ)"
   },
   "jump": {
     "word": "jump",
@@ -1698,9 +1698,9 @@ export const LOCAL_DICTIONARY: Record<string, WordDefinition> = {
   },
   "disagree": {
     "word": "disagree",
-    "meaning": "พวกเขาไม่เห็นด้วยกันเกี่ยวกับวิธีที่ดีที่สุดในการแก้ปัญหา",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M2"
+    "meaning": "ไม่เห็นด้วย / ขัดแย้ง",
+    "pos": "คำกริยา (v.)",
+    "note": "disagree with someone = ไม่เห็นด้วยกับใครบางคน"
   },
   "enter": {
     "word": "enter",
@@ -1710,9 +1710,9 @@ export const LOCAL_DICTIONARY: Record<string, WordDefinition> = {
   },
   "train": {
     "word": "train",
-    "meaning": "เราต้องฝึกซ้อมอย่างหนักหากต้องการชนะการแข่งขัน",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M2"
+    "meaning": "ฝึกฝน / รถไฟ",
+    "pos": "คำกริยา / คำนาม (v. / n.)",
+    "note": ""
   },
   "develop": {
     "word": "develop",
@@ -1722,9 +1722,9 @@ export const LOCAL_DICTIONARY: Record<string, WordDefinition> = {
   },
   "greet": {
     "word": "greet",
-    "meaning": "เขาจะกล่าวทักทายแขกอย่างอบอุ่นในงานปาร์ตี้",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M2"
+    "meaning": "ทักทาย / ต้อนรับ",
+    "pos": "คำกริยา (v.)",
+    "note": ""
   },
   "contain": {
     "word": "contain",
@@ -1734,9 +1734,9 @@ export const LOCAL_DICTIONARY: Record<string, WordDefinition> = {
   },
   "review": {
     "word": "review",
-    "meaning": "กรุณาให้คะแนนและเขียนรีวิวสินค้าที่ซื้อบนเว็บไซต์",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M2"
+    "meaning": "บทวิจารณ์ / รีวิว / ทบทวน",
+    "pos": "คำนาม / คำกริยา (n. / v.)",
+    "note": "เช่น movie review = บทวิจารณ์ภาพยนตร์"
   },
   "worry": {
     "word": "worry",
@@ -1746,15 +1746,15 @@ export const LOCAL_DICTIONARY: Record<string, WordDefinition> = {
   },
   "employ": {
     "word": "employ",
-    "meaning": "พวกเราว่าจ้างพนักงานประจำ 16 คน",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M2"
+    "meaning": "จ้างงาน / ใช้ประโยชน์",
+    "pos": "คำกริยา (v.)",
+    "note": "employer = นายจ้าง, employee = ลูกจ้าง, employment = การจ้างงาน"
   },
   "expect": {
     "word": "expect",
-    "meaning": "พวกเราคาดว่าเขาจะมาถึงภายในตอนเที่ยง",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M2"
+    "meaning": "คาดหวัง / คาดการณ์",
+    "pos": "คำกริยา (v.)",
+    "note": "expect to + V.1 = คาดว่าจะ..."
   },
   "disappear": {
     "word": "disappear",
@@ -1764,45 +1764,45 @@ export const LOCAL_DICTIONARY: Record<string, WordDefinition> = {
   },
   "smoke": {
     "word": "smoke",
-    "meaning": "อย่าสูบบุหรี่ มันเป็นอันตรายต่อสุขภาพของคุณ",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M2"
+    "meaning": "สูบบุหรี่ / ควันไฟ",
+    "pos": "คำกริยา / คำนาม (v. / n.)",
+    "note": ""
   },
   "accept": {
     "word": "accept",
-    "meaning": "ฉันจะตอบรับคำเชิญไปงานปาร์ตี้ของคุณ",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M2"
+    "meaning": "ยอมรับ / ตอบรับ",
+    "pos": "คำกริยา (v.)",
+    "note": "accept an invitation = ตอบรับคำเชิญ"
   },
   "earn": {
     "word": "earn",
-    "meaning": "ฉันจะได้รับดาวทองถ้าทำการบ้านเสร็จทั้งหมด",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M2"
+    "meaning": "หาเงินได้ / ได้รับ (รายได้/คะแนน/ความไว้วางใจ)",
+    "pos": "คำกริยา (v.)",
+    "note": "earn money = หาเงิน"
   },
   "attend": {
     "word": "attend",
-    "meaning": "คุณจะมาร่วมงานวันเกิดของฉันวันเสาร์หน้าไหม?",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M2"
+    "meaning": "เข้าร่วม / เข้าเรียน / เข้าประชุม",
+    "pos": "คำกริยา (v.)",
+    "note": "attend school / attend a meeting"
   },
   "invite": {
     "word": "invite",
-    "meaning": "ฉันอยากเชิญเพื่อนสนิทมางานปาร์ตี้ชุดนอนที่บ้าน",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M2"
+    "meaning": "เชิญ / ชักชวน",
+    "pos": "คำกริยา (v.)",
+    "note": "invite someone to...; คำนามคือ invitation"
   },
   "suggest": {
     "word": "suggest",
-    "meaning": "ฉันขอเสนอแนะให้พวกเราออกไปทานข้าวข้างนอกคืนนี้",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M2"
+    "meaning": "แนะนำ / เสนอแนะ",
+    "pos": "คำกริยา (v.)",
+    "note": "ต้องตามด้วย V-ing หรือ that + S + V.1 (ห้ามใช้ suggest to do)"
   },
   "have": {
     "word": "have",
-    "meaning": "พวกเราต้องรับประทานอาหารเช้าก่อนไปโรงเรียน",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M2"
+    "meaning": "มี / รับประทาน / จัด (งาน) / กริยาช่วย (have + V.3)",
+    "pos": "คำกริยา (v.)",
+    "note": "ถ้าเป็น have to + V.1 แปลว่า จำเป็นต้อง"
   },
   "increase": {
     "word": "increase",
@@ -1812,69 +1812,69 @@ export const LOCAL_DICTIONARY: Record<string, WordDefinition> = {
   },
   "support": {
     "word": "support",
-    "meaning": "ถ้าคุณหยิบยกเรื่องนี้ขึ้นในที่ประชุม ฉันจะสนับสนุนคุณ",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M2"
+    "meaning": "สนับสนุน / ช่วยเหลือ / การสนับสนุน",
+    "pos": "คำกริยา / คำนาม (v. / n.)",
+    "note": ""
   },
   "lead": {
     "word": "lead",
-    "meaning": "ถ้าคุณนำทาง ฉันจะเดินตาม",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M2"
+    "meaning": "นำทาง / นำไปสู่ (lead to) / ผู้นำ",
+    "pos": "คำกริยา / คำนาม (v. / n.)",
+    "note": "ช่อง 2-3 คือ led; lead to + ผลลัพธ์ = นำไปสู่"
   },
   "arrange": {
     "word": "arrange",
-    "meaning": "ฉันขอจัดตารางนัดหมายสำหรับวันจันทร์ได้ไหม?",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M2"
+    "meaning": "จัดเตรียม / นัดหมาย / จัดเรียง",
+    "pos": "คำกริยา (v.)",
+    "note": "make arrangements = เตรียมการนัดหมาย"
   },
   "destroy": {
     "word": "destroy",
-    "meaning": "พายุอาจพัดทำลายปราสาททรายที่เราสร้างไว้",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M2"
+    "meaning": "ทำลาย",
+    "pos": "คำกริยา (v.)",
+    "note": "คำนามคือ destruction"
   },
   "stress": {
     "word": "stress",
-    "meaning": "คุณต้องเน้นเสียงที่พยางค์แรกของคำว่า happiness",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M2"
+    "meaning": "เน้นย้ำ / ความเครียด",
+    "pos": "คำกริยา / คำนาม (v. / n.)",
+    "note": ""
   },
   "pronounce": {
     "word": "pronounce",
-    "meaning": "มีคนน้อยมากที่สามารถออกเสียงชื่อของฉันได้ถูกต้อง",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M2"
+    "meaning": "ออกเสียง",
+    "pos": "คำกริยา (v.)",
+    "note": "คำนามคือ pronunciation (การออกเสียง)"
   },
   "lift": {
     "word": "lift",
-    "meaning": "คุณพ่อช่วยฉันยกกล่องหนักๆ ขึ้นรถ",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M2"
+    "meaning": "ยกขึ้น / ลิฟต์ / ขอติดรถไปด้วย",
+    "pos": "คำกริยา / คำนาม (v. / n.)",
+    "note": "give someone a lift = ขับรถไปส่ง"
   },
   "worst": {
     "word": "worst",
-    "meaning": "นั่นเป็นมื้ออาหารที่แย่ที่สุดเท่าที่ฉันเคยชิมมา",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M2"
+    "meaning": "แย่ที่สุด (ขั้นสูงสุดของ bad / badly)",
+    "pos": "คำคุณศัพท์ / คำกริยาวิเศษณ์",
+    "note": "bad -> worse -> worst"
   },
   "closed": {
     "word": "closed",
-    "meaning": "ร้านค้าปิดแล้วตอนที่ฉันไปถึงเวลา 2 ทุ่ม",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M2"
+    "meaning": "ปิดแล้ว / ที่ปิดทำการ",
+    "pos": "คำคุณศัพท์ / กริยาช่อง 2 (adj. / v.2)",
+    "note": ""
   },
   "missing": {
     "word": "missing",
-    "meaning": "ฉันหากุญแจไม่เจอ มันหายไปจากกระเป๋าของฉัน",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M2"
+    "meaning": "ที่หายไป / สูญหาย / ขาดหายไป",
+    "pos": "คำคุณศัพท์ (adj.)",
+    "note": "เช่น missing person = คนหาย"
   },
   "regular": {
     "word": "regular",
-    "meaning": "เขาเป็นผู้เข้าร่วมประชุมประจำทุกสัปดาห์อย่างสม่ำเสมอ",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M2"
+    "meaning": "สม่ำเสมอ / ปกติ / ประจำ",
+    "pos": "คำคุณศัพท์ (adj.)",
+    "note": "regular verbs = กริยาปกติที่เติม -ed"
   },
   "careful": {
     "word": "careful",
@@ -1890,21 +1890,21 @@ export const LOCAL_DICTIONARY: Record<string, WordDefinition> = {
   },
   "clear": {
     "word": "clear",
-    "meaning": "ท้องฟ้าปลอดโปร่งแจ่มใสหลังจากพายุพัดผ่านไป",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M2"
+    "meaning": "ชัดเจน / ปลอดโปร่ง / เคลียร์",
+    "pos": "คำคุณศัพท์ / คำกริยา (adj. / v.)",
+    "note": ""
   },
   "creative": {
     "word": "creative",
-    "meaning": "เธอมีความคิดสร้างสรรค์มากและมักมีไอเดียแปลกใหม่เสมอ",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M2"
+    "meaning": "มีความคิดสร้างสรรค์",
+    "pos": "คำคุณศัพท์ (adj.)",
+    "note": "create (v.) -> creation (n.) -> creative (adj.)"
   },
   "impossible": {
     "word": "impossible",
-    "meaning": "มันดูเหมือนจะเป็นไปไม่ได้เลยที่จะปีนเขาสูงชันลูกนั้น แต่พวกเขาก็ทำสำเร็จ",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M2"
+    "meaning": "เป็นไปไม่ได้",
+    "pos": "คำคุณศัพท์ (adj.)",
+    "note": "เช่น Mission: Impossible หรือ It seems impossible."
   },
   "low": {
     "word": "low",
@@ -1914,9 +1914,9 @@ export const LOCAL_DICTIONARY: Record<string, WordDefinition> = {
   },
   "original": {
     "word": "original",
-    "meaning": "ภาพวาดต้นฉบับของจริงถูกจัดแสดงอยู่ในพิพิธภัณฑ์",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M2"
+    "meaning": "ดั้งเดิม / ต้นฉบับ / แปลกใหม่ไม่ซ้ำใคร",
+    "pos": "คำคุณศัพท์ / คำนาม (adj. / n.)",
+    "note": ""
   },
   "soft": {
     "word": "soft",
@@ -1926,21 +1926,21 @@ export const LOCAL_DICTIONARY: Record<string, WordDefinition> = {
   },
   "noisy": {
     "word": "noisy",
-    "meaning": "ห้องเรียนเสียงดังเจี๊ยวจ๊าวมากในช่วงพักเบรก",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M2"
+    "meaning": "เสียงดัง / อึกทึก",
+    "pos": "คำคุณศัพท์ (adj.)",
+    "note": "คำนามคือ noise (เสียงรบกวน)"
   },
   "weak": {
     "word": "weak",
-    "meaning": "หลังจากอาการป่วย เขารู้สึกอ่อนเพลียและไม่มีแรง",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M2"
+    "meaning": "อ่อนแอ / อ่อนเพลีย / ไม่แข็งแรง",
+    "pos": "คำคุณศัพท์ (adj.)",
+    "note": "ตรงข้ามกับ strong; คำนามคือ weakness"
   },
   "fair": {
     "word": "fair",
-    "meaning": "สิ่งสำคัญคือต้องมีความยุติธรรมในการตัดสินการแข่งขัน",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M2"
+    "meaning": "ยุติธรรม / พอใช้ได้ / งานเทศกาล",
+    "pos": "คำคุณศัพท์ / คำนาม (adj. / n.)",
+    "note": "That's fair = ยุติธรรมดี, book fair = งานสัปดาห์หนังสือ"
   },
   "curly": {
     "word": "curly",
@@ -2064,75 +2064,75 @@ export const LOCAL_DICTIONARY: Record<string, WordDefinition> = {
   },
   "nurse": {
     "word": "nurse",
-    "meaning": "ฉันดูแลคนป่วยและเป็นผู้ช่วยคุณหมอ ฉันคือพยาบาล",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M2"
+    "meaning": "พยาบาล / ดูแลผู้ป่วย",
+    "pos": "คำนาม / คำกริยา (n. / v.)",
+    "note": ""
   },
   "teacher": {
     "word": "teacher",
-    "meaning": "ฉันทำงานในโรงเรียนและสอนหนังสือเด็กๆ ฉันคือคุณครู",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M2"
+    "meaning": "คุณครู / อาจารย์",
+    "pos": "คำนาม (n.)",
+    "note": ""
   },
   "pilot": {
     "word": "pilot",
-    "meaning": "ฉันบินไปหลายประเทศและขับเครื่องบิน ฉันคือนักบิน",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M2"
+    "meaning": "นักบิน / นำร่อง",
+    "pos": "คำนาม (n.)",
+    "note": ""
   },
   "firefighter": {
     "word": "firefighter",
-    "meaning": "ฉันดับเพลิงและช่วยชีวิตผู้คน ฉันคือนักดับเพลิง",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M2"
+    "meaning": "นักดับเพลิง / เจ้าหน้าที่ดับเพลิง",
+    "pos": "คำนาม (n.)",
+    "note": ""
   },
   "air hostess": {
     "word": "air hostess",
-    "meaning": "ฉันดูแลผู้โดยสารบนเครื่องบินแต่ไม่ได้ขับเครื่องบิน ฉันคือแอร์โฮสเตส",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M2"
+    "meaning": "แอร์โฮสเตส / พนักงานต้อนรับบนเครื่องบิน (หญิง)",
+    "pos": "คำนาม (n.)",
+    "note": "คำสมัยใหม่นิยมใช้ flight attendant"
   },
   "baker": {
     "word": "baker",
-    "meaning": "ฉันอบขนมปัง เค้ก และคุกกี้ ฉันคือคนทำขนมปัง",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M2"
+    "meaning": "คนทำขนมปัง / ช่างทำเบเกอรี่",
+    "pos": "คำนาม (n.)",
+    "note": "มาจาก bake (อบ)"
   },
   "taxi driver": {
     "word": "taxi driver",
-    "meaning": "ฉันขับรถส่งผู้โดยสารไปยังที่ที่ต้องการ ฉันคือคนขับแท็กซี่",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M2"
+    "meaning": "คนขับแท็กซี่",
+    "pos": "คำนาม (n.)",
+    "note": ""
   },
   "police officer": {
     "word": "police officer",
-    "meaning": "ฉันสวมเครื่องแบบและจับกุมคนร้าย ฉันคือเจ้าหน้าที่ตำรวจ",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M2"
+    "meaning": "เจ้าหน้าที่ตำรวจ",
+    "pos": "คำนาม (n.)",
+    "note": ""
   },
   "astronaut": {
     "word": "astronaut",
-    "meaning": "ฉันเดินทางด้วยจรวดออกไปสู่อวกาศ ฉันคือนักบินอวกาศ",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M2"
+    "meaning": "นักบินอวกาศ",
+    "pos": "คำนาม (n.)",
+    "note": ""
   },
   "doctor": {
     "word": "doctor",
-    "meaning": "ฉันตรวจรักษาคนไข้ที่โรงพยาบาล ฉันคือแพทย์/คุณหมอ",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M2"
+    "meaning": "แพทย์ / คุณหมอ",
+    "pos": "คำนาม (n.)",
+    "note": ""
   },
   "waiter": {
     "word": "waiter",
-    "meaning": "ฉันรับออเดอร์และเสิร์ฟอาหารที่โต๊ะในร้านอาหาร ฉันคือพนักงานเสิร์ฟ",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M2"
+    "meaning": "พนักงานเสิร์ฟ (ชาย)",
+    "pos": "คำนาม (n.)",
+    "note": "waitress = พนักงานเสิร์ฟ (หญิง)"
   },
   "judge": {
     "word": "judge",
-    "meaning": "ฉันตัดสินคดีความในศาลตามกฎหมาย ฉันคือผู้พิพากษา",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M2"
+    "meaning": "ผู้พิพากษา / ตัดสิน / ประเมิน",
+    "pos": "คำนาม / คำกริยา (n. / v.)",
+    "note": "Don't judge a book by its cover."
   },
   "hockey": {
     "word": "hockey",
@@ -2982,45 +2982,45 @@ export const LOCAL_DICTIONARY: Record<string, WordDefinition> = {
   },
   "blow": {
     "word": "blow",
-    "meaning": "สายลมจะพัดใบไม้ร่วงหล่นจากต้นไม้ในฤดูใบไม้ร่วง",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M3"
+    "meaning": "พัด / เป่า",
+    "pos": "คำกริยา (v.)",
+    "note": "ช่อง 2: blew, ช่อง 3: blown"
   },
   "catch": {
     "word": "catch",
-    "meaning": "ซาร่าห์สามารถรับลูกบอลด้วยถุงมือระหว่างซ้อมเบสบอล",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M3"
+    "meaning": "จับ / รับ (ลูกบอล) / ขึ้นรถทัน",
+    "pos": "คำกริยา (v.)",
+    "note": "ช่อง 2-3: caught; catch the bus = ขึ้นรถเมล์ทัน"
   },
   "appear": {
     "word": "appear",
-    "meaning": "ดวงดาวดวงแรกจะปรากฏขึ้นบนท้องฟ้าเมื่อดวงอาทิตย์ลับขอบฟ้า",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M3"
+    "meaning": "ปรากฏ / ดูเหมือนว่า",
+    "pos": "คำกริยา (v.)",
+    "note": "ตรงข้ามกับ disappear (หายไป)"
   },
   "communicate": {
     "word": "communicate",
-    "meaning": "เราสามารถติดต่อสื่อสารกับเพื่อนๆ ได้ด้วยการส่งข้อความโซเชียลมีเดีย",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M3"
+    "meaning": "ติดต่อสื่อสาร",
+    "pos": "คำกริยา (v.)",
+    "note": "คำนามคือ communication"
   },
   "focus": {
     "word": "focus",
-    "meaning": "พวกเรามามุ่งความสนใจไปที่การทำการบ้านให้เสร็จก่อนมื้อเย็นกันเถอะ",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M3"
+    "meaning": "เพ่งความสนใจ / จดจ่อ / จุดโฟกัส",
+    "pos": "คำกริยา / คำนาม (v. / n.)",
+    "note": "focus on + คำนาม = จดจ่ออยู่กับ"
   },
   "continue": {
     "word": "continue",
-    "meaning": "พวกเราจะอ่านหนังสือเล่มนี้ต่อในวันพรุ่งนี้ช่วงเวลาอ่านหนังสือ",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M3"
+    "meaning": "ทำต่อไป / ดำเนินต่อไป",
+    "pos": "คำกริยา (v.)",
+    "note": "continue + V-ing / to V.1"
   },
   "connect": {
     "word": "connect",
-    "meaning": "เราสามารถลากเส้นเชื่อมจุดเพื่อเปิดเผยภาพที่ซ่อนอยู่",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M3"
+    "meaning": "เชื่อมต่อ / เกี่ยวข้อง",
+    "pos": "คำกริยา (v.)",
+    "note": "connector = คำเชื่อม; connection = ความสัมพันธ์"
   },
   "cover": {
     "word": "cover",
@@ -3030,27 +3030,27 @@ export const LOCAL_DICTIONARY: Record<string, WordDefinition> = {
   },
   "involve": {
     "word": "involve",
-    "meaning": "ทุกคนสามารถมีส่วนร่วมในเกมได้ด้วยการผลัดกันเล่น",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M3"
+    "meaning": "เกี่ยวข้อง / มีส่วนร่วม",
+    "pos": "คำกริยา (v.)",
+    "note": "be involved in = มีส่วนร่วมใน"
   },
   "mention": {
     "word": "mention",
-    "meaning": "กรุณาเอ่ยถึง/ระบุชื่อเพื่อนเมื่อคุณพูดถึงพวกเขา",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M3"
+    "meaning": "กล่าวถึง / เอ่ยถึง",
+    "pos": "คำกริยา (v.)",
+    "note": "Don't mention it = ไม่เป็นไรเลย (ตอบรับคำขอบคุณ)"
   },
   "remove": {
     "word": "remove",
-    "meaning": "คุณแม่ช่วยฉันถอดรองเท้าก่อนเดินเข้าบ้าน",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M3"
+    "meaning": "ถอดออก / ลบออก / ขจัด",
+    "pos": "คำกริยา (v.)",
+    "note": ""
   },
   "predict": {
     "word": "predict",
-    "meaning": "ฉันคาดการณ์ว่าพรุ่งนี้หิมะจะตกเพราะวันนี้อากาศหนาวมาก",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M3"
+    "meaning": "ทำนาย / คาดการณ์ล่วงหน้า",
+    "pos": "คำกริยา (v.)",
+    "note": "คำนามคือ prediction"
   },
   "matters": {
     "word": "matters",
@@ -3060,9 +3060,9 @@ export const LOCAL_DICTIONARY: Record<string, WordDefinition> = {
   },
   "major": {
     "word": "major",
-    "meaning": "พายุสร้างความเสียหายครั้งใหญ่ให้กับต้นโอ๊กเก่าแก่ในสวน",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M3"
+    "meaning": "สำคัญ / หลัก / ใหญ่ / วิชาเอก",
+    "pos": "คำคุณศัพท์ / คำนาม (adj. / n.)",
+    "note": "ตรงข้ามกับ minor (รอง/เล็กน้อย)"
   },
   "incredible": {
     "word": "incredible",
@@ -3072,63 +3072,63 @@ export const LOCAL_DICTIONARY: Record<string, WordDefinition> = {
   },
   "classical": {
     "word": "classical",
-    "meaning": "พวกเราฟังดนตรีคลาสสิกระหว่างงานเลี้ยงอาหารค่ำ",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M3"
+    "meaning": "คลาสสิก / ดั้งเดิมทรงคุณค่า",
+    "pos": "คำคุณศัพท์ (adj.)",
+    "note": "classical music = ดนตรีคลาสสิก"
   },
   "certain": {
     "word": "certain",
-    "meaning": "ฉันมีความรู้สึกมั่นใจอย่างยิ่งว่าพวกเราจะชนะเกมในวันพรุ่งนี้",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M3"
+    "meaning": "มั่นใจ / แน่ใจ / บางอย่าง (a certain...)",
+    "pos": "คำคุณศัพท์ (adj.)",
+    "note": "make certain = ตรวจสอบให้แน่ใจ"
   },
   "extreme": {
     "word": "extreme",
-    "meaning": "มันเป็นความท้าทายขั้นสุดยอดในการปีนขึ้นไปถึงยอดเขา",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M3"
+    "meaning": "สุดขีด / รุนแรงมาก / ขั้นสุดยอด",
+    "pos": "คำคุณศัพท์ (adj.)",
+    "note": "extreme sports = กีฬาผาดโผน"
   },
   "secret": {
     "word": "secret",
-    "meaning": "ซาร่าห์กระซิบความลับกับเพื่อนสนิทของเธอในช่วงพักเบรก",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M3"
+    "meaning": "ความลับ / ที่เป็นความลับ",
+    "pos": "คำนาม / คำคุณศัพท์ (n. / adj.)",
+    "note": "keep a secret = เก็บความลับ"
   },
   "connected": {
     "word": "connected",
-    "meaning": "แม่น้ำทั้งสองสายถูกเชื่อมต่อถึงกันด้วยคลองสายเล็กๆ",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M3"
+    "meaning": "ที่เชื่อมต่อกัน / ที่เกี่ยวข้องกัน",
+    "pos": "คำคุณศัพท์ / กริยาช่อง 2 (adj. / v.2)",
+    "note": ""
   },
   "comfortable": {
     "word": "comfortable",
-    "meaning": "โซฟาตัวใหม่นุ่มสบายมากจนฉันเผลอหลับไปบนนั้น",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M3"
+    "meaning": "สะดวกสบาย / สบายใจ",
+    "pos": "คำคุณศัพท์ (adj.)",
+    "note": "ตรงข้ามกับ uncomfortable"
   },
   "excellent": {
     "word": "excellent",
-    "meaning": "บิลลี่ได้รับเกรดที่ยอดเยี่ยมมากในโครงงานวิทยาศาสตร์ของเขา",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M3"
+    "meaning": "ดีเยี่ยม / ยอดเยี่ยมมาก",
+    "pos": "คำคุณศัพท์ (adj.)",
+    "note": ""
   },
   "traditional": {
     "word": "traditional",
-    "meaning": "พวกเราฉลองวันขอบคุณพระเจ้าตามวิถีดั้งเดิมด้วยมื้อค่ำครอบครัวชุดใหญ่",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M3"
+    "meaning": "ตามประเพณี / แบบดั้งเดิม",
+    "pos": "คำคุณศัพท์ (adj.)",
+    "note": "คำนามคือ tradition (ประเพณี)"
   },
   "recent": {
     "word": "recent",
-    "meaning": "มีการเปลี่ยนแปลงมากมายในช่วงไม่กี่ปีที่ผ่านมานี้",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M3"
+    "meaning": "เมื่อเร็วๆ นี้ / ล่าสุด",
+    "pos": "คำคุณศัพท์ (adj.)",
+    "note": "recently = เมื่อไม่นานมานี้ (มักใช้กับ Present Perfect)"
   },
   "individual": {
     "word": "individual",
-    "meaning": "นักเรียนแต่ละคนในชั้นเรียนมีโต๊ะและเก้าอี้ของตัวเอง",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M3"
+    "meaning": "รายบุคคล / เดี่ยว / เฉพาะคน",
+    "pos": "คำคุณศัพท์ / คำนาม (adj. / n.)",
+    "note": ""
   },
   "foreign": {
     "word": "foreign",
@@ -3138,33 +3138,33 @@ export const LOCAL_DICTIONARY: Record<string, WordDefinition> = {
   },
   "whole": {
     "word": "whole",
-    "meaning": "ซาร่าห์กินแอปเปิ้ลทั้งลูกจนหมดเพราะเธอหิวมาก",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M3"
+    "meaning": "ทั้งหมด / ทั้งชิ้น / ทั้งหมดทั้งมวล",
+    "pos": "คำคุณศัพท์ (adj.)",
+    "note": "the whole day = ตลอดทั้งวัน"
   },
   "simple": {
     "word": "simple",
-    "meaning": "การหัดผูกเชือกรองเท้าเป็นงานง่ายๆ เมื่อคุณได้ลองฝึกฝน",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M3"
+    "meaning": "เรียบง่าย / ธรรมดา / ง่ายดาย",
+    "pos": "คำคุณศัพท์ (adj.)",
+    "note": "เช่น simple sentence = ประโยคความเดียว"
   },
   "necessary": {
     "word": "necessary",
-    "meaning": "เป็นสิ่งจำเป็นที่จะต้องแปรงฟันก่อนเข้านอน",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M3"
+    "meaning": "จำเป็น",
+    "pos": "คำคุณศัพท์ (adj.)",
+    "note": "It is necessary to + V.1"
   },
   "particular": {
     "word": "particular",
-    "meaning": "ทอมมี่มีของเล่นชิ้นโปรดเฉพาะเจาะจงที่เขานำมาเล่นเสมอ",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M3"
+    "meaning": "เฉพาะเจาะจง / เป็นพิเศษ",
+    "pos": "คำคุณศัพท์ (adj.)",
+    "note": "in particular = โดยเฉพาะอย่างยิ่ง"
   },
   "later": {
     "word": "later",
-    "meaning": "พวกเราค่อยออกไปเล่นข้างนอกทีหลัง เมื่อทำการบ้านเสร็จแล้ว",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M3"
+    "meaning": "ภายหลัง / ทีหลัง / ต่อมา",
+    "pos": "คำกริยาวิเศษณ์ (adv.)",
+    "note": "See you later = แล้วเจอกันใหม่"
   },
   "argument": {
     "word": "argument",
@@ -3240,63 +3240,63 @@ export const LOCAL_DICTIONARY: Record<string, WordDefinition> = {
   },
   "abroad": {
     "word": "abroad",
-    "meaning": "พวกเขาเดินทางไปต่างประเทศเพื่อเยี่ยมคุณปู่คุณย่าเมื่อฤดูร้อนที่แล้ว",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M3"
+    "meaning": "ต่างประเทศ / ในต่างประเทศ",
+    "pos": "คำกริยาวิเศษณ์ (adv.)",
+    "note": "go abroad = ไปต่างประเทศ (ห้ามใส่ to หน้า abroad)"
   },
   "along": {
     "word": "along",
-    "meaning": "เขาเดินไปตามเส้นทางเพื่อตามหาของเล่นที่หายไป",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M3"
+    "meaning": "ไปตาม (ถนน/แม่น้ำ) / ไปด้วยกัน",
+    "pos": "คำบุพบท / คำกริยาวิเศษณ์ (prep. / adv.)",
+    "note": "get along well = เข้ากันได้ดี"
   },
   "little": {
     "word": "little",
-    "meaning": "เธอพูดดังขึ้นอีกนิดหน่อยเพื่อให้ทุกคนได้ยินเธอ",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M3"
+    "meaning": "เล็กน้อย / น้อย (ใช้นำหน้าคำนามนับไม่ได้)",
+    "pos": "คำคุณศัพท์ / คำกริยาวิเศษณ์",
+    "note": "little = แทบไม่มี (ความหมายลบ) / a little = พอมีบ้าง"
   },
   "nowhere": {
     "word": "nowhere",
-    "meaning": "เขาค้นหาทุกที่แล้วแต่ไม่พบของเล่นของเขาที่ไหนเลย",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M3"
+    "meaning": "ไม่มีที่ไหนเลย",
+    "pos": "คำกริยาวิเศษณ์ (adv.)",
+    "note": ""
   },
   "past": {
     "word": "past",
-    "meaning": "รถบัสแล่นผ่านหน้าห้องสมุดระหว่างทางไปโรงเรียน",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M3"
+    "meaning": "อดีต / ผ่านไป / เลยเวลา",
+    "pos": "คำนาม / คำคุณศัพท์ / คำบุพบท",
+    "note": "in the past = ในอดีต; walk past = เดินผ่าน"
   },
   "straight": {
     "word": "straight",
-    "meaning": "เดินตรงไปข้างหน้าเรื่อยๆ จนกว่าจะเห็นต้นไม้ใหญ่",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M3"
+    "meaning": "ตรงไป / ตรง",
+    "pos": "คำกริยาวิเศษณ์ / คำคุณศัพท์ (adv. / adj.)",
+    "note": "go straight = เดินตรงไป"
   },
   "yet": {
     "word": "yet",
-    "meaning": "พวกเรายังทำโครงงานไม่เสร็จเลย เรายังต้องการเวลาเพิ่ม",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M3"
+    "meaning": "ยัง (ในประโยคปฏิเสธ/คำถาม) / แต่ทว่า (คำเชื่อม)",
+    "pos": "คำกริยาวิเศษณ์ / คำเชื่อม",
+    "note": "ในข้อสอบ O-NET ถ้าเชื่อมประโยคขัดแย้งจะแปลว่า 'แต่กระนั้น/ทว่า'"
   },
   "almost": {
     "word": "almost",
-    "meaning": "เธอทำการบ้านเกือบจะเสร็จแล้วตอนที่กริ่งดังขึ้น",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M3"
+    "meaning": "เกือบจะ (synonym: nearly)",
+    "pos": "คำกริยาวิเศษณ์ (adv.)",
+    "note": ""
   },
   "as": {
     "word": "as",
-    "meaning": "เธอวิ่งเร็วที่สุดเท่าที่จะทำได้เพื่อตามเพื่อนๆ ให้ทัน",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M3"
+    "meaning": "เพราะว่า / ในฐานะ / ขณะที่ / เท่ากับ (ในโครงสร้าง as ... as)",
+    "pos": "คำเชื่อม / คำบุพบท (conj. / prep.)",
+    "note": "ขึ้นอยู่กับบริบท: บอกเหตุผล (= เพราะ), บอกบทบาท (= ในฐานะ), หรือเปรียบเทียบเท่ากัน"
   },
   "best": {
     "word": "best",
-    "meaning": "เขาทำงานได้ดีที่สุดในตอนเช้าเมื่อสมองปลอดโปร่ง",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M3"
+    "meaning": "ดีที่สุด (ขั้นสูงสุดของ good / well)",
+    "pos": "คำคุณศัพท์ / คำกริยาวิเศษณ์",
+    "note": "เป็นรูป Superlative ของ good และ well เช่น The best movie ever."
   },
   "better": {
     "word": "better",
@@ -3306,39 +3306,39 @@ export const LOCAL_DICTIONARY: Record<string, WordDefinition> = {
   },
   "in between": {
     "word": "in between",
-    "meaning": "สวนสาธารณะตั้งอยู่ตรงกลางระหว่างห้องสมุดกับสระว่ายน้ำ",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M3"
+    "meaning": "อยู่ตรงกลางระหว่าง...",
+    "pos": "กลุ่มคำบุพบท (prep. phrase)",
+    "note": ""
   },
   "anybody": {
     "word": "anybody",
-    "meaning": "มีใครมีสายชาร์จโทรศัพท์ไหม? — มีครับ ฉันมี",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M3"
+    "meaning": "ใครก็ตาม / ใครสักคน (ในประโยคคำถาม/ปฏิเสธ)",
+    "pos": "คำสรรพนาม (pron.)",
+    "note": "ความหมายเหมือน anyone"
   },
   "anywhere": {
     "word": "anywhere",
-    "meaning": "คุณได้เดินทางไปที่ไหนที่น่าสนใจบ้างไหมในช่วงปิดเทอมฤดูร้อน?",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M3"
+    "meaning": "ที่ไหนก็ได้ / ทุกหนทุกแห่ง",
+    "pos": "คำกริยาวิเศษณ์ (adv.)",
+    "note": ""
   },
   "everything": {
     "word": "everything",
-    "meaning": "เธอใส่ทุกสิ่งทุกอย่างที่เธอมีลงในกล่อง",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M3"
+    "meaning": "ทุกสิ่งทุกอย่าง (ใช้กับกริยาเอกพจน์เสมอ)",
+    "pos": "คำสรรพนาม (pron.)",
+    "note": "Everything is ready."
   },
   "something": {
     "word": "something",
-    "meaning": "คุณรับอะไรดื่มสักหน่อยไหม เช่น น้ำเปล่าหรือน้ำส้ม?",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M3"
+    "meaning": "บางสิ่งบางอย่าง (ในประโยคบอกเล่า)",
+    "pos": "คำสรรพนาม (pron.)",
+    "note": "ตามด้วย Adjective ข้างหลัง เช่น something special"
   },
   "somebody": {
     "word": "somebody",
-    "meaning": "ฉันหวังว่าจะมีใครสักคนมาช่วยเก็บกวาดความรกนี้ที!",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M3"
+    "meaning": "ใครบางคน (ใช้กับกริยาเอกพจน์เสมอ)",
+    "pos": "คำสรรพนาม (pron.)",
+    "note": "ความหมายเหมือน someone"
   },
   "knee": {
     "word": "knee",
@@ -3600,63 +3600,63 @@ export const LOCAL_DICTIONARY: Record<string, WordDefinition> = {
   },
   "couple": {
     "word": "couple",
-    "meaning": "คู่รักหนุ่มสาวคบหากันมา 5 ปีก่อนจะถึงงานแต่งงานของพวกเขา",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M3"
+    "meaning": "คู่รัก / สองสาม (a couple of)",
+    "pos": "คำนาม (n.)",
+    "note": "a couple of days = สองสามวัน"
   },
   "marry": {
     "word": "marry",
-    "meaning": "พวกเขาตัดสินใจแต่งงานกันในพิธีที่สวยงามเมื่อสุดสัปดาห์ที่แล้ว",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M3"
+    "meaning": "แต่งงานกับ",
+    "pos": "คำกริยา (v.)",
+    "note": "ไม่ต้องใส่ with หลัง marry เช่น marry him"
   },
   "lady": {
     "word": "lady",
-    "meaning": "เธอเป็นสุภาพสตรีที่ใจดีมากและคอยช่วยเหลือเพื่อนบ้านเสมอ",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M3"
+    "meaning": "สุภาพสตรี / คุณผู้หญิง",
+    "pos": "คำนาม (n.)",
+    "note": "รูปพหูพจน์: ladies"
   },
   "smile": {
     "word": "smile",
-    "meaning": "เธอมักจะมีรอยยิ้มที่อบอุ่นบนใบหน้าให้กับทุกคนเสมอ",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M3"
+    "meaning": "ยิ้ม / รอยยิ้ม",
+    "pos": "คำกริยา / คำนาม (v. / n.)",
+    "note": "smile at someone = ยิ้มให้ใครบางคน"
   },
   "toy": {
     "word": "toy",
-    "meaning": "เขาไปห้างสรรพสินค้าและซื้อหุ่นยนต์ของเล่นชิ้นใหม่",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M3"
+    "meaning": "ของเล่น",
+    "pos": "คำนาม (n.)",
+    "note": ""
   },
   "kid": {
     "word": "kid",
-    "meaning": "เขามอบของขวัญให้กับลูกตัวน้อยในวันเกิดครบรอบ 7 ขวบ",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M3"
+    "meaning": "เด็ก / ลูก / ล้อเล่น (Are you kidding?)",
+    "pos": "คำนาม / คำกริยา (n. / v.)",
+    "note": ""
   },
   "passed": {
     "word": "passed",
-    "meaning": "เขายังสอบใบขับขี่ไม่ผ่านเลย จึงยังขับรถคนเดียวไม่ได้",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M3"
+    "meaning": "สอบผ่าน / ผ่านไปแล้ว / ส่งต่อ (ช่อง 2-3 ของ pass)",
+    "pos": "คำกริยา (v.2/v.3)",
+    "note": ""
   },
   "promise": {
     "word": "promise",
-    "meaning": "เขาให้คำสัญญากับคุณพ่อคุณแม่ว่าจะตั้งใจเรียน",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M3"
+    "meaning": "สัญญา / คำสัญญา",
+    "pos": "คำกริยา / คำนาม (v. / n.)",
+    "note": "keep a promise = รักษาสัญญา, break a promise = ผิดสัญญา"
   },
   "sir": {
     "word": "sir",
-    "meaning": "สวัสดีตอนเช้าครับคุณผู้ชาย มีอะไรให้ช่วยไหมครับ?",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M3"
+    "meaning": "ครับ / ท่าน / คุณผู้ชาย (คำเรียกอย่างสุภาพ)",
+    "pos": "คำนาม (n.)",
+    "note": ""
   },
   "single": {
     "word": "single",
-    "meaning": "รูปปั้นนี้ถูกแกะสลักขึ้นมาจากไม้เพียงท่อนเดียว",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M3"
+    "meaning": "เดี่ยว / เพียงคนเดียว / โสด / ตั๋วเที่ยวเดียว",
+    "pos": "คำคุณศัพท์ (adj.)",
+    "note": ""
   },
   "lawyer": {
     "word": "lawyer",
@@ -3703,8 +3703,8 @@ export const LOCAL_DICTIONARY: Record<string, WordDefinition> = {
   "scientist": {
     "word": "scientist",
     "meaning": "นักวิทยาศาสตร์",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M3"
+    "pos": "คำนาม (n.)",
+    "note": ""
   },
   "singer": {
     "word": "singer",
@@ -3756,9 +3756,9 @@ export const LOCAL_DICTIONARY: Record<string, WordDefinition> = {
   },
   "reception": {
     "word": "reception",
-    "meaning": "เคาน์เตอร์ต้อนรับของโรงแรม",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M3"
+    "meaning": "แผนกต้อนรับ / การต้อนรับ / งานเลี้ยงรับรอง",
+    "pos": "คำนาม (n.)",
+    "note": ""
   },
   "adventure": {
     "word": "adventure",
@@ -3798,51 +3798,51 @@ export const LOCAL_DICTIONARY: Record<string, WordDefinition> = {
   },
   "cigarette": {
     "word": "cigarette",
-    "meaning": "การสูบบุหรี่เป็นอันตรายอย่างยิ่งต่อปอดและสุขภาพ",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M3"
+    "meaning": "บุหรี่",
+    "pos": "คำนาม (n.)",
+    "note": ""
   },
   "image": {
     "word": "image",
-    "meaning": "เธอมองดูภาพสะท้อนของตัวเองในกระจกแล้วยิ้ม",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M3"
+    "meaning": "รูปภาพ / ภาพลักษณ์",
+    "pos": "คำนาม (n.)",
+    "note": ""
   },
   "roof": {
     "word": "roof",
-    "meaning": "หลังคาของบ้านได้รับความเสียหายจากพายุลูกใหญ่",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M3"
+    "meaning": "หลังคา",
+    "pos": "คำนาม (n.)",
+    "note": "รูปพหูพจน์คือ roofs (เติม s ได้เลย)"
   },
   "home": {
     "word": "home",
-    "meaning": "เรามีบริการจัดส่งถึงบ้านฟรีสำหรับลูกค้า",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M3"
+    "meaning": "บ้าน / กลับบ้าน",
+    "pos": "คำนาม / คำกริยาวิเศษณ์ (n. / adv.)",
+    "note": "go home = กลับบ้าน (ห้ามใส่ to)"
   },
   "downstairs": {
     "word": "downstairs",
-    "meaning": "ห้องนอนอยู่ชั้นบน ส่วนห้องครัวและห้องนั่งเล่นอยู่ชั้นล่าง",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M3"
+    "meaning": "ชั้นล่าง",
+    "pos": "คำกริยาวิเศษณ์ / คำคุณศัพท์ (adv. / adj.)",
+    "note": "ตรงข้ามกับ upstairs (ชั้นบน)"
   },
   "washing": {
     "word": "washing",
-    "meaning": "ตะกร้าเต็มไปด้วยเสื้อผ้าเปื้อน วันนี้ฉันมีผ้าที่ต้องซัก",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M3"
+    "meaning": "การซักผ้า / การล้าง",
+    "pos": "คำนาม (n.)",
+    "note": "washing machine = เครื่องซักผ้า, do the washing = ซักผ้า"
   },
   "lamp": {
     "word": "lamp",
-    "meaning": "เนื่องจากห้องมืด เขาจึงเปิดโคมไฟตั้งโต๊ะเพื่ออ่านหนังสือ",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M3"
+    "meaning": "โคมไฟ / ตะเกียง",
+    "pos": "คำนาม (n.)",
+    "note": ""
   },
   "equipment": {
     "word": "equipment",
-    "meaning": "จงระมัดระวังเสมอเมื่อใช้งานอุปกรณ์ไฟฟ้าเก่าๆ",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M3"
+    "meaning": "อุปกรณ์ / เครื่องมือ (คำนามนับไม่ได้ ห้ามเติม s!)",
+    "pos": "คำนาม (n.)",
+    "note": "ข้อสอบ O-NET ชอบหลอกเป็น equipments (ผิด! ต้องไม่มี s)"
   },
   "army": {
     "word": "army",
@@ -3924,63 +3924,63 @@ export const LOCAL_DICTIONARY: Record<string, WordDefinition> = {
   },
   "inventions": {
     "word": "inventions",
-    "meaning": "โฆมัส เอดิสัน มีชื่อเสียงจากสิ่งประดิษฐ์มากมายของเขา รวมถึงหลอดไฟ",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M3"
+    "meaning": "สิ่งประดิษฐ์ทั้งหลาย (พหูพจน์ของ invention)",
+    "pos": "คำนาม (n.)",
+    "note": "invent (v.) -> invention (n.) -> inventor (ผู้ประดิษฐ์)"
   },
   "link": {
     "word": "link",
-    "meaning": "เมื่อคุณคลิกที่ลิงก์บนหน้าเว็บ มันจะพาคุณไปยังอีกหน้าหนึ่ง",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M3"
+    "meaning": "เชื่อมโยง / ลิงก์เว็บ",
+    "pos": "คำนาม / คำกริยา (n. / v.)",
+    "note": ""
   },
   "lab": {
     "word": "lab",
-    "meaning": "นักวิทยาศาสตร์ค้นพบสิ่งสำคัญในการวิจัยด้วยการทำทดลองในห้องแล็บ",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M3"
+    "meaning": "ห้องทดลอง / ห้องปฏิบัติการ (ย่อจาก laboratory)",
+    "pos": "คำนาม (n.)",
+    "note": ""
   },
   "response": {
     "word": "response",
-    "meaning": "เมื่อเราส่งอีเมลสำคัญ เรามักคาดหวังการตอบกลับที่รวดเร็ว",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M3"
+    "meaning": "การตอบกลับ / คำตอบสนอง",
+    "pos": "คำนาม (n.)",
+    "note": "respond (v.) -> response (n.)"
   },
   "recycle": {
     "word": "recycle",
-    "meaning": "สิ่งสำคัญคือการนำกระดาษและขวดพลาสติกกลับมารีไซเคิลเพื่อลดขยะ",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M3"
+    "meaning": "นำกลับมาใช้ใหม่ (รีไซเคิล)",
+    "pos": "คำกริยา (v.)",
+    "note": ""
   },
   "print": {
     "word": "print",
-    "meaning": "คุณครูขอให้พวกเราพิมพ์งานลงกระดาษแล้วนำมาส่ง",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M3"
+    "meaning": "พิมพ์ (เอกสาร/ภาพ)",
+    "pos": "คำกริยา / คำนาม (v. / n.)",
+    "note": ""
   },
   "publish": {
     "word": "publish",
-    "meaning": "นักเขียนตีพิมพ์เผยแพร่หนังสือเพื่อให้ผู้อ่านทั่วโลกได้อ่าน",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M3"
+    "meaning": "ตีพิมพ์ / เผยแพร่ (หนังสือ/ข่าวสาร)",
+    "pos": "คำกริยา (v.)",
+    "note": ""
   },
   "progress": {
     "word": "progress",
-    "meaning": "การรีไซเคิลช่วยให้เราสร้างความก้าวหน้าในการอนุรักษ์สิ่งแวดล้อม",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M3"
+    "meaning": "ความก้าวหน้า / พัฒนาการ (คำนามนับไม่ได้)",
+    "pos": "คำนาม / คำกริยา (n. / v.)",
+    "note": "make progress = มีความก้าวหน้า"
   },
   "invented": {
     "word": "invented",
-    "meaning": "ใครเป็นผู้ประดิษฐ์คิดค้นคอมพิวเตอร์เครื่องแรกในประวัติศาสตร์?",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M3"
+    "meaning": "ประดิษฐ์คิดค้น (ช่อง 2-3 ของ invent)",
+    "pos": "คำกริยา (v.2/v.3)",
+    "note": ""
   },
   "printer": {
     "word": "printer",
-    "meaning": "เครื่องพิมพ์ (พรินเตอร์) ใช้สำหรับพิมพ์เอกสารดิจิทัลลงบนกระดาษ",
-    "pos": "",
-    "note": "คำศัพท์ระดับ M3"
+    "meaning": "เครื่องพิมพ์ (พรินเตอร์)",
+    "pos": "คำนาม (n.)",
+    "note": ""
   },
   "decide to + v.1": {
     "word": "decide to + V.1",
@@ -4350,9 +4350,9 @@ export const LOCAL_DICTIONARY: Record<string, WordDefinition> = {
   },
   "in general": {
     "word": "in general",
-    "meaning": "โดยทั่วไปแล้ว / โดยภาพรวมแล้ว (ใช้เปิดข้อความสรุป)",
-    "pos": "Prepositional Phrase",
-    "note": "💡 O-NET 2568 ข้อ 25: In general, the younger people were..."
+    "meaning": "โดยทั่วไป / โดยภาพรวม",
+    "pos": "วลี (adv. phrase)",
+    "note": "เช่น In general, younger people... (O-NET 2568)"
   },
   "be likely to + v.1": {
     "word": "be likely to + V.1",
@@ -4818,9 +4818,9 @@ export const LOCAL_DICTIONARY: Record<string, WordDefinition> = {
   },
   "however": {
     "word": "however",
-    "meaning": "อย่างไรก็ตาม",
-    "pos": "adv.",
-    "note": "O-NET 2568"
+    "meaning": "อย่างไรก็ตาม (มักมี . ข้างหน้า และ , ข้างหลัง)",
+    "pos": "คำเชื่อมแสดงความขัดแย้ง (Transition adv.)",
+    "note": "เช่น He tried hard. However, he failed. (O-NET 2568 ข้อ 26)"
   },
   "action": {
     "word": "action",
@@ -5052,9 +5052,9 @@ export const LOCAL_DICTIONARY: Record<string, WordDefinition> = {
   },
   "so that": {
     "word": "so that",
-    "meaning": "เพื่อที่ว่า... (ตามด้วยประโยค S + can/could/may + V)",
-    "pos": "Conjunction Phrase",
-    "note": "💡 He studied hard so that he could pass the exam."
+    "meaning": "เพื่อที่ว่าจะ... (บอกจุดประสงค์ ตามด้วยประโยค)",
+    "pos": "คำเชื่อม (conj.)",
+    "note": ""
   },
   "at least": {
     "word": "at least",
@@ -5073,6 +5073,2040 @@ export const LOCAL_DICTIONARY: Record<string, WordDefinition> = {
     "meaning": "รู้สึกสนใจใน... (ประธานเป็นคน + interested in + Noun/V-ing)",
     "pos": "Adjective + Preposition",
     "note": "💡 I am interested in science. (ห้ามใช้ interesting in)"
+  },
+  "features": {
+    "word": "features",
+    "meaning": "มีจุดเด่นคือ / นำเสนอ / คุณสมบัติเด่น (V.1 เติม s / N. พหูพจน์)",
+    "pos": "คำกริยา / คำนาม (v. / n.)",
+    "note": "เช่น ใน O-NET 2568: The film features stunning action scenes = หนังเรื่องนี้มีฉากบู๊ที่น่าทึ่ง"
+  },
+  "plays": {
+    "word": "plays",
+    "meaning": "แสดงบทบาท / รับบทเป็น (ในบริบทหนัง/ละคร) หรือ เล่น (กีฬา/ดนตรี)",
+    "pos": "คำกริยา (v.)",
+    "note": "💡 ใน O-NET 2568 ข้อ 29: Tom Cruise plays Ethan Hunt = ทอม ครูซ รับบทเป็น อีธาน ฮันต์"
+  },
+  "play": {
+    "word": "play",
+    "meaning": "เล่น (กีฬา/เกม/ดนตรี) / แสดงบทบาท / ละครเวที",
+    "pos": "คำกริยา / คำนาม (v. / n.)",
+    "note": ""
+  },
+  "left": {
+    "word": "left",
+    "meaning": "ทำให้(รู้สึก)... / ทิ้งไว้ / จากไป (ช่อง 2-3 ของ leave) หรือ ข้างซ้าย",
+    "pos": "คำกริยา / คำคุณศัพท์",
+    "note": "💡 ใน O-NET 2568 ข้อ 30: left me thoroughly impressed = ทำให้ฉันประทับใจอย่างยิ่ง!"
+  },
+  "leave": {
+    "word": "leave",
+    "meaning": "จากไป / ทิ้งไว้ / ปล่อยให้ / ลาหยุด",
+    "pos": "คำกริยา / คำนาม (v. / n.)",
+    "note": "ช่อง 2-3 คือ left; leave + คน + Adj. = ทำให้ใครรู้สึก..."
+  },
+  "like": {
+    "word": "like",
+    "meaning": "เหมือนกับ / คล้ายกับ (คำบุพบท) หรือ ชอบ (คำกริยา)",
+    "pos": "คำบุพบท / คำกริยา (prep. / v.)",
+    "note": "💡 หลัง verb to be เช่น It looks like... หรือ เหมือนใน O-NET 2568: just like before"
+  },
+  "released": {
+    "word": "released",
+    "meaning": "ออกฉาย / เผยแพร่ / ปล่อยตัว (ช่อง 2-3 ของ release)",
+    "pos": "คำกริยา / กริยาเติม -ed",
+    "note": "💡 ใน O-NET 2568: a movie released in 2023 = หนังที่ถูกปล่อยฉายในปี 2023 (Passive/Participle)"
+  },
+  "releasing": {
+    "word": "releasing",
+    "meaning": "กำลังออกฉาย / การปล่อยเผยแพร่",
+    "pos": "คำกริยา (-ing)",
+    "note": ""
+  },
+  "owned": {
+    "word": "owned",
+    "meaning": "เป็นเจ้าของ / ครอบครอง (ช่อง 2-3 ของ own)",
+    "pos": "คำกริยา (v.2/v.3)",
+    "note": "💡 ใน O-NET 2568: who owned a smartphone from 2011 to 2016"
+  },
+  "increased": {
+    "word": "increased",
+    "meaning": "เพิ่มขึ้นแล้ว (ช่อง 2-3 ของ increase)",
+    "pos": "คำกริยา (v.2/v.3)",
+    "note": "💡 ใน O-NET 2568 ข้อ 24: เล่าข้อมูลปี 2011–2016 ในอดีต จึงตอบ increased (V.2)!"
+  },
+  "increases": {
+    "word": "increases",
+    "meaning": "การเพิ่มขึ้น (คำนามพหูพจน์) หรือ เพิ่มขึ้น (กริยาเอกพจน์)",
+    "pos": "คำนาม / คำกริยา (n. / v.)",
+    "note": "💡 ใน O-NET 2568: the most significant increases (คำนามพหูพจน์หลัง most significant)"
+  },
+  "increasing": {
+    "word": "increasing",
+    "meaning": "กำลังเพิ่มขึ้น / ที่เพิ่มสูงขึ้นเรื่อยๆ",
+    "pos": "คำกริยาวิเศษณ์ / Participle (-ing)",
+    "note": ""
+  },
+  "categories": {
+    "word": "categories",
+    "meaning": "หมวดหมู่ / ประเภท / กลุ่ม (พหูพจน์ของ category)",
+    "pos": "คำนาม (n.)",
+    "note": "💡 ใน O-NET 2568: the 55 to 64 categories = ช่วงอายุกลุ่ม 55–64 ปี"
+  },
+  "aged": {
+    "word": "aged",
+    "meaning": "มีอายุ (เช่น people aged 45 to 54 = คนอายุ 45 ถึง 54 ปี)",
+    "pos": "คำคุณศัพท์ (adj.)",
+    "note": "💡 ใน O-NET 2568 (ลดรูปจาก who were aged 45 to 54)"
+  },
+  "illustrates": {
+    "word": "illustrates",
+    "meaning": "แสดงให้เห็น / อธิบายด้วยภาพหรือแผนภูมิ",
+    "pos": "คำกริยา (v.)",
+    "note": "💡 The chart illustrates... = แผนภูมินี้แสดงให้เห็น... (O-NET 2568 ข้อ 24)"
+  },
+  "chart": {
+    "word": "chart",
+    "meaning": "แผนภูมิ / กราฟ / ตารางข้อมูล",
+    "pos": "คำนาม (n.)",
+    "note": ""
+  },
+  "period": {
+    "word": "period",
+    "meaning": "ช่วงเวลา / ระยะเวลา / จุดมหัพภาค",
+    "pos": "คำนาม (n.)",
+    "note": "during the six-year period = ในช่วงระยะเวลา 6 ปี"
+  },
+  "during": {
+    "word": "during",
+    "meaning": "ในระหว่าง (ช่วงเวลา) — ตามด้วยคำนามเท่านั้น!",
+    "pos": "คำบุพบท (prep.)",
+    "note": "different from while (while ต้องตามด้วยประโยค)"
+  },
+  "general": {
+    "word": "general",
+    "meaning": "ทั่วไป / โดยรวม",
+    "pos": "คำคุณศัพท์ (adj.)",
+    "note": "in general = โดยทั่วไปแล้ว (O-NET 2568 ข้อ 25)"
+  },
+  "younger": {
+    "word": "younger",
+    "meaning": "อายุน้อยกว่า / หนุ่มสาวกว่า (ขั้นกว่าของ young)",
+    "pos": "คำคุณศัพท์ (Comparative adj.)",
+    "note": "young -> younger -> youngest"
+  },
+  "young": {
+    "word": "young",
+    "meaning": "อายุน้อย / หนุ่มสาว",
+    "pos": "คำคุณศัพท์ (adj.)",
+    "note": ""
+  },
+  "those": {
+    "word": "those",
+    "meaning": "เหล่านั้น / ผู้คนเหล่านั้น (พหูพจน์ของ that)",
+    "pos": "คำสรรพนาม / คำนำหน้านาม",
+    "note": "เช่น those aged 65 to 74 = ผู้ที่มีอายุ 65–74 ปี (O-NET 2568)"
+  },
+  "mission": {
+    "word": "mission",
+    "meaning": "ภารกิจ / หน้าที่สำคัญ",
+    "pos": "คำนาม (n.)",
+    "note": ""
+  },
+  "reckoning": {
+    "word": "reckoning",
+    "meaning": "การคิดบัญชี / การตัดสินชี้ชะตา",
+    "pos": "คำนาม (n.)",
+    "note": "Dead Reckoning = ชื่อภาคของภาพยนตร์ Mission: Impossible"
+  },
+  "scenes": {
+    "word": "scenes",
+    "meaning": "ฉากต่างๆ (พหูพจน์ของ scene)",
+    "pos": "คำนาม (n.)",
+    "note": "action scenes = ฉากบู๊แอ็กชัน"
+  },
+  "chase": {
+    "word": "chase",
+    "meaning": "ไล่ล่า / การไล่ติดตาม",
+    "pos": "คำกริยา / คำนาม (v. / n.)",
+    "note": "car chase = ฉากไล่ล่ารถยนต์"
+  },
+  "fans": {
+    "word": "fans",
+    "meaning": "แฟนคลับ / ผู้ชื่นชอบ / พัดลม",
+    "pos": "คำนาม (n.)",
+    "note": ""
+  },
+  "believe": {
+    "word": "believe",
+    "meaning": "เชื่อ / คิดว่า",
+    "pos": "คำกริยา (v.)",
+    "note": "couldn't believe = แทบไม่อยากจะเชื่อ"
+  },
+  "before": {
+    "word": "before",
+    "meaning": "ก่อน / ก่อนหน้านี้",
+    "pos": "คำบุพบท / คำเชื่อม / คำวิเศษณ์",
+    "note": "before + คำนาม / ประโยค, หรือ วางท้ายประโยคแปลว่า มาก่อน"
+  },
+  "after": {
+    "word": "after",
+    "meaning": "หลังจาก / ภายหลัง",
+    "pos": "คำบุพบท / คำเชื่อม (prep. / conj.)",
+    "note": ""
+  },
+  "against": {
+    "word": "against",
+    "meaning": "ต่อต้าน / แข่งกับ / ปะทะกับ / พิงกับ",
+    "pos": "คำบุพบท (prep.)",
+    "note": "fight against = ต่อสู้กับ"
+  },
+  "amazing": {
+    "word": "amazing",
+    "meaning": "น่าทึ่ง / มหัศจรรย์ (ใช้อธิบายสิ่งของ/เรื่องราว)",
+    "pos": "คำคุณศัพท์ (adj.)",
+    "note": "-ing = น่า... (ส่วน amazed = รู้สึกทึ่ง)"
+  },
+  "great": {
+    "word": "great",
+    "meaning": "ยอดเยี่ยม / ยิ่งใหญ่ / ดีมาก",
+    "pos": "คำคุณศัพท์ (adj.)",
+    "note": ""
+  },
+  "time": {
+    "word": "time",
+    "meaning": "เวลา / ครั้ง (three times = 3 ครั้ง)",
+    "pos": "คำนาม (n.)",
+    "note": ""
+  },
+  "year": {
+    "word": "year",
+    "meaning": "ปี",
+    "pos": "คำนาม (n.)",
+    "note": ""
+  },
+  "years": {
+    "word": "years",
+    "meaning": "หลายปี (พหูพจน์ของ year)",
+    "pos": "คำนาม (n.)",
+    "note": ""
+  },
+  "six": {
+    "word": "six",
+    "meaning": "หก (6)",
+    "pos": "จำนวน (num.)",
+    "note": "six-year period = ช่วงเวลา 6 ปี (มีขีดกลางไม่เติม s ที่ year)"
+  },
+  "although": {
+    "word": "although",
+    "meaning": "แม้ว่า / ทั้งๆ ที่ (ตามด้วย ประธาน + กริยา)",
+    "pos": "คำเชื่อม (conj.)",
+    "note": "ห้ามใช้คู่กับ but ในประโยคเดียวกัน! (เลือกตัวใดตัวหนึ่ง)"
+  },
+  "though": {
+    "word": "though",
+    "meaning": "แม้ว่า / ทั้งๆ ที่ / แต่ทว่า (วางท้ายประโยคได้)",
+    "pos": "คำเชื่อม / คำวิเศษณ์",
+    "note": ""
+  },
+  "despite": {
+    "word": "despite",
+    "meaning": "ทั้งๆ ที่ / แม้ว่า (ตามด้วย คำนาม หรือ V-ing ห้ามตามด้วยประโยค!)",
+    "pos": "คำบุพบท (prep.)",
+    "note": "ความหมายเหมือน In spite of แต่ไม่มี of ต่อท้าย"
+  },
+  "therefore": {
+    "word": "therefore",
+    "meaning": "ดังนั้น / เพราะฉะนั้น (บอกผลลัพธ์)",
+    "pos": "คำเชื่อมบอกเหตุผล (Transition adv.)",
+    "note": "มักมี . หรือ ; ข้างหน้า และ , ข้างหลัง"
+  },
+  "moreover": {
+    "word": "moreover",
+    "meaning": "ยิ่งไปกว่านั้น / นอกจากนี้ (เสริมความทิศทางเดียวกัน)",
+    "pos": "คำเชื่อมเสริมความ (Transition adv.)",
+    "note": "synonym: furthermore, in addition"
+  },
+  "since": {
+    "word": "since",
+    "meaning": "เพราะว่า / เนื่องจาก (คำเชื่อมเหตุผล) หรือ ตั้งแต่ (บอกเวลา)",
+    "pos": "คำเชื่อม / คำบุพบท",
+    "note": "ถ้าหน้า/หลังเป็น Perfect Tense มักแปลว่า ตั้งแต่"
+  },
+  "so": {
+    "word": "so",
+    "meaning": "ดังนั้น (เชื่อมประโยคเหตุ->ผล มี , ข้างหน้า) / มากเสียจน",
+    "pos": "คำเชื่อม / คำวิเศษณ์",
+    "note": "เช่น It rained, so we stayed home."
+  },
+  "when": {
+    "word": "when",
+    "meaning": "เมื่อ / ตอนที่ / เมื่อไหร่",
+    "pos": "คำเชื่อม / คำถาม (conj. / adv.)",
+    "note": ""
+  },
+  "who": {
+    "word": "who",
+    "meaning": "ผู้ซึ่ง... (คำเชื่อมขยาย 'คน' ใช้แทนประธานหรือกรรม)",
+    "pos": "คำสรรพนามเชื่อมความ (Relative pron.)",
+    "note": "ดูข้างหน้าถ้าเป็น 'คน' + ช่องว่าง + กริยา -> ตอบ who ทันที!"
+  },
+  "whose": {
+    "word": "whose",
+    "meaning": "ซึ่ง...ของเขา (แสดงความเป็นเจ้าของ ต้องตามด้วยคำนาม!)",
+    "pos": "คำสรรพนามเชื่อมความ (Relative pron.)",
+    "note": "สูตร: คน/สิ่งของ + whose + คำนาม (เช่น the boy whose dad is a doctor)"
+  },
+  "which": {
+    "word": "which",
+    "meaning": "ซึ่ง / อันที่... (คำเชื่อมขยาย 'สิ่งของ/สัตว์/เหตุการณ์')",
+    "pos": "คำสรรพนามเชื่อมความ (Relative pron.)",
+    "note": ""
+  },
+  "what": {
+    "word": "what",
+    "meaning": "อะไร / สิ่งที่...",
+    "pos": "คำสรรพนาม / คำถาม (pron.)",
+    "note": ""
+  },
+  "there": {
+    "word": "there",
+    "meaning": "ที่นั่น / (There is/are = มี...)",
+    "pos": "คำกริยาวิเศษณ์ (adv.)",
+    "note": ""
+  },
+  "their": {
+    "word": "their",
+    "meaning": "ของพวกเขา (ต้องมีคำนามตามหลังเสมอ)",
+    "pos": "คำแสดงความเป็นเจ้าของ (Possessive adj.)",
+    "note": ""
+  },
+  "once": {
+    "word": "once",
+    "meaning": "ครั้งหนึ่ง / ทันทีที่ (คำเชื่อม)",
+    "pos": "คำกริยาวิเศษณ์ / คำเชื่อม",
+    "note": "Once upon a time = กาลครั้งหนึ่งนานมาแล้ว"
+  },
+  "always": {
+    "word": "always",
+    "meaning": "สม่ำเสมอ / เสมอๆ (ความถี่ 100%)",
+    "pos": "คำกริยาวิเศษณ์บอกความถี่ (Adv. of Frequency)",
+    "note": "วางหน้ากริยาแท้ หรือ หลัง Verb to be"
+  },
+  "usually": {
+    "word": "usually",
+    "meaning": "โดยปกติ / มักจะ (ความถี่ ~90%)",
+    "pos": "คำกริยาวิเศษณ์บอกความถี่",
+    "note": ""
+  },
+  "often": {
+    "word": "often",
+    "meaning": "บ่อยๆ (ความถี่ ~70%)",
+    "pos": "คำกริยาวิเศษณ์บอกความถี่",
+    "note": ""
+  },
+  "sometimes": {
+    "word": "sometimes",
+    "meaning": "บางครั้งบางคราว (ความถี่ ~50%)",
+    "pos": "คำกริยาวิเศษณ์บอกความถี่",
+    "note": "ต้องมี s เสมอ (≠ sometime = สักวันหนึ่ง)"
+  },
+  "never": {
+    "word": "never",
+    "meaning": "ไม่เคยเลย (ความถี่ 0%)",
+    "pos": "คำกริยาวิเศษณ์บอกความถี่",
+    "note": "เป็นคำปฏิเสธในตัว ห้ามใช้กับ not"
+  },
+  "ever": {
+    "word": "ever",
+    "meaning": "เคย (ใช้ในประโยคคำถาม / ปฏิเสธ / ขั้นสูงสุด)",
+    "pos": "คำกริยาวิเศษณ์ (adv.)",
+    "note": "Have you ever...? = คุณเคย...ไหม"
+  },
+  "also": {
+    "word": "also",
+    "meaning": "ด้วย / เช่นกัน / อีกทั้ง",
+    "pos": "คำกริยาวิเศษณ์ (adv.)",
+    "note": "วางหน้ากริยาแท้ หรือ หลัง V.to be"
+  },
+  "even": {
+    "word": "even",
+    "meaning": "แม้กระทั่ง / แท้จริงแล้ว",
+    "pos": "คำกริยาวิเศษณ์ (adv.)",
+    "note": "even though = แม้ว่า"
+  },
+  "densely": {
+    "word": "densely",
+    "meaning": "อย่างหนาแน่น",
+    "pos": "คำกริยาวิเศษณ์ (adv.)",
+    "note": "densely populated = มีประชากรหนาแน่นมาก"
+  },
+  "populated": {
+    "word": "populated",
+    "meaning": "ที่มีผู้อยู่อาศัย / มีประชากร",
+    "pos": "คำคุณศัพท์ (adj.)",
+    "note": "มาจาก populate; densely populated cities"
+  },
+  "cities": {
+    "word": "cities",
+    "meaning": "เมืองใหญ่หลายเมือง (พหูพจน์ของ city)",
+    "pos": "คำนาม (n.)",
+    "note": ""
+  },
+  "city": {
+    "word": "city",
+    "meaning": "เมืองใหญ่ / นคร",
+    "pos": "คำนาม (n.)",
+    "note": ""
+  },
+  "fever": {
+    "word": "fever",
+    "meaning": "ไข้ / อาการตัวร้อน",
+    "pos": "คำนาม (n.)",
+    "note": "have a high fever = มีไข้สูง"
+  },
+  "advisor": {
+    "word": "advisor",
+    "meaning": "ที่ปรึกษา / อาจารย์ที่ปรึกษา",
+    "pos": "คำนาม (n.)",
+    "note": "advise (v.) -> advice (n. นามนับไม่ได้) -> advisor (คน)"
+  },
+  "complex": {
+    "word": "complex",
+    "meaning": "ซับซ้อน / ยุ่งยาก / โครงสร้างรวม",
+    "pos": "คำคุณศัพท์ (adj.)",
+    "note": "เช่น complex sentence = ประโยคความซ้อน"
+  },
+  "mayor": {
+    "word": "mayor",
+    "meaning": "นายกเทศมนตรี",
+    "pos": "คำนาม (n.)",
+    "note": ""
+  },
+  "deeply": {
+    "word": "deeply",
+    "meaning": "อย่างลึกซึ้ง / อย่างมาก",
+    "pos": "คำกริยาวิเศษณ์ (adv.)",
+    "note": "deeply touched = ซาบซึ้งใจอย่างยิ่ง"
+  },
+  "principal": {
+    "word": "principal",
+    "meaning": "ผู้อำนวยการโรงเรียน (ครูใหญ่) / หลักสำคัญ",
+    "pos": "คำนาม / คำคุณศัพท์ (n. / adj.)",
+    "note": "ระวังสับสนกับ principle (หลักการ)"
+  },
+  "benefits": {
+    "word": "benefits",
+    "meaning": "ประโยชน์ / ผลดี / สวัสดิการ (หรือ เป็นประโยชน์ต่อ)",
+    "pos": "คำนาม / คำกริยา (n. / v.)",
+    "note": ""
+  },
+  "storytelling": {
+    "word": "storytelling",
+    "meaning": "การเล่าเรื่อง / ศิลปะการถ่ายทอดเรื่องราว",
+    "pos": "คำนาม (n.)",
+    "note": ""
+  },
+  "conscious": {
+    "word": "conscious",
+    "meaning": "มีสติ / ตระหนักรู้ / ใส่ใจ",
+    "pos": "คำคุณศัพท์ (adj.)",
+    "note": "health-conscious = รักสุขภาพ / ใส่ใจสุขภาพ"
+  },
+  "sugary": {
+    "word": "sugary",
+    "meaning": "ที่มีน้ำตาลมาก / หวานจัด",
+    "pos": "คำคุณศัพท์ (adj.)",
+    "note": "sugary drinks = เครื่องดื่มผสมน้ำตาล"
+  },
+  "carbonated": {
+    "word": "carbonated",
+    "meaning": "ที่อัดแก๊ส / น้ำอัดลม",
+    "pos": "คำคุณศัพท์ (adj.)",
+    "note": "carbonated drinks = น้ำอัดลม"
+  },
+  "drinks": {
+    "word": "drinks",
+    "meaning": "เครื่องดื่ม / ดื่ม (กริยาเอกพจน์)",
+    "pos": "คำนาม / คำกริยา (n. / v.)",
+    "note": ""
+  },
+  "participants": {
+    "word": "participants",
+    "meaning": "ผู้เข้าร่วมกิจกรรม / ผู้ร่วมงาน",
+    "pos": "คำนาม (n.)",
+    "note": "participate (v.) -> participant (n.)"
+  },
+  "stands": {
+    "word": "stands",
+    "meaning": "ยืนอยู่ / ตั้งอยู่ / ยืนหยัด (รูปเอกพจน์ของ stand)",
+    "pos": "คำกริยา (v.)",
+    "note": "stands out = โดดเด่นกว่าใคร"
+  },
+  "stand": {
+    "word": "stand",
+    "meaning": "ยืน / ทน (can't stand = ทนไม่ไหว) / แผงลอย",
+    "pos": "คำกริยา / คำนาม (v. / n.)",
+    "note": ""
+  },
+  "acted": {
+    "word": "acted",
+    "meaning": "แสดง (ละคร/ภาพยนตร์) / ปฏิบัติตัว (ช่อง 2-3 ของ act)",
+    "pos": "คำกริยา (v.2/v.3)",
+    "note": ""
+  },
+  "actor": {
+    "word": "actor",
+    "meaning": "นักแสดงชาย",
+    "pos": "คำนาม (n.)",
+    "note": "actress = นักแสดงหญิง"
+  },
+  "activities": {
+    "word": "activities",
+    "meaning": "กิจกรรมต่างๆ (พหูพจน์ของ activity)",
+    "pos": "คำนาม (n.)",
+    "note": ""
+  },
+  "allowed": {
+    "word": "allowed",
+    "meaning": "ได้รับอนุญาต (ช่อง 2-3 ของ allow)",
+    "pos": "คำกริยา (v.2/v.3)",
+    "note": "be allowed to + V.1 = ได้รับอนุญาตให้..."
+  },
+  "ancient": {
+    "word": "ancient",
+    "meaning": "โบราณ / เก่าแก่มาก",
+    "pos": "คำคุณศัพท์ (adj.)",
+    "note": ""
+  },
+  "animals": {
+    "word": "animals",
+    "meaning": "สัตว์ทั้งหลาย (พหูพจน์ของ animal)",
+    "pos": "คำนาม (n.)",
+    "note": ""
+  },
+  "another": {
+    "word": "another",
+    "meaning": "อีกอันหนึ่ง / อีกคนหนึ่ง (ใช้กับนามเอกพจน์)",
+    "pos": "คำสรรพนาม / คำนำหน้านาม",
+    "note": "different from other (ตามด้วยนามพหูพจน์)"
+  },
+  "other": {
+    "word": "other",
+    "meaning": "อื่นๆ (ตามด้วยคำนามพหูพจน์)",
+    "pos": "คำคุณศัพท์ (adj.)",
+    "note": "on the other hand = ในทางกลับกัน"
+  },
+  "arrives": {
+    "word": "arrives",
+    "meaning": "มาถึง (รูปกริยาเอกพจน์ของ arrive)",
+    "pos": "คำกริยา (v.)",
+    "note": "arrive at (สถานที่เล็ก) / arrive in (เมือง/ประเทศ)"
+  },
+  "asked": {
+    "word": "asked",
+    "meaning": "ถาม / ขอร้อง (ช่อง 2-3 ของ ask)",
+    "pos": "คำกริยา (v.2/v.3)",
+    "note": ""
+  },
+  "aspects": {
+    "word": "aspects",
+    "meaning": "แง่มุม / ด้านต่างๆ",
+    "pos": "คำนาม (n.)",
+    "note": ""
+  },
+  "attention": {
+    "word": "attention",
+    "meaning": "ความสนใจ / ความตั้งใจ",
+    "pos": "คำนาม (n.)",
+    "note": "pay attention to = ให้ความสนใจต่อ..."
+  },
+  "award": {
+    "word": "award",
+    "meaning": "รางวัล / มอบรางวัล",
+    "pos": "คำนาม / คำกริยา (n. / v.)",
+    "note": "win an award = ได้รับรางวัล"
+  },
+  "away": {
+    "word": "away",
+    "meaning": "ห่างออกไป / ไปไกล",
+    "pos": "คำกริยาวิเศษณ์ (adv.)",
+    "note": "run away = วิ่งหนี, throw away = ทิ้งไป"
+  },
+  "bad": {
+    "word": "bad",
+    "meaning": "แย่ / เลว / เสีย",
+    "pos": "คำคุณศัพท์ (adj.)",
+    "note": "badly = อย่างแย่ (adv.)"
+  },
+  "beautifully": {
+    "word": "beautifully",
+    "meaning": "อย่างสวยงาม",
+    "pos": "คำกริยาวิเศษณ์ (adv.)",
+    "note": ""
+  },
+  "become": {
+    "word": "become",
+    "meaning": "กลายเป็น / เริ่มเป็น",
+    "pos": "คำกริยา (v.)",
+    "note": "ช่อง 2: became, ช่อง 3: become"
+  },
+  "begins": {
+    "word": "begins",
+    "meaning": "เริ่มต้น (รูปกริยาเอกพจน์ของ begin)",
+    "pos": "คำกริยา (v.)",
+    "note": "ช่อง 2: began, ช่อง 3: begun"
+  },
+  "bored": {
+    "word": "bored",
+    "meaning": "รู้สึกเบื่อ (ใช้กับคน/สิ่งมีชีวิต)",
+    "pos": "คำคุณศัพท์ (adj.)",
+    "note": "จำง่าย: -ed = รู้สึก (คน), -ing = น่า... (สิ่งของ/เหตุการณ์)"
+  },
+  "boring": {
+    "word": "boring",
+    "meaning": "น่าเบื่อ (ใช้อธิบายสิ่งของ/เรื่องราว)",
+    "pos": "คำคุณศัพท์ (adj.)",
+    "note": ""
+  },
+  "brand": {
+    "word": "brand",
+    "meaning": "ยี่ห้อ / แบรนด์สินค้า",
+    "pos": "คำนาม (n.)",
+    "note": ""
+  },
+  "build": {
+    "word": "build",
+    "meaning": "สร้าง / ก่อสร้าง",
+    "pos": "คำกริยา (v.)",
+    "note": "ช่อง 2-3 คือ built"
+  },
+  "built": {
+    "word": "built",
+    "meaning": "สร้างขึ้นแล้ว (ช่อง 2-3 ของ build)",
+    "pos": "คำกริยา (v.2/v.3)",
+    "note": "was built in = ถูกสร้างขึ้นในปี..."
+  },
+  "calmness": {
+    "word": "calmness",
+    "meaning": "ความสงบ / ความใจเย็น",
+    "pos": "คำนาม (n.)",
+    "note": "calm (adj.) + -ness = คำนาม"
+  },
+  "cancelled": {
+    "word": "cancelled",
+    "meaning": "ถูกยกเลิก (ช่อง 2-3 ของ cancel)",
+    "pos": "คำกริยา / คำคุณศัพท์",
+    "note": "was cancelled due to = ถูกยกเลิกเนื่องจาก..."
+  },
+  "cardboard": {
+    "word": "cardboard",
+    "meaning": "กระดาษแข็ง / กล่องกระดาษแข็ง",
+    "pos": "คำนาม (n.)",
+    "note": ""
+  },
+  "care": {
+    "word": "care",
+    "meaning": "ดูแล / ใส่ใจ / ความห่วงใย",
+    "pos": "คำกริยา / คำนาม (v. / n.)",
+    "note": "take care of = ดูแล"
+  },
+  "caught": {
+    "word": "caught",
+    "meaning": "จับได้ / รับได้ / ติดเชื้อ (ช่อง 2-3 ของ catch)",
+    "pos": "คำกริยา (v.2/v.3)",
+    "note": ""
+  },
+  "character": {
+    "word": "character",
+    "meaning": "ตัวละคร / บุคลิก / ลักษณะนิสัย",
+    "pos": "คำนาม (n.)",
+    "note": ""
+  },
+  "clean": {
+    "word": "clean",
+    "meaning": "สะอาด / ทำความสะอาด",
+    "pos": "คำคุณศัพท์ / คำกริยา (adj. / v.)",
+    "note": ""
+  },
+  "cleaned": {
+    "word": "cleaned",
+    "meaning": "ทำความสะอาดแล้ว (ช่อง 2-3 ของ clean)",
+    "pos": "คำกริยา (v.2/v.3)",
+    "note": ""
+  },
+  "cleaning": {
+    "word": "cleaning",
+    "meaning": "กำลังทำความสะอาด / การทำความสะอาด",
+    "pos": "คำกริยา (-ing) / คำนาม",
+    "note": ""
+  },
+  "club": {
+    "word": "club",
+    "meaning": "ชมรม / สโมสร / คลับ",
+    "pos": "คำนาม (n.)",
+    "note": ""
+  },
+  "comic": {
+    "word": "comic",
+    "meaning": "ตลกขบขัน / หนังสือการ์ตูน (comic book)",
+    "pos": "คำคุณศัพท์ / คำนาม",
+    "note": ""
+  },
+  "completely": {
+    "word": "completely",
+    "meaning": "โดยสมบูรณ์ / อย่างสิ้นเชิง / ทั้งหมด",
+    "pos": "คำกริยาวิเศษณ์ (adv.)",
+    "note": ""
+  },
+  "computer": {
+    "word": "computer",
+    "meaning": "คอมพิวเตอร์",
+    "pos": "คำนาม (n.)",
+    "note": ""
+  },
+  "concert": {
+    "word": "concert",
+    "meaning": "คอนเสิร์ต / การแสดงดนตรี",
+    "pos": "คำนาม (n.)",
+    "note": ""
+  },
+  "creation": {
+    "word": "creation",
+    "meaning": "การสร้างสรรค์ / ผลงานที่สร้างขึ้น",
+    "pos": "คำนาม (n.)",
+    "note": ""
+  },
+  "creatively": {
+    "word": "creatively",
+    "meaning": "อย่างสร้างสรรค์",
+    "pos": "คำกริยาวิเศษณ์ (adv.)",
+    "note": ""
+  },
+  "dangerous": {
+    "word": "dangerous",
+    "meaning": "อันตราย",
+    "pos": "คำคุณศัพท์ (adj.)",
+    "note": "danger (n.) -> dangerous (adj.)"
+  },
+  "dark": {
+    "word": "dark",
+    "meaning": "มืด / สีเข้ม / ความมืด",
+    "pos": "คำคุณศัพท์ / คำนาม (adj. / n.)",
+    "note": ""
+  },
+  "decided": {
+    "word": "decided",
+    "meaning": "ตัดสินใจแล้ว (ช่อง 2-3 ของ decide)",
+    "pos": "คำกริยา (v.2/v.3)",
+    "note": "decide to + V.1 = ตัดสินใจที่จะ..."
+  },
+  "decrease": {
+    "word": "decrease",
+    "meaning": "ลดลง / การลดลง",
+    "pos": "คำกริยา / คำนาม (v. / n.)",
+    "note": "ตรงข้ามกับ increase (เพิ่มขึ้น)"
+  },
+  "deliver": {
+    "word": "deliver",
+    "meaning": "ส่งของ / จัดส่ง / ส่งมอบ / บรรยาย",
+    "pos": "คำกริยา (v.)",
+    "note": "คำนามคือ delivery"
+  },
+  "directed": {
+    "word": "directed",
+    "meaning": "กำกับ (ภาพยนตร์/ละคร) / ชี้ทาง (ช่อง 2-3 ของ direct)",
+    "pos": "คำกริยา (v.2/v.3)",
+    "note": "was directed by = ถูกกำกับโดย..."
+  },
+  "discover": {
+    "word": "discover",
+    "meaning": "ค้นพบ",
+    "pos": "คำกริยา (v.)",
+    "note": "คำนามคือ discovery"
+  },
+  "due": {
+    "word": "due",
+    "meaning": "เนื่องจาก (due to) / ครบกำหนด",
+    "pos": "คำคุณศัพท์ (adj.)",
+    "note": "due to + คำนาม = เนื่องจาก..."
+  },
+  "each": {
+    "word": "each",
+    "meaning": "แต่ละ (ใช้กับคำนามและกริยาเอกพจน์เสมอ!)",
+    "pos": "คำนำหน้านาม / คำสรรพนาม",
+    "note": "each student has... (ไม่ใช่ have)"
+  },
+  "earlier": {
+    "word": "earlier",
+    "meaning": "ก่อนหน้านี้ / เร็วกว่าเดิม / เช้ากว่า",
+    "pos": "คำคุณศัพท์ / คำกริยาวิเศษณ์",
+    "note": ""
+  },
+  "early": {
+    "word": "early",
+    "meaning": "แต่เช้า / เร็ว / ก่อนเวลา",
+    "pos": "คำคุณศัพท์ / คำกริยาวิเศษณ์",
+    "note": ""
+  },
+  "educate": {
+    "word": "educate",
+    "meaning": "ให้การศึกษา / อบรมสั่งสอน",
+    "pos": "คำกริยา (v.)",
+    "note": ""
+  },
+  "education": {
+    "word": "education",
+    "meaning": "การศึกษา",
+    "pos": "คำนาม (n.)",
+    "note": ""
+  },
+  "educationally": {
+    "word": "educationally",
+    "meaning": "ในเชิงการศึกษา",
+    "pos": "คำกริยาวิเศษณ์ (adv.)",
+    "note": ""
+  },
+  "emailed": {
+    "word": "emailed",
+    "meaning": "ส่งอีเมลแล้ว (ช่อง 2-3 ของ email)",
+    "pos": "คำกริยา (v.2/v.3)",
+    "note": ""
+  },
+  "end": {
+    "word": "end",
+    "meaning": "จบ / สิ้นสุด / ตอนจบ",
+    "pos": "คำนาม / คำกริยา (n. / v.)",
+    "note": "at the end of = ในตอนท้ายของ"
+  },
+  "enjoys": {
+    "word": "enjoys",
+    "meaning": "เพลิดเพลิน / ชอบ (รูปกริยาเอกพจน์ — ตามด้วย V-ing!)",
+    "pos": "คำกริยา (v.)",
+    "note": "ห้ามตามด้วย to V.1! ต้องเป็น enjoy + V-ing"
+  },
+  "equipped": {
+    "word": "equipped",
+    "meaning": "ติดตั้ง / เพียบพร้อมไปด้วย",
+    "pos": "คำคุณศัพท์ (adj.)",
+    "note": "well-equipped with = เพียบพร้อมไปด้วย..."
+  },
+  "evenings": {
+    "word": "evenings",
+    "meaning": "ช่วงเวลาเย็นของทุกวัน / หลายค่ำคืน",
+    "pos": "คำนาม (n.)",
+    "note": "in the evening = ตอนเย็น"
+  },
+  "every": {
+    "word": "every",
+    "meaning": "ทุกๆ (ตามด้วยคำนามและกริยาเอกพจน์เสมอ!)",
+    "pos": "คำนำหน้านาม (det.)",
+    "note": ""
+  },
+  "exam": {
+    "word": "exam",
+    "meaning": "การสอบ / ข้อสอบ (ย่อจาก examination)",
+    "pos": "คำนาม (n.)",
+    "note": "take an exam = เข้าสอบ"
+  },
+  "excited": {
+    "word": "excited",
+    "meaning": "รู้สึกตื่นเต้น (ใช้กับคน)",
+    "pos": "คำคุณศัพท์ (adj.)",
+    "note": "be excited about = รู้สึกตื่นเต้นกับ..."
+  },
+  "excitement": {
+    "word": "excitement",
+    "meaning": "ความตื่นเต้น",
+    "pos": "คำนาม (n.)",
+    "note": ""
+  },
+  "exciting": {
+    "word": "exciting",
+    "meaning": "น่าตื่นเต้น (ใช้กับสิ่งของ/กิจกรรม)",
+    "pos": "คำคุณศัพท์ (adj.)",
+    "note": ""
+  },
+  "exercise": {
+    "word": "exercise",
+    "meaning": "ออกกำลังกาย / แบบฝึกหัด",
+    "pos": "คำนาม / คำกริยา (n. / v.)",
+    "note": "do exercise = ออกกำลังกาย"
+  },
+  "family": {
+    "word": "family",
+    "meaning": "ครอบครัว",
+    "pos": "คำนาม (n.)",
+    "note": ""
+  },
+  "fear": {
+    "word": "fear",
+    "meaning": "ความกลัว / เกรงกลัว",
+    "pos": "คำนาม / คำกริยา (n. / v.)",
+    "note": ""
+  },
+  "feel": {
+    "word": "feel",
+    "meaning": "รู้สึก",
+    "pos": "คำกริยา (v.)",
+    "note": "Linking Verb ตามด้วย Adj. เช่น feel happy"
+  },
+  "feeling": {
+    "word": "feeling",
+    "meaning": "ความรู้สึก / กำลังรู้สึก",
+    "pos": "คำนาม / กริยา (-ing)",
+    "note": ""
+  },
+  "feels": {
+    "word": "feels",
+    "meaning": "รู้สึก (รูปกริยาเอกพจน์ของ feel)",
+    "pos": "คำกริยา (v.)",
+    "note": ""
+  },
+  "felt": {
+    "word": "felt",
+    "meaning": "รู้สึก (ช่อง 2-3 ของ feel)",
+    "pos": "คำกริยา (v.2/v.3)",
+    "note": ""
+  },
+  "film": {
+    "word": "film",
+    "meaning": "ภาพยนตร์ / หนัง / ถ่ายทำ",
+    "pos": "คำนาม / คำกริยา (n. / v.)",
+    "note": ""
+  },
+  "filmed": {
+    "word": "filmed",
+    "meaning": "ถูกถ่ายทำ (ช่อง 2-3 ของ film)",
+    "pos": "คำกริยา (v.2/v.3)",
+    "note": ""
+  },
+  "films": {
+    "word": "films",
+    "meaning": "ภาพยนตร์หลายเรื่อง (พหูพจน์ของ film)",
+    "pos": "คำนาม (n.)",
+    "note": ""
+  },
+  "find": {
+    "word": "find",
+    "meaning": "หาเจอ / ค้นพบ / พบว่า",
+    "pos": "คำกริยา (v.)",
+    "note": "ช่อง 2-3 คือ found"
+  },
+  "football": {
+    "word": "football",
+    "meaning": "ฟุตบอล",
+    "pos": "คำนาม (n.)",
+    "note": ""
+  },
+  "forecast": {
+    "word": "forecast",
+    "meaning": "พยากรณ์ / ทำนาย (เช่น weather forecast = พยากรณ์อากาศ)",
+    "pos": "คำนาม / คำกริยา (n. / v.)",
+    "note": ""
+  },
+  "forms": {
+    "word": "forms",
+    "meaning": "รูปแบบต่างๆ / แบบฟอร์ม",
+    "pos": "คำนาม (n.)",
+    "note": ""
+  },
+  "forward": {
+    "word": "forward",
+    "meaning": "ไปข้างหน้า / ล่วงหน้า",
+    "pos": "คำกริยาวิเศษณ์ (adv.)",
+    "note": "look forward to + V-ing = ตั้งตารอคอย"
+  },
+  "fully": {
+    "word": "fully",
+    "meaning": "อย่างเต็มที่ / โดยสมบูรณ์",
+    "pos": "คำกริยาวิเศษณ์ (adv.)",
+    "note": ""
+  },
+  "gave": {
+    "word": "gave",
+    "meaning": "ให้แล้ว / มอบให้ (ช่อง 2 ของ give)",
+    "pos": "คำกริยา (v.2)",
+    "note": ""
+  },
+  "get": {
+    "word": "get",
+    "meaning": "ได้รับ / กลายเป็น / มาถึง / ทำให้ได้",
+    "pos": "คำกริยา (v.)",
+    "note": ""
+  },
+  "gift": {
+    "word": "gift",
+    "meaning": "ของขวัญ / พรสวรรค์",
+    "pos": "คำนาม (n.)",
+    "note": ""
+  },
+  "gives": {
+    "word": "gives",
+    "meaning": "ให้ / มอบให้ (รูปกริยาเอกพจน์ของ give)",
+    "pos": "คำกริยา (v.)",
+    "note": ""
+  },
+  "go": {
+    "word": "go",
+    "meaning": "ไป",
+    "pos": "คำกริยา (v.)",
+    "note": "ช่อง 2: went, ช่อง 3: gone"
+  },
+  "going": {
+    "word": "going",
+    "meaning": "กำลังจะ... / กำลังไป",
+    "pos": "คำกริยา (-ing)",
+    "note": ""
+  },
+  "good": {
+    "word": "good",
+    "meaning": "ดี / เก่ง",
+    "pos": "คำคุณศัพท์ (adj.)",
+    "note": "ขั้นกว่า better, ขั้นสูงสุด best"
+  },
+  "graduation": {
+    "word": "graduation",
+    "meaning": "การสำเร็จการศึกษา / พิธีรับปริญญา",
+    "pos": "คำนาม (n.)",
+    "note": ""
+  },
+  "group": {
+    "word": "group",
+    "meaning": "กลุ่ม / จัดกลุ่ม",
+    "pos": "คำนาม / คำกริยา (n. / v.)",
+    "note": ""
+  },
+  "had": {
+    "word": "had",
+    "meaning": "มีแล้ว / ได้ทำแล้ว (ช่อง 2-3 ของ have)",
+    "pos": "คำกริยา (v.2/v.3)",
+    "note": "had to = จำเป็นต้อง (ในอดีต)"
+  },
+  "happiness": {
+    "word": "happiness",
+    "meaning": "ความสุข",
+    "pos": "คำนาม (n.)",
+    "note": "happy (adj.) -> happiness (n.)"
+  },
+  "has": {
+    "word": "has",
+    "meaning": "มี / รับประทาน (รูปเอกพจน์ของ have)",
+    "pos": "คำกริยา (v.)",
+    "note": "has to = จำเป็นต้อง (He/She/It)"
+  },
+  "hate": {
+    "word": "hate",
+    "meaning": "เกลียด / ไม่ชอบอย่างมาก",
+    "pos": "คำกริยา (v.)",
+    "note": ""
+  },
+  "having": {
+    "word": "having",
+    "meaning": "กำลังมี / กำลังรับประทาน",
+    "pos": "คำกริยา (-ing)",
+    "note": ""
+  },
+  "health": {
+    "word": "health",
+    "meaning": "สุขภาพ",
+    "pos": "คำนาม (n.)",
+    "note": "healthy (adj.) = สุขภาพดี"
+  },
+  "heard": {
+    "word": "heard",
+    "meaning": "ได้ยินแล้ว (ช่อง 2-3 ของ hear)",
+    "pos": "คำกริยา (v.2/v.3)",
+    "note": ""
+  },
+  "heavier": {
+    "word": "heavier",
+    "meaning": "หนักกว่า (ขั้นกว่าของ heavy)",
+    "pos": "คำคุณศัพท์ (Comparative adj.)",
+    "note": ""
+  },
+  "heaviest": {
+    "word": "heaviest",
+    "meaning": "หนักที่สุด (ขั้นสูงสุดของ heavy)",
+    "pos": "คำคุณศัพท์ (Superlative adj.)",
+    "note": ""
+  },
+  "heavily": {
+    "word": "heavily",
+    "meaning": "อย่างหนัก (เช่น rain heavily = ฝนตกหนัก)",
+    "pos": "คำกริยาวิเศษณ์ (adv.)",
+    "note": "สังเกต: ขยาย verb 'ฝนตก' ต้องใช้ heavily! (O-NET ออกบ่อย)"
+  },
+  "history": {
+    "word": "history",
+    "meaning": "ประวัติศาสตร์ / ประวัติ",
+    "pos": "คำนาม (n.)",
+    "note": ""
+  },
+  "hour": {
+    "word": "hour",
+    "meaning": "ชั่วโมง (อ่านว่า เอา-เออะ ออกเสียง อ นำหน้า ใช้ an hour!)",
+    "pos": "คำนาม (n.)",
+    "note": "ข้อสอบชอบออก: an hour (ไม่ใช่ a hour)"
+  },
+  "hours": {
+    "word": "hours",
+    "meaning": "หลายชั่วโมง",
+    "pos": "คำนาม (n.)",
+    "note": ""
+  },
+  "hundreds": {
+    "word": "hundreds",
+    "meaning": "หลายร้อย (hundreds of + นามพหูพจน์ = นับร้อยๆ)",
+    "pos": "คำนาม (n.)",
+    "note": ""
+  },
+  "hunt": {
+    "word": "hunt",
+    "meaning": "ตามล่า / ล่าสัตว์ / การล่า",
+    "pos": "คำกริยา / คำนาม (v. / n.)",
+    "note": ""
+  },
+  "important": {
+    "word": "important",
+    "meaning": "สำคัญ",
+    "pos": "คำคุณศัพท์ (adj.)",
+    "note": "importance (n.) = ความสำคัญ"
+  },
+  "interested": {
+    "word": "interested",
+    "meaning": "รู้สึกสนใจ (ใช้กับคน: be interested in)",
+    "pos": "คำคุณศัพท์ (adj.)",
+    "note": ""
+  },
+  "interesting": {
+    "word": "interesting",
+    "meaning": "น่าสนใจ (ใช้กับสิ่งของ/เรื่องราว)",
+    "pos": "คำคุณศัพท์ (adj.)",
+    "note": ""
+  },
+  "jumps": {
+    "word": "jumps",
+    "meaning": "กระโดด (รูปเอกพจน์ของ jump)",
+    "pos": "คำกริยา (v.)",
+    "note": ""
+  },
+  "laboratory": {
+    "word": "laboratory",
+    "meaning": "ห้องปฏิบัติการทางวิทยาศาสตร์ (แล็บ)",
+    "pos": "คำนาม (n.)",
+    "note": ""
+  },
+  "language": {
+    "word": "language",
+    "meaning": "ภาษา",
+    "pos": "คำนาม (n.)",
+    "note": ""
+  },
+  "last": {
+    "word": "last",
+    "meaning": "สุดท้าย / ที่แล้ว (last week) / กินเวลานาน",
+    "pos": "คำคุณศัพท์ / คำกริยา",
+    "note": "ใช้กับ Past Simple เมื่อแปลว่า 'ที่แล้ว'"
+  },
+  "late": {
+    "word": "late",
+    "meaning": "สาย / ล่าช้า / ดึก",
+    "pos": "คำคุณศัพท์ / คำกริยาวิเศษณ์",
+    "note": "better late than never = มาสายยังดีกว่าไม่มาเลย"
+  },
+  "learned": {
+    "word": "learned",
+    "meaning": "เรียนรู้แล้ว (ช่อง 2-3 ของ learn)",
+    "pos": "คำกริยา (v.2/v.3)",
+    "note": ""
+  },
+  "least": {
+    "word": "least",
+    "meaning": "น้อยที่สุด (ขั้นสูงสุดของ little)",
+    "pos": "คำคุณศัพท์ / คำกริยาวิเศษณ์",
+    "note": "at least = อย่างน้อยที่สุด"
+  },
+  "less": {
+    "word": "less",
+    "meaning": "น้อยกว่า (ขั้นกว่าของ little — ใช้กับนามนับไม่ได้/คำคุณศัพท์)",
+    "pos": "คำคุณศัพท์ / คำกริยาวิเศษณ์",
+    "note": "less + Adj. + than = ...น้อยกว่า..."
+  },
+  "letter": {
+    "word": "letter",
+    "meaning": "จดหมาย / ตัวอักษร",
+    "pos": "คำนาม (n.)",
+    "note": ""
+  },
+  "library": {
+    "word": "library",
+    "meaning": "ห้องสมุด",
+    "pos": "คำนาม (n.)",
+    "note": "librarian = บรรณารักษ์"
+  },
+  "live": {
+    "word": "live",
+    "meaning": "อาศัยอยู่ / มีชีวิตอยู่ / ถ่ายทอดสด",
+    "pos": "คำกริยา / คำคุณศัพท์ (v. / adj.)",
+    "note": ""
+  },
+  "long": {
+    "word": "long",
+    "meaning": "ยาว / นาน (how long = นานแค่ไหน)",
+    "pos": "คำคุณศัพท์ / คำกริยาวิเศษณ์",
+    "note": ""
+  },
+  "look": {
+    "word": "look",
+    "meaning": "มองดู / ดูเหมือนว่า (Linking Verb)",
+    "pos": "คำกริยา (v.)",
+    "note": "look for = มองหา, look after = ดูแล, look forward to = ตั้งตารอ"
+  },
+  "looking": {
+    "word": "looking",
+    "meaning": "กำลังมอง / กำลังหา",
+    "pos": "คำกริยา (-ing)",
+    "note": ""
+  },
+  "lot": {
+    "word": "lot",
+    "meaning": "จำนวนมาก (a lot of = lots of + นามนับได้/ไม่ได้)",
+    "pos": "คำนาม (n.)",
+    "note": ""
+  },
+  "many": {
+    "word": "many",
+    "meaning": "มากมาย (ใช้นำหน้าคำนามนับได้พหูพจน์เท่านั้น!)",
+    "pos": "คำนำหน้านาม (det.)",
+    "note": "many people / many books"
+  },
+  "much": {
+    "word": "much",
+    "meaning": "มากมาย (ใช้นำหน้าคำนามนับไม่ได้ หรือขยายขั้นกว่า!)",
+    "pos": "คำนำหน้านาม / คำวิเศษณ์",
+    "note": "much money / much better (ดีกว่ามาก)"
+  },
+  "match": {
+    "word": "match",
+    "meaning": "การแข่งขัน / คู่ที่เข้ากัน / ไม้ขีดไฟ / จับคู่",
+    "pos": "คำนาม / คำกริยา (n. / v.)",
+    "note": ""
+  },
+  "mathematics": {
+    "word": "mathematics",
+    "meaning": "วิชาคณิตศาสตร์ (ลงท้าย s แต่เป็นนามนับไม่ได้ ใช้กริยาเอกพจน์!)",
+    "pos": "คำนาม (n.)",
+    "note": "Mathematics is difficult."
+  },
+  "minute": {
+    "word": "minute",
+    "meaning": "นาที / เล็กน้อยมาก",
+    "pos": "คำนาม (n.)",
+    "note": ""
+  },
+  "models": {
+    "word": "models",
+    "meaning": "แบบจำลอง / รุ่น / นางแบบ-นายแบบ",
+    "pos": "คำนาม (n.)",
+    "note": ""
+  },
+  "more": {
+    "word": "more",
+    "meaning": "มากกว่า / เพิ่มมากขึ้น (ขั้นกว่าของ much / many)",
+    "pos": "คำคุณศัพท์ / คำกริยาวิเศษณ์",
+    "note": "more + คำคุณศัพท์ยาว + than"
+  },
+  "most": {
+    "word": "most",
+    "meaning": "มากที่สุด / ส่วนใหญ่ (most people)",
+    "pos": "คำคุณศัพท์ / คำกริยาวิเศษณ์",
+    "note": "the most + คำคุณศัพท์ยาว = ...ที่สุด"
+  },
+  "movie": {
+    "word": "movie",
+    "meaning": "ภาพยนตร์ / หนัง",
+    "pos": "คำนาม (n.)",
+    "note": ""
+  },
+  "movies": {
+    "word": "movies",
+    "meaning": "ภาพยนตร์หลายเรื่อง",
+    "pos": "คำนาม (n.)",
+    "note": ""
+  },
+  "music": {
+    "word": "music",
+    "meaning": "ดนตรี / เพลง (คำนามนับไม่ได้ ห้ามเติม s!)",
+    "pos": "คำนาม (n.)",
+    "note": ""
+  },
+  "mysterious": {
+    "word": "mysterious",
+    "meaning": "ลึกลับ / น่าพิศวง",
+    "pos": "คำคุณศัพท์ (adj.)",
+    "note": "mystery (n.) -> mysterious (adj.)"
+  },
+  "new": {
+    "word": "new",
+    "meaning": "ใหม่",
+    "pos": "คำคุณศัพท์ (adj.)",
+    "note": ""
+  },
+  "newly": {
+    "word": "newly",
+    "meaning": "อย่างใหม่ๆ / เพิ่งจะ",
+    "pos": "คำกริยาวิเศษณ์ (adv.)",
+    "note": "newly released = เพิ่งปล่อยใหม่"
+  },
+  "next": {
+    "word": "next",
+    "meaning": "ถัดไป / ต่อไป / ข้างๆ (next to)",
+    "pos": "คำคุณศัพท์ / คำกริยาวิเศษณ์",
+    "note": "next week = สัปดาห์หน้า (Future Tense)"
+  },
+  "nominated": {
+    "word": "nominated",
+    "meaning": "ถูกเสนอชื่อเข้าชิงรางวัล",
+    "pos": "คำกริยา / คำคุณศัพท์",
+    "note": "was nominated for = ถูกเสนอชื่อเข้าชิง..."
+  },
+  "novels": {
+    "word": "novels",
+    "meaning": "นวนิยายหลายเรื่อง",
+    "pos": "คำนาม (n.)",
+    "note": ""
+  },
+  "now": {
+    "word": "now",
+    "meaning": "ตอนนี้ / เดี๋ยวนี้ / ปัจจุบัน",
+    "pos": "คำกริยาวิเศษณ์ (adv.)",
+    "note": ""
+  },
+  "official": {
+    "word": "official",
+    "meaning": "เป็นทางการ / เจ้าหน้าที่",
+    "pos": "คำคุณศัพท์ / คำนาม (adj. / n.)",
+    "note": ""
+  },
+  "old": {
+    "word": "old",
+    "meaning": "เก่า / แก่ / อายุ",
+    "pos": "คำคุณศัพท์ (adj.)",
+    "note": "how old = อายุเท่าไหร่"
+  },
+  "one": {
+    "word": "one",
+    "meaning": "หนึ่ง / อันหนึ่ง / คนหนึ่ง (สรรพนามแทนคำนามที่พูดไปแล้ว)",
+    "pos": "จำนวน / คำสรรพนาม",
+    "note": ""
+  },
+  "open": {
+    "word": "open",
+    "meaning": "เปิด / ที่เปิดอยู่ / เปิดกว้าง",
+    "pos": "คำกริยา / คำคุณศัพท์ (v. / adj.)",
+    "note": ""
+  },
+  "opened": {
+    "word": "opened",
+    "meaning": "เปิดแล้ว (ช่อง 2-3 ของ open)",
+    "pos": "คำกริยา (v.2/v.3)",
+    "note": ""
+  },
+  "opinion": {
+    "word": "opinion",
+    "meaning": "ความคิดเห็น",
+    "pos": "คำนาม (n.)",
+    "note": "in my opinion = ในความคิดเห็นของฉัน"
+  },
+  "organization": {
+    "word": "organization",
+    "meaning": "องค์กร / การจัดระเบียบ",
+    "pos": "คำนาม (n.)",
+    "note": ""
+  },
+  "organized": {
+    "word": "organized",
+    "meaning": "จัดขึ้น / จัดระเบียบ (ช่อง 2-3 ของ organize)",
+    "pos": "คำกริยา / คำคุณศัพท์",
+    "note": "was organized by = ถูกจัดขึ้นโดย..."
+  },
+  "outdoor": {
+    "word": "outdoor",
+    "meaning": "กลางแจ้ง / นอกบ้าน",
+    "pos": "คำคุณศัพท์ (adj.)",
+    "note": "outdoor activities = กิจกรรมกลางแจ้ง"
+  },
+  "panel": {
+    "word": "panel",
+    "meaning": "คณะกรรมการ / แผงควบคุม / ภาพช่องการ์ตูน",
+    "pos": "คำนาม (n.)",
+    "note": ""
+  },
+  "parents": {
+    "word": "parents",
+    "meaning": "พ่อแม่ / ผู้ปกครอง",
+    "pos": "คำนาม (n.)",
+    "note": ""
+  },
+  "patience": {
+    "word": "patience",
+    "meaning": "ความอดทน",
+    "pos": "คำนาม (n.)",
+    "note": "patient (adj.) = อดทน"
+  },
+  "pay": {
+    "word": "pay",
+    "meaning": "จ่าย / ชำระ / ให้ความสำคัญ (pay attention)",
+    "pos": "คำกริยา (v.)",
+    "note": "ช่อง 2-3 คือ paid"
+  },
+  "people": {
+    "word": "people",
+    "meaning": "ผู้คน / ประชาชน (เป็นพหูพจน์เสมอ ใช้ are/were!)",
+    "pos": "คำนามพหูพจน์ (n. plural)",
+    "note": "ห้ามเติม s เป็น peoples (ยกเว้นหมายถึงชนชาติ)"
+  },
+  "perfect": {
+    "word": "perfect",
+    "meaning": "สมบูรณ์แบบ / ยอดเยี่ยมไร้ที่ติ",
+    "pos": "คำคุณศัพท์ (adj.)",
+    "note": ""
+  },
+  "phone": {
+    "word": "phone",
+    "meaning": "โทรศัพท์ / โทรหา",
+    "pos": "คำนาม / คำกริยา (n. / v.)",
+    "note": ""
+  },
+  "planned": {
+    "word": "planned",
+    "meaning": "วางแผนไว้แล้ว (ช่อง 2-3 ของ plan)",
+    "pos": "คำกริยา (v.2/v.3)",
+    "note": ""
+  },
+  "pleasantly": {
+    "word": "pleasantly",
+    "meaning": "อย่างน่าพอใจ / อย่างน่ายินดี",
+    "pos": "คำกริยาวิเศษณ์ (adv.)",
+    "note": ""
+  },
+  "plot": {
+    "word": "plot",
+    "meaning": "โครงเรื่อง (หนัง/นิยาย) / แผนการ",
+    "pos": "คำนาม (n.)",
+    "note": ""
+  },
+  "practice": {
+    "word": "practice",
+    "meaning": "ฝึกฝน / การฝึกซ้อม",
+    "pos": "คำนาม / คำกริยา (n. / v.)",
+    "note": "practice + V-ing = ฝึกทำ..."
+  },
+  "practicing": {
+    "word": "practicing",
+    "meaning": "กำลังฝึกฝน / การฝึกซ้อม",
+    "pos": "คำกริยา (-ing)",
+    "note": ""
+  },
+  "prefers": {
+    "word": "prefers",
+    "meaning": "ชอบ...มากกว่า (รูปกริยาเอกพจน์ของ prefer)",
+    "pos": "คำกริยา (v.)",
+    "note": "prefer A to B = ชอบ A มากกว่า B"
+  },
+  "prepared": {
+    "word": "prepared",
+    "meaning": "เตรียมพร้อมแล้ว / จัดเตรียมแล้ว",
+    "pos": "คำกริยา / คำคุณศัพท์",
+    "note": ""
+  },
+  "preparing": {
+    "word": "preparing",
+    "meaning": "กำลังเตรียมตัว / กำลังจัดเตรียม",
+    "pos": "คำกริยา (-ing)",
+    "note": ""
+  },
+  "pronunciation": {
+    "word": "pronunciation",
+    "meaning": "การออกเสียง",
+    "pos": "คำนาม (n.)",
+    "note": ""
+  },
+  "quiet": {
+    "word": "quiet",
+    "meaning": "เงียบ / สงบ (คำคุณศัพท์)",
+    "pos": "คำคุณศัพท์ (adj.)",
+    "note": "ระวังสับสนกับ quite (ค่อนข้าง) — ต่างกันที่ตัว e กับ t"
+  },
+  "quite": {
+    "word": "quite",
+    "meaning": "ค่อนข้าง / ทีเดียว",
+    "pos": "คำกริยาวิเศษณ์ (adv.)",
+    "note": ""
+  },
+  "quiz": {
+    "word": "quiz",
+    "meaning": "แบบทดสอบสั้นๆ / เกมตอบคำถาม",
+    "pos": "คำนาม (n.)",
+    "note": ""
+  },
+  "rain": {
+    "word": "rain",
+    "meaning": "ฝน / ฝนตก",
+    "pos": "คำนาม / คำกริยา (n. / v.)",
+    "note": ""
+  },
+  "rained": {
+    "word": "rained",
+    "meaning": "ฝนตกแล้ว (ช่อง 2-3 ของ rain)",
+    "pos": "คำกริยา (v.2/v.3)",
+    "note": ""
+  },
+  "raining": {
+    "word": "raining",
+    "meaning": "ฝนกำลังตก",
+    "pos": "คำกริยา (-ing)",
+    "note": "It is raining heavily."
+  },
+  "ran": {
+    "word": "ran",
+    "meaning": "วิ่ง (ช่อง 2 ของ run)",
+    "pos": "คำกริยา (v.2)",
+    "note": ""
+  },
+  "reading": {
+    "word": "reading",
+    "meaning": "การอ่าน / กำลังอ่าน",
+    "pos": "คำนาม / กริยา (-ing)",
+    "note": ""
+  },
+  "ready": {
+    "word": "ready",
+    "meaning": "พร้อม / เตรียมพร้อม",
+    "pos": "คำคุณศัพท์ (adj.)",
+    "note": "be ready for / get ready = เตรียมพร้อม"
+  },
+  "real": {
+    "word": "real",
+    "meaning": "จริง / แท้ / ของจริง",
+    "pos": "คำคุณศัพท์ (adj.)",
+    "note": ""
+  },
+  "really": {
+    "word": "really",
+    "meaning": "จริงๆ / อย่างมาก",
+    "pos": "คำกริยาวิเศษณ์ (adv.)",
+    "note": ""
+  },
+  "received": {
+    "word": "received",
+    "meaning": "ได้รับแล้ว (ช่อง 2-3 ของ receive)",
+    "pos": "คำกริยา (v.2/v.3)",
+    "note": ""
+  },
+  "registration": {
+    "word": "registration",
+    "meaning": "การลงทะเบียน / การสมัคร",
+    "pos": "คำนาม (n.)",
+    "note": ""
+  },
+  "result": {
+    "word": "result",
+    "meaning": "ผลลัพธ์ / เกิดผล (result in / result from)",
+    "pos": "คำนาม / คำกริยา (n. / v.)",
+    "note": "as a result = ด้วยเหตุนี้ / ผลที่ตามมา"
+  },
+  "returned": {
+    "word": "returned",
+    "meaning": "กลับมาแล้ว / ส่งคืนแล้ว (ช่อง 2-3 ของ return)",
+    "pos": "คำกริยา (v.2/v.3)",
+    "note": ""
+  },
+  "riding": {
+    "word": "riding",
+    "meaning": "กำลังขี่ / การขี่ (จักรยาน/ม้า)",
+    "pos": "คำกริยา (-ing) / คำนาม",
+    "note": ""
+  },
+  "run": {
+    "word": "run",
+    "meaning": "วิ่ง / บริหารจัดการ / หมด (run out of)",
+    "pos": "คำกริยา (v.)",
+    "note": "ช่อง 2: ran, ช่อง 3: run"
+  },
+  "runs": {
+    "word": "runs",
+    "meaning": "วิ่ง / ฉากวิ่ง / บริหารงาน (รูปเอกพจน์ของ run)",
+    "pos": "คำกริยา / คำนาม (v. / n.)",
+    "note": ""
+  },
+  "safe": {
+    "word": "safe",
+    "meaning": "ปลอดภัย / ตู้เซฟ",
+    "pos": "คำคุณศัพท์ / คำนาม (adj. / n.)",
+    "note": "safety (n.) = ความปลอดภัย"
+  },
+  "safer": {
+    "word": "safer",
+    "meaning": "ปลอดภัยกว่า (ขั้นกว่าของ safe)",
+    "pos": "คำคุณศัพท์ (Comparative adj.)",
+    "note": ""
+  },
+  "safest": {
+    "word": "safest",
+    "meaning": "ปลอดภัยที่สุด (ขั้นสูงสุดของ safe)",
+    "pos": "คำคุณศัพท์ (Superlative adj.)",
+    "note": ""
+  },
+  "safety": {
+    "word": "safety",
+    "meaning": "ความปลอดภัย",
+    "pos": "คำนาม (n.)",
+    "note": ""
+  },
+  "say": {
+    "word": "say",
+    "meaning": "พูด / กล่าว / บอก",
+    "pos": "คำกริยา (v.)",
+    "note": "ช่อง 2-3 คือ said"
+  },
+  "school": {
+    "word": "school",
+    "meaning": "โรงเรียน",
+    "pos": "คำนาม (n.)",
+    "note": ""
+  },
+  "science": {
+    "word": "science",
+    "meaning": "วิทยาศาสตร์",
+    "pos": "คำนาม (n.)",
+    "note": "scientific (adj.) = ทางวิทยาศาสตร์"
+  },
+  "see": {
+    "word": "see",
+    "meaning": "เห็น / พบ / เข้าใจ (I see = เข้าใจแล้ว)",
+    "pos": "คำกริยา (v.)",
+    "note": "ช่อง 2: saw, ช่อง 3: seen"
+  },
+  "seem": {
+    "word": "seem",
+    "meaning": "ดูเหมือนว่า (Linking Verb ตามด้วย Adj.)",
+    "pos": "คำกริยา (v.)",
+    "note": "It seems interesting."
+  },
+  "seen": {
+    "word": "seen",
+    "meaning": "เห็นแล้ว (ช่อง 3 ของ see)",
+    "pos": "คำกริยา (v.3)",
+    "note": ""
+  },
+  "send": {
+    "word": "send",
+    "meaning": "ส่ง (จดหมาย/ข้อความ)",
+    "pos": "คำกริยา (v.)",
+    "note": "ช่อง 2-3 คือ sent"
+  },
+  "sent": {
+    "word": "sent",
+    "meaning": "ส่งแล้ว / ถูกส่ง (ช่อง 2-3 ของ send)",
+    "pos": "คำกริยา (v.2/v.3)",
+    "note": ""
+  },
+  "several": {
+    "word": "several",
+    "meaning": "หลาย... / สองสาม... (ตามด้วยคำนามพหูพจน์)",
+    "pos": "คำนำหน้านาม (det.)",
+    "note": "several years ago = หลายปีมาแล้ว"
+  },
+  "shipping": {
+    "word": "shipping",
+    "meaning": "การจัดส่งสินค้า / การขนส่งทางเรือ",
+    "pos": "คำนาม (n.)",
+    "note": ""
+  },
+  "shot": {
+    "word": "shot",
+    "meaning": "ถูกยิง / ถูกถ่ายทำ / ช็อตภาพ / ฉีดยา",
+    "pos": "คำกริยา / คำนาม",
+    "note": "ช่อง 2-3 ของ shoot"
+  },
+  "sick": {
+    "word": "sick",
+    "meaning": "ป่วย / ไม่สบาย",
+    "pos": "คำคุณศัพท์ (adj.)",
+    "note": "feel sick = รู้สึกไม่สบาย / คลื่นไส้"
+  },
+  "simply": {
+    "word": "simply",
+    "meaning": "อย่างง่ายๆ / เพียงแค่ / อย่างแท้จริง",
+    "pos": "คำกริยาวิเศษณ์ (adv.)",
+    "note": ""
+  },
+  "skills": {
+    "word": "skills",
+    "meaning": "ทักษะต่างๆ",
+    "pos": "คำนาม (n.)",
+    "note": ""
+  },
+  "sleep": {
+    "word": "sleep",
+    "meaning": "นอนหลับ / การนอน",
+    "pos": "คำกริยา / คำนาม (v. / n.)",
+    "note": "ช่อง 2-3 คือ slept"
+  },
+  "soda": {
+    "word": "soda",
+    "meaning": "น้ำอัดลม / โซดา",
+    "pos": "คำนาม (n.)",
+    "note": ""
+  },
+  "some": {
+    "word": "some",
+    "meaning": "บางส่วน / บ้าง (ใช้ในประโยคบอกเล่า)",
+    "pos": "คำนำหน้านาม (det.)",
+    "note": ""
+  },
+  "someone": {
+    "word": "someone",
+    "meaning": "ใครบางคน (ใช้กริยาเอกพจน์เสมอ)",
+    "pos": "คำสรรพนาม (pron.)",
+    "note": ""
+  },
+  "southeast": {
+    "word": "southeast",
+    "meaning": "ตะวันออกเฉียงใต้",
+    "pos": "คำนาม / คำคุณศัพท์",
+    "note": "Southeast Asia = เอเชียตะวันออกเฉียงใต้"
+  },
+  "space": {
+    "word": "space",
+    "meaning": "อวกาศ / พื้นที่ว่าง / ช่องว่าง",
+    "pos": "คำนาม (n.)",
+    "note": ""
+  },
+  "speaking": {
+    "word": "speaking",
+    "meaning": "กำลังพูด / ทักษะการพูด",
+    "pos": "คำกริยา (-ing) / คำนาม",
+    "note": ""
+  },
+  "spite": {
+    "word": "spite",
+    "meaning": "in spite of = ทั้งๆ ที่ / แม้ว่า",
+    "pos": "คำนาม / วลี",
+    "note": ""
+  },
+  "sports": {
+    "word": "sports",
+    "meaning": "กีฬา",
+    "pos": "คำนาม (n.)",
+    "note": ""
+  },
+  "staff": {
+    "word": "staff",
+    "meaning": "พนักงาน / บุคลากร / คณะทำงาน (เป็นนามรวมหมู่)",
+    "pos": "คำนาม (n.)",
+    "note": ""
+  },
+  "starting": {
+    "word": "starting",
+    "meaning": "กำลังเริ่มต้น / จุดเริ่มต้น",
+    "pos": "คำกริยา (-ing)",
+    "note": ""
+  },
+  "stay": {
+    "word": "stay",
+    "meaning": "พักอาศัย / อยู่ต่อ / รักษาสภาพ",
+    "pos": "คำกริยา / คำนาม (v. / n.)",
+    "note": "stay at home = อยู่บ้าน"
+  },
+  "stayed": {
+    "word": "stayed",
+    "meaning": "พักอยู่แล้ว / อยู่ต่อ (ช่อง 2-3 ของ stay)",
+    "pos": "คำกริยา (v.2/v.3)",
+    "note": ""
+  },
+  "story": {
+    "word": "story",
+    "meaning": "เรื่องราว / นิทาน / ชั้นของตึก",
+    "pos": "คำนาม (n.)",
+    "note": ""
+  },
+  "strongest": {
+    "word": "strongest",
+    "meaning": "แข็งแรงที่สุด / แรงที่สุด",
+    "pos": "คำคุณศัพท์ (Superlative adj.)",
+    "note": ""
+  },
+  "students": {
+    "word": "students",
+    "meaning": "นักเรียนหลายคน",
+    "pos": "คำนาม (n.)",
+    "note": ""
+  },
+  "studies": {
+    "word": "studies",
+    "meaning": "เรียน / ศึกษา (รูปกริยาเอกพจน์) / งานวิจัย",
+    "pos": "คำกริยา / คำนาม (v. / n.)",
+    "note": ""
+  },
+  "studying": {
+    "word": "studying",
+    "meaning": "กำลังเรียน / กำลังศึกษา",
+    "pos": "คำกริยา (-ing)",
+    "note": ""
+  },
+  "superhero": {
+    "word": "superhero",
+    "meaning": "ซูเปอร์ฮีโร่ / ยอดมนุษย์",
+    "pos": "คำนาม (n.)",
+    "note": ""
+  },
+  "surely": {
+    "word": "surely",
+    "meaning": "อย่างแน่นอน / ย่อมต้อง",
+    "pos": "คำกริยาวิเศษณ์ (adv.)",
+    "note": ""
+  },
+  "surprised": {
+    "word": "surprised",
+    "meaning": "รู้สึกประหลาดใจ (ใช้กับคน)",
+    "pos": "คำคุณศัพท์ (adj.)",
+    "note": "be surprised at / by = รู้สึกประหลาดใจกับ..."
+  },
+  "surprising": {
+    "word": "surprising",
+    "meaning": "น่าประหลาดใจ (ใช้กับเรื่องราว/สิ่งของ)",
+    "pos": "คำคุณศัพท์ (adj.)",
+    "note": ""
+  },
+  "tall": {
+    "word": "tall",
+    "meaning": "สูง (ใช้กับคน/ต้นไม้/ตึก)",
+    "pos": "คำคุณศัพท์ (adj.)",
+    "note": ""
+  },
+  "taller": {
+    "word": "taller",
+    "meaning": "สูงกว่า (ขั้นกว่าของ tall)",
+    "pos": "คำคุณศัพท์ (Comparative adj.)",
+    "note": ""
+  },
+  "tallest": {
+    "word": "tallest",
+    "meaning": "สูงที่สุด (ขั้นสูงสุดของ tall)",
+    "pos": "คำคุณศัพท์ (Superlative adj.)",
+    "note": ""
+  },
+  "teachers": {
+    "word": "teachers",
+    "meaning": "คุณครูหลายคน",
+    "pos": "คำนาม (n.)",
+    "note": ""
+  },
+  "teenagers": {
+    "word": "teenagers",
+    "meaning": "วัยรุ่น",
+    "pos": "คำนาม (n.)",
+    "note": ""
+  },
+  "tells": {
+    "word": "tells",
+    "meaning": "บอก / เล่าเรื่อง (รูปกริยาเอกพจน์ของ tell)",
+    "pos": "คำกริยา (v.)",
+    "note": "ช่อง 2-3 คือ told"
+  },
+  "temple": {
+    "word": "temple",
+    "meaning": "วัด / วิหาร / ขมับ",
+    "pos": "คำนาม (n.)",
+    "note": ""
+  },
+  "than": {
+    "word": "than",
+    "meaning": "กว่า... (ใช้ในการเปรียบเทียบขั้นกว่า)",
+    "pos": "คำเชื่อมเปรียบเทียบ (conj.)",
+    "note": "taller than, more expensive than"
+  },
+  "things": {
+    "word": "things",
+    "meaning": "สิ่งของต่างๆ / เรื่องราวต่างๆ",
+    "pos": "คำนาม (n.)",
+    "note": ""
+  },
+  "thriller": {
+    "word": "thriller",
+    "meaning": "ภาพยนตร์หรือนิยายแนวระทึกขวัญ",
+    "pos": "คำนาม (n.)",
+    "note": ""
+  },
+  "thrilling": {
+    "word": "thrilling",
+    "meaning": "น่าตื่นเต้นเร้าใจ / ระทึกขวัญ",
+    "pos": "คำคุณศัพท์ (adj.)",
+    "note": ""
+  },
+  "tomorrow": {
+    "word": "tomorrow",
+    "meaning": "วันพรุ่งนี้ (มักใช้กับ Future Tense)",
+    "pos": "คำนาม / คำวิเศษณ์ (n. / adv.)",
+    "note": ""
+  },
+  "tone": {
+    "word": "tone",
+    "meaning": "น้ำเสียง / โทนอารมณ์ของบทความ",
+    "pos": "คำนาม (n.)",
+    "note": "tone of the passage = น้ำเสียงของผู้เขียน"
+  },
+  "tourists": {
+    "word": "tourists",
+    "meaning": "นักท่องเที่ยว",
+    "pos": "คำนาม (n.)",
+    "note": ""
+  },
+  "traveling": {
+    "word": "traveling",
+    "meaning": "กำลังเดินทาง / การท่องเที่ยว",
+    "pos": "คำกริยา (-ing) / คำนาม",
+    "note": ""
+  },
+  "true": {
+    "word": "true",
+    "meaning": "จริง / ถูกต้อง",
+    "pos": "คำคุณศัพท์ (adj.)",
+    "note": "come true = เป็นจริงขึ้นมา"
+  },
+  "twin": {
+    "word": "twin",
+    "meaning": "ฝาแฝด / คู่แฝด",
+    "pos": "คำนาม / คำคุณศัพท์ (n. / adj.)",
+    "note": ""
+  },
+  "understand": {
+    "word": "understand",
+    "meaning": "เข้าใจ",
+    "pos": "คำกริยา (v.)",
+    "note": "ช่อง 2-3 คือ understood"
+  },
+  "very": {
+    "word": "very",
+    "meaning": "มาก / อย่างยิ่ง",
+    "pos": "คำกริยาวิเศษณ์ (adv.)",
+    "note": ""
+  },
+  "visit": {
+    "word": "visit",
+    "meaning": "เยี่ยมชม / ไปเที่ยว / ไปเยี่ยม",
+    "pos": "คำกริยา / คำนาม (v. / n.)",
+    "note": "ไม่ต้องใส่ to หลัง visit เช่น visit Chiang Mai"
+  },
+  "visited": {
+    "word": "visited",
+    "meaning": "ไปเยี่ยมแล้ว / ไปเที่ยวชมแล้ว (ช่อง 2-3 ของ visit)",
+    "pos": "คำกริยา (v.2/v.3)",
+    "note": ""
+  },
+  "walked": {
+    "word": "walked",
+    "meaning": "เดินแล้ว (ช่อง 2-3 ของ walk)",
+    "pos": "คำกริยา (v.2/v.3)",
+    "note": ""
+  },
+  "warned": {
+    "word": "warned",
+    "meaning": "เตือนแล้ว / ตักเตือน (ช่อง 2-3 ของ warn)",
+    "pos": "คำกริยา (v.2/v.3)",
+    "note": ""
+  },
+  "wear": {
+    "word": "wear",
+    "meaning": "สวมใส่ (เสื้อผ้า/แว่นตา/รองเท้า)",
+    "pos": "คำกริยา (v.)",
+    "note": "ช่อง 2: wore, ช่อง 3: worn"
+  },
+  "weather": {
+    "word": "weather",
+    "meaning": "สภาพอากาศ / ดินฟ้าอากาศ",
+    "pos": "คำนาม (n.)",
+    "note": "ระวังสับสนกับ whether (หรือไม่)"
+  },
+  "week": {
+    "word": "week",
+    "meaning": "สัปดาห์",
+    "pos": "คำนาม (n.)",
+    "note": ""
+  },
+  "well": {
+    "word": "well",
+    "meaning": "ดี / อย่างดี (เป็นคำกริยาวิเศษณ์) / บ่อน้ำ",
+    "pos": "คำกริยาวิเศษณ์ / คำนาม",
+    "note": "play well (adv.) ขยายกริยา; well = สบายดี (adj.)"
+  },
+  "went": {
+    "word": "went",
+    "meaning": "ไปแล้ว (ช่อง 2 ของ go)",
+    "pos": "คำกริยา (v.2)",
+    "note": ""
+  },
+  "windows": {
+    "word": "windows",
+    "meaning": "หน้าต่างหลายบาน",
+    "pos": "คำนาม (n.)",
+    "note": ""
+  },
+  "won": {
+    "word": "won",
+    "meaning": "ชนะแล้ว / ได้รับรางวัล (ช่อง 2-3 ของ win)",
+    "pos": "คำกริยา (v.2/v.3)",
+    "note": "won an Oscar"
+  },
+  "wonderful": {
+    "word": "wonderful",
+    "meaning": "ยอดเยี่ยม / มหัศจรรย์ / ดีเลิศ",
+    "pos": "คำคุณศัพท์ (adj.)",
+    "note": ""
+  },
+  "world": {
+    "word": "world",
+    "meaning": "โลก",
+    "pos": "คำนาม (n.)",
+    "note": "around the world = รอบโลก"
+  },
+  "worried": {
+    "word": "worried",
+    "meaning": "รู้สึกกังวลใจ (be worried about)",
+    "pos": "คำคุณศัพท์ (adj.)",
+    "note": ""
+  },
+  "worse": {
+    "word": "worse",
+    "meaning": "แย่กว่า (ขั้นกว่าของ bad / badly)",
+    "pos": "คำคุณศัพท์ / คำกริยาวิเศษณ์",
+    "note": "bad -> worse -> worst"
+  },
+  "write": {
+    "word": "write",
+    "meaning": "เขียน",
+    "pos": "คำกริยา (v.)",
+    "note": "ช่อง 2: wrote, ช่อง 3: written"
+  },
+  "written": {
+    "word": "written",
+    "meaning": "ถูกเขียน / เขียนแล้ว (ช่อง 3 ของ write)",
+    "pos": "คำกริยา (v.3)",
+    "note": "was written by = ถูกเขียนขึ้นโดย..."
+  },
+  "wrote": {
+    "word": "wrote",
+    "meaning": "เขียนแล้ว (ช่อง 2 ของ write)",
+    "pos": "คำกริยา (v.2)",
+    "note": ""
+  },
+  "yesterday": {
+    "word": "yesterday",
+    "meaning": "เมื่อวานนี้ (คำบอกเวลา Past Simple V.2)",
+    "pos": "คำนาม / คำวิเศษณ์",
+    "note": ""
   }
 };
 
@@ -5137,7 +7171,7 @@ const runtimeCache = new Map<string, WordDefinition>();
 
 export function lookupWordLocally(rawWord: string): WordDefinition | null {
   if (!rawWord) return null;
-  const clean = rawWord.toLowerCase().replace(/[^a-zA-Z-]/g, '').trim();
+  const clean = rawWord.toLowerCase().replace(/[^a-zA-Z\s-]/g, '').replace(/\s+/g, ' ').trim();
   if (!clean) return null;
 
   if (runtimeCache.has(clean)) {
@@ -5190,7 +7224,7 @@ export function lookupWordLocally(rawWord: string): WordDefinition | null {
 }
 
 export async function translateWordOnline(rawWord: string): Promise<WordDefinition> {
-  const clean = rawWord.toLowerCase().replace(/[^a-zA-Z-]/g, '').trim();
+  const clean = rawWord.toLowerCase().replace(/[^a-zA-Z\s-]/g, '').replace(/\s+/g, ' ').trim();
   if (!clean) {
     return { word: rawWord, meaning: 'ไม่สามารถแปลได้', source: 'online' };
   }

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { requireSession } from '@/lib/server/session';
 import { supabaseAdmin } from '@/lib/server/supabaseAdmin';
+import { assertSameOrigin } from '@/lib/server/security';
 
 export async function GET(request: Request) {
   try {
@@ -96,6 +97,7 @@ export async function GET(request: Request) {
 }
 export async function POST(request: Request) {
   try {
+    assertSameOrigin(request);
     const session = await requireSession();
     const studentId = session.subjectId;
     const body = await request.json();

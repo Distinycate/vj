@@ -4,6 +4,7 @@ import bcrypt from 'bcryptjs';
 import { z } from 'zod';
 import { getSession } from '@/lib/server/session';
 import { supabaseAdmin } from '@/lib/server/supabaseAdmin';
+import { assertSameOrigin } from '@/lib/server/security';
 
 const changePasswordSchema = z.object({
   newPassword: z.string().min(6).max(200),
@@ -11,6 +12,7 @@ const changePasswordSchema = z.object({
 
 export async function POST(request: Request) {
   try {
+    assertSameOrigin(request);
     const session = await getSession();
     if (!session) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
@@ -49,7 +51,9 @@ export async function POST(request: Request) {
     cookieStore.delete('vj_must_change_password');
 
     return NextResponse.json({ success: true });
-  } catch (error) {
+  } catch (error: any) {
+    if (error?.status === 401) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    if (error?.status === 403) return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
     console.error('Change password error:', error);
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
   }

@@ -403,6 +403,13 @@ function buildLineSummaryText(unit: GrammarTeachingUnit): string {
     if (idx < unit.conceptSlides.length - 1) lines.push('');
   });
 
+  if (unit.dualModePlan) {
+    lines.push('');
+    lines.push(`🎯 กิจกรรมฝึกปฏิบัติ (${unit.dualModePlan.defaultMode === 'tbl' ? 'TBL' : '2W3P'}):`);
+    lines.push(`  • ผ่านระบบ: ${unit.dualModePlan.twoW3P.production.channels.system.title}`);
+    lines.push(`  • ลงสมุด: ${unit.dualModePlan.twoW3P.production.channels.notebook.steps.join(' / ')}`);
+  }
+
   if (unit.recommendedWorksheets && unit.recommendedWorksheets.length > 0) {
     lines.push('');
     lines.push(`📝 ใบงานแนะนำท้ายคาบ: ${unit.recommendedWorksheets.join(', ')}`);
@@ -528,6 +535,94 @@ export function PrintAndLineSummaryModal({
     setTimeout(() => win.print(), 250);
   };
 
+  const handlePrintActivitySheet = () => {
+    const plan = unit.dualModePlan;
+    if (!plan) return;
+    const win = window.open('', '_blank', 'width=900,height=1000');
+    if (!win) return;
+
+    const phrasesHtml = plan.tbl.preTask.usefulLanguage
+      .map(
+        (p) =>
+          `<li><strong>${escapeHtml(p.phrase)}</strong> — ${escapeHtml(p.meaning)}</li>`,
+      )
+      .join('');
+
+    const paperSteps = plan.tbl.taskCycle.channels.paper.steps
+      .map((s) => `<li>${escapeHtml(s)}</li>`)
+      .join('');
+    const notebookSteps = plan.twoW3P.production.channels.notebook.steps
+      .map((s) => `<li>${escapeHtml(s)}</li>`)
+      .join('');
+    const checklistHtml = plan.tbl.taskCycle.planningChecklist
+      .map((c) => `<li>☐ ${escapeHtml(c)}</li>`)
+      .join('');
+
+    const html = `<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <title>${escapeHtml(unit.title)} - ใบกิจกรรมนักเรียน (2W3P / TBL)</title>
+  <style>
+    @page { size: A4; margin: 13mm; }
+    body { font-family: 'Sarabun', 'Noto Sans Thai', system-ui, sans-serif; color: #0f172a; margin: 0; padding: 12px; font-size: 13px; line-height: 1.48; }
+    .head { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid #0f172a; padding-bottom: 8px; margin-bottom: 12px; }
+    h1 { font-size: 17px; margin: 0 0 2px 0; }
+    .meta { font-size: 11px; color: #475569; }
+    .student { font-size: 12px; white-space: nowrap; }
+    .box { border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px 12px; margin-bottom: 10px; page-break-inside: avoid; }
+    .box h2 { font-size: 14px; margin: 0 0 6px 0; color: #0f172a; }
+    .hint { background: #f8fafc; border-left: 4px solid #0ea5e9; padding: 6px 10px; margin-bottom: 8px; }
+    ul, ol { margin: 4px 0 6px 18px; padding: 0; }
+    li { margin-bottom: 3px; }
+    .lines { height: 76px; border: 1px dashed #94a3b8; border-radius: 6px; margin-top: 6px; background: repeating-linear-gradient(transparent, transparent 23px, #e2e8f0 24px); }
+    .exit { background: #fffbeb; border: 1px solid #f59e0b; border-radius: 8px; padding: 8px 12px; }
+  </style>
+</head>
+<body>
+  <div class="head">
+    <div>
+      <h1>ใบกิจกรรม 1 คาบ (2W3P &amp; TBL): ${escapeHtml(unit.title)}</h1>
+      <div class="meta">บริบท: ${escapeHtml(plan.tbl.realWorldContext)} • ใบงานระบบ: ${escapeHtml(unit.recommendedWorksheets?.join(', ') || '-')}</div>
+    </div>
+    <div class="student">ชื่อ-สกุล ........................................ ชั้น .......... เลขที่ ......</div>
+  </div>
+
+  <div class="box">
+    <h2>1. Warm-up / Pre-task (กระตุ้นความคิด &amp; คลังวลีตั้งต้น)</h2>
+    <div class="hint">${escapeHtml(plan.tbl.preTask.hookPrompt)}</div>
+    <ul>${phrasesHtml}</ul>
+  </div>
+
+  <div class="box">
+    <h2>2. Active Task / Production — กิจกรรมลงมือปฏิบัติ</h2>
+    <p><strong>เป้าหมาย:</strong> ${escapeHtml(plan.tbl.taskCycle.taskGoal)}</p>
+    <p><strong>📄 แบบทำในกระดาษ (${escapeHtml(plan.tbl.taskCycle.channels.paper.title)}):</strong></p>
+    <ol>${paperSteps}</ol>
+    <div class="lines"></div>
+    <p style="margin-top:8px;"><strong>📓 แบบทำลงสมุด (${escapeHtml(plan.twoW3P.production.channels.notebook.title)}):</strong></p>
+    <ol>${notebookSteps}</ol>
+  </div>
+
+  <div class="box">
+    <h2>3. Planning &amp; Peer-Check (ตรวจความถูกต้องก่อนส่ง/นำเสนอ)</h2>
+    <ul style="list-style:none; margin-left:4px;">${checklistHtml}</ul>
+  </div>
+
+  <div class="exit">
+    <strong>🎫 Wrap-up / Exit Ticket ก่อนจบคาบ:</strong> ${escapeHtml(plan.twoW3P.wrapUp.exitTicketPrompt)}
+    <div class="lines" style="height:48px; margin-top:6px;"></div>
+  </div>
+</body>
+</html>`;
+
+    win.document.open();
+    win.document.write(html);
+    win.document.close();
+    win.focus();
+    setTimeout(() => win.print(), 250);
+  };
+
   return (
     <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
       <div className="w-full max-w-2xl rounded-3xl bg-slate-900 border border-slate-700 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
@@ -568,8 +663,19 @@ export function PrintAndLineSummaryModal({
               className="flex-1 min-w-[200px] py-3 px-4 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-sm flex items-center justify-center gap-2 transition cursor-pointer shadow-lg"
             >
               <Printer className="w-4 h-4" />
-              พิมพ์ / บันทึกเป็น PDF (A4 พื้นขาว)
+              พิมพ์สรุปสูตร (A4 พื้นขาว)
             </button>
+
+            {unit.dualModePlan && (
+              <button
+                type="button"
+                onClick={handlePrintActivitySheet}
+                className="flex-1 min-w-[200px] py-3 px-4 rounded-xl bg-sky-400 hover:bg-sky-300 text-slate-950 font-extrabold text-sm flex items-center justify-center gap-2 transition cursor-pointer shadow-lg"
+              >
+                <Printer className="w-4 h-4" />
+                พิมพ์ใบกิจกรรม 2W3P/TBL (1 หน้า)
+              </button>
+            )}
           </div>
 
           <div>

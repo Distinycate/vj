@@ -49,7 +49,8 @@ export async function enrichStudentsWithLiveMetrics(students: any[]): Promise<an
       .from('economy_transactions')
       .select('student_id, metadata, created_at')
       .eq('source', 'worksheet_submission')
-      .in('student_id', studentIds),
+      .in('student_id', studentIds)
+      .range(0, 9999),
   ]);
 
   const preByStudent = new Map<string, any[]>();

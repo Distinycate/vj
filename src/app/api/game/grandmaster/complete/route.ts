@@ -126,7 +126,7 @@ export async function POST(request: Request) {
     const earnedExp = passed ? (isFirstClear ? 300 : 30) : 5;
 
     // Mark attempt completed
-    await supabaseAdmin
+    const { error: completeErr } = await supabaseAdmin
       .from('stage_attempts')
       .update({
         status: 'COMPLETED',
@@ -139,6 +139,11 @@ export async function POST(request: Request) {
       })
       .eq('id', attemptId);
 
+    if (completeErr) {
+      console.error('Failed to mark grandmaster attempt completed:', completeErr);
+      return NextResponse.json({ error: 'บันทึกผลการท้าทายไม่สำเร็จ กรุณาลองใหม่' }, { status: 500 });
+    }
+
     // Award coins & EXP to learning_paths
     const { data: pathRow } = await supabaseAdmin
       .from('learning_paths')
@@ -147,7 +152,7 @@ export async function POST(request: Request) {
       .maybeSingle();
 
     if (pathRow) {
-      await supabaseAdmin
+      const { error: lpErr } = await supabaseAdmin
         .from('learning_paths')
         .update({
           coins: Number(pathRow.coins || 0) + earnedCoins,
@@ -156,24 +161,30 @@ export async function POST(request: Request) {
           last_active_date: new Date().toISOString(),
         })
         .eq('student_id', session.subjectId);
+      if (lpErr) {
+        console.error('Grandmaster learning_paths reward update failed:', lpErr);
+      }
     }
 
-    // Record wrong words into wrong_words table so teacher and SRS can track them
-    if (wrongWordsReport.length > 0) {
-      for (const ww of wrongWordsReport.slice(0, 25)) {
-        try {
-          await supabaseAdmin.from('wrong_words').upsert(
-            {
-              student_id: session.subjectId,
-              word_id: ww.wordId,
-              word: ww.word,
-              meaning: ww.meaningTh,
-              wrong_count: 1,
-              last_wrong_at: new Date().toISOString(),
-            },
-            { onConflict: 'student_id,word_id', ignoreDuplicates: false }
-          );
-        } catch {}
+    // Record wrong words into wrong_words table using real schema columns (UUID word_id, error_count, last_attempt_at)
+    const uuidRe = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    const validWrongRows = wrongWordsReport
+      .filter((ww) => uuidRe.test(String(ww.wordId || '')))
+      .slice(0, 25);
+
+    if (validWrongRows.length > 0) {
+      const nowIso = new Date().toISOString();
+      const { error: wwErr } = await supabaseAdmin.from('wrong_words').upsert(
+        validWrongRows.map((ww) => ({
+          student_id: session.subjectId,
+          word_id: ww.wordId,
+          error_count: 1,
+          last_attempt_at: nowIso,
+        })),
+        { onConflict: 'student_id,word_id', ignoreDuplicates: false }
+      );
+      if (wwErr) {
+        console.warn('Grandmaster wrong_words upsert warning:', wwErr);
       }
     }
 

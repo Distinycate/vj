@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import {
   BookOpen,
   ChevronLeft,
@@ -11,11 +11,9 @@ import {
   EyeOff,
   HelpCircle,
   Home,
-  LayoutGrid,
   Lightbulb,
   Maximize2,
   Minimize2,
-  Mic,
   RotateCcw,
   Scissors,
   Search,
@@ -23,31 +21,47 @@ import {
   Trophy,
   Volume2,
   AlertTriangle,
-  BookmarkCheck,
   SlidersHorizontal,
   X,
-  ArrowRight,
   PanelRightOpen,
   PanelRightClose,
 } from 'lucide-react';
 import {
   GRAMMAR_TEACHING_UNITS,
   ONET_WRITING_BOOSTER_UNITS,
+  CEFR_EXTENDED_UNITS,
+  SINGLE_TOPIC_MASTERY_UNITS,
   ALL_TEACHING_UNITS,
-  GRAMMAR_GRADE_TABS,
-  TEACHING_CATEGORY_TABS,
-  type GrammarGradeCategory,
-  type TeachingTopicCategory,
+  getClassroomTrack,
+  getTrackStepNeighbors,
+  findPrimaryTrackForUnit,
+  type ClassroomTrackId,
+  type TeachingPedagogyMode,
   type ConceptSlide,
   type GrammarTeachingUnit,
   type TeachingQuestionSlide,
 } from '@/data/grammar/grammarPresentationData';
+import { QUICK_GRAMMAR_CHEAT_SHEETS } from '@/data/grammar/quickGrammarCheatSheets';
+import GrammarCheatSheetDrawer from './GrammarCheatSheetDrawer';
+import { DualModeLessonPanel } from './DualModeLessonPanel';
+import IrregularVerbWarmupStage from './IrregularVerbWarmupStage';
 import {
-  QUICK_GRAMMAR_CHEAT_SHEETS,
-  CHEAT_SHEET_CATEGORIES,
-  type CheatSheetCategory,
-  type QuickGrammarCheatSheet,
-} from '@/data/grammar/quickGrammarCheatSheets';
+  ProductionLiveStage,
+  WarmupLiveStage,
+  WrapupLiveStage,
+} from './Live2W3PStageViews';
+import TeachingHomeCleanView from './TeachingHomeCleanView';
+import PdfHandoutModal from './PdfHandoutModal';
+import SyntaxBreakdownPanel from '@/components/grammar/SyntaxBreakdownPanel';
+import {
+  getPacingClientSnapshot,
+  getPacingServerSnapshot,
+  getRoomEntry,
+  recordLastTaughtUnitInState,
+  subscribePacingStore,
+  toggleUnitCompletedInState,
+  updatePacingStore,
+} from '@/data/grammar/classroomPacingStore';
 import { speakWithWebSpeech } from '@/utils/audio';
 import ClickableWordText from './ClickableWordText';
 import {
@@ -64,8 +78,15 @@ import {
   type AnnotationTool,
 } from './TeachingClassroomTools';
 
-type TeachingStage = 'concept' | 'practice' | 'onet';
-type HomeSectionFilter = 'all' | 'booster' | 'past_exams' | 'curriculum';
+type TeachingStage =
+  | 'verbs'
+  | 'warmup'
+  | 'concept'
+  | 'practice'
+  | 'onet'
+  | 'production'
+  | 'wrapup'
+  | 'lesson_plan';
 
 interface GrammarPresentationDeckProps {
   initialUnitNumber?: number;
@@ -89,7 +110,10 @@ function parseFormulaLines(rawFormula: string): string[] {
 /**
  * Formats a bullet point that may contain `【Heading】` and `→` into structured parts.
  */
-function renderFormattedBullet(text: string) {
+function renderFormattedBullet(
+  text: string,
+  onWordClick?: (wordOrPhrase: string, e?: React.MouseEvent) => void,
+) {
   const bracketMatch = text.match(/^【([^】]+)】\s*(.*)$/);
   if (bracketMatch) {
     const [, tag, rest] = bracketMatch;
@@ -98,11 +122,131 @@ function renderFormattedBullet(text: string) {
         <span className="inline-block px-2.5 py-0.5 rounded-md bg-sky-500/20 text-sky-300 border border-sky-400/30 text-xs font-extrabold mr-2">
           {tag}
         </span>
-        <span className="text-slate-100">{rest}</span>
+        <span className="text-slate-100">
+          {onWordClick ? <ClickableWordText text={rest} onWordClick={onWordClick} /> : rest}
+        </span>
       </div>
     );
   }
-  return <span>{text}</span>;
+  return <span>{onWordClick ? <ClickableWordText text={text} onWordClick={onWordClick} /> : text}</span>;
+}
+
+function WordLookupCardContent({
+  lookup,
+  compact = false,
+  onSpeak,
+  onClose,
+}: {
+  lookup: WordDefinition & { loading?: boolean };
+  compact?: boolean;
+  onSpeak: (word: string) => void;
+  onClose: () => void;
+}) {
+  const isModal = lookup.pos?.toLowerCase().includes('modal');
+  const isPhrase =
+    lookup.word.includes(' ') ||
+    lookup.pos?.toLowerCase().includes('phrasal') ||
+    lookup.pos?.toLowerCase().includes('idiom') ||
+    lookup.pos?.toLowerCase().includes('collocation');
+
+  return (
+    <>
+      <div className="flex items-center justify-between gap-1.5 pb-2 border-b border-slate-800">
+        <div className="flex items-center gap-1.5 flex-wrap min-w-0">
+          <span
+            className={`font-black uppercase tracking-wider px-2 py-0.5 rounded-lg border ${
+              compact ? 'text-[10px]' : 'text-xs'
+            } ${
+              isModal
+                ? 'bg-purple-500/20 text-purple-300 border-purple-400/40'
+                : isPhrase
+                  ? 'bg-teal-500/20 text-teal-300 border-teal-400/40'
+                  : 'bg-amber-400/15 text-amber-300 border-amber-400/30'
+            }`}
+          >
+            {isModal
+              ? '⚙️ Modal'
+              : isPhrase
+                ? '📌 สำนวน/วลี'
+                : '🔍 ศัพท์ด่วน'}
+          </span>
+          {lookup.pos && (
+            <span
+              className={`font-bold text-teal-300 bg-teal-400/15 px-1.5 py-0.5 rounded-md border border-teal-400/20 ${
+                compact ? 'text-[10px]' : 'text-xs'
+              }`}
+            >
+              {lookup.pos}
+            </span>
+          )}
+        </div>
+        <div className="flex items-center gap-1 shrink-0">
+          <button
+            type="button"
+            onClick={() => onSpeak(lookup.word)}
+            className="p-1.5 rounded-xl bg-amber-400/20 hover:bg-amber-400/30 text-amber-200 border border-amber-400/30 text-xs font-bold cursor-pointer transition"
+            title={`ฟังเสียงอ่าน ${lookup.word}`}
+          >
+            <Volume2 className={compact ? 'w-3.5 h-3.5' : 'w-4 h-4'} />
+          </button>
+          <button
+            type="button"
+            onClick={onClose}
+            className="p-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white text-xs cursor-pointer transition"
+            title="ปิดหน้าต่างแปลศัพท์ (Esc)"
+          >
+            <X className={compact ? 'w-3.5 h-3.5' : 'w-4 h-4'} />
+          </button>
+        </div>
+      </div>
+
+      <div className={`${compact ? 'pt-2 space-y-1.5' : 'pt-3 space-y-2'}`}>
+        <div className="flex items-center justify-between gap-2">
+          <span
+            className={`font-black text-white tracking-wide break-words ${
+              compact ? 'text-lg leading-tight' : 'text-2xl'
+            }`}
+          >
+            {lookup.word}
+          </span>
+          {lookup.loading && (
+            <span className="inline-flex items-center gap-1 text-[11px] text-amber-300 font-bold shrink-0">
+              <span className="w-3 h-3 border-2 border-amber-400 border-t-transparent rounded-full animate-spin" />
+              ค้นหา...
+            </span>
+          )}
+        </div>
+        <div
+          className={`font-extrabold text-amber-300 leading-snug ${
+            compact ? 'text-sm' : 'text-lg'
+          }`}
+        >
+          🇹🇭 {lookup.meaning}
+        </div>
+        {lookup.note && (
+          <div
+            className={`text-slate-300 leading-relaxed border-t border-slate-800/80 bg-slate-950/50 rounded-xl ${
+              compact ? 'text-[11px] p-2' : 'text-xs pt-2 p-2.5'
+            }`}
+          >
+            {lookup.note}
+          </div>
+        )}
+        <div className="text-[10px] text-slate-500 pt-0.5 flex items-center justify-between gap-2">
+          <span className="truncate">
+            {lookup.source === 'local' ? 'คลังศัพท์ O-NET ม.3' : 'แปลภาษาออนไลน์'}
+          </span>
+          <button
+            type="button"
+            onClick={onClose}
+            className="text-amber-400/80 hover:text-amber-300 underline cursor-pointer shrink-0"
+          >
+            ปิด (Esc)
+          </button>
+        </div>
+      </div>
+    </>
+  );
 }
 
 export default function GrammarPresentationDeck({
@@ -111,28 +255,43 @@ export default function GrammarPresentationDeck({
 }: GrammarPresentationDeckProps) {
   const deckRef = useRef<HTMLDivElement | null>(null);
 
-  // Start on the clean Home screen by default unless a specific initialUnitNumber was requested
+  // Start on the clean 3-Pillar Home screen by default unless a specific initialUnitNumber was requested
   const [showTopicHub, setShowTopicHub] = useState<boolean>(
     initialUnitNumber === undefined,
   );
-  const [homeSection, setHomeSection] = useState<HomeSectionFilter>('all');
-  const [selectedGrade, setSelectedGrade] = useState<'ALL' | GrammarGradeCategory>('ALL');
-  const [selectedCategory, setSelectedCategory] = useState<'ALL' | TeachingTopicCategory>('ALL');
-  const [searchQuery, setSearchQuery] = useState<string>('');
+  const [activeTrackId, setActiveTrackId] = useState<ClassroomTrackId>(
+    () => findPrimaryTrackForUnit(initialUnitNumber ?? 317) ?? 'M1',
+  );
 
-  const [unitNumber, setUnitNumber] = useState<number>(initialUnitNumber ?? 101);
+  const [unitNumber, setUnitNumber] = useState<number>(initialUnitNumber ?? 317);
   const [stage, setStage] = useState<TeachingStage>('concept');
+  const [pedagogyMode, setPedagogyMode] = useState<TeachingPedagogyMode>('2w3p');
   const [slideIndex, setSlideIndex] = useState<number>(0);
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
 
   // Quick Grammar Cheat Sheet Side-by-Side Drawer State
   const [showCheatSheet, setShowCheatSheet] = useState<boolean>(false);
-  const [wideCheatSheet, setWideCheatSheet] = useState<boolean>(false);
   const [activeCheatSheetId, setActiveCheatSheetId] = useState<string>(
     QUICK_GRAMMAR_CHEAT_SHEETS[0].id,
   );
-  const [cheatSheetCategory, setCheatSheetCategory] = useState<'all' | CheatSheetCategory>('all');
-  const [cheatSheetSearch, setCheatSheetSearch] = useState<string>('');
+
+  // Clean lightweight classroom countdown timer (no studio soundboard chrome)
+  const [timerSeconds, setTimerSeconds] = useState<number | null>(null);
+  const toggleClassroomTimer = useCallback((seconds: number) => {
+    setTimerSeconds((prev) => (prev !== null ? null : seconds));
+  }, []);
+
+  useEffect(() => {
+    if (timerSeconds === null) return;
+    if (timerSeconds <= 0) {
+      const clearId = window.setTimeout(() => setTimerSeconds(null), 1500);
+      return () => window.clearTimeout(clearId);
+    }
+    const tickId = window.setTimeout(() => {
+      setTimerSeconds((prev) => (prev !== null ? prev - 1 : null));
+    }, 1000);
+    return () => window.clearTimeout(tickId);
+  }, [timerSeconds]);
 
   // Collapsible classroom toolbar so the main header stays ultra-clean
   const [showClassroomTools, setShowClassroomTools] = useState<boolean>(false);
@@ -221,13 +380,31 @@ export default function GrammarPresentationDeck({
 
   // PDF Handout & Exam Paper Live Locator Modal State
   const [showHandoutModal, setShowHandoutModal] = useState<boolean>(false);
-  const [handoutDocTab, setHandoutDocTab] = useState<'auto' | 'content' | 'exam' | 'key'>('auto');
-  const [customHandoutPage, setCustomHandoutPage] = useState<number>(1);
-  const [showHandoutHighlight, setShowHandoutHighlight] = useState<boolean>(true);
-  const [showPdfIframe, setShowPdfIframe] = useState<boolean>(false);
   const [zoomedChartUrl, setZoomedChartUrl] = useState<string | null>(null);
 
-  // Categorized Unit Groups for the new Clean Home Screen
+  // Per-Classroom Pacing Tracker (syncs seamlessly with TeachingHomeCleanView)
+  const pacingState = useSyncExternalStore(
+    subscribePacingStore,
+    getPacingClientSnapshot,
+    getPacingServerSnapshot,
+  );
+  const activeRoomName =
+    pacingState.activeRoomByTrack[activeTrackId] ??
+    pacingState.roomsByTrack[activeTrackId]?.[0] ??
+    'ห้องหลัก';
+  const isCurrentUnitCompleted = useMemo(() => {
+    const entry = getRoomEntry(pacingState, activeTrackId, activeRoomName);
+    return entry.completedUnits.includes(unitNumber);
+  }, [pacingState, activeTrackId, activeRoomName, unitNumber]);
+
+  // Ordered active classroom track & sequential neighbors (Easy → Hard)
+  const activeTrack = useMemo(() => getClassroomTrack(activeTrackId), [activeTrackId]);
+  const trackNav = useMemo(
+    () => getTrackStepNeighbors(activeTrackId, unitNumber),
+    [activeTrackId, unitNumber],
+  );
+
+  // Categorized Unit Groups for quick dropdown fallback
   const boosterCoreUnits = useMemo(
     () => ONET_WRITING_BOOSTER_UNITS.filter((u) => u.unitNumber >= 101 && u.unitNumber <= 105),
     [],
@@ -242,44 +419,6 @@ export default function GrammarPresentationDeck({
     [],
   );
 
-  const filteredCurriculumUnits = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    return GRAMMAR_TEACHING_UNITS.filter((unit) => {
-      if (selectedGrade !== 'ALL' && unit.gradeLevel !== selectedGrade) return false;
-      if (selectedCategory !== 'ALL' && unit.category !== selectedCategory) return false;
-      if (!q) return true;
-      return (
-        unit.title.toLowerCase().includes(q) ||
-        unit.subtitle.toLowerCase().includes(q) ||
-        unit.goldenTrick.toLowerCase().includes(q) ||
-        (unit.categoryLabel ?? '').toLowerCase().includes(q) ||
-        (unit.recommendedWorksheets ?? []).some((ws) => ws.toLowerCase().includes(q))
-      );
-    });
-  }, [selectedGrade, selectedCategory, searchQuery]);
-
-  const filteredBoosterCore = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    if (!q) return boosterCoreUnits;
-    return boosterCoreUnits.filter(
-      (u) =>
-        u.title.toLowerCase().includes(q) ||
-        u.subtitle.toLowerCase().includes(q) ||
-        u.goldenTrick.toLowerCase().includes(q),
-    );
-  }, [boosterCoreUnits, searchQuery]);
-
-  const filteredPastExams = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    if (!q) return pastExamUnits;
-    return pastExamUnits.filter(
-      (u) =>
-        u.title.toLowerCase().includes(q) ||
-        u.subtitle.toLowerCase().includes(q) ||
-        u.goldenTrick.toLowerCase().includes(q),
-    );
-  }, [pastExamUnits, searchQuery]);
-
   const currentUnit: GrammarTeachingUnit = useMemo(() => {
     return (
       ALL_TEACHING_UNITS.find((u) => u.unitNumber === unitNumber) ??
@@ -288,17 +427,14 @@ export default function GrammarPresentationDeck({
   }, [unitNumber]);
 
   const activePool = useMemo(() => {
+    if (unitNumber >= 301) return SINGLE_TOPIC_MASTERY_UNITS;
+    if (unitNumber >= 201) return CEFR_EXTENDED_UNITS;
     return unitNumber >= 101 ? ONET_WRITING_BOOSTER_UNITS : GRAMMAR_TEACHING_UNITS;
   }, [unitNumber]);
 
-  // Auto-link matching cheat sheet per unit and per O-NET question!
+  // Auto-link matching Grammar Bible chapter from active track or unit metadata
   useEffect(() => {
-    if (unitNumber === 101) setActiveCheatSheetId('connectors');
-    else if (unitNumber === 102) setActiveCheatSheetId('comparisons');
-    else if (unitNumber === 103) setActiveCheatSheetId('passive-voice');
-    else if (unitNumber === 104) setActiveCheatSheetId('parts-of-speech');
-    else if (unitNumber === 105) setActiveCheatSheetId('adjective-order');
-    else if (unitNumber === 109 && stage === 'onet') {
+    if (unitNumber === 109 && stage === 'onet') {
       const qNum = 24 + slideIndex;
       if (qNum === 24) setActiveCheatSheetId('tenses');
       else if (qNum === 25) setActiveCheatSheetId('comparisons');
@@ -308,57 +444,35 @@ export default function GrammarPresentationDeck({
       else if (qNum === 29) setActiveCheatSheetId('parts-of-speech');
       else if (qNum === 31) setActiveCheatSheetId('adjective-order');
       else if (qNum === 32) setActiveCheatSheetId('passive-voice');
+    } else if (trackNav.current?.grammarBibleIds?.[0]) {
+      setActiveCheatSheetId(trackNav.current.grammarBibleIds[0]);
+    } else if (unitNumber === 101) setActiveCheatSheetId('connectors');
+    else if (unitNumber === 102) setActiveCheatSheetId('comparisons');
+    else if (unitNumber === 103) setActiveCheatSheetId('passive-voice');
+    else if (unitNumber === 104) setActiveCheatSheetId('parts-of-speech');
+    else if (unitNumber === 105) setActiveCheatSheetId('adjective-order');
+    else if (currentUnit.dualModePlan?.recommendedCheatSheetId) {
+      setActiveCheatSheetId(currentUnit.dualModePlan.recommendedCheatSheetId);
     }
-  }, [unitNumber, stage, slideIndex]);
+  }, [unitNumber, stage, slideIndex, trackNav.current, currentUnit.dualModePlan?.recommendedCheatSheetId]);
 
   const slidesCount = useMemo(() => {
+    if (
+      stage === 'verbs' ||
+      stage === 'warmup' ||
+      stage === 'production' ||
+      stage === 'wrapup' ||
+      stage === 'lesson_plan'
+    ) {
+      return 1;
+    }
     if (stage === 'concept') return currentUnit.conceptSlides.length;
     if (stage === 'practice') return currentUnit.practiceQuestions.length;
     return currentUnit.realOnetQuestions.length;
   }, [currentUnit, stage]);
 
-  // Filtered Cheat Sheets by Category & Search
-  const filteredCheatSheets = useMemo(() => {
-    const q = cheatSheetSearch.trim().toLowerCase();
-    return QUICK_GRAMMAR_CHEAT_SHEETS.filter((sheet) => {
-      if (!q && cheatSheetCategory !== 'all' && sheet.category !== cheatSheetCategory) {
-        return false;
-      }
-      if (!q) return true;
-      if (
-        sheet.title.toLowerCase().includes(q) ||
-        sheet.shortTitle.toLowerCase().includes(q) ||
-        sheet.summaryFormula.toLowerCase().includes(q) ||
-        sheet.memoryTip.toLowerCase().includes(q)
-      ) {
-        return true;
-      }
-      return sheet.sections.some(
-        (sec) =>
-          sec.heading.toLowerCase().includes(q) ||
-          sec.rows.some(
-            (r) =>
-              r.label.toLowerCase().includes(q) ||
-              r.rule.toLowerCase().includes(q) ||
-              r.example.toLowerCase().includes(q) ||
-              (r.translation ?? '').toLowerCase().includes(q),
-          ),
-      );
-    });
-  }, [cheatSheetSearch, cheatSheetCategory]);
-
-  const currentCheatSheet: QuickGrammarCheatSheet = useMemo(() => {
-    return (
-      filteredCheatSheets.find((s) => s.id === activeCheatSheetId) ??
-      filteredCheatSheets[0] ??
-      QUICK_GRAMMAR_CHEAT_SHEETS[0]
-    );
-  }, [filteredCheatSheets, activeCheatSheetId]);
-
   const openCheatSheetTopic = useCallback((sheetId: string) => {
-    setCheatSheetCategory('all');
     setActiveCheatSheetId(sheetId);
-    setCheatSheetSearch('');
     setShowCheatSheet(true);
   }, []);
 
@@ -385,17 +499,48 @@ export default function GrammarPresentationDeck({
   }, []);
 
   const selectUnit = useCallback(
-    (num: number, nextStage?: TeachingStage, nextSlideIndex = 0) => {
+    (
+      num: number,
+      nextStage?: TeachingStage,
+      nextSlideIndex = 0,
+      modeOverride?: TeachingPedagogyMode,
+      trackOverride?: ClassroomTrackId,
+    ) => {
       // Past exam units (106-109) default directly to 'onet' stage
       const resolvedStage: TeachingStage =
         nextStage ?? (num >= 106 && num <= 109 ? 'onet' : 'concept');
+      const targetUnit = ALL_TEACHING_UNITS.find((u) => u.unitNumber === num);
+      let resolvedTrackId = activeTrackId;
+      if (trackOverride) {
+        resolvedTrackId = trackOverride;
+        setActiveTrackId(trackOverride);
+      } else {
+        const isInActiveTrack = getClassroomTrack(activeTrackId).lessons.some(
+          (l) => l.unitNumber === num,
+        );
+        if (!isInActiveTrack) {
+          const matchedTrack = findPrimaryTrackForUnit(num);
+          if (matchedTrack) {
+            resolvedTrackId = matchedTrack;
+            setActiveTrackId(matchedTrack);
+          }
+        }
+      }
+      updatePacingStore((prev) => {
+        const room =
+          prev.activeRoomByTrack[resolvedTrackId] ??
+          prev.roomsByTrack[resolvedTrackId]?.[0] ??
+          'ห้องหลัก';
+        return recordLastTaughtUnitInState(prev, resolvedTrackId, room, num);
+      });
+      setPedagogyMode(modeOverride ?? targetUnit?.dualModePlan?.defaultMode ?? '2w3p');
       setUnitNumber(num);
       setStage(resolvedStage);
       setSlideIndex(nextSlideIndex);
       setShowTopicHub(false);
       resetQuestionReveals();
     },
-    [resetQuestionReveals],
+    [activeTrackId, resetQuestionReveals],
   );
 
   const selectStage = useCallback(
@@ -407,40 +552,95 @@ export default function GrammarPresentationDeck({
     [resetQuestionReveals],
   );
 
+  const goToNextOrderedLesson = useCallback(
+    (preferredStage?: TeachingStage) => {
+      const nav = getTrackStepNeighbors(activeTrackId, unitNumber);
+      if (nav.current) {
+        if (nav.next) {
+          selectUnit(nav.next.unitNumber, preferredStage, 0);
+        }
+        return;
+      }
+      const idxInPool = activePool.findIndex((u) => u.unitNumber === unitNumber);
+      if (idxInPool >= 0 && idxInPool < activePool.length - 1) {
+        selectUnit(activePool[idxInPool + 1].unitNumber, preferredStage, 0);
+      }
+    },
+    [activeTrackId, activePool, unitNumber, selectUnit],
+  );
+
+  const goToPrevOrderedLesson = useCallback(
+    (preferredStage?: TeachingStage) => {
+      const nav = getTrackStepNeighbors(activeTrackId, unitNumber);
+      if (nav.current) {
+        if (nav.prev) {
+          selectUnit(nav.prev.unitNumber, preferredStage, 0);
+        }
+        return;
+      }
+      const idxInPool = activePool.findIndex((u) => u.unitNumber === unitNumber);
+      if (idxInPool > 0) {
+        selectUnit(activePool[idxInPool - 1].unitNumber, preferredStage, 0);
+      }
+    },
+    [activeTrackId, activePool, unitNumber, selectUnit],
+  );
+
   const goNext = useCallback(() => {
     if (slideIndex < slidesCount - 1) {
       setSlideIndex((prev) => prev + 1);
       resetQuestionReveals();
       return;
     }
-    if (stage === 'concept') {
-      if (currentUnit.practiceQuestions.length > 0) {
+    if (stage === 'verbs') {
+      selectStage('warmup');
+    } else if (stage === 'warmup' || stage === 'lesson_plan') {
+      if (currentUnit.conceptSlides.length > 0) {
+        selectStage('concept');
+      } else if (currentUnit.practiceQuestions.length > 0) {
         selectStage('practice');
       } else if (currentUnit.realOnetQuestions.length > 0) {
         selectStage('onet');
       }
+    } else if (stage === 'concept') {
+      if (currentUnit.practiceQuestions.length > 0) {
+        selectStage('practice');
+      } else if (currentUnit.realOnetQuestions.length > 0) {
+        selectStage('onet');
+      } else if (currentUnit.dualModePlan) {
+        selectStage('production');
+      } else {
+        goToNextOrderedLesson();
+      }
     } else if (stage === 'practice') {
-      // If realOnetQuestions were removed (Units 101-105), jump straight to next unit!
       if (currentUnit.realOnetQuestions.length > 0) {
         selectStage('onet');
-      } else if (unitNumber >= 101 && unitNumber <= 104) {
-        selectUnit(unitNumber + 1, 'concept', 0);
-      } else if (unitNumber === 105) {
-        // After finishing Booster 5 Quiz, jump straight to O-NET 2568 (Unit 109)!
-        selectUnit(109, 'onet', 0);
+      } else if (currentUnit.dualModePlan) {
+        selectStage('production');
       } else {
-        const idxInPool = activePool.findIndex((u) => u.unitNumber === unitNumber);
-        if (idxInPool >= 0 && idxInPool < activePool.length - 1) {
-          selectUnit(activePool[idxInPool + 1].unitNumber);
-        }
+        goToNextOrderedLesson();
       }
+    } else if (stage === 'onet') {
+      if (currentUnit.dualModePlan && !(unitNumber >= 106 && unitNumber <= 109)) {
+        selectStage('production');
+      } else {
+        goToNextOrderedLesson();
+      }
+    } else if (stage === 'production') {
+      selectStage('wrapup');
     } else {
-      const idxInPool = activePool.findIndex((u) => u.unitNumber === unitNumber);
-      if (idxInPool >= 0 && idxInPool < activePool.length - 1) {
-        selectUnit(activePool[idxInPool + 1].unitNumber);
-      }
+      goToNextOrderedLesson();
     }
-  }, [slideIndex, slidesCount, stage, unitNumber, currentUnit, activePool, resetQuestionReveals, selectStage, selectUnit]);
+  }, [
+    slideIndex,
+    slidesCount,
+    stage,
+    unitNumber,
+    currentUnit,
+    resetQuestionReveals,
+    selectStage,
+    goToNextOrderedLesson,
+  ]);
 
   const goPrev = useCallback(() => {
     if (slideIndex > 0) {
@@ -448,43 +648,62 @@ export default function GrammarPresentationDeck({
       resetQuestionReveals();
       return;
     }
-    if (stage === 'onet') {
-      if (unitNumber >= 106 && unitNumber <= 109) {
-        // If at the start of O-NET 2568 (109), go back to Booster 5 Quiz Q5
-        if (unitNumber === 109) {
-          selectUnit(105, 'practice', 4);
-        }
-        return;
+    if (stage === 'wrapup') {
+      selectStage('production');
+    } else if (stage === 'production') {
+      if (currentUnit.realOnetQuestions.length > 0) {
+        setStage('onet');
+        setSlideIndex(currentUnit.realOnetQuestions.length - 1);
+        resetQuestionReveals();
+      } else if (currentUnit.practiceQuestions.length > 0) {
+        setStage('practice');
+        setSlideIndex(currentUnit.practiceQuestions.length - 1);
+        resetQuestionReveals();
+      } else {
+        selectStage('concept');
       }
+    } else if (stage === 'onet') {
       if (currentUnit.practiceQuestions.length > 0) {
         setStage('practice');
         setSlideIndex(currentUnit.practiceQuestions.length - 1);
         resetQuestionReveals();
+      } else if (currentUnit.conceptSlides.length > 0) {
+        setStage('concept');
+        setSlideIndex(currentUnit.conceptSlides.length - 1);
+        resetQuestionReveals();
+      } else {
+        goToPrevOrderedLesson();
       }
     } else if (stage === 'practice') {
-      setStage('concept');
-      setSlideIndex(Math.max(0, currentUnit.conceptSlides.length - 1));
-      resetQuestionReveals();
-    } else {
-      const idxInPool = activePool.findIndex((u) => u.unitNumber === unitNumber);
-      if (idxInPool > 0) {
-        const prevUnit = activePool[idxInPool - 1];
-        setUnitNumber(prevUnit.unitNumber);
-        if (prevUnit.realOnetQuestions.length > 0) {
-          setStage('onet');
-          setSlideIndex(prevUnit.realOnetQuestions.length - 1);
-        } else {
-          setStage('practice');
-          setSlideIndex(Math.max(0, prevUnit.practiceQuestions.length - 1));
-        }
+      if (currentUnit.conceptSlides.length > 0) {
+        setStage('concept');
+        setSlideIndex(currentUnit.conceptSlides.length - 1);
         resetQuestionReveals();
+      } else {
+        goToPrevOrderedLesson();
       }
+    } else if (stage === 'concept') {
+      selectStage('warmup');
+    } else if (stage === 'warmup') {
+      selectStage('verbs');
+    } else if (stage === 'verbs' || stage === 'lesson_plan') {
+      goToPrevOrderedLesson();
     }
-  }, [slideIndex, stage, unitNumber, activePool, currentUnit, resetQuestionReveals, selectUnit]);
+  }, [
+    slideIndex,
+    stage,
+    currentUnit,
+    resetQuestionReveals,
+    selectStage,
+    goToPrevOrderedLesson,
+  ]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (
+        e.metaKey ||
+        e.ctrlKey ||
+        e.altKey ||
         e.target instanceof HTMLInputElement ||
         e.target instanceof HTMLTextAreaElement ||
         e.target instanceof HTMLSelectElement
@@ -624,22 +843,24 @@ export default function GrammarPresentationDeck({
   return (
     <div
       ref={deckRef}
-      className={`flex flex-col bg-slate-950 text-slate-100 border border-slate-800/90 shadow-2xl overflow-hidden ${
+      className={`flex flex-row bg-slate-950 text-slate-100 border border-slate-800/90 shadow-2xl overflow-hidden ${
         isFullscreen ? 'h-screen rounded-none' : 'h-[calc(100vh-1.5rem)] rounded-3xl'
       }`}
     >
+      {/* LEFT TEACHING AREA: Header + Main Workspace + Drawer + Footer */}
+      <div className="flex-1 min-w-0 flex flex-col min-h-0">
       {/* ═══════════════════════════════════════════════════════════════════════
-          CLEAN TOP NAVIGATION BAR
+          CLEAN CLASSROOM TOP BAR (Focus 100% on Teaching Grammar & Exam Techniques)
           ═══════════════════════════════════════════════════════════════════════ */}
-      <header className="shrink-0 bg-slate-900/95 border-b border-slate-800 px-4 md:px-6 py-3">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          {/* Left: Back / Home / Unit Picker */}
-          <div className="flex items-center gap-2.5 flex-wrap">
+      <header className="shrink-0 bg-slate-900/95 border-b border-slate-800 px-4 md:px-6 py-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
+          {/* Left: Back / Home / Track Context & Ordered Lesson Picker */}
+          <div className="flex items-center gap-2 flex-wrap">
             {onExit && (
               <button
                 type="button"
                 onClick={onExit}
-                className="px-3 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer"
+                className="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer"
               >
                 ← แดชบอร์ดครู
               </button>
@@ -648,99 +869,292 @@ export default function GrammarPresentationDeck({
             <button
               type="button"
               onClick={() => setShowTopicHub(true)}
-              className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-black border transition cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-black border transition cursor-pointer ${
                 showTopicHub
                   ? 'bg-amber-400 text-slate-950 border-amber-300 shadow-md shadow-amber-500/10'
                   : 'bg-slate-800 hover:bg-slate-700 text-amber-300 border-slate-700'
               }`}
             >
-              <Home className="w-4 h-4" />
-              หน้าแรกเลือกบทเรียน
+              <Home className="w-3.5 h-3.5" />
+              เลือกห้อง/บทเรียน
             </button>
+
+            {!showTopicHub && trackNav.current && (
+              <span className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-sky-500/15 border border-sky-400/35 text-sky-200 text-xs font-black">
+                {activeTrack.shortLabel} • บทที่ {trackNav.current.order}/{trackNav.total}
+              </span>
+            )}
 
             {!showTopicHub && (
               <select
                 aria-label="เลือกบทเรียน"
                 value={unitNumber}
                 onChange={(e) => selectUnit(Number(e.target.value))}
-                className="bg-slate-950 border border-slate-700 text-slate-100 text-xs sm:text-sm font-bold rounded-xl px-3 py-2 max-w-[260px] sm:max-w-[360px] focus:outline-none focus:border-amber-400"
+                className="bg-slate-950 border border-slate-700 text-slate-100 text-xs font-bold rounded-xl px-3 py-1.5 max-w-[230px] sm:max-w-[320px] focus:outline-none focus:border-amber-400"
               >
-                <optgroup label="🎯 O-NET Writing Booster (5 หัวใจหลัก)">
-                  {boosterCoreUnits.map((u) => (
-                    <option key={u.id} value={u.unitNumber}>
-                      {u.title}
-                    </option>
-                  ))}
+                <optgroup label={`📘 เส้นทางหลัก ${activeTrack.shortLabel} (เรียงง่าย → ยาก)`}>
+                  {activeTrack.lessons.map((lesson) => {
+                    const u = ALL_TEACHING_UNITS.find((item) => item.unitNumber === lesson.unitNumber);
+                    if (!u) return null;
+                    return (
+                      <option key={`track-${lesson.unitNumber}`} value={lesson.unitNumber}>
+                        บทที่ {lesson.order}: {u.title}
+                      </option>
+                    );
+                  })}
                 </optgroup>
-                <optgroup label="🏆 ข้อสอบจริง O-NET รายปี (2568–2565)">
-                  {pastExamUnits.map((u) => (
-                    <option key={u.id} value={u.unitNumber}>
-                      {u.title}
-                    </option>
-                  ))}
-                </optgroup>
-                <optgroup label="📚 คลังหลักสูตรไวยากรณ์ ม.1–ม.3 (25 บท)">
-                  {GRAMMAR_TEACHING_UNITS.map((u) => (
-                    <option key={u.id} value={u.unitNumber}>
-                      [{u.gradeLevel}] {u.title}
-                    </option>
-                  ))}
-                </optgroup>
+                {(() => {
+                  const seen = new Set(activeTrack.lessons.map((l) => l.unitNumber));
+                  const extraPast = pastExamUnits.filter((u) => !seen.has(u.unitNumber));
+                  extraPast.forEach((u) => seen.add(u.unitNumber));
+                  const extraBooster = boosterCoreUnits.filter((u) => !seen.has(u.unitNumber));
+                  extraBooster.forEach((u) => seen.add(u.unitNumber));
+                  const extraArchive = [
+                    ...GRAMMAR_TEACHING_UNITS,
+                    ...SINGLE_TOPIC_MASTERY_UNITS,
+                    ...CEFR_EXTENDED_UNITS,
+                  ].filter((u) => !seen.has(u.unitNumber));
+
+                  return (
+                    <>
+                      {extraPast.length > 0 && (
+                        <optgroup label="🏆 ข้อสอบจริง O-NET รายปี (2568–2565)">
+                          {extraPast.map((u) => (
+                            <option key={u.id} value={u.unitNumber}>
+                              {u.title}
+                            </option>
+                          ))}
+                        </optgroup>
+                      )}
+                      {extraBooster.length > 0 && (
+                        <optgroup label="🎯 O-NET Writing Booster (อื่นๆ)">
+                          {extraBooster.map((u) => (
+                            <option key={u.id} value={u.unitNumber}>
+                              {u.title}
+                            </option>
+                          ))}
+                        </optgroup>
+                      )}
+                      {extraArchive.length > 0 && (
+                        <optgroup label="📚 คลังบทเรียนอื่นๆ (ม.1–ม.ปลาย/B2)">
+                          {extraArchive.map((u) => (
+                            <option key={u.id} value={u.unitNumber}>
+                              [Unit {u.unitNumber}] {u.title}
+                            </option>
+                          ))}
+                        </optgroup>
+                      )}
+                    </>
+                  );
+                })()}
               </select>
             )}
           </div>
 
-          {/* Center: Mode Switcher (Only show stages that have slides) */}
+          {/* Center: Clean Sequential Classroom Stages */}
           {!showTopicHub && (
-            <div className="flex items-center gap-1 bg-slate-950 p-1 rounded-2xl border border-slate-800">
+            <div className="flex flex-wrap items-center gap-1 bg-slate-950 p-1 rounded-2xl border border-slate-800">
+              <button
+                type="button"
+                onClick={() => selectStage('verbs')}
+                className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-extrabold transition cursor-pointer ${
+                  stage === 'verbs'
+                    ? 'bg-rose-400 text-slate-950 shadow-sm'
+                    : 'text-rose-200 hover:bg-slate-800'
+                }`}
+                title="ท่องกริยา 3 ช่องเปิดคาบ"
+              >
+                🔥 กริยา 3 ช่อง
+              </button>
+              <button
+                type="button"
+                onClick={() => selectStage('warmup')}
+                className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-extrabold transition cursor-pointer ${
+                  stage === 'warmup'
+                    ? 'bg-cyan-400 text-slate-950 shadow-sm'
+                    : 'text-cyan-200 hover:bg-slate-800'
+                }`}
+                title="นำเข้าสู่บทเรียน (Warm-up)"
+              >
+                ⚡ นำเข้า
+              </button>
               {currentUnit.conceptSlides.length > 0 && (
                 <button
                   type="button"
                   onClick={() => selectStage('concept')}
-                  className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-extrabold transition cursor-pointer ${
+                  className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-extrabold transition cursor-pointer ${
                     stage === 'concept'
                       ? 'bg-sky-400 text-slate-950 shadow-sm'
                       : 'text-slate-300 hover:bg-slate-800'
                   }`}
                 >
                   <BookOpen className="w-3.5 h-3.5" />
-                  1. เนื้อหา ({currentUnit.conceptSlides.length})
+                  สอนเนื้อหา ({currentUnit.conceptSlides.length})
                 </button>
               )}
               {currentUnit.practiceQuestions.length > 0 && (
                 <button
                   type="button"
                   onClick={() => selectStage('practice')}
-                  className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-extrabold transition cursor-pointer ${
+                  className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-extrabold transition cursor-pointer ${
                     stage === 'practice'
                       ? 'bg-emerald-400 text-slate-950 shadow-sm'
                       : 'text-slate-300 hover:bg-slate-800'
                   }`}
                 >
                   <HelpCircle className="w-3.5 h-3.5" />
-                  2. ฝึกทำ ({currentUnit.practiceQuestions.length})
+                  ฝึกทำ ({currentUnit.practiceQuestions.length})
                 </button>
               )}
               {currentUnit.realOnetQuestions.length > 0 && (
                 <button
                   type="button"
                   onClick={() => selectStage('onet')}
-                  className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-extrabold transition cursor-pointer ${
+                  className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-extrabold transition cursor-pointer ${
                     stage === 'onet'
                       ? 'bg-amber-400 text-slate-950 shadow-sm'
                       : 'text-slate-300 hover:bg-slate-800'
                   }`}
                 >
                   <Trophy className="w-3.5 h-3.5" />
-                  {currentUnit.practiceQuestions.length > 0 ? '3. ข้อสอบ O-NET' : 'ข้อสอบจริง O-NET'} ({currentUnit.realOnetQuestions.length})
+                  {unitNumber >= 201 ? 'ข้อสอบประยุกต์' : 'ข้อสอบ O-NET'} ({currentUnit.realOnetQuestions.length})
                 </button>
+              )}
+              {currentUnit.dualModePlan && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => selectStage('production')}
+                    className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-extrabold transition cursor-pointer ${
+                      stage === 'production'
+                        ? 'bg-teal-400 text-slate-950 shadow-sm'
+                        : 'text-teal-200 hover:bg-slate-800'
+                    }`}
+                  >
+                    🎯 ชิ้นงาน
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => selectStage('wrapup')}
+                    className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-extrabold transition cursor-pointer ${
+                      stage === 'wrapup'
+                        ? 'bg-violet-400 text-slate-950 shadow-sm'
+                        : 'text-violet-200 hover:bg-slate-800'
+                    }`}
+                  >
+                    🏁 สรุป
+                  </button>
+                </>
               )}
             </div>
           )}
 
-          {/* Right: Quick Grammar Cheat Sheet Button + Classroom Tools Toggle */}
+          {/* Right: Clean Grammar Bible Drawer + Compact Classroom Tools Toggle + Fullscreen */}
           <div className="flex items-center gap-2 flex-wrap">
-            {/* Quick Word Lookup Input (ครูสามารถพิมพ์หรือคลิกคำในจอเพื่อแปลได้ทันที) */}
+            {timerSeconds !== null && (
+              <button
+                type="button"
+                onClick={() => setTimerSeconds(null)}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-400 text-slate-950 text-xs font-black tabular-nums cursor-pointer shadow"
+                title="คลิกเพื่อหยุดจับเวลา"
+              >
+                <Clock className="w-3.5 h-3.5" />
+                {Math.floor(timerSeconds / 60)}:{String(timerSeconds % 60).padStart(2, '0')}
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={() => setShowCheatSheet((v) => !v)}
+              className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-black border transition cursor-pointer ${
+                showCheatSheet
+                  ? 'bg-emerald-400 text-slate-950 border-emerald-300 shadow'
+                  : 'bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border-emerald-500/40'
+              }`}
+              title="เปิด/ปิด คัมภีร์แกรมม่าข้างกาย (G)"
+            >
+              {showCheatSheet ? (
+                <PanelRightClose className="w-4 h-4" />
+              ) : (
+                <PanelRightOpen className="w-4 h-4" />
+              )}
+              📖 คัมภีร์แกรมม่า
+            </button>
+
+            {!showTopicHub && (
+              <button
+                type="button"
+                onClick={() => setShowClassroomTools((v) => !v)}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer ${
+                  showClassroomTools || annotationTool !== 'none'
+                    ? 'bg-indigo-500/20 text-indigo-200 border-indigo-400/40'
+                    : 'bg-slate-800 hover:bg-slate-700 text-slate-300 border-slate-700'
+                }`}
+                title="เครื่องมือช่วยสอน (ปากกา วงล้อสุ่มชื่อ ค้นศัพท์ พิมพ์ A4 PDF แผน 2W3P)"
+              >
+                <SlidersHorizontal className="w-3.5 h-3.5" />
+                เครื่องมือสอน
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={toggleFullscreen}
+              className="p-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer"
+              title={isFullscreen ? 'ย่อจอ' : 'ขยายเต็มจอ'}
+            >
+              {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
+            </button>
+          </div>
+        </div>
+
+        {/* Clean Collapsible Classroom Tools Bar (Pen, Wheel, Timer, Word Lookup, PDF Handout, Lesson Plan) */}
+        {!showTopicHub && (showClassroomTools || annotationTool !== 'none') && (
+          <div className="mt-2.5 pt-2.5 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <TeacherLiveToolsBar
+                tool={annotationTool}
+                penColor={penColor}
+                onChangeTool={setAnnotationTool}
+                onChangeColor={setPenColor}
+                onClear={() => setClearCanvasSignal((s) => s + 1)}
+                onOpenWheel={() => setShowWheelModal(true)}
+                onOpenSummary={() => setShowSummaryModal(true)}
+                lessonTitle={currentUnit.title}
+              />
+
+              <button
+                type="button"
+                onClick={() => toggleClassroomTimer(60)}
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 text-xs font-bold cursor-pointer"
+              >
+                <Clock className="w-3.5 h-3.5" />
+                {timerSeconds !== null ? 'หยุดเวลา' : 'จับเวลา 1 นาที'}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setShowHandoutModal(true)}
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 text-sky-200 border border-sky-400/35 text-xs font-bold cursor-pointer"
+              >
+                {worksheetSyncInfo.buttonLabel}
+              </button>
+
+              {currentUnit.dualModePlan && (
+                <button
+                  type="button"
+                  onClick={() => selectStage('lesson_plan')}
+                  className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold border cursor-pointer ${
+                    stage === 'lesson_plan'
+                      ? 'bg-indigo-400 text-slate-950 border-indigo-300'
+                      : 'bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-200 border-indigo-400/35'
+                  }`}
+                >
+                  📋 แผนสอน 2W3P/TBL
+                </button>
+              )}
+            </div>
+
             <form
               onSubmit={(e) => {
                 e.preventDefault();
@@ -755,95 +1169,10 @@ export default function GrammarPresentationDeck({
                 type="text"
                 value={quickSearchWord}
                 onChange={(e) => setQuickSearchWord(e.target.value)}
-                placeholder="คลิกคำในจอ หรือพิมพ์คำ..."
-                className="pl-8 pr-2.5 py-1.5 w-32 sm:w-48 rounded-xl bg-slate-900 border border-slate-700/80 focus:border-amber-400 text-xs text-white placeholder-slate-500 focus:outline-none transition-all"
-                title="พิมพ์คำศัพท์ภาษาอังกฤษแล้วกด Enter หรือคลิกคำศัพท์ใดๆ บนหน้าจอเพื่อแปลทันที"
+                placeholder="ค้นคำศัพท์ด่วน..."
+                className="pl-8 pr-2.5 py-1.5 w-40 sm:w-48 rounded-xl bg-slate-950 border border-slate-700 focus:border-amber-400 text-xs text-white placeholder-slate-500 focus:outline-none"
               />
             </form>
-
-            <button
-              type="button"
-              onClick={() => {
-                setHandoutDocTab('auto');
-                setShowHandoutModal(true);
-              }}
-              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-black border transition cursor-pointer shadow-lg ${
-                showHandoutModal
-                  ? 'bg-sky-400 text-slate-950 border-sky-300'
-                  : 'bg-sky-500/15 hover:bg-sky-500/25 text-sky-200 border-sky-400/40'
-              }`}
-              title="เปิดดูใบความรู้ / ชุดข้อสอบ PDF พร้อมชี้จุดที่กำลังสอนอยู่ (กดปุ่ม P บนคีย์บอร์ด)"
-            >
-              {showTopicHub ? '📄 เปิดดูไฟล์ PDF ใบงาน & ข้อสอบ' : worksheetSyncInfo.buttonLabel}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setShowCheatSheet((v) => !v)}
-              className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-black border transition cursor-pointer shadow-lg ${
-                showCheatSheet
-                  ? 'bg-gradient-to-r from-emerald-400 to-teal-400 text-slate-950 border-emerald-300 shadow-emerald-500/20'
-                  : 'bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border-emerald-500/40'
-              }`}
-              title="เปิด/ปิด ใบสรุปแกรมม่าข้างกาย (กดปุ่ม G บนคีย์บอร์ดได้)"
-            >
-              {showCheatSheet ? (
-                <PanelRightClose className="w-4 h-4" />
-              ) : (
-                <PanelRightOpen className="w-4 h-4" />
-              )}
-              📖 ใบสรุปแกรมม่าข้างกาย
-            </button>
-
-            {!showTopicHub && (
-              <button
-                type="button"
-                onClick={() => setShowClassroomTools((v) => !v)}
-                className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold border transition cursor-pointer ${
-                  showClassroomTools || annotationTool !== 'none'
-                    ? 'bg-indigo-500/20 text-indigo-200 border-indigo-400/40'
-                    : 'bg-slate-800 hover:bg-slate-700 text-slate-300 border-slate-700'
-                }`}
-                title="ปากกาขีดเขียน วงล้อสุ่มชื่อ พิมพ์ใบสรุป และอัดวิดีโอ"
-              >
-                <SlidersHorizontal className="w-3.5 h-3.5" />
-                เครื่องมือสอน
-              </button>
-            )}
-
-            <button
-              type="button"
-              onClick={toggleFullscreen}
-              className="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer"
-              title={isFullscreen ? 'ย่อจอ' : 'ขยายเต็มจอ'}
-            >
-              {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
-            </button>
-          </div>
-        </div>
-
-        {/* Optional Collapsible Classroom Tools Bar (Pen, Wheel, Handout, Video Recorder, Script toggle) */}
-        {!showTopicHub && (showClassroomTools || annotationTool !== 'none') && (
-          <div className="mt-3 pt-2.5 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2">
-            <div className="flex flex-wrap items-center gap-2">
-              <TeacherLiveToolsBar
-                tool={annotationTool}
-                penColor={penColor}
-                onChangeTool={setAnnotationTool}
-                onChangeColor={setPenColor}
-                onClear={() => setClearCanvasSignal((s) => s + 1)}
-                onOpenWheel={() => setShowWheelModal(true)}
-                onOpenSummary={() => setShowSummaryModal(true)}
-                lessonTitle={currentUnit.title}
-              />
-            </div>
-            {annotationTool !== 'none' && (
-              <span className="text-xs font-bold text-amber-300">
-                {annotationTool === 'pen'
-                  ? '✏️ โหมดปากกาเปิดอยู่ — กดปุ่ม "ปากกา" ซ้ำเพื่อกลับมาคลิกปกติ'
-                  : '🧹 โหมดยางลบเปิดอยู่'}
-              </span>
-            )}
           </div>
         )}
       </header>
@@ -866,378 +1195,22 @@ export default function GrammarPresentationDeck({
               VIEW 1: CLEAN TEACHING HOME SCREEN (หน้าแรกเลือกเนื้อหาที่จะสอน)
               ─────────────────────────────────────────────────────────────────── */}
           {showTopicHub ? (
-            <div className="max-w-6xl mx-auto space-y-8">
-              {/* Hero Welcome & Quick Search */}
-              <div className="rounded-3xl bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950/60 border border-slate-800 p-6 md:p-8 shadow-xl space-y-5">
-                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                  <div className="space-y-1.5">
-                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-400/15 border border-amber-400/30 text-amber-300 text-xs font-extrabold">
-                      <Sparkles className="w-3.5 h-3.5" />
-                      ระบบสื่อการสอน O-NET &amp; ไวยากรณ์ ม.ต้น • ภาคเรียนที่ 2/2568 (ปัจจุบัน)
-                    </div>
-                    <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
-                      เลือกเนื้อหาหรือข้อสอบที่ต้องการสอนวันนี้
-                    </h1>
-                    <p className="text-sm text-slate-300 max-w-2xl leading-relaxed">
-                      จัดหมวดหมู่พร้อมใช้หน้าห้องเรียน มีครบทั้งเนื้อหาสรุปสูตรลัด โจทย์ซ้อมมือ และข้อสอบจริง O-NET พร้อม{' '}
-                      <strong className="text-emerald-300">“ใบสรุปแกรมม่าข้างกาย”</strong> เปิดเทียบดูได้ตลอดเวลาขณะพาเด็กทำโจทย์
-                    </p>
-                  </div>
-
-                  {/* Search Input */}
-                  <div className="relative w-full md:w-80 shrink-0">
-                    <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                    <input
-                      type="text"
-                      value={searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)}
-                      placeholder="ค้นหาบทเรียน เช่น Passive, ปี 2568..."
-                      className="w-full bg-slate-950/90 border border-slate-700 rounded-2xl pl-10 pr-9 py-3 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-400"
-                    />
-                    {searchQuery && (
-                      <button
-                        type="button"
-                        onClick={() => setSearchQuery('')}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
-                      >
-                        <X className="w-4 h-4" />
-                      </button>
-                    )}
-                  </div>
-                </div>
-
-                {/* Quick Grammar Cheat Sheet Bar right on the Home Page */}
-                <div className="pt-4 border-t border-slate-800/80 space-y-2.5">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-extrabold text-emerald-300 flex items-center gap-1.5">
-                      ⚡ เปิดด่วน “ใบสรุปแกรมม่าข้างกาย” (คลิกเพื่อเปิดตารางสรุปทวนเร็ว):
-                    </span>
-                  </div>
-                  <div className="flex flex-wrap gap-2">
-                    {QUICK_GRAMMAR_CHEAT_SHEETS.map((sheet) => (
-                      <button
-                        key={sheet.id}
-                        type="button"
-                        onClick={() => openCheatSheetTopic(sheet.id)}
-                        className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold border transition cursor-pointer ${
-                          showCheatSheet && activeCheatSheetId === sheet.id
-                            ? 'bg-emerald-400 text-slate-950 border-emerald-300 shadow'
-                            : 'bg-slate-950/80 hover:bg-slate-800 text-slate-200 border-slate-700/80 hover:border-emerald-400/50'
-                        }`}
-                      >
-                        <span>{sheet.icon}</span>
-                        <span>{sheet.shortTitle}</span>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Main Category Tabs */}
-                <div className="flex flex-wrap items-center gap-2 pt-2">
-                  {[
-                    { key: 'all', label: '🌟 แสดงทั้งหมด (แยกหมวดชัดเจน)' },
-                    { key: 'booster', label: `🎯 5 หัวใจ O-NET Booster (${boosterCoreUnits.length})` },
-                    { key: 'past_exams', label: `🏆 ข้อสอบจริง O-NET ปี 2568–2565 (${pastExamUnits.length})` },
-                    { key: 'curriculum', label: `📚 หลักสูตรไวยากรณ์ ม.1–ม.3 (${GRAMMAR_TEACHING_UNITS.length})` },
-                  ].map((tab) => (
-                    <button
-                      key={tab.key}
-                      type="button"
-                      onClick={() => setHomeSection(tab.key as HomeSectionFilter)}
-                      className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition cursor-pointer ${
-                        homeSection === tab.key
-                          ? 'bg-amber-400 text-slate-950 shadow-md shadow-amber-500/20'
-                          : 'bg-slate-800/80 hover:bg-slate-800 text-slate-300 border border-slate-700/70'
-                      }`}
-                    >
-                      {tab.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* SECTION 1: 5 CORE O-NET WRITING BOOSTER UNITS */}
-              {(homeSection === 'all' || homeSection === 'booster') &&
-                filteredBoosterCore.length > 0 && (
-                  <section className="space-y-4">
-                    <div className="flex flex-wrap items-center justify-between gap-2 px-1">
-                      <div>
-                        <h2 className="text-lg sm:text-xl font-black text-white flex items-center gap-2">
-                          <span className="w-2.5 h-6 rounded-full bg-amber-400 inline-block" />
-                          🎯 หมวดที่ 1: O-NET Writing Booster (5 เรื่องหลักที่ออกสอบทุกปี)
-                        </h2>
-                        <p className="text-xs sm:text-sm text-slate-400 mt-0.5">
-                          ปูพื้นฐานเรื่องที่ออกข้อสอบพาร์ท Writing &amp; Cloze Test บ่อยที่สุด พร้อมเทคนิคตัดช้อยส์
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                      {filteredBoosterCore.map((u, idx) => (
-                        <div
-                          key={u.id}
-                          className="rounded-2xl bg-slate-900/90 border border-slate-800 hover:border-amber-400/50 p-5 flex flex-col justify-between gap-4 transition shadow-lg"
-                        >
-                          <div className="space-y-3">
-                            <div className="flex items-center justify-between gap-2">
-                              <span className="px-2.5 py-1 rounded-lg bg-amber-400/15 text-amber-300 border border-amber-400/30 text-xs font-black">
-                                Booster {idx + 1}
-                              </span>
-                              <span className="text-xs text-slate-400 font-semibold flex items-center gap-1">
-                                <Clock className="w-3.5 h-3.5" /> ~{u.durationMinutes || 45} นาที
-                              </span>
-                            </div>
-
-                            <div>
-                              <h3 className="text-base sm:text-lg font-black text-white leading-snug">
-                                {u.title.replace(/^Booster \d+:\s*/, '')}
-                              </h3>
-                              <p className="text-xs text-slate-400 mt-1 line-clamp-2 leading-relaxed">
-                                {u.overview}
-                              </p>
-                            </div>
-
-                            <div className="p-3 rounded-xl bg-slate-950/90 border border-slate-800/90 text-xs text-amber-200/90 leading-relaxed">
-                              <span className="font-black text-amber-400 mr-1">⚡ ทริคจำ:</span>
-                              {u.goldenTrick}
-                            </div>
-                          </div>
-
-                          <div
-                            className={`grid gap-2 pt-2 border-t border-slate-800/80 ${
-                              u.realOnetQuestions.length > 0 ? 'grid-cols-3' : 'grid-cols-2'
-                            }`}
-                          >
-                            <button
-                              type="button"
-                              onClick={() => selectUnit(u.unitNumber, 'concept', 0)}
-                              className="py-2.5 px-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 text-sky-200 border border-sky-400/30 text-xs font-extrabold transition cursor-pointer text-center"
-                            >
-                              📘 เนื้อหา ({u.conceptSlides.length})
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => selectUnit(u.unitNumber, 'practice', 0)}
-                              className="py-2.5 px-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-200 border border-emerald-400/30 text-xs font-extrabold transition cursor-pointer text-center"
-                            >
-                              ✍️ ฝึกทำ Quiz ({u.practiceQuestions.length})
-                            </button>
-                            {u.realOnetQuestions.length > 0 && (
-                              <button
-                                type="button"
-                                onClick={() => selectUnit(u.unitNumber, 'onet', 0)}
-                                className="py-2.5 px-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black transition cursor-pointer text-center"
-                              >
-                                🏆 O-NET ({u.realOnetQuestions.length})
-                              </button>
-                            )}
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </section>
-                )}
-
-              {/* SECTION 2: REAL O-NET PAST EXAMS BY YEAR (2568 -> 2565) */}
-              {(homeSection === 'all' || homeSection === 'past_exams') &&
-                filteredPastExams.length > 0 && (
-                  <section className="space-y-4">
-                    <div className="flex flex-wrap items-center justify-between gap-2 px-1">
-                      <div>
-                        <h2 className="text-lg sm:text-xl font-black text-white flex items-center gap-2">
-                          <span className="w-2.5 h-6 rounded-full bg-emerald-400 inline-block" />
-                          🏆 หมวดที่ 2: ตะลุยข้อสอบจริง O-NET ม.3 รายปี (เรียงปีล่าสุด 2568 ➔ 2565)
-                        </h2>
-                        <p className="text-xs sm:text-sm text-slate-400 mt-0.5">
-                          เจาะลึกข้อสอบจริงพร้อมบทอ่าน วิธีคิดทีละขั้น กฎไวยากรณ์ประจำข้อ และคำศัพท์สำคัญ
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      {filteredPastExams.map((u) => {
-                        const yearMatch = u.title.match(/25\d\d/);
-                        const yearLabel = yearMatch ? yearMatch[0] : 'O-NET';
-                        return (
-                          <div
-                            key={u.id}
-                            className="rounded-2xl bg-gradient-to-br from-slate-900 to-slate-900/80 border border-slate-800 hover:border-emerald-400/50 p-5 flex flex-col justify-between gap-4 transition shadow-lg"
-                          >
-                            <div className="space-y-2.5">
-                              <div className="flex items-center justify-between gap-2">
-                                <span className="px-3 py-1 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-xs font-black">
-                                  ข้อสอบจริง ปีการศึกษา {yearLabel}
-                                </span>
-                                <span className="text-xs text-amber-300 font-bold">
-                                  ครบทั้ง {u.realOnetQuestions.length} ข้อ (ข้อ 24–32)
-                                </span>
-                              </div>
-
-                              <h3 className="text-lg font-black text-white leading-snug">
-                                {u.title}
-                              </h3>
-
-                              <p className="text-xs text-slate-300 leading-relaxed">
-                                {u.goldenTrick}
-                              </p>
-                            </div>
-
-                            <div className="space-y-2 pt-2 border-t border-slate-800">
-                              <div className="flex flex-wrap gap-2">
-                                <button
-                                  type="button"
-                                  onClick={() => selectUnit(u.unitNumber, 'onet', 0)}
-                                  className="flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-amber-400 to-orange-400 hover:from-amber-300 hover:to-orange-300 text-slate-950 text-xs sm:text-sm font-black transition cursor-pointer flex items-center justify-center gap-1.5 shadow"
-                                >
-                                  <Trophy className="w-4 h-4" />
-                                  เริ่มลุยข้อสอบจริงปี {yearLabel} ({u.realOnetQuestions.length} ข้อ)
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => selectUnit(u.unitNumber, 'concept', 0)}
-                                  className="py-2.5 px-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-bold transition cursor-pointer"
-                                >
-                                  📘 ดูสรุปภาพรวมก่อนสอบ
-                                </button>
-                              </div>
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </section>
-                )}
-
-              {/* SECTION 3: 25 CURRICULUM GRAMMAR UNITS (M.1 - M.3) */}
-              {(homeSection === 'all' || homeSection === 'curriculum') && (
-                <section className="space-y-4">
-                  <div className="flex flex-col md:flex-row md:items-end justify-between gap-3 px-1">
-                    <div>
-                      <h2 className="text-lg sm:text-xl font-black text-white flex items-center gap-2">
-                        <span className="w-2.5 h-6 rounded-full bg-sky-400 inline-block" />
-                        📚 หมวดที่ 3: คลังหลักสูตรไวยากรณ์และทักษะ ม.1–ม.3 (ครบ 25 เรื่อง)
-                      </h2>
-                      <p className="text-xs sm:text-sm text-slate-400 mt-0.5">
-                        เลือกกรองตามระดับชั้นหรือหมวดหมู่เรื่องที่ต้องการสอนได้ทันที
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Grade & Topic Filter Pills */}
-                  <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 space-y-3">
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="text-xs font-bold text-slate-400 mr-1">ระดับชั้น:</span>
-                      {GRAMMAR_GRADE_TABS.map((tab) => {
-                        const isSelected = selectedGrade === tab.key;
-                        return (
-                          <button
-                            key={tab.key}
-                            type="button"
-                            onClick={() => setSelectedGrade(tab.key)}
-                            className={`px-3 py-1.5 rounded-xl text-xs font-extrabold transition cursor-pointer ${
-                              isSelected
-                                ? 'bg-amber-400 text-slate-950 shadow'
-                                : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
-                            }`}
-                          >
-                            {tab.label}
-                          </button>
-                        );
-                      })}
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-800/80">
-                      <span className="text-xs font-bold text-slate-400 mr-1">หมวดหมู่:</span>
-                      {TEACHING_CATEGORY_TABS.map((cat) => {
-                        const isSelected = selectedCategory === cat.key;
-                        return (
-                          <button
-                            key={cat.key}
-                            type="button"
-                            onClick={() => setSelectedCategory(cat.key)}
-                            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
-                              isSelected
-                                ? 'bg-sky-400 text-slate-950 shadow'
-                                : 'bg-slate-800/80 text-slate-300 hover:bg-slate-700'
-                            }`}
-                          >
-                            {cat.icon} {cat.label}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  {/* Curriculum Units Grid */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                    {filteredCurriculumUnits.map((u) => (
-                      <div
-                        key={u.id}
-                        className="rounded-2xl bg-slate-900/80 border border-slate-800 hover:border-sky-400/50 p-5 flex flex-col justify-between gap-4 transition"
-                      >
-                        <div className="space-y-2.5">
-                          <div className="flex items-center justify-between gap-2 flex-wrap">
-                            <div className="flex items-center gap-1.5">
-                              <span className="px-2.5 py-0.5 rounded-lg bg-slate-800 text-amber-300 border border-slate-700 text-xs font-black">
-                                บทที่ {u.unitNumber}
-                              </span>
-                              {u.gradeLevel && (
-                                <span className="px-2 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-xs font-bold">
-                                  {u.gradeLevel}
-                                </span>
-                              )}
-                              {u.categoryLabel && (
-                                <span className="px-2 py-0.5 rounded-lg bg-sky-500/15 text-sky-300 border border-sky-500/30 text-[11px] font-bold">
-                                  {u.categoryLabel}
-                                </span>
-                              )}
-                            </div>
-                          </div>
-
-                          <h3 className="text-base font-extrabold text-white leading-snug">
-                            {u.title.replace(/^Unit \d+:\s*/, '')}
-                          </h3>
-
-                          <div className="p-2.5 rounded-xl bg-slate-950/80 border border-slate-800/80 text-xs text-slate-300 leading-relaxed">
-                            <span className="font-bold text-amber-400 mr-1">⚡ ทริค:</span>
-                            {u.goldenTrick}
-                          </div>
-                        </div>
-
-                        <div className="grid grid-cols-3 gap-1.5 pt-2 border-t border-slate-800/80">
-                          <button
-                            type="button"
-                            onClick={() => selectUnit(u.unitNumber, 'concept', 0)}
-                            className="py-2 px-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 text-sky-200 border border-sky-400/30 text-xs font-bold transition cursor-pointer text-center"
-                          >
-                            📘 เนื้อหา
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => selectUnit(u.unitNumber, 'practice', 0)}
-                            className="py-2 px-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-200 border border-emerald-400/30 text-xs font-bold transition cursor-pointer text-center"
-                          >
-                            ✍️ ฝึกทำ ({u.practiceQuestions.length})
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => selectUnit(u.unitNumber, 'onet', 0)}
-                            className="py-2 px-2 rounded-xl bg-amber-400/20 hover:bg-amber-400/30 text-amber-200 border border-amber-400/30 text-xs font-bold transition cursor-pointer text-center"
-                          >
-                            🏆 O-NET ({u.realOnetQuestions.length})
-                          </button>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </section>
-              )}
-            </div>
+            <TeachingHomeCleanView
+              activeTrackId={activeTrackId}
+              onSelectTrack={(trackId) => setActiveTrackId(trackId)}
+              onStartTrackLesson={(trackId, targetUnitNumber, nextStage) => {
+                selectUnit(targetUnitNumber, nextStage, 0, undefined, trackId);
+              }}
+              onOpenUnitDirect={(targetUnitNumber, nextStage) => {
+                selectUnit(targetUnitNumber, nextStage, 0);
+              }}
+              onOpenPdfModal={() => setShowHandoutModal(true)}
+            />
           ) : (
             /* ───────────────────────────────────────────────────────────────────
-               VIEW 2: CLEAN, READABLE CLASSROOM TEACHING VIEW (โหมดกำลังสอน)
+               VIEW 2: FULL-SCREEN READABLE CLASSROOM TEACHING VIEW (โหมดกำลังสอน)
                ─────────────────────────────────────────────────────────────────── */
-            <div className="max-w-6xl mx-auto space-y-6">
+            <div className="max-w-[1440px] mx-auto space-y-5">
               {/* Unit Title & Quick Slide/Question Number Bar */}
               <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-3 shadow-md">
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1246,6 +1219,16 @@ export default function GrammarPresentationDeck({
                       <span className="px-2.5 py-0.5 rounded-lg bg-amber-400/15 text-amber-300 border border-amber-400/30 text-xs font-black">
                         {currentUnit.gradeLabel || 'O-NET Writing Booster'}
                       </span>
+                      {currentUnit.cefrBand && (
+                        <span className="px-2.5 py-0.5 rounded-lg bg-violet-500/20 text-violet-200 border border-violet-400/35 text-xs font-black">
+                          CEFR {currentUnit.cefrBand}
+                        </span>
+                      )}
+                      {currentUnit.thaiStandards && currentUnit.thaiStandards.length > 0 && (
+                        <span className="px-2.5 py-0.5 rounded-lg bg-sky-500/15 text-sky-200 border border-sky-400/30 text-xs font-bold">
+                          {currentUnit.thaiStandards.join(' • ')}
+                        </span>
+                      )}
                       <h1 className="text-lg sm:text-xl font-black text-white">
                         {currentUnit.title}
                       </h1>
@@ -1312,52 +1295,143 @@ export default function GrammarPresentationDeck({
                     </span>
                   </div>
                 </div>
+
+                {trackNav.current && (
+                  <div className="px-3.5 py-2 rounded-xl bg-slate-950/60 border border-slate-800/70 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300">
+                    <span className="min-w-0">
+                      <strong className="text-sky-400 mr-1">เชื่อมเนื้อหา:</strong>
+                      {trackNav.current.prerequisiteNote}
+                    </span>
+                    <span className="text-emerald-300 font-semibold">
+                      → {trackNav.current.nextLinkNote}
+                    </span>
+                  </div>
+                )}
               </div>
 
               {/* ═══════════════════════════════════════════════════════════════
-                  STAGE 1: CONCEPT & TRICK SLIDES (แยกสีวิชาการ อ่านง่าย จดตามได้ทันที)
+                  STAGE 0A: DAILY 3-COLUMN IRREGULAR VERBS WARM-UP DRILL
+                  ═══════════════════════════════════════════════════════════════ */}
+              {stage === 'verbs' && (
+                <IrregularVerbWarmupStage
+                  onStartTimer={(seconds) => toggleClassroomTimer(seconds)}
+                  onProceedNext={() => selectStage('warmup')}
+                  nextLabel="ไปขั้น Warm-up ของบทนี้ →"
+                />
+              )}
+
+              {/* ═══════════════════════════════════════════════════════════════
+                  STAGE 0B: LIVE 2W3P WARM-UP PROJECTOR SLIDE
+                  ═══════════════════════════════════════════════════════════════ */}
+              {stage === 'warmup' && (
+                <WarmupLiveStage
+                  unit={currentUnit}
+                  onStartTimer={(seconds) => toggleClassroomTimer(seconds)}
+                  onOpenWheel={() => setShowWheelModal(true)}
+                  onProceedPresent={() =>
+                    selectStage(currentUnit.conceptSlides.length > 0 ? 'concept' : 'practice')
+                  }
+                  onWordClick={handleWordClick}
+                />
+              )}
+
+              {/* ═══════════════════════════════════════════════════════════════
+                  STAGE 0C: DUAL-MODE LESSON PLAN (2W3P / TBL SWITCHER)
+                  ═══════════════════════════════════════════════════════════════ */}
+              {stage === 'lesson_plan' && (
+                <DualModeLessonPanel
+                  unit={currentUnit}
+                  mode={pedagogyMode}
+                  onChangeMode={setPedagogyMode}
+                  onJumpToStage={(next) => selectStage(next)}
+                  onOpenCheatSheet={(sheetId) => {
+                    if (sheetId) setActiveCheatSheetId(sheetId);
+                    setShowCheatSheet(true);
+                  }}
+                  onOpenWheel={() => setShowWheelModal(true)}
+                  onOpenPrintModal={() => setShowSummaryModal(true)}
+                  onStartTimer={(seconds) => toggleClassroomTimer(seconds)}
+                  onWordClick={handleWordClick}
+                />
+              )}
+
+              {/* ═══════════════════════════════════════════════════════════════
+                  STAGE 4: LIVE 2W3P PRODUCTION & MINI-PROJECT STAGE
+                  ═══════════════════════════════════════════════════════════════ */}
+              {stage === 'production' && (
+                <ProductionLiveStage
+                  unit={currentUnit}
+                  onStartTimer={(seconds) => toggleClassroomTimer(seconds)}
+                  onOpenWheel={() => setShowWheelModal(true)}
+                  onOpenPrintModal={() => setShowSummaryModal(true)}
+                  onProceedWrapup={() => selectStage('wrapup')}
+                />
+              )}
+
+              {/* ═══════════════════════════════════════════════════════════════
+                  STAGE 5: LIVE 2W3P WRAP-UP & EXIT TICKET STAGE
+                  ═══════════════════════════════════════════════════════════════ */}
+              {stage === 'wrapup' && (
+                <WrapupLiveStage
+                  unit={currentUnit}
+                  onStartTimer={(seconds) => toggleClassroomTimer(seconds)}
+                  onOpenWheel={() => setShowWheelModal(true)}
+                  onBackHome={() => setShowTopicHub(true)}
+                  onNextUnit={() => {
+                    if (trackNav.next) {
+                      selectUnit(trackNav.next.unitNumber, 'verbs', 0);
+                    } else if (!trackNav.current) {
+                      const idxInPool = activePool.findIndex((u) => u.unitNumber === unitNumber);
+                      if (idxInPool >= 0 && idxInPool < activePool.length - 1) {
+                        selectUnit(activePool[idxInPool + 1].unitNumber, 'verbs', 0);
+                        return;
+                      }
+                      setShowTopicHub(true);
+                    } else {
+                      setShowTopicHub(true);
+                    }
+                  }}
+                />
+              )}
+
+              {/* ═══════════════════════════════════════════════════════════════
+                  STAGE 1: CONCEPT & TRICK SLIDES (ตัวหนังสือใหญ่ เต็มจอ อ่านง่าย ไม่ฉีกคำ)
                   ═══════════════════════════════════════════════════════════════ */}
               {stage === 'concept' && currentConcept && (
                 <div className="space-y-6">
-                  {/* Slide Heading */}
-                  <div className="flex flex-wrap items-center justify-between gap-3 px-1">
-                    <h2 className="text-xl sm:text-2xl md:text-3xl font-black text-white tracking-tight leading-snug">
+                  {/* Slide Heading (top-right kept empty for clean fullscreen view) */}
+                  <div className="px-1">
+                    <h2 className="text-2xl sm:text-3xl md:text-4xl font-black text-white tracking-tight leading-snug">
                       {currentConcept.slideTitle}
                     </h2>
-                    <div className="flex items-center gap-2 shrink-0">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setHandoutDocTab('auto');
-                          setShowHandoutModal(true);
-                        }}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-sky-200 text-xs font-extrabold transition cursor-pointer"
-                      >
-                        📄 เทียบหน้าใบงานจริง
-                      </button>
-                      <span className="px-3.5 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-slate-200 text-xs font-black">
-                        หน้า {slideIndex + 1} / {slidesCount}
-                      </span>
-                    </div>
                   </div>
 
                   {/* Key Formula Card */}
-                  <div className="p-5 sm:p-6 rounded-3xl bg-gradient-to-br from-sky-950/60 via-slate-900 to-indigo-950/50 border-l-4 border-sky-400 border-t border-r border-b border-sky-400/25 space-y-2.5 shadow-lg">
-                    <div className="text-xs font-black uppercase tracking-wider text-sky-300 flex items-center gap-1.5">
+                  <div className="p-5 sm:p-7 rounded-3xl bg-gradient-to-br from-sky-950/60 via-slate-900 to-indigo-950/50 border-l-4 border-sky-400 border-t border-r border-b border-sky-400/25 space-y-3 shadow-lg">
+                    <div className="text-xs sm:text-sm font-black uppercase tracking-wider text-sky-300 flex items-center gap-1.5">
                       <Sparkles className="w-4 h-4" />
-                      แกนหลักที่ต้องจำ (Core Concept)
+                      แกนหลักที่ต้องจำให้ได้
                     </div>
-                    <div className="grid grid-cols-1 gap-2">
+                    <div className="grid grid-cols-1 gap-2.5">
                       {parseFormulaLines(currentConcept.keyFormula).map((line, lIdx) => (
                         <div
                           key={lIdx}
-                          className="px-4 py-3 rounded-2xl bg-slate-950/85 border border-sky-500/25 text-base sm:text-lg font-bold text-white leading-relaxed"
+                          className="px-5 py-3.5 rounded-2xl bg-slate-950/85 border border-sky-500/25 text-lg sm:text-xl md:text-2xl font-extrabold text-white whitespace-pre-line leading-relaxed"
                         >
-                          {line}
+                          <ClickableWordText text={line} onWordClick={handleWordClick} />
                         </div>
                       ))}
                     </div>
                   </div>
+
+                  {/* Interactive Color-Coded Visual Syntax Dissector (when slide has syntaxBreakdowns) */}
+                  {currentConcept.syntaxBreakdowns && currentConcept.syntaxBreakdowns.length > 0 && (
+                    <SyntaxBreakdownPanel
+                      key={`${currentUnit.id}-syntax-${slideIndex}`}
+                      examples={currentConcept.syntaxBreakdowns}
+                      projectorMode
+                    />
+                  )}
 
                   {/* Core Bullet Points (Only shown for legacy units that still use bulletPoints) */}
                   {currentConcept.bulletPoints.length > 0 && (
@@ -1374,7 +1448,9 @@ export default function GrammarPresentationDeck({
                             <span className="mt-0.5 w-7 h-7 rounded-xl bg-sky-500/20 text-sky-300 border border-sky-400/30 text-xs font-black flex items-center justify-center shrink-0">
                               {idx + 1}
                             </span>
-                            <div className="flex-1">{renderFormattedBullet(point)}</div>
+                            <div className="flex-1">
+                              {renderFormattedBullet(point, handleWordClick)}
+                            </div>
                           </li>
                         ))}
                       </ul>
@@ -1382,16 +1458,20 @@ export default function GrammarPresentationDeck({
                   )}
 
                   {/* Color-Coded Academic Categories Grid / Table */}
-                  <div className="bg-slate-900/95 border border-slate-800 rounded-3xl overflow-hidden shadow-lg">
-                    <div className="px-6 py-4 bg-slate-950/70 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
-                      <span className="text-sm sm:text-base font-black text-white flex items-center gap-2">
-                        📚 แบ่งหมวดหมู่โครงสร้างและวิธีใช้ (แยกสีชัดเจน จดตามได้ทันที)
-                      </span>
-                      <span className="text-xs text-slate-400 font-semibold">
-                        กด 🔊 เพื่อฟังเสียงอ่านตัวอย่าง
-                      </span>
-                    </div>
-                    <div className="p-4 sm:p-5 grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {currentConcept.signalTable && currentConcept.signalTable.length > 0 && (
+                    <div className="bg-slate-900/95 border border-slate-800 rounded-3xl overflow-hidden shadow-lg">
+                      <div className="px-6 py-4 bg-slate-950/70 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                        <span className="text-base sm:text-lg font-black text-white flex items-center gap-2">
+                          📚 แยกหมวดหมู่ชัดเจน • แตะคำศัพท์ภาษาอังกฤษเพื่อแปล (กด 🔊 ฟังเสียง)
+                        </span>
+                      </div>
+                      <div
+                        className={`p-4 sm:p-6 grid gap-5 ${
+                          currentConcept.signalTable.length === 1
+                            ? 'grid-cols-1'
+                            : 'grid-cols-1 lg:grid-cols-2'
+                        }`}
+                      >
                       {currentConcept.signalTable.map((row, idx) => {
                         const fallbackThemes = ['blue', 'emerald', 'amber', 'purple', 'rose'] as const;
                         const themeKey = row.colorTheme || fallbackThemes[idx % fallbackThemes.length];
@@ -1399,31 +1479,31 @@ export default function GrammarPresentationDeck({
                           blue: {
                             card: 'bg-sky-950/35 border-sky-500/35 border-l-4 border-l-sky-400',
                             badge: 'bg-sky-400 text-slate-950',
-                            signal: 'text-sky-200 bg-sky-950/70 border-sky-400/30',
+                            signal: 'text-sky-100 bg-sky-950/75 border-sky-400/30',
                             btn: 'bg-sky-500/20 hover:bg-sky-500/35 text-sky-200 border-sky-400/30',
                           },
                           emerald: {
                             card: 'bg-emerald-950/35 border-emerald-500/35 border-l-4 border-l-emerald-400',
                             badge: 'bg-emerald-400 text-slate-950',
-                            signal: 'text-emerald-200 bg-emerald-950/70 border-emerald-400/30',
+                            signal: 'text-emerald-100 bg-emerald-950/75 border-emerald-400/30',
                             btn: 'bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-200 border-emerald-400/30',
                           },
                           amber: {
                             card: 'bg-amber-950/35 border-amber-500/35 border-l-4 border-l-amber-400',
                             badge: 'bg-amber-400 text-slate-950',
-                            signal: 'text-amber-200 bg-amber-950/70 border-amber-400/30',
+                            signal: 'text-amber-100 bg-amber-950/75 border-amber-400/30',
                             btn: 'bg-amber-500/20 hover:bg-amber-500/35 text-amber-200 border-amber-400/30',
                           },
                           purple: {
                             card: 'bg-violet-950/35 border-violet-500/35 border-l-4 border-l-violet-400',
                             badge: 'bg-violet-400 text-slate-950',
-                            signal: 'text-violet-200 bg-violet-950/70 border-violet-400/30',
+                            signal: 'text-violet-100 bg-violet-950/75 border-violet-400/30',
                             btn: 'bg-violet-500/20 hover:bg-violet-500/35 text-violet-200 border-violet-400/30',
                           },
                           rose: {
                             card: 'bg-rose-950/35 border-rose-500/35 border-l-4 border-l-rose-400',
                             badge: 'bg-rose-400 text-slate-950',
-                            signal: 'text-rose-200 bg-rose-950/70 border-rose-400/30',
+                            signal: 'text-rose-100 bg-rose-950/75 border-rose-400/30',
                             btn: 'bg-rose-500/20 hover:bg-rose-500/35 text-rose-200 border-rose-400/30',
                           },
                         }[themeKey];
@@ -1431,44 +1511,48 @@ export default function GrammarPresentationDeck({
                         return (
                           <div
                             key={idx}
-                            className={`rounded-2xl border p-4 sm:p-5 flex flex-col justify-between gap-3.5 transition ${themeStyles.card}`}
+                            className={`rounded-2xl border p-5 sm:p-6 flex flex-col justify-between gap-4 transition ${themeStyles.card}`}
                           >
-                            <div className="space-y-3">
+                            <div className="space-y-3.5">
                               {row.categoryBadge && (
                                 <span
-                                  className={`inline-block px-3 py-1 rounded-lg text-xs font-black tracking-wide ${themeStyles.badge}`}
+                                  className={`inline-block px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-black tracking-wide ${themeStyles.badge}`}
                                 >
                                   {row.categoryBadge}
                                 </span>
                               )}
 
                               <div
-                                className={`p-3 rounded-xl border font-mono text-sm sm:text-base font-extrabold whitespace-pre-line leading-relaxed ${themeStyles.signal}`}
+                                className={`p-4 rounded-xl border font-sans text-base sm:text-lg font-extrabold whitespace-pre-line break-normal leading-relaxed ${themeStyles.signal}`}
                               >
-                                {row.signal}
+                                <ClickableWordText text={row.signal} onWordClick={handleWordClick} />
                               </div>
 
-                              <div className="text-sm sm:text-base text-slate-100 whitespace-pre-line leading-relaxed font-medium">
-                                {row.ruleOrMeaning}
+                              <div className="text-base sm:text-lg text-slate-100 whitespace-pre-line break-normal leading-relaxed font-medium">
+                                <ClickableWordText
+                                  text={row.ruleOrMeaning}
+                                  onWordClick={handleWordClick}
+                                />
                               </div>
                             </div>
 
-                            <div className="pt-3 border-t border-slate-800/80 flex items-start justify-between gap-3">
-                              <div className="space-y-1">
-                                <div className="text-sm sm:text-base font-bold text-white leading-snug">
-                                  Ex: {row.example}
+                            <div className="pt-3.5 border-t border-slate-800/80 flex items-start justify-between gap-3">
+                              <div className="space-y-1.5">
+                                <div className="text-lg sm:text-xl font-black text-white leading-snug">
+                                  ตัวอย่าง:{' '}
+                                  <ClickableWordText text={row.example} onWordClick={handleWordClick} />
                                 </div>
-                                <div className="text-xs sm:text-sm text-slate-300/90 leading-relaxed">
-                                  {row.exampleTranslation}
+                                <div className="text-sm sm:text-base text-amber-200/90 font-medium leading-relaxed">
+                                  แปลว่า: {row.exampleTranslation}
                                 </div>
                               </div>
                               <button
                                 type="button"
                                 onClick={() => speakWithWebSpeech(row.example)}
-                                className={`p-2 rounded-xl border shrink-0 transition cursor-pointer ${themeStyles.btn}`}
+                                className={`p-2.5 rounded-xl border shrink-0 transition cursor-pointer ${themeStyles.btn}`}
                                 title="ฟังเสียงอ่านตัวอย่าง"
                               >
-                                <Volume2 className="w-4 h-4" />
+                                <Volume2 className="w-5 h-5" />
                               </button>
                             </div>
                           </div>
@@ -1476,34 +1560,35 @@ export default function GrammarPresentationDeck({
                       })}
                     </div>
                   </div>
+                  )}
 
                   {/* Spot the Difference (เปรียบเทียบถูก vs ผิด อย่างชัดเจน) */}
                   {currentConcept.spotDifferences && currentConcept.spotDifferences.length > 0 && (
                     <div className="bg-slate-900/95 border border-slate-800 rounded-3xl overflow-hidden shadow-md">
-                      <div className="px-6 py-3.5 bg-slate-950/70 border-b border-slate-800">
-                        <span className="text-sm sm:text-base font-black text-amber-300">
-                          🔎 Spot the Difference — จุดที่ต้องระวัง (เทียบถูก ✓ vs ผิด ✗)
+                      <div className="px-6 py-4 bg-slate-950/70 border-b border-slate-800">
+                        <span className="text-base sm:text-lg font-black text-amber-300">
+                          🔎 จุดที่ต้องระวัง (เทียบประโยคที่ถูก ✓ กับประโยคที่ผิด ✗)
                         </span>
                       </div>
                       <div className="divide-y divide-slate-800/80">
                         {currentConcept.spotDifferences.map((diff, dIdx) => (
                           <div
                             key={dIdx}
-                            className="p-4 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-3 items-center"
+                            className="p-5 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-4 items-center"
                           >
-                            <div className="lg:col-span-4 space-y-1">
-                              <span className="inline-block px-2.5 py-0.5 rounded-lg bg-amber-400/15 text-amber-300 border border-amber-400/30 text-xs font-black">
+                            <div className="lg:col-span-4 space-y-1.5">
+                              <span className="inline-block px-3 py-1 rounded-lg bg-amber-400/15 text-amber-300 border border-amber-400/30 text-xs sm:text-sm font-black">
                                 {diff.topic}
                               </span>
-                              <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                              <p className="text-sm sm:text-base text-slate-200 leading-relaxed">
                                 {diff.summary}
                               </p>
                             </div>
-                            <div className="lg:col-span-4 p-3 rounded-xl bg-emerald-950/35 border border-emerald-500/30 text-sm font-bold text-emerald-200">
-                              ✓ {diff.correct}
+                            <div className="lg:col-span-4 p-4 rounded-2xl bg-emerald-950/35 border border-emerald-500/35 text-base sm:text-lg font-bold text-emerald-100 leading-relaxed">
+                              ✓ <ClickableWordText text={diff.correct} onWordClick={handleWordClick} />
                             </div>
-                            <div className="lg:col-span-4 p-3 rounded-xl bg-rose-950/35 border border-rose-500/30 text-sm font-bold text-rose-200 line-through decoration-rose-400/70">
-                              ✗ {diff.wrong}
+                            <div className="lg:col-span-4 p-4 rounded-2xl bg-rose-950/35 border border-rose-500/35 text-base sm:text-lg font-bold text-rose-200 line-through decoration-rose-400/70 leading-relaxed">
+                              ✗ <ClickableWordText text={diff.wrong} onWordClick={handleWordClick} />
                             </div>
                           </div>
                         ))}
@@ -1513,20 +1598,20 @@ export default function GrammarPresentationDeck({
 
                   {/* Exam Scan Steps (ขั้นตอนการมองข้อสอบตามใบความรู้) */}
                   {currentConcept.examScanSteps && currentConcept.examScanSteps.length > 0 && (
-                    <div className="bg-gradient-to-br from-indigo-950/40 via-slate-900 to-slate-900 border border-indigo-400/30 rounded-3xl p-5 sm:p-6 space-y-3.5 shadow-md">
-                      <div className="text-sm sm:text-base font-black text-indigo-300">
-                        🎯 วิธีสแกนข้อสอบทีละขั้น (Exam Scan)
+                    <div className="bg-gradient-to-br from-indigo-950/40 via-slate-900 to-slate-900 border border-indigo-400/30 rounded-3xl p-5 sm:p-7 space-y-4 shadow-md">
+                      <div className="text-base sm:text-lg font-black text-indigo-300">
+                        🎯 ขั้นตอนการมองโจทย์ทีละขั้นก่อนทำ Quiz
                       </div>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
                         {currentConcept.examScanSteps.map((stepText, sIdx) => (
                           <div
                             key={sIdx}
-                            className="flex items-start gap-3 p-3.5 rounded-2xl bg-slate-950/80 border border-indigo-500/25"
+                            className="flex items-start gap-3.5 p-4 rounded-2xl bg-slate-950/80 border border-indigo-500/25"
                           >
-                            <span className="w-7 h-7 rounded-xl bg-indigo-400 text-slate-950 font-black text-xs flex items-center justify-center shrink-0">
+                            <span className="w-8 h-8 rounded-xl bg-indigo-400 text-slate-950 font-black text-sm flex items-center justify-center shrink-0">
                               {sIdx + 1}
                             </span>
-                            <span className="text-sm sm:text-base text-slate-100 font-semibold leading-relaxed">
+                            <span className="text-base sm:text-lg text-slate-100 font-semibold leading-relaxed">
                               {stepText}
                             </span>
                           </div>
@@ -1537,22 +1622,22 @@ export default function GrammarPresentationDeck({
 
                   {/* Common O-NET Trap — Clean 2-Column Comparison */}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="rounded-2xl bg-rose-950/30 border border-rose-500/30 p-5 space-y-2">
-                      <div className="flex items-center gap-2 text-rose-300 font-black text-sm">
-                        <AlertTriangle className="w-4 h-4" />
+                    <div className="rounded-2xl bg-rose-950/30 border border-rose-500/30 p-5 sm:p-6 space-y-2">
+                      <div className="flex items-center gap-2 text-rose-300 font-black text-sm sm:text-base">
+                        <AlertTriangle className="w-5 h-5" />
                         ❌ จุดหลอกที่นักเรียนมักพลาด
                       </div>
-                      <p className="text-slate-100 text-base leading-relaxed">
+                      <p className="text-slate-100 text-base sm:text-lg leading-relaxed">
                         {currentConcept.commonTrap.trap}
                       </p>
                     </div>
 
-                    <div className="rounded-2xl bg-emerald-950/30 border border-emerald-500/30 p-5 space-y-2">
-                      <div className="flex items-center gap-2 text-emerald-300 font-black text-sm">
-                        <CheckCircle2 className="w-4 h-4" />
-                        ✅ สูตรจำเร็ว &amp; วิธีแก้
+                    <div className="rounded-2xl bg-emerald-950/30 border border-emerald-500/30 p-5 sm:p-6 space-y-2">
+                      <div className="flex items-center gap-2 text-emerald-300 font-black text-sm sm:text-base">
+                        <CheckCircle2 className="w-5 h-5" />
+                        ✅ วิธีแก้และเทคนิคจำง่าย
                       </div>
-                      <p className="text-emerald-100 text-base leading-relaxed">
+                      <p className="text-emerald-100 text-base sm:text-lg leading-relaxed">
                         {currentConcept.commonTrap.howToFix}
                       </p>
                     </div>
@@ -1682,6 +1767,11 @@ export default function GrammarPresentationDeck({
                             <ClickableWordText
                               text={currentQuestion.passageContext}
                               onWordClick={handleWordClick}
+                              activeBlankNumber={
+                                stage === 'onet' && unitNumber >= 106 && unitNumber <= 109
+                                  ? 24 + slideIndex
+                                  : undefined
+                              }
                             />
                           </p>
                         )}
@@ -1694,7 +1784,7 @@ export default function GrammarPresentationDeck({
                       </div>
                     )}
 
-                    {/* RIGHT COLUMN (or Full Width): Question Prompt + Choices + Step-by-Step Analysis */}
+                    {/* RIGHT COLUMN (or Full Width): Choices + Step-by-Step Analysis */}
                     <div
                       className={`${
                         (currentQuestion.passageContext || currentQuestion.passageImage) && !showCheatSheet
@@ -1702,27 +1792,40 @@ export default function GrammarPresentationDeck({
                           : ''
                       } space-y-5`}
                     >
-                      {/* Target Question Prompt Box */}
-                      <div className="rounded-3xl bg-slate-900 border border-slate-800 p-6 sm:p-7 space-y-3.5 shadow-lg">
-                        <div className="text-xs font-bold uppercase tracking-wider text-sky-400">
-                          โจทย์คำถาม (Question)
-                        </div>
-                        <p className="text-xl sm:text-2xl font-bold text-white whitespace-pre-line leading-relaxed tracking-wide">
-                          <ClickableWordText
-                            text={currentQuestion.prompt}
-                            onWordClick={handleWordClick}
-                          />
-                        </p>
-                        {showTranslation && (
-                          <div className="p-3.5 rounded-2xl bg-sky-950/40 border border-sky-500/30 text-base sm:text-lg text-sky-200 leading-relaxed whitespace-pre-line">
-                            <span className="font-bold text-sky-300 mr-1.5">คำแปลโจทย์:</span>
-                            {currentQuestion.promptTranslation}
+                      {/* Only show Target Question Prompt Box when there is NO Passage Context (avoids repeating O-NET text twice!) */}
+                      {!currentQuestion.passageContext ? (
+                        <div className="rounded-3xl bg-slate-900 border border-slate-800 p-6 sm:p-8 space-y-4 shadow-lg">
+                          <div className="text-xs sm:text-sm font-bold uppercase tracking-wider text-sky-400">
+                            โจทย์คำถาม (Question)
                           </div>
-                        )}
-                      </div>
+                          <p className="text-2xl sm:text-3xl font-bold text-white whitespace-pre-line break-normal leading-relaxed tracking-wide">
+                            <ClickableWordText
+                              text={currentQuestion.prompt}
+                              onWordClick={handleWordClick}
+                            />
+                          </p>
+                          {showTranslation && (
+                            <div className="p-4 rounded-2xl bg-sky-950/40 border border-sky-500/30 text-base sm:text-lg text-sky-200 leading-relaxed whitespace-pre-line">
+                              <span className="font-bold text-sky-300 mr-1.5">คำแปลโจทย์:</span>
+                              {currentQuestion.promptTranslation}
+                            </div>
+                          )}
+                        </div>
+                      ) : (
+                        <div className="rounded-2xl bg-slate-900/90 border border-sky-400/30 px-5 py-3.5 flex flex-wrap items-center justify-between gap-2 shadow">
+                          <div className="flex items-center gap-2.5 flex-wrap">
+                            <span className="px-3 py-1 rounded-xl bg-amber-400 text-slate-950 text-xs sm:text-sm font-black">
+                              🎯 กำลังทำช่องว่าง ({24 + slideIndex})
+                            </span>
+                            <span className="text-sm sm:text-base font-bold text-slate-200">
+                              ดูประโยคที่มีแถบสีเหลืองทางซ้าย แล้วเลือกคำตอบ 1–4 ด้านล่างเลยครับ
+                            </span>
+                          </div>
+                        </div>
+                      )}
 
-                      {/* 4 Choices Grid — Clean & Spacious */}
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                      {/* 4 Choices Grid — Larger, Clean & Anti-Word-Tear */}
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         {currentQuestion.choices.map((choice, idx) => {
                           const isCorrect = idx === currentQuestion.correctIndex;
                           const isEliminated =
@@ -1754,22 +1857,22 @@ export default function GrammarPresentationDeck({
                               key={idx}
                               type="button"
                               onClick={() => setSelectedChoice(idx)}
-                              className={`text-left p-4 sm:p-5 rounded-2xl border transition flex items-start gap-3.5 cursor-pointer shadow-sm ${cardClass}`}
+                              className={`text-left p-5 sm:p-6 rounded-2xl border transition flex items-start gap-4 cursor-pointer shadow-sm ${cardClass}`}
                             >
                               <span
-                                className={`w-9 h-9 rounded-xl border flex items-center justify-center font-black text-sm shrink-0 transition ${badgeClass}`}
+                                className={`w-10 h-10 rounded-xl border flex items-center justify-center font-black text-base shrink-0 transition ${badgeClass}`}
                               >
                                 {stage === 'onet' ? ONET_CHOICE_LABELS[idx] : CHOICE_LABELS[idx]}
                               </span>
                               <div className="space-y-2 flex-1 min-w-0">
-                                <div className="text-lg sm:text-xl font-bold leading-snug break-words">
+                                <div className="text-xl sm:text-2xl font-bold leading-snug break-normal">
                                   <ClickableWordText
                                     text={choice}
                                     onWordClick={handleWordClick}
                                   />
                                 </div>
                                 {showAnswer && (
-                                  <div className="text-xs sm:text-sm text-slate-200/95 leading-relaxed pt-2 border-t border-slate-700/60">
+                                  <div className="text-sm sm:text-base text-slate-200/95 leading-relaxed pt-2 border-t border-slate-700/60">
                                     {currentQuestion.choiceBreakdowns[idx]}
                                   </div>
                                 )}
@@ -2043,288 +2146,127 @@ export default function GrammarPresentationDeck({
         </main>
 
         {/* ═════════════════════════════════════════════════════════════════════
-            SIDE-BY-SIDE QUICK GRAMMAR CHEAT SHEET DRAWER (ใบสรุปแกรมม่าข้างกาย)
+            MODULAR QUICK GRAMMAR CHEAT SHEET DRAWER (คัมภีร์แกรมม่าข้างกาย)
             ═════════════════════════════════════════════════════════════════════ */}
-        {showCheatSheet && (
-          <aside
-            aria-label="ใบสรุปแกรมม่าข้างกาย"
-            className={`border-t lg:border-t-0 lg:border-l border-emerald-500/30 bg-slate-900/98 flex flex-col shrink-0 min-h-0 transition-all z-30 ${
-              wideCheatSheet
-                ? 'w-full lg:w-[680px] xl:w-[780px]'
-                : 'w-full lg:w-[450px] xl:w-[520px]'
-            } h-[45vh] lg:h-full overflow-hidden shadow-2xl`}
-          >
-            {/* Cheat Sheet Drawer Header */}
-            <div className="shrink-0 p-4 bg-slate-950 border-b border-slate-800 space-y-3">
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <span className="p-1.5 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-                    <BookmarkCheck className="w-4 h-4" />
-                  </span>
-                  <div>
-                    <h3 className="text-sm sm:text-base font-black text-white">
-                      📖 ใบสรุปแกรมม่าข้างกาย (Quick Reference)
-                    </h3>
-                    <p className="text-[11px] text-slate-400">
-                      เปิดทวนสูตรโครงสร้างได้ทันทีโดยไม่ต้องออกจากข้อสอบที่กำลังทำ
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => setWideCheatSheet((v) => !v)}
-                    className="hidden lg:inline-flex px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold border border-slate-700 cursor-pointer"
-                  >
-                    {wideCheatSheet ? 'ย่อแถบ' : 'ขยายกว้าง'}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setShowCheatSheet(false)}
-                    className="p-1.5 rounded-lg bg-slate-800 hover:bg-rose-500/20 text-slate-300 hover:text-rose-300 border border-slate-700 cursor-pointer"
-                    title="ปิดใบสรุป"
-                  >
-                    <X className="w-4 h-4" />
-                  </button>
-                </div>
-              </div>
-
-              {/* Instant Search inside Cheat Sheets */}
-              <div className="relative">
-                <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                <input
-                  type="text"
-                  value={cheatSheetSearch}
-                  onChange={(e) => setCheatSheetSearch(e.target.value)}
-                  placeholder="ค้นหาสูตรด่วน เช่น adjective, in on at, make do, tense, if..."
-                  className="w-full bg-slate-900 border border-slate-700 rounded-xl pl-8 pr-8 py-2 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-emerald-400"
-                />
-                {cheatSheetSearch && (
-                  <button
-                    type="button"
-                    onClick={() => setCheatSheetSearch('')}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
-                  >
-                    <X className="w-3.5 h-3.5" />
-                  </button>
-                )}
-              </div>
-
-              {/* Category Filter Pills (แยกหมวดหมู่ชัดเจน เปิดดูง่าย) */}
-              <div className="flex flex-wrap gap-1.5">
-                {CHEAT_SHEET_CATEGORIES.map((cat) => {
-                  const isCatActive = cheatSheetCategory === cat.key && !cheatSheetSearch;
-                  return (
-                    <button
-                      key={cat.key}
-                      type="button"
-                      onClick={() => {
-                        setCheatSheetCategory(cat.key);
-                        setCheatSheetSearch('');
-                      }}
-                      className={`px-2.5 py-1 rounded-lg text-[11px] font-black border transition cursor-pointer ${
-                        isCatActive
-                          ? 'bg-sky-400 text-slate-950 border-sky-300 shadow'
-                          : 'bg-slate-900 hover:bg-slate-800 text-slate-300 border-slate-700/80'
-                      }`}
-                    >
-                      {cat.label}
-                    </button>
-                  );
-                })}
-              </div>
-
-              {/* Topic Tabs Strip */}
-              <div className="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto pr-1">
-                {filteredCheatSheets.map((sheet) => {
-                  const isActive = currentCheatSheet.id === sheet.id;
-                  return (
-                    <button
-                      key={sheet.id}
-                      type="button"
-                      onClick={() => setActiveCheatSheetId(sheet.id)}
-                      className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-extrabold transition cursor-pointer ${
-                        isActive
-                          ? 'bg-emerald-400 text-slate-950 shadow'
-                          : 'bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800'
-                      }`}
-                    >
-                      <span>{sheet.icon}</span>
-                      <span>{sheet.shortTitle}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Cheat Sheet Scrollable Body */}
-            <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-5">
-              {/* Cheat Sheet Title & Golden Formula */}
-              <div className="rounded-2xl bg-gradient-to-br from-emerald-950/50 via-slate-900 to-teal-950/40 border border-emerald-400/30 p-4 space-y-2.5">
-                <div className="flex items-center justify-between gap-2 flex-wrap">
-                  <span className="px-2.5 py-0.5 rounded-lg bg-emerald-400/20 text-emerald-300 border border-emerald-400/30 text-[11px] font-black">
-                    {currentCheatSheet.icon} {currentCheatSheet.badge}
-                  </span>
-                  {currentCheatSheet.relatedUnitNumber && (
-                    <button
-                      type="button"
-                      onClick={() =>
-                        selectUnit(currentCheatSheet.relatedUnitNumber!, 'concept', 0)
-                      }
-                      className="inline-flex items-center gap-1 text-xs font-bold text-sky-300 hover:text-sky-200 underline cursor-pointer"
-                    >
-                      ไปที่บทเรียนเต็ม <ArrowRight className="w-3 h-3" />
-                    </button>
-                  )}
-                </div>
-
-                <h4 className="text-base sm:text-lg font-black text-white leading-snug">
-                  {currentCheatSheet.title}
-                </h4>
-
-                <div className="p-3 rounded-xl bg-slate-950/90 border border-emerald-500/30 text-xs sm:text-sm font-bold text-emerald-200 leading-relaxed">
-                  {currentCheatSheet.summaryFormula}
-                </div>
-
-                <div className="text-xs text-amber-200/95 leading-relaxed">
-                  <span className="font-black text-amber-400 mr-1">💡 เทคนิคจำเร็ว:</span>
-                  {currentCheatSheet.memoryTip}
-                </div>
-              </div>
-
-              {/* Structured Color-Coded Sections & Rows (อ่านง่าย จับใจความเร็ว) */}
-              {currentCheatSheet.sections.map((section, secIdx) => {
-                const secColor = section.color || (['blue', 'emerald', 'amber', 'purple', 'rose'] as const)[secIdx % 5];
-                const secStyles = {
-                  blue: { border: 'border-sky-500/35', header: 'bg-sky-950/60 border-sky-500/30 text-sky-300', label: 'text-sky-300' },
-                  emerald: { border: 'border-emerald-500/35', header: 'bg-emerald-950/60 border-emerald-500/30 text-emerald-300', label: 'text-emerald-300' },
-                  amber: { border: 'border-amber-500/35', header: 'bg-amber-950/60 border-amber-500/30 text-amber-300', label: 'text-amber-300' },
-                  purple: { border: 'border-violet-500/35', header: 'bg-violet-950/60 border-violet-500/30 text-violet-300', label: 'text-violet-300' },
-                  rose: { border: 'border-rose-500/35', header: 'bg-rose-950/60 border-rose-500/30 text-rose-300', label: 'text-rose-300' },
-                }[secColor];
-
-                return (
-                  <div
-                    key={secIdx}
-                    className={`rounded-2xl bg-slate-950/90 border overflow-hidden ${secStyles.border}`}
-                  >
-                    <div className={`px-4 py-2.5 border-b ${secStyles.header}`}>
-                      <div className="text-xs sm:text-sm font-black">
-                        {section.heading}
-                      </div>
-                      {section.description && (
-                        <div className="text-[11px] text-slate-300 mt-0.5">
-                          {section.description}
-                        </div>
-                      )}
-                    </div>
-
-                    <div className="divide-y divide-slate-800/80">
-                      {section.rows.map((row, rIdx) => (
-                        <div key={rIdx} className="p-3 space-y-1.5 hover:bg-slate-900/50">
-                          <div className="flex items-start justify-between gap-2">
-                            <span className={`text-xs sm:text-sm font-black ${secStyles.label}`}>
-                              {row.label}
-                            </span>
-                            <button
-                              type="button"
-                              onClick={() => speakWithWebSpeech(row.example)}
-                              className="p-1 rounded-lg bg-slate-800 hover:bg-sky-500/20 text-sky-300 border border-slate-700 shrink-0 cursor-pointer"
-                              title="ฟังเสียงตัวอย่าง"
-                            >
-                              <Volume2 className="w-3.5 h-3.5" />
-                            </button>
-                          </div>
-                          <div className="text-xs sm:text-sm text-slate-100 font-semibold whitespace-pre-line leading-relaxed">
-                            {row.rule}
-                          </div>
-                          <div className="px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-xs font-bold text-white leading-snug">
-                            Ex: {row.example}
-                          </div>
-                          {row.translation && (
-                            <div className="text-[11px] text-slate-400 leading-relaxed">
-                              ↳ {row.translation}
-                            </div>
-                          )}
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                );
-              })}
-
-              {/* Exam Traps */}
-              {currentCheatSheet.examTraps.length > 0 && (
-                <div className="rounded-2xl bg-rose-950/25 border border-rose-500/30 p-4 space-y-2.5">
-                  <div className="text-xs font-black text-rose-300 uppercase tracking-wider">
-                    ⚠️ จุดที่ข้อสอบชอบหลอกบ่อยที่สุด
-                  </div>
-                  <div className="space-y-2.5">
-                    {currentCheatSheet.examTraps.map((trap, tIdx) => (
-                      <div
-                        key={tIdx}
-                        className="p-3 rounded-xl bg-slate-950/90 border border-slate-800 space-y-1 text-xs sm:text-sm"
-                      >
-                        <div className="text-rose-300 font-bold">{trap.wrong}</div>
-                        <div className="text-emerald-300 font-bold">{trap.right}</div>
-                        <div className="text-xs text-slate-300 pt-0.5 leading-relaxed">
-                          เหตุผล: {trap.why}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
-          </aside>
-        )}
+        <GrammarCheatSheetDrawer
+          open={showCheatSheet}
+          activeSheetId={activeCheatSheetId}
+          onChangeActiveSheetId={setActiveCheatSheetId}
+          onClose={() => setShowCheatSheet(false)}
+          onGoToUnit={(uNum) => selectUnit(uNum, 'concept', 0)}
+          onWordClick={handleWordClick}
+        />
       </div>
 
       {/* ═══════════════════════════════════════════════════════════════════════
-          BOTTOM SLIDE NAVIGATION (SHOWN WHEN INSIDE A LESSON)
+          BOTTOM SLIDE NAVIGATION + TRACK LESSON CONTINUITY
           ═══════════════════════════════════════════════════════════════════════ */}
       {!showTopicHub && (
-        <footer className="shrink-0 bg-slate-900 border-t border-slate-800 px-5 py-3 flex items-center justify-between gap-4">
-          <button
-            type="button"
-            onClick={goPrev}
-            disabled={unitNumber === 1 && stage === 'concept' && slideIndex === 0}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed text-xs sm:text-sm font-bold text-slate-100 transition cursor-pointer"
-          >
-            <ChevronLeft className="w-4 h-4" />
-            ก่อนหน้า (←)
-          </button>
+        <footer className="shrink-0 bg-slate-900 border-t border-slate-800 px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2 flex-wrap">
+            <button
+              type="button"
+              onClick={goPrev}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs sm:text-sm font-bold text-slate-100 transition cursor-pointer"
+            >
+              <ChevronLeft className="w-4 h-4" />
+              ก่อนหน้า (←)
+            </button>
 
-          <div className="flex items-center gap-1.5 overflow-x-auto py-1">
-            {Array.from({ length: slidesCount }).map((_, idx) => (
+            <button
+              type="button"
+              onClick={goNext}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-xs sm:text-sm font-black text-slate-950 transition cursor-pointer shadow"
+            >
+              ถัดไป (→)
+              <ChevronRight className="w-4 h-4" />
+            </button>
+
+            {trackNav.prev && (
               <button
-                key={idx}
                 type="button"
-                onClick={() => {
-                  setSlideIndex(idx);
-                  resetQuestionReveals();
-                }}
-                className={`h-2.5 rounded-full transition-all cursor-pointer ${
-                  idx === slideIndex
-                    ? 'w-8 bg-amber-400'
-                    : 'w-2.5 bg-slate-700 hover:bg-slate-500'
+                onClick={() => selectUnit(trackNav.prev!.unitNumber, undefined, 0)}
+                className="hidden md:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 text-[11px] font-bold text-slate-300 transition cursor-pointer"
+                title={`กลับไปบทที่ ${trackNav.prev.order} ในเส้นทาง ${activeTrack.shortLabel}`}
+              >
+                ← บทที่ {trackNav.prev.order}
+              </button>
+            )}
+            {trackNav.current && (
+              <button
+                type="button"
+                onClick={() =>
+                  updatePacingStore((prev) =>
+                    toggleUnitCompletedInState(prev, activeTrackId, activeRoomName, unitNumber),
+                  )
+                }
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-black border transition cursor-pointer ${
+                  isCurrentUnitCompleted
+                    ? 'bg-emerald-500/25 text-emerald-200 border-emerald-400/50'
+                    : 'bg-slate-800 hover:bg-slate-700 text-slate-200 border-slate-700'
                 }`}
-                aria-label={`ไปยังสไลด์ ${idx + 1}`}
-              />
-            ))}
+                title={`บันทึกความคืบหน้าของห้อง ${activeRoomName}`}
+              >
+                <CheckCircle2 className="w-3.5 h-3.5" />
+                {isCurrentUnitCompleted
+                  ? `สอนแล้ว (${activeRoomName})`
+                  : `ติ๊กสอนแล้ว (${activeRoomName})`}
+              </button>
+            )}
+
+            {trackNav.next && (
+              <button
+                type="button"
+                onClick={() => selectUnit(trackNav.next!.unitNumber, undefined, 0)}
+                className="hidden md:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-[11px] font-black text-emerald-300 transition cursor-pointer"
+                title={`ไปต่อบทที่ ${trackNav.next.order} ในเส้นทาง ${activeTrack.shortLabel}`}
+              >
+                บทถัดไป ({trackNav.next.order}/{trackNav.total}) →
+              </button>
+            )}
           </div>
 
-          <button
-            type="button"
-            onClick={goNext}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-xs sm:text-sm font-black text-slate-950 transition cursor-pointer"
-          >
-            ถัดไป (→)
-            <ChevronRight className="w-4 h-4" />
-          </button>
+          <div className="flex items-center gap-2.5 flex-wrap justify-end">
+            <div className="flex items-center gap-1.5 overflow-x-auto py-1">
+              {Array.from({ length: slidesCount }).map((_, idx) => (
+                <button
+                  key={idx}
+                  type="button"
+                  onClick={() => {
+                    setSlideIndex(idx);
+                    resetQuestionReveals();
+                  }}
+                  className={`h-2.5 rounded-full transition-all cursor-pointer ${
+                    idx === slideIndex
+                      ? 'w-8 bg-amber-400'
+                      : 'w-2.5 bg-slate-700 hover:bg-slate-500'
+                  }`}
+                  aria-label={`ไปยังสไลด์ ${idx + 1}`}
+                />
+              ))}
+            </div>
+
+            <span className="px-3 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-slate-200 text-xs font-black tabular-nums">
+              {stage === 'verbs'
+                ? 'กริยา 3 ช่อง'
+                : stage === 'warmup'
+                  ? 'นำเข้า (Warm-up)'
+                  : stage === 'production'
+                    ? 'ชิ้นงาน (Production)'
+                    : stage === 'wrapup'
+                      ? 'สรุป (Wrap-up)'
+                      : stage === 'lesson_plan'
+                        ? `แผนสอน ${pedagogyMode === '2w3p' ? '2W3P' : 'TBL'}`
+                        : stage === 'concept'
+                          ? `สไลด์ ${slideIndex + 1} / ${slidesCount}`
+                          : stage === 'onet' && unitNumber >= 106 && unitNumber <= 109
+                            ? `ข้อ ${24 + slideIndex} (24–32)`
+                            : `ข้อ ${slideIndex + 1} / ${slidesCount}`}
+            </span>
+          </div>
         </footer>
       )}
+      </div>
 
       <RandomStudentWheelModal
         open={showWheelModal}
@@ -2361,93 +2303,18 @@ export default function GrammarPresentationDeck({
       )}
 
       {/* ═════════════════════════════════════════════════════════════════════
-          FLOATING INSTANT TRANSLATION CARD (ดิกชันนารีคลิกแปลศัพท์ด่วน)
+          FLOATING INSTANT TRANSLATION CARD
           ═════════════════════════════════════════════════════════════════════ */}
       {wordLookupState && (
         <aside
           aria-label="การแปลคำศัพท์ด่วน"
-          className="fixed bottom-16 right-4 sm:right-8 z-50 max-w-sm w-full bg-slate-900/98 border-2 border-amber-400/60 rounded-3xl p-5 shadow-2xl backdrop-blur-xl animate-in fade-in slide-in-from-bottom-3 duration-200"
+          className="fixed bottom-16 left-4 sm:left-8 z-50 max-w-sm w-full bg-slate-900/98 border-2 border-amber-400/60 rounded-3xl p-5 shadow-2xl backdrop-blur-xl animate-in fade-in slide-in-from-bottom-3 duration-200"
         >
-          <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-800">
-            <div className="flex items-center gap-2 flex-wrap">
-              <span
-                className={`text-xs font-black uppercase tracking-wider px-2.5 py-0.5 rounded-lg border ${
-                  wordLookupState.pos?.toLowerCase().includes('modal')
-                    ? 'bg-purple-500/20 text-purple-300 border-purple-400/40'
-                    : wordLookupState.word.includes(' ') ||
-                      wordLookupState.pos?.toLowerCase().includes('phrasal') ||
-                      wordLookupState.pos?.toLowerCase().includes('idiom') ||
-                      wordLookupState.pos?.toLowerCase().includes('collocation')
-                      ? 'bg-teal-500/20 text-teal-300 border-teal-400/40'
-                      : 'bg-amber-400/15 text-amber-300 border-amber-400/30'
-                }`}
-              >
-                {wordLookupState.pos?.toLowerCase().includes('modal')
-                  ? '⚙️ กริยาช่วย (Modal Verb)'
-                  : wordLookupState.word.includes(' ') ||
-                    wordLookupState.pos?.toLowerCase().includes('phrasal') ||
-                    wordLookupState.pos?.toLowerCase().includes('idiom') ||
-                    wordLookupState.pos?.toLowerCase().includes('collocation')
-                    ? '📌 สำนวน / วลี (แปลทั้งก้อน)'
-                    : '🔍 คลิกแปลศัพท์ด่วน'}
-              </span>
-              {wordLookupState.pos && (
-                <span className="text-xs font-bold text-teal-300 bg-teal-400/15 px-2 py-0.5 rounded-md border border-teal-400/20">
-                  {wordLookupState.pos}
-                </span>
-              )}
-            </div>
-            <div className="flex items-center gap-1.5">
-              <button
-                type="button"
-                onClick={() => speakWithWebSpeech(wordLookupState.word)}
-                className="p-1.5 rounded-xl bg-amber-400/20 hover:bg-amber-400/30 text-amber-200 border border-amber-400/30 text-xs font-bold cursor-pointer transition"
-                title={`ฟังเสียงอ่าน ${wordLookupState.word}`}
-              >
-                <Volume2 className="w-4 h-4" />
-              </button>
-              <button
-                type="button"
-                onClick={() => setWordLookupState(null)}
-                className="p-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white text-xs cursor-pointer transition"
-                title="ปิดหน้าต่างแปลศัพท์ (Esc)"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-          </div>
-
-          <div className="pt-3 space-y-2">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-2xl font-black text-white tracking-wide">
-                {wordLookupState.word}
-              </span>
-              {wordLookupState.loading && (
-                <span className="inline-flex items-center gap-1.5 text-xs text-amber-300 font-bold">
-                  <span className="w-3 h-3 border-2 border-amber-400 border-t-transparent rounded-full animate-spin" />
-                  กำลังค้นหา...
-                </span>
-              )}
-            </div>
-            <div className="text-lg font-extrabold text-amber-300 leading-snug">
-              🇹🇭 {wordLookupState.meaning}
-            </div>
-            {wordLookupState.note && (
-              <div className="text-xs text-slate-300 leading-relaxed pt-2 border-t border-slate-800/80 bg-slate-950/40 p-2.5 rounded-xl">
-                {wordLookupState.note}
-              </div>
-            )}
-            <div className="text-[11px] text-slate-500 pt-1 flex items-center justify-between">
-              <span>แหล่งข้อมูล: {wordLookupState.source === 'local' ? 'คลังศัพท์ O-NET ม.3' : 'ระบบแปลภาษาออนไลน์'}</span>
-              <button
-                type="button"
-                onClick={() => setWordLookupState(null)}
-                className="text-amber-400/80 hover:text-amber-300 underline cursor-pointer"
-              >
-                ปิด (Esc)
-              </button>
-            </div>
-          </div>
+          <WordLookupCardContent
+            lookup={wordLookupState}
+            onSpeak={speakWithWebSpeech}
+            onClose={() => setWordLookupState(null)}
+          />
         </aside>
       )}
 
@@ -2480,197 +2347,11 @@ export default function GrammarPresentationDeck({
         </div>
       )}
 
-      {/* ═════════════════════════════════════════════════════════════════════
-          PDF HANDOUT & EXAM LOCATOR MODAL (ดูใบงานจริง & ตำแหน่งข้อปัจจุบัน)
-          ═════════════════════════════════════════════════════════════════════ */}
-      {showHandoutModal && (
-        <div
-          className="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-3 sm:p-6"
-          onClick={() => setShowHandoutModal(false)}
-        >
-          <div
-            className="w-full max-w-5xl h-[92vh] bg-slate-900 border-2 border-sky-400/50 rounded-3xl shadow-2xl flex flex-col overflow-hidden"
-            onClick={(e) => e.stopPropagation()}
-          >
-            {/* Modal Header */}
-            <div className="p-4 sm:px-6 bg-slate-950 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <div className="flex items-center gap-2 flex-wrap">
-                  <span className="px-2.5 py-0.5 rounded-lg bg-sky-400 text-slate-950 text-xs font-black">
-                    📄 เอกสารนักเรียน (PDF Viewer)
-                  </span>
-                  <h3 className="text-base sm:text-lg font-black text-white">
-                    {handoutDocTab === 'auto'
-                      ? worksheetSyncInfo.positionTitle
-                      : handoutDocTab === 'content'
-                        ? `ใบความรู้ O-NET Writing Booster (หน้า ${customHandoutPage} / 10)`
-                        : handoutDocTab === 'exam'
-                          ? `ชุดข้อสอบจริง O-NET (หน้า ${customHandoutPage} / 8)`
-                          : `เฉลยข้อสอบ O-NET (หน้า ${customHandoutPage} / 4)`}
-                  </h3>
-                </div>
-                <p className="text-xs text-slate-400 mt-0.5">
-                  เปิดให้นักเรียนดูเทียบกับชีทที่ปริ้นไว้ได้เลยว่าตอนนี้กำลังสอนอยู่หน้าไหน ข้อไหน
-                </p>
-              </div>
-
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setShowPdfIframe((v) => !v)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer ${
-                    showPdfIframe
-                      ? 'bg-amber-400 text-slate-950 border-amber-300'
-                      : 'bg-slate-800 hover:bg-slate-700 text-slate-200 border-slate-700'
-                  }`}
-                >
-                  {showPdfIframe ? '🖼️ กลับโหมดภาพคมชัด' : '📑 เปิดโหมด PDF เต็มฉบับ'}
-                </button>
-                <a
-                  href={
-                    handoutDocTab === 'auto'
-                      ? worksheetSyncInfo.pdfUrl
-                      : handoutDocTab === 'content'
-                        ? `/pdfs/onet-content.pdf#page=${customHandoutPage}`
-                        : handoutDocTab === 'exam'
-                          ? `/pdfs/onet-exam.pdf#page=${customHandoutPage}`
-                          : `/pdfs/onet-key.pdf#page=${customHandoutPage}`
-                  }
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="px-3 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 text-xs font-bold"
-                >
-                  ↗️ เปิดแท็บใหม่
-                </a>
-                <button
-                  type="button"
-                  onClick={() => setShowHandoutModal(false)}
-                  className="p-2 rounded-xl bg-slate-800 hover:bg-rose-500/20 text-slate-300 hover:text-rose-300 border border-slate-700 cursor-pointer"
-                  title="ปิด (Esc)"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-            </div>
-
-            {/* Document Switcher & Page Selector */}
-            <div className="px-4 sm:px-6 py-2.5 bg-slate-900 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
-              <div className="flex flex-wrap items-center gap-1.5">
-                {[
-                  { key: 'auto', label: '🎯 ตำแหน่งที่สอนอยู่ตอนนี้' },
-                  { key: 'content', label: '📘 ใบความรู้ (10 หน้า)', max: 10 },
-                  { key: 'exam', label: '📝 ชุดข้อสอบ (8 หน้า)', max: 8 },
-                  { key: 'key', label: '✅ เฉลย (4 หน้า)', max: 4 },
-                ].map((t) => (
-                  <button
-                    key={t.key}
-                    type="button"
-                    onClick={() => {
-                      setHandoutDocTab(t.key as 'auto' | 'content' | 'exam' | 'key');
-                      setCustomHandoutPage(1);
-                    }}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-extrabold transition cursor-pointer ${
-                      handoutDocTab === t.key
-                        ? 'bg-sky-400 text-slate-950 shadow'
-                        : 'bg-slate-800 hover:bg-slate-700 text-slate-300'
-                    }`}
-                  >
-                    {t.label}
-                  </button>
-                ))}
-              </div>
-
-              <div className="flex items-center gap-2">
-                {handoutDocTab === 'auto' && !showPdfIframe && (
-                  <button
-                    type="button"
-                    onClick={() => setShowHandoutHighlight((v) => !v)}
-                    className={`px-3 py-1 rounded-lg text-xs font-bold border transition cursor-pointer ${
-                      showHandoutHighlight
-                        ? 'bg-amber-400/20 text-amber-300 border-amber-400/50'
-                        : 'bg-slate-800 text-slate-400 border-slate-700'
-                    }`}
-                  >
-                    {showHandoutHighlight ? '✨ ซ่อนกรอบชี้จุด' : '✨ แสดงกรอบชี้จุด'}
-                  </button>
-                )}
-
-                {handoutDocTab !== 'auto' && (
-                  <div className="flex items-center gap-1 flex-wrap">
-                    <span className="text-xs text-slate-400 font-bold mr-1">หน้า:</span>
-                    {Array.from({
-                      length: handoutDocTab === 'content' ? 10 : handoutDocTab === 'exam' ? 8 : 4,
-                    }).map((_, idx) => (
-                      <button
-                        key={idx}
-                        type="button"
-                        onClick={() => setCustomHandoutPage(idx + 1)}
-                        className={`w-7 h-7 rounded-lg text-xs font-black transition cursor-pointer ${
-                          customHandoutPage === idx + 1
-                            ? 'bg-amber-400 text-slate-950'
-                            : 'bg-slate-800 hover:bg-slate-700 text-slate-300'
-                        }`}
-                      >
-                        {idx + 1}
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* Body: High-Resolution Rendered Page Image with Auto-Spotlight OR Native PDF Iframe */}
-            <div className="flex-1 overflow-y-auto bg-slate-950 p-4 sm:p-6 flex justify-center items-start">
-              {showPdfIframe ? (
-                <iframe
-                  src={
-                    handoutDocTab === 'auto'
-                      ? worksheetSyncInfo.pdfUrl
-                      : handoutDocTab === 'content'
-                        ? `/pdfs/onet-content.pdf#page=${customHandoutPage}`
-                        : handoutDocTab === 'exam'
-                          ? `/pdfs/onet-exam.pdf#page=${customHandoutPage}`
-                          : `/pdfs/onet-key.pdf#page=${customHandoutPage}`
-                  }
-                  className="w-full h-full min-h-[70vh] rounded-2xl border border-slate-800 bg-white"
-                  title="PDF Handout Viewer"
-                />
-              ) : (
-                <div className="relative max-w-2xl w-full rounded-2xl overflow-hidden shadow-2xl border-2 border-slate-700 bg-white">
-                  <img
-                    src={
-                      handoutDocTab === 'auto'
-                        ? worksheetSyncInfo.pageImage
-                        : handoutDocTab === 'content'
-                          ? `/pdfs/pages/content-p${customHandoutPage}.jpg`
-                          : handoutDocTab === 'exam'
-                            ? `/pdfs/pages/exam-p${customHandoutPage}.jpg`
-                            : `/pdfs/pages/key-p${customHandoutPage}.jpg`
-                    }
-                    alt="เอกสารประกอบการเรียน"
-                    className="w-full h-auto block"
-                  />
-
-                  {/* Live Indicator Box showing students where we are right now */}
-                  {handoutDocTab === 'auto' && showHandoutHighlight && (
-                    <div
-                      style={{
-                        top: `${worksheetSyncInfo.highlightTop}%`,
-                        height: `${worksheetSyncInfo.highlightHeight}%`,
-                      }}
-                      className="absolute left-[2.5%] right-[2.5%] rounded-xl border-4 border-amber-400 bg-amber-400/15 shadow-[0_0_0_9999px_rgba(2,6,23,0.42)] pointer-events-none transition-all duration-300"
-                    >
-                      <span className="absolute -top-7 left-0 px-2.5 py-0.5 rounded-lg bg-amber-400 text-slate-950 text-xs font-black shadow">
-                        📍 ตอนนี้ถึงตรงนี้แล้วครับ
-                      </span>
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
+      <PdfHandoutModal
+        open={showHandoutModal}
+        onClose={() => setShowHandoutModal(false)}
+        worksheetSyncInfo={worksheetSyncInfo}
+      />
     </div>
   );
 }

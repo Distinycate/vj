@@ -11,83 +11,169 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
     "gradeLabel": "คอร์สติวเข้ม O-NET ม.3 Writing Booster",
     "category": "reading_writing",
     "categoryLabel": "O-NET Writing Booster",
-    "durationMinutes": 60,
+    "durationMinutes": 50,
     "recommendedWorksheets": [
       "M3-U1",
-      "M3-U4",
-      "M3-U8"
+      "M3-U12",
+      "M3-U14"
     ],
     "onetPartFocus": "O-NET ม.3 Part Writing (O-NET ม.3 ปี 2568 ข้อ 26 (However) & ปี 2564 ข้อ 31 (While))",
     "goldenTrick": "สูตรลับ O-NET: สังเกตเครื่องหมายวรรคตอน ถ้าหน้าช่องว่างมีจุด Full stop (.) แล้วหลังช่องว่างมี Comma (,) เช่น \". ____, \" 90% ของข้อสอบ O-NET จะตอบคำตระกูล transition เช่น However, Therefore, Moreover",
     "overview": "หัวใจของข้อสอบ Cloze Test คือการอ่านความสัมพันธ์ระหว่าง 2 ข้อความ (เหตุผล, ผลลัพธ์, ขัดแย้ง, เงื่อนไข, เวลา)",
     "conceptSlides": [
       {
-        "slideTitle": "UNIT 1: CONNECTORS (คำเชื่อมบอกความสัมพันธ์) — หน้า 1/10",
-        "keyFormula": "ขีดเส้นใต้ใจความซ้าย-ขวาของช่องว่าง + เช็กว่าหลังช่องว่างเป็น ประโยค (S + V) หรือ คำนาม (Noun / V-ing)",
+        "slideTitle": "ปูพื้น 1/5 : แยกให้ออก! \"ประโยคสมบูรณ์\" ต่างจาก \"กลุ่มคำนาม\" อย่างไร?",
+        "keyFormula": "ก่อนเลือกคำเชื่อม ต้องดูคำหลังช่องว่างให้ออกก่อนว่ามี [คนทำ + การกระทำ] ครบไหม?\n• มีครบ = ประโยคสมบูรณ์\n• ไม่มีคำกริยาเลย = กลุ่มคำนาม",
         "bulletPoints": [],
         "signalTable": [
           {
-            "categoryBadge": "1. Reason (บอกสาเหตุ)",
+            "categoryBadge": "แบบที่ 1 : ประโยคสมบูรณ์ (มี ประธาน + คำกริยา ครบคู่)",
             "colorTheme": "blue",
-            "signal": "because / since / as + S + V\nbecause of / due to + Noun / V-ing",
-            "ruleOrMeaning": "แปลว่า \"เพราะว่า / เนื่องจาก\"\n• มี S+V ใช้ because, since, as\n• เป็นคำนาม/วลี ใช้ because of",
-            "example": "She stayed home because she was sick.",
-            "exampleTranslation": "เธออยู่บ้านเพราะว่าเธอป่วย (she was sick = S + V)"
+            "signal": "โครงสร้าง: [คน/สิ่งของ (ประธาน)] + [การกระทำ หรือ is/am/are/was/were]\n• she was sick (เธอป่วย)\n• it rained heavily (ฝนตกหนัก)",
+            "ruleOrMeaning": "จำให้แม่น: คำว่า is, am, are, was, were (แปลว่า เป็น/อยู่/คือ) นับเป็น \"คำกริยา\" เสมอ!",
+            "example": "Malee decided to stay at home because she was very sick.",
+            "exampleTranslation": "มาลีตัดสินใจอยู่บ้านเพราะว่าเธอป่วยมาก (she = ประธาน, was = กริยา ครบคู่ จึงใช้ because)"
           },
           {
-            "categoryBadge": "2. Result (บอกผลลัพธ์)",
-            "colorTheme": "emerald",
-            "signal": ", so + S + V\n. Therefore, / . As a result, + S + V",
-            "ruleOrMeaning": "แปลว่า \"ดังนั้น / ด้วยเหตุนี้\"\n• so วางหลังลูกน้ำ (,)\n• Therefore, ขึ้นประโยคใหม่ มีลูกน้ำตามหลัง",
-            "example": "It was raining heavily, so the match was cancelled.",
-            "exampleTranslation": "ฝนตกหนักมาก ดังนั้นการแข่งขันจึงถูกยกเลิก"
-          },
-          {
-            "categoryBadge": "3. Contrast (บอกความขัดแย้ง)",
-            "colorTheme": "amber",
-            "signal": "but / . However, / although + S + V\ndespite / in spite of + Noun / V-ing",
-            "ruleOrMeaning": "แปลว่า \"แต่ / อย่างไรก็ตาม / แม้ว่า\"\n• although + S+V (ห้ามมี but ซ้ำ)\n• despite / in spite of + คำนาม\n• while = ในขณะที่ (เทียบ 2 สิ่งต่างกัน)",
-            "example": "Although he studied hard, he failed the test.",
-            "exampleTranslation": "แม้ว่าเขาจะตั้งใจเรียนหนัก แต่เขาก็สอบตก"
-          },
-          {
-            "categoryBadge": "4. Condition & Time (เงื่อนไข & เวลา)",
+            "categoryBadge": "แบบที่ 2 : กลุ่มคำนาม (พูดถึงแค่ชื่อสิ่งของหรือเหตุการณ์ ไม่มีกริยา)",
             "colorTheme": "purple",
-            "signal": "if / unless (= if not) + S + V\nwhen / while / before / after / once + S + V",
-            "ruleOrMeaning": "แปลว่า \"ถ้า / เว้นแต่ว่า (ถ้าไม่...) / เมื่อ\"\n• unless มีความหมายปฏิเสธในตัวแล้ว ห้ามใส่ not ซ้ำ",
-            "example": "You cannot enter unless you show your student card.",
-            "exampleTranslation": "คุณเข้าไม่ได้ เว้นแต่ว่าคุณจะแสดงบัตรนักเรียน"
+            "signal": "โครงสร้าง: [a / an / the] + [คำขยาย] + [ชื่อสิ่งของ/เหตุการณ์]\n• the heavy storm (พายุหนัก)\n• the sudden electrical blackout (ไฟฟ้าดับกะทันหัน)",
+            "ruleOrMeaning": "สังเกตง่ายๆ: มีแต่ชื่อเหตุการณ์ลอยๆ ไม่มีคำกริยาบอกว่าใครทำอะไรเลย",
+            "example": "The outdoor concert was cancelled because of the sudden blackout.",
+            "exampleTranslation": "คอนเสิร์ตกลางแจ้งถูกยกเลิกเนื่องจากเหตุการณ์ไฟดับกะทันหัน (the sudden blackout ไม่มีกริยา จึงใช้ because of)"
           }
         ],
+        "spotDifferences": [],
+        "examScanSteps": [],
+        "commonTrap": {
+          "trap": "เห็นข้อความยาว 3–4 คำหลังช่องว่าง เช่น \"the sudden electrical blackout\" แล้วนึกว่าเป็นประโยคสมบูรณ์",
+          "howToFix": "ความยาวไม่เกี่ยว! ให้มองหา \"คำกริยา\" (หรือ is / was) ถ้าหาไม่เจอแม้แต่ตัวเดียว = เป็นแค่กลุ่มคำนาม ต้องใช้คำเชื่อมที่มี of (because of / in spite of)"
+        },
+        "teacherScript": ""
+      },
+      {
+        "slideTitle": "ปูพื้น 2/5 : รู้จักคำเชื่อม 4 กลุ่มที่ใช้จริง (ไปทางเดียวกัน vs สวนทางกัน)",
+        "keyFormula": "อ่านความหมายฝั่งซ้าย-ขวาเป็นภาษาไทยก่อน ➔ 1) เหตุผล  2) ผลลัพธ์  3) ขัดแย้ง  4) เงื่อนไข",
+        "bulletPoints": [],
+        "signalTable": [
+          {
+            "categoryBadge": "1. บอก \"สาเหตุ\" (แปลว่า เพราะว่า / เนื่องจาก)",
+            "colorTheme": "blue",
+            "signal": "• ตามด้วยประโยคเต็ม: because / since / as\n• ตามด้วยกลุ่มคำนาม: because of / due to",
+            "ruleOrMeaning": "ใช้เมื่อข้อความด้านหลังเป็น \"ต้นเหตุ\" ที่ทำให้เกิดเหตุการณ์ด้านหน้า",
+            "example": "She did not go to school because she had caught a severe fever.",
+            "exampleTranslation": "เธอไม่ได้ไปโรงเรียนเพราะว่าเธอป่วยเป็นไข้หนัก (she had caught = ประโยคเต็ม)"
+          },
+          {
+            "categoryBadge": "2. บอก \"ผลลัพธ์\" (แปลว่า ดังนั้น / ด้วยเหตุนี้)",
+            "colorTheme": "emerald",
+            "signal": "• กลางประโยค (มีลูกน้ำข้างหน้า): , so\n• ขึ้นประโยคใหม่ (มีจุดหน้า + ลูกน้ำหลัง): . Therefore, / . As a result,",
+            "ruleOrMeaning": "ใช้เมื่อข้อความด้านหลังเป็น \"ผลที่ตามมา\" จากสาเหตุด้านหน้า",
+            "example": "It was raining heavily outside, so the football match was cancelled.",
+            "exampleTranslation": "ข้างนอกฝนตกหนักมาก ดังนั้นการแข่งขันฟุตบอลจึงถูกยกเลิก"
+          },
+          {
+            "categoryBadge": "3. บอก \"ความขัดแย้ง\" (แปลว่า อย่างไรก็ตาม / แม้ว่า / ในขณะที่)",
+            "colorTheme": "amber",
+            "signal": "• ขึ้นประโยคใหม่: . However, (ต้องมีลูกน้ำตามหลังทันที)\n• ตามด้วยประโยคเต็ม: although / even though (แม้ว่า)  |  while (ในขณะที่)\n• ตามด้วยกลุ่มคำนาม: despite / in spite of (แม้ว่า)",
+            "ruleOrMeaning": "ใช้เมื่อเรื่อง 2 ฝั่งสวนทางกัน (เช่น เตือนฝนตก แต่ยังไปแคมป์) หรือเทียบคน 2 คนที่ชอบต่างกัน",
+            "example": "Somchai prefers studying math, while his twin brother enjoys history.",
+            "exampleTranslation": "สมชายชอบเรียนคณิตศาสตร์ ในขณะที่พี่ชายฝาแฝดชอบประวัติศาสตร์"
+          },
+          {
+            "categoryBadge": "4. บอก \"เงื่อนไขและเวลา\" (แปลว่า ถ้า / ถ้าไม่... / เมื่อ)",
+            "colorTheme": "purple",
+            "signal": "• if = ถ้า...\n• unless = เว้นแต่ว่า... (แปลตรงๆ ในใจว่า \"ถ้าไม่...\")\n• when / once = เมื่อ...",
+            "ruleOrMeaning": "วิธีเช็กคำว่า unless ให้แทนคำว่า \"ถ้าไม่\" เข้าไปในประโยคแล้วอ่านทวน",
+            "example": "You will not be allowed to enter the lab unless you wear a safety coat.",
+            "exampleTranslation": "คุณจะไม่ได้รับอนุญาตให้เข้าห้องแล็บ ถ้าคุณไม่สวมเสื้อกาวน์นิรภัย"
+          }
+        ],
+        "spotDifferences": [],
+        "examScanSteps": [],
+        "commonTrap": {
+          "trap": "จำสับสนระหว่าง Therefore (ดังนั้น) กับ However (อย่างไรก็ตาม)",
+          "howToFix": "จำง่ายๆ: เรื่องไปทางเดียวกัน (อ่านหนัก ➔ สอบผ่าน) ใช้ Therefore  |  เรื่องหักมุมสวนทางกัน (เตือนฝนตก ➔ ยังไปแคมป์) ใช้ However"
+        },
+        "teacherScript": ""
+      },
+      {
+        "slideTitle": "สไลด์ 3/5 : จุดหลอก 3 ข้อที่ข้อสอบออกซ้ำทุกปี (เทียบถูก ✓ vs ผิด ✗)",
+        "keyFormula": "สังเกตเครื่องหมายจุด (.) และลูกน้ำ (,) + เช็กคำหลังช่องว่าง ก็ตัดช้อยส์ผิดออกได้ทันที!",
+        "bulletPoints": [],
+        "signalTable": [],
         "spotDifferences": [
           {
-            "topic": "because vs because of",
-            "summary": "because + ประโยค (S+V)  |  because of + คำนาม (Noun / V-ing)",
-            "correct": "We stayed home because of the storm.",
-            "wrong": "We stayed home because the storm."
+            "topic": "คู่ที่ 1 : because vs because of",
+            "summary": "ไม่มีคำกริยาด้านหลัง (เป็นแค่ชื่อเหตุการณ์) ต้องใช้ because of เท่านั้น!",
+            "correct": "We stayed home all day because of the heavy storm.",
+            "wrong": "We stayed home all day because the heavy storm."
           },
           {
-            "topic": "although vs but",
-            "summary": "ใช้ Although แล้ว ห้ามใส่ but ซ้ำในประโยคเดียวกันเด็ดขาด",
-            "correct": "Although it rained, we went out.",
-            "wrong": "Although it rained, but we went out."
+            "topic": "คู่ที่ 2 : although ห้ามใช้คู่กับ but!",
+            "summary": "ภาษาอังกฤษห้ามใส่ \"แม้ว่า\" คู่กับ \"แต่\" ในประโยคเดียวกัน ต้องเลือกใช้แค่คำเดียว",
+            "correct": "Although it rained heavily yesterday, the students went out.",
+            "wrong": "Although it rained heavily yesterday, but the students went out."
           },
           {
-            "topic": ". However, (วรรคตอน)",
-            "summary": "However ที่เชื่อมประโยคใหม่ ต้องมีจุด (.) ข้างหน้า และลูกน้ำ (,) ตามหลัง",
-            "correct": "He was tired. However, he kept running.",
-            "wrong": "He was tired however he kept running."
+            "topic": "คู่ที่ 3 : เห็นจุดหน้า + ลูกน้ำหลัง (. ____, )",
+            "summary": "หน้าตาแบบนี้ใช้ได้แค่ However, (ขัดแย้ง) หรือ Therefore, (ผลลัพธ์) ห้ามใส่ although / because",
+            "correct": "The weather forecast warned of heavy rain. However, the students went camping.",
+            "wrong": "The weather forecast warned of heavy rain. Although, the students went camping."
           }
         ],
+        "examScanSteps": [],
+        "commonTrap": {
+          "trap": "ข้อสอบมักเอาคำว่า \"in spite\" มาหลอกโดยแอบตัดคำว่า \"of\" ทิ้งไป",
+          "howToFix": "จำให้แม่นว่าต้องเขียนเต็มว่า \"in spite of\" เท่านั้น! ถ้าเห็น in spite ลอยๆ ไม่มี of กาทิ้งได้เลย"
+        },
+        "teacherScript": ""
+      },
+      {
+        "slideTitle": "สไลด์ 4/5 : ตัวอย่างประโยคจริงครบทุกรูปแบบ (พร้อมแปลทั้งประโยค)",
+        "keyFormula": "ลองสังเกตคำที่ขีดเส้นใต้หรือตำแหน่งช่องว่างในประโยคจริงด้านล่างก่อนไปทำ Quiz:",
+        "bulletPoints": [],
+        "signalTable": [
+          {
+            "categoryBadge": "ตัวอย่างที่ 1 : เหตุผล + ประโยคสมบูรณ์",
+            "colorTheme": "blue",
+            "signal": "ใช้คำเชื่อม \"because\" เมื่อด้านหลังมี ประธาน + กริยา",
+            "ruleOrMeaning": "ด้านหน้าเป็นผล (อยู่บ้าน) • ด้านหลังเป็นเหตุ (เป็นไข้)",
+            "example": "Malee decided to stay at home because she had caught a severe fever.",
+            "exampleTranslation": "มาลีตัดสินใจอยู่บ้านเพราะว่าเธอป่วยเป็นไข้หนัก"
+          },
+          {
+            "categoryBadge": "ตัวอย่างที่ 2 : ขัดแย้ง + เครื่องหมาย (. ____, )",
+            "colorTheme": "amber",
+            "signal": "ใช้คำเชื่อม \"However\" เมื่ออยู่หน้าลูกน้ำและใจความสวนทางกัน",
+            "ruleOrMeaning": "ด้านหน้าเตือนฝนตกหนัก (-) • ด้านหลังยังไปเข้าค่าย (+)",
+            "example": "The weather forecast warned of heavy rain. However, the students went camping as planned.",
+            "exampleTranslation": "พยากรณ์อากาศเตือนว่าจะมีฝนตกหนัก อย่างไรก็ตาม นักเรียนก็ยังไปเข้าค่ายตามที่วางแผนไว้"
+          }
+        ],
+        "spotDifferences": [],
+        "examScanSteps": [],
+        "commonTrap": {
+          "trap": "เห็นช้อยส์ 2 ข้อที่มีหน้าที่และความหมายเหมือนกันเป๊ะ เช่น because กับ since ในข้อเดียวกัน",
+          "howToFix": "ถ้าตัวเลือก 2 ข้อใช้แทนกันได้ 100% แสดงว่าข้อนั้นมักจะตัดทิ้งทั้งคู่! ให้ไปมองตัวเลือกอื่นที่หน้าที่ต่างกัน"
+        },
+        "teacherScript": ""
+      },
+      {
+        "slideTitle": "สไลด์ 5/5 : ขั้นตอนสแกนโจทย์ 4 ขั้นก่อนเริ่มทำ Quiz",
+        "keyFormula": "ทำตาม 4 ขั้นนี้ในทุกข้อ ไม่ต้องแปลออกทุกคำก็ตอบถูกได้:",
+        "bulletPoints": [],
+        "signalTable": [],
+        "spotDifferences": [],
         "examScanSteps": [
-          "อ่านใจความ 2 ฝั่ง: ถ้าขัดแย้งกัน (+/-) มองหากลุ่ม Contrast (However / although / while)",
-          "เช็กหลังช่องว่าง: ถ้าเป็นกลุ่มคำนาม (Noun Phrase) ตัด because, although ทิ้ง ➔ เลือก because of / despite",
-          "สแกนเครื่องหมายวรรคตอน: ถ้าเห็น \". ____,\" คั่นกลาง ฟันธง Transition เช่น However, / Therefore,",
-          "แทนค่าแล้วอ่านทวนทั้งประโยค เช็กว่าความหมายสมเหตุสมผลหรือไม่"
+          "ขั้นที่ 1 มองจุดกับลูกน้ำ: หน้าช่องว่างมีจุด (.) และหลังช่องว่างมีลูกน้ำ (,) ไหม? ➔ ตอบ However, หรือ Therefore,",
+          "ขั้นที่ 2 เช็กหลังช่องว่าง: มี \"คำกริยา\" ไหม? ➔ ถ้าไม่มีคำกริยา เลือก because of / despite",
+          "ขั้นที่ 3 ดูทิศทางเรื่อง: เหตุ-ผลไปด้วยกัน (because / so / therefore) หรือ ขัดแย้งสวนทางกัน (however / although / while)?",
+          "ขั้นที่ 4 แทนค่าคำว่า unless ด้วยคำว่า \"ถ้าไม่...\" แล้วลองอ่านทั้งประโยคทวนดู 1 รอบ"
         ],
         "commonTrap": {
-          "trap": "เห็นคำแปลว่า \"เพราะว่า\" หรือ \"แม้ว่า\" แล้วกาทันทีโดยไม่ดูว่าหลังช่องว่างเป็น S+V หรือ Noun",
-          "howToFix": "EXAM TIP: ถ้าหน้าช่องว่างมีจุด (.) และหลังช่องว่างมีลูกน้ำ (,) เช่น \". ____,\" มักตอบ However, หรือ Therefore,"
+          "trap": "จำศัพท์ในโจทย์บางตัวไม่ได้ทำให้แปลความหมาย 2 ฝั่งไม่ออก",
+          "howToFix": "ใช้เมาส์คลิกที่คำศัพท์ไหนก็ได้บนหน้าจอ เพื่อดูคำแปลภาษาไทยและฟังเสียงได้ทันทีครับ!"
         },
         "teacherScript": ""
       }
@@ -111,33 +197,33 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
           "Step 1 (อ่านใจความ 2 ฝั่ง): ฝั่งซ้าย = \"ตัดสินใจอยู่บ้าน\" (ผลลัพธ์) | ฝั่งขวา = \"เธอเป็นไข้หนัก\" (สาเหตุ)",
           "Step 2 (เช็กโครงสร้างหลังช่องว่าง): หลังช่องว่างคือ \"she had caught a severe fever\" มีประธาน (she) + กริยาแท้ (had caught) เป็นประโยคสมบูรณ์ (Clause)",
           "Step 3 (เช็กเครื่องหมายวรรคตอน): ไม่มีจุด Full stop หรือ Comma คั่นหน้า-หลังช่องว่าง จึงตัด However และ Therefore ทิ้งทันที",
-          "Step 4 (ฟันธงคำตอบ): เชื่อมสาเหตุ + ตามด้วย S+V จึงตอบ (A) because"
+          "Step 4 (ฟันธงคำตอบ): เชื่อมสาเหตุ + ตามด้วย ประโยคสมบูรณ์ (มีประธาน + คำกริยา) จึงตอบ (A) because"
         ],
-        "mustKnowRule": "กฎเหล็ก Connectors บอกเหตุผล: because / since / as + ประโยคสมบูรณ์ (S + V) แปลว่า \"เพราะว่า\" ใช้เชื่อมผลลัพธ์ข้างหน้าเข้ากับสาเหตุข้างหลัง",
+        "mustKnowRule": "กฎเหล็ก Connectors บอกเหตุผล: because / since / as + ประโยคสมบูรณ์ (ประโยคสมบูรณ์ (มีประธาน + คำกริยา)) แปลว่า \"เพราะว่า\" ใช้เชื่อมผลลัพธ์ข้างหน้าเข้ากับสาเหตุข้างหลัง",
         "essentialVocab": [
           {
             "term": "decide to + V.1",
-            "partOfSpeech": "v. phrase",
+            "partOfSpeech": "กลุ่มคำกริยา",
             "meaning": "ตัดสินใจที่จะ...",
             "usageNote": "หลัง decide ต้องตามด้วย to + กริยาช่อง 1 เสมอ"
           },
           {
             "term": "catch a fever",
-            "partOfSpeech": "idiom",
+            "partOfSpeech": "สำนวน (ต้องแปลรวมกัน)",
             "meaning": "เป็นไข้ / ป่วยเป็นไข้",
             "usageNote": "ช่อง 2/3 คือ caught a fever"
           },
           {
             "term": "severe",
-            "partOfSpeech": "adj.",
+            "partOfSpeech": "คำคุณศัพท์ (บอกลักษณะ)",
             "meaning": "รุนแรง / หนักมาก",
             "usageNote": "severe fever = ไข้สูงรุนแรง"
           },
           {
             "term": "because",
-            "partOfSpeech": "conj.",
+            "partOfSpeech": "คำเชื่อมประโยค",
             "meaning": "เพราะว่า (บอกสาเหตุ)",
-            "usageNote": "ต้องตามด้วย S + V เสมอ"
+            "usageNote": "ต้องตามด้วย ประโยคสมบูรณ์ (มีประธาน + คำกริยา) เสมอ"
           }
         ],
         "eliminatedIndices": [
@@ -145,15 +231,15 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
           3
         ],
         "eliminationReason": "ตัด C (however) และ D (therefore) เพราะไม่ใช่คำเชื่อมสาเหตุ และมักต้องมีเครื่องหมาย ; หรือ . นำหน้าพร้อมลูกน้ำตามหลัง",
-        "explanation": "ข้อความหลังช่องว่าง \"she had caught a severe fever\" (เธอเป็นไข้หนัก) เป็น \"สาเหตุ\" ที่ทำให้อยู่บ้าน จึงต้องใช้คำเชื่อมบอกเหตุผล (because + S + V)",
+        "explanation": "ข้อความหลังช่องว่าง \"she had caught a severe fever\" (เธอเป็นไข้หนัก) เป็น \"สาเหตุ\" ที่ทำให้อยู่บ้าน จึงต้องใช้คำเชื่อมบอกเหตุผล (because + ประโยคสมบูรณ์ (มีประธาน + คำกริยา))",
         "choiceBreakdowns": [
-          "✅ (A) because = เพราะว่า (+ S+V) ถูกต้อง เพราะ \"เป็นไข้หนัก\" คือสาเหตุที่ทำให้อยู่บ้าน",
-          "❌ (B) although = แม้ว่า (+ S+V) ผิดความหมาย เพราะป่วยหนักแล้วอยู่บ้านเป็นเรื่องสมเหตุสมผล ไม่ได้ขัดแย้งกัน",
+          "✅ (A) because = เพราะว่า (+ ประโยคสมบูรณ์ (มีประธาน + คำกริยา)) ถูกต้อง เพราะ \"เป็นไข้หนัก\" คือสาเหตุที่ทำให้อยู่บ้าน",
+          "❌ (B) although = แม้ว่า (+ ประโยคสมบูรณ์ (มีประธาน + คำกริยา)) ผิดความหมาย เพราะป่วยหนักแล้วอยู่บ้านเป็นเรื่องสมเหตุสมผล ไม่ได้ขัดแย้งกัน",
           "❌ (C) however = อย่างไรก็ตาม ผิดทั้งความหมายและเครื่องหมายวรรคตอน",
           "❌ (D) therefore = ดังนั้น (บอกผลลัพธ์) ผิดเพราะข้อความหลังช่องว่างเป็นสาเหตุ ไม่ใช่ผลลัพธ์"
         ],
         "teacherScript": "มาลองทำโจทย์ซ้อมมือข้อที่ 1 กันครับ จุดสังเกตของข้อนี้คือ \"had caught a severe fever (สาเหตุของการตัดสินใจ)\" ค่อยๆ มองตาม Step 1 ถึง Step 3 บนหน้าจอ แล้วตัดช้อยส์หลอกออกก่อนเลือกคำตอบครับ",
-        "keyTakeaway": "เห็นเหตุผล + ตามด้วยประโยค (S+V) ➔ ตอบ because ได้เลย (ห้ามวาง However ถ้าไม่มีจุดหรือลูกน้ำ!)"
+        "keyTakeaway": "เห็นเหตุผล + ตามด้วยประโยค (ประโยคสมบูรณ์ (มีประธาน + คำกริยา)) ➔ ตอบ because ได้เลย (ห้ามวาง However ถ้าไม่มีจุดหรือลูกน้ำ!)"
       },
       {
         "id": "wb-connectors-prac-2",
@@ -170,7 +256,7 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
         "correctIndex": 1,
         "clueText": "เครื่องหมาย . ____, และใจความขัดแย้ง",
         "howToApproach": [
-          "Step 1 (สแกนเครื่องหมายวรรคตอน): หน้าช่องว่างมีจุด Full stop (.) และหลังช่องว่างมีเครื่องหมายลูกน้ำ (,) → รูปแบบ \". _____, \" บังคับใช้ Adverb Transition!",
+          "Step 1 (สแกนเครื่องหมายวรรคตอน): หน้าช่องว่างมีจุด Full stop (.) และหลังช่องว่างมีเครื่องหมายลูกน้ำ (,) → รูปแบบ \". _____, \" บังคับใช้ คำเชื่อมขึ้นประโยคใหม่!",
           "Step 2 (เทียบใจความ 2 ประโยค): ประโยคแรก = \"เตือนว่าฝนตกหนัก\" (-) vs ประโยคหลัง = \"ยังไปแคมป์ตามแผนเดิม\" (+) → ใจความขัดแย้งกันชัดเจน",
           "Step 3 (ตัดช้อยส์ผิดหน้าที่และผิดความหมาย): ตัด Because / Since (บอกเหตุผลและไม่วางหน้าลูกน้ำเดี่ยวๆ) และตัด Therefore (บอกผลลัพธ์คล้อยตาม)",
           "Step 4 (ฟันธงคำตอบ): ขัดแย้ง + วางหน้าลูกน้ำ ตอบ (B) However"
@@ -179,25 +265,25 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
         "essentialVocab": [
           {
             "term": "weather forecast",
-            "partOfSpeech": "n.",
+            "partOfSpeech": "คำนาม (คน/สิ่งของ)",
             "meaning": "การพยากรณ์อากาศ",
             "usageNote": "ออกสอบในบทอ่านและข่าวบ่อยมาก"
           },
           {
             "term": "warn of",
-            "partOfSpeech": "v.",
+            "partOfSpeech": "คำกริยา (การกระทำ)",
             "meaning": "เตือนภัยเกี่ยวกับ...",
             "usageNote": "warn someone of something"
           },
           {
             "term": "as planned",
-            "partOfSpeech": "phrase",
+            "partOfSpeech": "กลุ่มคำ / วลี",
             "meaning": "ตามที่วางแผนไว้",
             "usageNote": "ลดรูปมาจาก as it was planned"
           },
           {
             "term": "However,",
-            "partOfSpeech": "adv.",
+            "partOfSpeech": "คำกริยาวิเศษณ์ (ขยายการกระทำ)",
             "meaning": "อย่างไรก็ตาม",
             "usageNote": "ขึ้นต้นประโยคใหม่ต้องมีลูกน้ำ (,) ตามหลังเสมอ"
           }
@@ -230,38 +316,38 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
           "in spite"
         ],
         "correctIndex": 1,
-        "clueText": "the sudden electrical blackout (เป็นคำนาม ไม่มี S+V)",
+        "clueText": "the sudden electrical blackout (เป็นคำนาม ไม่มี ประโยคสมบูรณ์ (มีประธาน + คำกริยา))",
         "howToApproach": [
           "Step 1 (ดูสิ่งที่ตามหลังช่องว่าง): หลังช่องว่างคือ \"the sudden electrical blackout\" (ไฟฟ้าดับกะทันหัน)",
-          "Step 2 (เช็กว่ามีกริยาแท้หรือไม่): the (art.) + sudden (adj.) + electrical (adj.) + blackout (n.) → เป็นกลุ่มคำนาม (Noun Phrase) ล้วนๆ ไม่มีกริยาแท้ (Verb)!",
-          "Step 3 (ตัดคำเชื่อมที่ต้องตามด้วย S+V): ตัด (A) because และ (C) although ทิ้งทันที และตัด (D) in spite เพราะขาดคำว่า of",
+          "Step 2 (เช็กว่ามีกริยาแท้หรือไม่): the (art.) + sudden (คำคุณศัพท์บอกลักษณะ) + electrical (คำคุณศัพท์บอกลักษณะ) + blackout (คำนาม) → เป็นกลุ่มคำนาม (กลุ่มคำนาม (ไม่มีคำกริยา)) ล้วนๆ ไม่มีกริยาแท้ (Verb)!",
+          "Step 3 (ตัดคำเชื่อมที่ต้องตามด้วย ประโยคสมบูรณ์ (มีประธาน + คำกริยา)): ตัด (A) because และ (C) although ทิ้งทันที และตัด (D) in spite เพราะขาดคำว่า of",
           "Step 4 (ฟันธงคำตอบ): บอกสาเหตุ + ตามด้วยคำนาม ตอบ (B) because of"
         ],
-        "mustKnowRule": "กฎคู่แฝดออกสอบทุกปี: because + S + V (ประโยค) VS because of / due to + Noun Phrase / V-ing (กลุ่มคำนาม)",
+        "mustKnowRule": "กฎคู่แฝดออกสอบทุกปี: because + ประโยคสมบูรณ์ (มีประธาน + คำกริยา) (ประโยค) VS because of / due to + กลุ่มคำนาม (ไม่มีคำกริยา) / คำกริยาเติม -ing (กลุ่มคำนาม)",
         "essentialVocab": [
           {
             "term": "cancel",
-            "partOfSpeech": "v.",
+            "partOfSpeech": "คำกริยา (การกระทำ)",
             "meaning": "ยกเลิก",
             "usageNote": "was cancelled = ถูกยกเลิก (Passive)"
           },
           {
             "term": "sudden",
-            "partOfSpeech": "adj.",
+            "partOfSpeech": "คำคุณศัพท์ (บอกลักษณะ)",
             "meaning": "กะทันหัน / ทันใด",
-            "usageNote": "suddenly (adv.) = อย่างกะทันหัน"
+            "usageNote": "suddenly (คำกริยาวิเศษณ์ขยายการกระทำ) = อย่างกะทันหัน"
           },
           {
             "term": "electrical blackout",
-            "partOfSpeech": "n.",
+            "partOfSpeech": "คำนาม (คน/สิ่งของ)",
             "meaning": "ไฟฟ้าดับ",
             "usageNote": "มีค่าเท่ากับ power outage"
           },
           {
             "term": "because of",
-            "partOfSpeech": "prep.",
+            "partOfSpeech": "คำบุพบท (บอกตำแหน่ง/เวลา)",
             "meaning": "เพราะ / เนื่องจาก",
-            "usageNote": "ต้องตามด้วยคำนาม (Noun) หรือ V-ing เท่านั้น"
+            "usageNote": "ต้องตามด้วยคำนาม (Noun) หรือ คำกริยาเติม -ing เท่านั้น"
           }
         ],
         "eliminatedIndices": [
@@ -269,11 +355,11 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
           3
         ],
         "eliminationReason": "ตัด A (because) เพราะหลังช่องว่างไม่มีกริยาแท้ และตัด D (in spite) เพราะผิดไวยากรณ์ (ต้องเป็น in spite of)",
-        "explanation": "หลังช่องว่างคือ \"the sudden electrical blackout\" เป็นกลุ่มคำนาม (Noun Phrase) ไม่มีกริยาแท้ จึงต้องใช้ because of (Preposition) ห้ามใช้ because เดี่ยวๆ",
+        "explanation": "หลังช่องว่างคือ \"the sudden electrical blackout\" เป็นกลุ่มคำนาม (กลุ่มคำนาม (ไม่มีคำกริยา)) ไม่มีกริยาแท้ จึงต้องใช้ because of (Preposition) ห้ามใช้ because เดี่ยวๆ",
         "choiceBreakdowns": [
-          "❌ (A) because ผิดไวยากรณ์ เพราะต้องตามด้วยประโยค S + V เท่านั้น",
+          "❌ (A) because ผิดไวยากรณ์ เพราะต้องตามด้วยประโยค ประโยคสมบูรณ์ (มีประธาน + คำกริยา) เท่านั้น",
           "✅ (B) because of ถูกต้อง เพราะตามด้วยกลุ่มคำนาม the sudden electrical blackout",
-          "❌ (C) although ผิดทั้งความหมายและไวยากรณ์ (ต้องตามด้วย S + V)",
+          "❌ (C) although ผิดทั้งความหมายและไวยากรณ์ (ต้องตามด้วย ประโยคสมบูรณ์ (มีประธาน + คำกริยา))",
           "❌ (D) in spite ผิดไวยากรณ์ เพราะคำที่ถูกคือ in spite of หรือ despite (ไม่ใส่ of)"
         ],
         "teacherScript": "มาลองทำโจทย์ซ้อมมือข้อที่ 3 กันครับ จุดสังเกตของข้อนี้คือ \"the sudden electrical blackout (เป็นคำนาม ไม่มี S+V)\" ค่อยๆ มองตาม Step 1 ถึง Step 3 บนหน้าจอ แล้วตัดช้อยส์หลอกออกก่อนเลือกคำตอบครับ",
@@ -308,19 +394,19 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
           },
           {
             "term": "laboratory (lab)",
-            "partOfSpeech": "n.",
+            "partOfSpeech": "คำนาม (คน/สิ่งของ)",
             "meaning": "ห้องปฏิบัติการทดลอง",
             "usageNote": "คำศัพท์หมวดโรงเรียนที่ออกสอบบ่อย"
           },
           {
             "term": "proper",
-            "partOfSpeech": "adj.",
+            "partOfSpeech": "คำคุณศัพท์ (บอกลักษณะ)",
             "meaning": "เหมาะสม / ถูกต้องตามระเบียบ",
-            "usageNote": "properly (adv.) = อย่างเหมาะสม"
+            "usageNote": "properly (คำกริยาวิเศษณ์ขยายการกระทำ) = อย่างเหมาะสม"
           },
           {
             "term": "unless",
-            "partOfSpeech": "conj.",
+            "partOfSpeech": "คำเชื่อมประโยค",
             "meaning": "เว้นแต่ว่า / ถ้า...ไม่ (= if not)",
             "usageNote": "ใช้บอกข้อยกเว้นของเงื่อนไข"
           }
@@ -363,25 +449,25 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
         "essentialVocab": [
           {
             "term": "prefer + V-ing / Noun",
-            "partOfSpeech": "v.",
+            "partOfSpeech": "คำกริยา (การกระทำ)",
             "meaning": "ชอบ...มากกว่า",
             "usageNote": "prefer A to B = ชอบ A มากกว่า B"
           },
           {
             "term": "twin brother",
-            "partOfSpeech": "n.",
+            "partOfSpeech": "คำนาม (คน/สิ่งของ)",
             "meaning": "พี่ชายหรือน้องชายฝาแฝด",
             "usageNote": "identical twins = แฝดเหมือน"
           },
           {
             "term": "novel",
-            "partOfSpeech": "n.",
+            "partOfSpeech": "คำนาม (คน/สิ่งของ)",
             "meaning": "นวนิยาย",
             "usageNote": "history novel = นิยายอิงประวัติศาสตร์"
           },
           {
             "term": "while",
-            "partOfSpeech": "conj.",
+            "partOfSpeech": "คำเชื่อมประโยค",
             "meaning": "ในขณะที่ (เปรียบเทียบความต่าง)",
             "usageNote": "มีค่าเท่ากับ whereas"
           }
@@ -413,83 +499,170 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
     "gradeLabel": "คอร์สติวเข้ม O-NET ม.3 Writing Booster",
     "category": "reading_writing",
     "categoryLabel": "O-NET Writing Booster",
-    "durationMinutes": 60,
+    "durationMinutes": 50,
     "recommendedWorksheets": [
-      "M3-U1",
+      "M3-U3",
       "M3-U4",
-      "M3-U8"
+      "M3-U10"
     ],
     "onetPartFocus": "O-NET ม.3 Part Writing (O-NET ม.3 ปี 2568 ข้อ 25 (The younger... the more likely...) & ปี 2562 ข้อ 38 (much better))",
     "goldenTrick": "สูตรพิชิตข้อสอบ O-NET: เจอคำว่า than เมื่อไหร่ กวาดสายตามองหาคำลงท้าย -er หรือ more ทันที! และถ้าเจอประโยคขึ้นต้นว่า \"The younger..., the ____\" ให้มองหาโครงสร้างคู่ขนาน \"the more / the adj-er\" เสมอ!",
-    "overview": "สังเกตคำคู่หู than, the, as...as และโครงสร้างพิเศษ Double Comparative (ยิ่ง...ยิ่ง...) ที่ออกสอบทุกปี",
+    "overview": "สังเกตคำคู่หู than, the, as...as และโครงสร้างพิเศษ โครงสร้างเปรียบเทียบคู่ขนาน (ยิ่ง...ก็ยิ่ง...) (ยิ่ง...ยิ่ง...) ที่ออกสอบทุกปี",
     "conceptSlides": [
       {
-        "slideTitle": "UNIT 2: COMPARISONS (การเปรียบเทียบ 3 ระดับ) — หน้า 3/10",
-        "keyFormula": "สแกนคำบอกใบ้หน้า-หลังช่องว่าง: เห็น as...as = ขั้นปกติ | เห็น than = ขั้นกว่า | เห็น the...in/of = ขั้นสุด | เห็น The..., the... = ยิ่ง...ก็ยิ่ง...",
+        "slideTitle": "ปูพื้น 1/5 : รู้จัก \"คำบอกลักษณะ\" และวิธีผันขั้นกว่า-ขั้นสุด (นับจังหวะคำ)",
+        "keyFormula": "คำสั้น (ออกเสียง 1 จังหวะ หรือลงท้าย -y) ➔ เติมหาง (-er / -est)\nคำยาว (ออกเสียง 2–3 จังหวะขึ้นไป) ➔ วางไว้ด้านหน้า (more / the most)",
         "bulletPoints": [],
         "signalTable": [
           {
-            "categoryBadge": "1. Equal Degree (ขั้นเท่ากัน)",
+            "categoryBadge": "กลุ่มคำสั้น และคำลงท้าย -y (เติมหาง -er / -est)",
             "colorTheme": "blue",
-            "signal": "as + Adj. / Adv. (รูปปกติ) + as\nnot as + Adj. / Adv. + as",
-            "ruleOrMeaning": "แปลว่า \"...เท่ากับ...\" (ปฏิเสธ = ไม่...เท่ากับ)\n• คำตรงกลางต้องเป็นรูปปกติ ห้ามเติม -er/-est หรือ more",
-            "example": "Nida is as tall as her mother.",
-            "exampleTranslation": "นิดาสูงเท่ากับคุณแม่ของเธอ"
+            "signal": "• คำสั้น 1 จังหวะ: tall ➔ taller ➔ the tallest\n• ลงท้าย -e: safe ➔ safer ➔ the safest\n• ลงท้าย -y (เปลี่ยน y เป็น i): heavy ➔ heavier ➔ the heaviest",
+            "ruleOrMeaning": "สังเกตคำว่า heavy (หนัก): ข้อสอบชอบหลอกเป็น more heavy ซึ่งผิด! ต้องเปลี่ยน y เป็น i แล้วเติม er เป็น heavier",
+            "example": "This wooden shipping crate is much heavier than the cardboard carton.",
+            "exampleTranslation": "ลังไม้ขนส่งใบนี้หนักกว่ากล่องกระดาษลูกฟูกมาก"
           },
           {
-            "categoryBadge": "2. Comparative (ขั้นกว่า)",
+            "categoryBadge": "กลุ่มคำยาว 2–3 จังหวะขึ้นไป (ใส่ more / the most ข้างหน้า)",
             "colorTheme": "emerald",
-            "signal": "Adj.-er + than (1 พยางค์ / 2 พยางค์ลงท้าย -y)\nmore + Adj. / Adv. + than (คำยาว)",
-            "ruleOrMeaning": "แปลว่า \"...กว่า...\" (ใช้เปรียบเทียบ 2 สิ่ง)\n• มักมีคำว่า than อยู่หลังช่องว่าง\n• ใช้ much / far วางข้างหน้าเพื่อเน้นว่า \"กว่ามาก\" ได้",
-            "example": "This smartphone is more expensive than that one.",
-            "exampleTranslation": "สมาร์ตโฟนเครื่องนี้แพงกว่าเครื่องนั้น"
-          },
-          {
-            "categoryBadge": "3. Superlative (ขั้นสุด)",
-            "colorTheme": "amber",
-            "signal": "the + Adj.-est\nthe most + Adj. / Adv.",
-            "ruleOrMeaning": "แปลว่า \"...ที่สุด\" (เปรียบเทียบตั้งแต่ 3 สิ่งขึ้นไป)\n• ต้องมี the นำหน้าเสมอ\n• มักเจอ in the world, of all, one of the + ขั้นสุด",
-            "example": "Mount Everest is the highest mountain in the world.",
-            "exampleTranslation": "ยอดเขาเอเวอเรสต์เป็นภูเขาที่สูงที่สุดในโลก"
-          },
-          {
-            "categoryBadge": "4. Double Comparative (ขั้นคู่)",
-            "colorTheme": "purple",
-            "signal": "The + ขั้นกว่า ..., the + ขั้นกว่า ...",
-            "ruleOrMeaning": "แปลว่า \"ยิ่ง... ก็ยิ่ง...\" (ออกสอบ O-NET ปี 2568 ข้อ 25!)\n• ทั้งสองฝั่งต้องขึ้นต้นด้วย The + รูปขั้นกว่า + S + V",
-            "example": "The more you practice, the better you become.",
-            "exampleTranslation": "ยิ่งคุณฝึกฝนมากเท่าไร คุณก็ยิ่งเก่งขึ้นมากเท่านั้น"
+            "signal": "• expensive ➔ more expensive ➔ the most expensive\n• densely populated ➔ more densely populated ➔ the most densely populated\n• confident ➔ more confident  |  likely ➔ more likely",
+            "ruleOrMeaning": "คำที่ออกเสียงหลายจังหวะ ห้ามไปเติม -er ท้ายคำ ให้ใส่คำว่า more (กว่า) หรือ the most (ที่สุด) ข้างหน้าแทน",
+            "example": "This new smartphone is much more expensive than my old phone.",
+            "exampleTranslation": "สมาร์ตโฟนเครื่องใหม่นี้แพงกว่าเครื่องเก่าของฉันมาก"
           }
         ],
+        "spotDifferences": [],
+        "examScanSteps": [],
+        "commonTrap": {
+          "trap": "ใช้ปนกันทั้ง more และ -er พร้อมกัน เช่น more heavier หรือ more easier",
+          "howToFix": "จำกฎเดียวจบ: \"คำสั้นเติมหาง (-er) | คำยาวเติมหน้า (more) — ห้ามใช้คู่กันเด็ดขาด!\""
+        },
+        "teacherScript": ""
+      },
+      {
+        "slideTitle": "ปูพื้น 2/5 : คำพิเศษ 4 ตัวที่ \"เปลี่ยนรูปไปเลย\" (ห้ามเติม -er เด็ดขาด!)",
+        "keyFormula": "มีคำที่ใช้บ่อยมากๆ อยู่ 4 คำที่ไม่ยอมเติม -er/-est แต่เปลี่ยนรูปใหม่ทั้งหมด (จำ 4 แถวนี้ให้ขึ้นใจ!)",
+        "bulletPoints": [],
+        "signalTable": [
+          {
+            "categoryBadge": "1. ดี (good / well) และ แย่ (bad)",
+            "colorTheme": "amber",
+            "signal": "• ดี: good / well ➔ better (ดีกว่า) ➔ the best (ดีที่สุด)\n• แย่: bad ➔ worse (แย่กว่า) ➔ the worst (แย่ที่สุด)",
+            "ruleOrMeaning": "จำแม่นๆ: คำว่า better แปลว่า \"ดีกว่า\" อยู่แล้ว ไม่มีคำว่า gooder หรือ more better!",
+            "example": "After practicing speaking every day, his English pronunciation is much better now.",
+            "exampleTranslation": "หลังจากฝึกพูดทุกวัน การออกเสียงภาษาอังกฤษของเขาดีขึ้นกว่าเดิมมากแล้ว (ใช้ much better)"
+          },
+          {
+            "categoryBadge": "2. มาก (many / much) และ น้อย (little)",
+            "colorTheme": "purple",
+            "signal": "• มาก: many / much ➔ more (มากกว่า) ➔ the most (มากที่สุด)\n• น้อย: little ➔ less (น้อยกว่า) ➔ the least (น้อยที่สุด)",
+            "ruleOrMeaning": "ใช้บ่อยมากในการเปรียบเทียบปริมาณ สถิติ และสูตร ยิ่ง...ก็ยิ่ง...",
+            "example": "The more you practice English every day, the better you will become.",
+            "exampleTranslation": "ยิ่งคุณฝึกภาษาอังกฤษทุกวันมากเท่าไร คุณก็จะยิ่งเก่งขึ้นมากเท่านั้น"
+          }
+        ],
+        "spotDifferences": [],
+        "examScanSteps": [],
+        "commonTrap": {
+          "trap": "เห็นคำว่า better แล้วลืมว่าเป็นขั้นกว่า จึงไปเลือก more หรือ very มาวางข้างหน้าเป็น more better / very better",
+          "howToFix": "ท่องติดปาก: \"_____ better = much better!\" (อยากเน้นว่าดีกว่ามาก ใช้ได้แค่ much หรือ far เท่านั้น)"
+        },
+        "teacherScript": ""
+      },
+      {
+        "slideTitle": "สไลด์ 3/5 : โครงสร้างเปรียบเทียบครบทั้ง 4 แบบ (ดูคำใบ้รอบช่องว่าง)",
+        "keyFormula": "เห็น as...as = รูปปกติ  |  เห็น than = ขั้นกว่า  |  เห็น one of the / in the world = ขั้นสุด  |  เห็น The..., the... = ยิ่ง...ก็ยิ่ง...",
+        "bulletPoints": [],
+        "signalTable": [
+          {
+            "categoryBadge": "1. ขั้นเท่ากัน : แปลว่า \"...เท่ากับ...\" (หรือ \"ไม่...เท่ากับ...\")",
+            "colorTheme": "blue",
+            "signal": "โครงสร้าง: as + คำบอกลักษณะรูปปกติ + as\n(ปฏิเสธ: not as + คำบอกลักษณะรูปปกติ + as)",
+            "ruleOrMeaning": "คำตรงกลางต้องเป็น \"คำเดิมๆ\" เท่านั้น ห้ามเติม -er, -est หรือ more เด็ดขาด!",
+            "example": "Riding a bicycle in the city center is not as safe as traveling by underground train.",
+            "exampleTranslation": "การปั่นจักรยานในใจกลางเมืองไม่ปลอดภัยเท่ากับการเดินทางด้วยรถไฟใต้ดิน"
+          },
+          {
+            "categoryBadge": "2. ขั้นกว่า : แปลว่า \"...กว่า...\" (เปรียบเทียบ 2 สิ่ง)",
+            "colorTheme": "emerald",
+            "signal": "โครงสร้าง: คำบอกลักษณะเติม -er / more + คำบอกลักษณะ + than",
+            "ruleOrMeaning": "เห็นคำว่า than อยู่หลังช่องว่างเมื่อไร ➔ เลือกขั้นกว่าทันที!",
+            "example": "This wooden shipping crate is much heavier than the cardboard carton.",
+            "exampleTranslation": "ลังไม้ใบนี้หนักกว่ากล่องกระดาษมาก"
+          },
+          {
+            "categoryBadge": "3. ขั้นสุด : แปลว่า \"...ที่สุด\" (เปรียบเทียบตั้งแต่ 3 สิ่งขึ้นไป)",
+            "colorTheme": "amber",
+            "signal": "โครงสร้าง: the + คำบอกลักษณะเติม -est  /  the most + คำบอกลักษณะ\nสำนวนออกสอบ: one of the + ขั้นสุด + คำนามเติม -s (หนึ่งใน...ที่สุด)",
+            "ruleOrMeaning": "ขั้นสุดขาดคำว่า \"the\" ไม่ได้เด็ดขาด และมักบอกขอบเขตใหญ่ เช่น in Southeast Asia, in the world",
+            "example": "Bangkok is one of the most densely populated cities in Southeast Asia.",
+            "exampleTranslation": "กรุงเทพฯ เป็นหนึ่งในเมืองที่มีประชากรหนาแน่นที่สุดในเอเชียตะวันออกเฉียงใต้"
+          },
+          {
+            "categoryBadge": "4. ขั้นกว่าคู่ : แปลว่า \"ยิ่ง... ก็ยิ่ง...\" (ออกข้อสอบจริง O-NET ปี 2568!)",
+            "colorTheme": "purple",
+            "signal": "โครงสร้าง: The + ขั้นกว่า ...,  the + ขั้นกว่า + ประธาน + คำกริยา",
+            "ruleOrMeaning": "ฝั่งหลังต้องขึ้นต้นด้วยคำว่า \"the + ขั้นกว่า\" ติดกันก่อน แล้วจึงตามด้วย ประธาน + กริยา",
+            "example": "The earlier students start preparing for the O-NET exam, the more confident they will feel.",
+            "exampleTranslation": "ยิ่งนักเรียนเริ่มเตรียมสอบ O-NET เร็วเท่าไร พวกเขาก็จะยิ่งรู้สึกมั่นใจมากขึ้นเท่านั้น"
+          }
+        ],
+        "spotDifferences": [],
+        "examScanSteps": [],
+        "commonTrap": {
+          "trap": "ข้อสอบให้ \"one of _____\" มา แล้วหลอกตัดคำว่า the ออกจากตัวเลือกหนึ่ง",
+          "howToFix": "จำให้แม่น: \"one of the + ขั้นสุด\" ต้องมี the นำหน้าเสมอ! ช้อยส์ไหนไม่มี the กาทิ้งได้เลย"
+        },
+        "teacherScript": ""
+      },
+      {
+        "slideTitle": "สไลด์ 4/5 : จุดหลอกประจำข้อสอบ (เทียบถูก ✓ vs ผิด ✗ เต็มประโยค)",
+        "keyFormula": "ระวัง 3 กับดักนี้ให้ดี: 1) ขยายขั้นกว่าใช้ much  2) ใน as...as ใช้รูปปกติ  3) สูตร The..., the... เรียงคำให้ถูก",
+        "bulletPoints": [],
+        "signalTable": [],
         "spotDifferences": [
           {
-            "topic": "Irregular Forms (เปลี่ยนรูป)",
-            "summary": "good ➔ better ➔ best  |  bad ➔ worse ➔ worst (ห้ามเติม -er หรือใช้ more)",
-            "correct": "good ➔ better ➔ best / bad ➔ worse ➔ worst",
-            "wrong": "gooder / more good / badder"
+            "topic": "จุดหลอกที่ 1 : วางคำว่า more หรือ very หน้าขั้นกว่า",
+            "summary": "หน้าขั้นกว่า (เช่น better, heavier) ให้ใช้ \"much\" เท่านั้น ห้ามใช้ more หรือ very!",
+            "correct": "His English pronunciation is much better now.",
+            "wrong": "His English pronunciation is more better / very better now."
           },
           {
-            "topic": "Degree Modifier (คำขยายขั้นกว่า)",
-            "summary": "ขยายขั้นกว่าให้ใช้ much / far นำหน้า (ห้ามใช้ more หรือ very ซ้ำหน้าขั้นกว่า!)",
-            "correct": "much better / far more useful",
-            "wrong": "more better / very better / more easier"
+            "topic": "จุดหลอกที่ 2 : ใส่ -er / -est เข้าไปใน as ... as",
+            "summary": "โครงสร้าง as...as บังคับให้ใช้คำรูปเดิมๆ เท่านั้น",
+            "correct": "Riding a bicycle is not as safe as traveling by train.",
+            "wrong": "Riding a bicycle is not as safer as traveling by train."
           },
           {
-            "topic": "many / much / little",
-            "summary": "many/much ➔ more ➔ most  |  little ➔ less ➔ least",
-            "correct": "less sugar / the least time",
-            "wrong": "littler / more little"
+            "topic": "จุดหลอกที่ 3 : สลับลำดับคำในสูตร \"ยิ่ง...ก็ยิ่ง...\"",
+            "summary": "หลังลูกน้ำ ต้องเอา \"the + ขั้นกว่า\" (the more likely) มาไว้หน้า ประธาน + กริยา (they were)",
+            "correct": "In general, the younger people were, the more likely they were to own a smartphone.",
+            "wrong": "In general, the younger people were, the more they likely were to own a smartphone."
           }
         ],
+        "examScanSteps": [],
+        "commonTrap": {
+          "trap": "เห็นคำว่า heavy แล้วไม่เปลี่ยน y เป็น i ก่อนเติม -er",
+          "howToFix": "เช็กตัวสะกดทุกครั้ง: heavy ➔ heavier (ต้องเปลี่ยน y เป็น i เสมอ)"
+        },
+        "teacherScript": ""
+      },
+      {
+        "slideTitle": "สไลด์ 5/5 : สูตรสแกน 3 วินาทีก่อนเข้าทำ Quiz",
+        "keyFormula": "กวาดตาดูคำรอบช่องว่าง แล้วจับคู่คำตอบตามสูตรนี้ได้เลย:",
+        "bulletPoints": [],
+        "signalTable": [],
+        "spotDifferences": [],
         "examScanSteps": [
-          "เห็นคำว่า than หลังช่องว่าง ➔ มองหาขั้นกว่า (-er หรือ more) ทันที",
-          "เห็นโครงสร้าง as ... as ➔ เลือกรูปปกติเท่านั้น (ตัดช้อยส์ที่มี -er, -est, more, most ทิ้ง)",
-          "เห็น in the class / in the world / one of the... ➔ มองหาขั้นสุด (the -est / the most)",
-          "เห็นประโยคขึ้นต้นด้วย The + ขั้นกว่า..., ➔ อีกฝั่งต้องเป็น the + ขั้นกว่า + S + V"
+          "เห็นคำว่า than หลังช่องว่าง ➔ กาขั้นกว่า (-er หรือ more)",
+          "เห็นคำว่า one of ___ ... in ... ➔ กาขั้นสุดที่มี \"the\" นำหน้า (the most...)",
+          "เห็นคำว่า better อยู่หลังช่องว่าง ➔ กา \"much\" ทันที (ห้ามเลือก more หรือ very)",
+          "เห็นประโยคขึ้นด้วย The + ขั้นกว่า..., ➔ อีกฝั่งกา \"the + ขั้นกว่า\" (the more...)",
+          "เห็นโครงสร้าง as _____ as ➔ กาคำรูปเดิมที่ไม่เติมอะไรเลย (safe)"
         ],
         "commonTrap": {
-          "trap": "ช้อยส์หลอก Double Comparative Error เช่น more easier, more cheaper, more heavier",
-          "howToFix": "REMEMBER: ตัดช้อยส์ที่เป็น more + adj-er ทิ้งทันที เพราะซ้ำซ้อน! ถ้าต้องการเน้นให้ใช้ much + ขั้นกว่า (เช่น much better)"
+          "trap": "จำศัพท์ในประโยคไม่ได้",
+          "howToFix": "กดคลิกที่คำศัพท์ใดก็ได้บนหน้าจอเพื่อแปลเป็นภาษาไทยทันที แล้วลุยทำ Quiz 5 ข้อกันเลยครับ!"
         },
         "teacherScript": ""
       }
@@ -518,19 +691,19 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
         "essentialVocab": [
           {
             "term": "wooden",
-            "partOfSpeech": "adj.",
+            "partOfSpeech": "คำคุณศัพท์ (บอกลักษณะ)",
             "meaning": "ที่ทำจากไม้",
             "usageNote": "มาจากคำนาม wood (ไม้)"
           },
           {
             "term": "heavy → heavier → heaviest",
-            "partOfSpeech": "adj.",
+            "partOfSpeech": "คำคุณศัพท์ (บอกลักษณะ)",
             "meaning": "หนัก → หนักกว่า → หนักที่สุด",
             "usageNote": "เปลี่ยน y เป็น i ก่อนเติม -er/-est"
           },
           {
             "term": "carry",
-            "partOfSpeech": "v.",
+            "partOfSpeech": "คำกริยา (การกระทำ)",
             "meaning": "ถือ / แบก / ขน",
             "usageNote": "ช่อง 2 คือ carried"
           }
@@ -573,13 +746,13 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
         "essentialVocab": [
           {
             "term": "densely populated",
-            "partOfSpeech": "adj. phrase",
+            "partOfSpeech": "กลุ่มคำบอกลักษณะ",
             "meaning": "ที่มีประชากรอาศัยอยู่หนาแน่น",
-            "usageNote": "densely (adv.) ขยาย populated (adj.)"
+            "usageNote": "densely (คำกริยาวิเศษณ์ขยายการกระทำ) ขยาย populated (คำคุณศัพท์บอกลักษณะ)"
           },
           {
             "term": "Southeast Asia",
-            "partOfSpeech": "n.",
+            "partOfSpeech": "คำนาม (คน/สิ่งของ)",
             "meaning": "ภูมิภาคเอเชียตะวันออกเฉียงใต้",
             "usageNote": "เป็นคำบอกขอบเขตขั้นสุด (in + สถานที่กว้าง)"
           }
@@ -622,7 +795,7 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
         "essentialVocab": [
           {
             "term": "accent",
-            "partOfSpeech": "n.",
+            "partOfSpeech": "คำนาม (คน/สิ่งของ)",
             "meaning": "สำเนียงการพูด",
             "usageNote": "English accent = สำเนียงภาษาอังกฤษ"
           },
@@ -664,26 +837,26 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
         "clueText": "The earlier ..., the more ...",
         "howToApproach": [
           "Step 1 (สแกนโครงสร้างประโยคหน้า): ขึ้นต้นด้วย \"The earlier students start preparing..., \"",
-          "Step 2 (จำสูตรคู่ขนาน): เห็น \"The + ขั้นกว่า ..., \" หน้าลูกน้ำ หลังลูกน้ำต้องขึ้นต้นด้วย \"the + ขั้นกว่า\" เสมอ (Double Comparative)!",
+          "Step 2 (จำสูตรคู่ขนาน): เห็น \"The + ขั้นกว่า ..., \" หน้าลูกน้ำ หลังลูกน้ำต้องขึ้นต้นด้วย \"the + ขั้นกว่า\" เสมอ (โครงสร้างเปรียบเทียบคู่ขนาน (ยิ่ง...ก็ยิ่ง...))!",
           "Step 3 (เช็กพยางค์ของ confident): confident มี 3 พยางค์ ขั้นกว่าต้องใช้ more confident เมื่อเข้าสูตรจึงเป็น \"the more confident\""
         ],
-        "mustKnowRule": "โครงสร้างคู่ขนาน Double Comparative (ออกสอบ O-NET ปี 2568 ข้อ 25!): \"The + ขั้นกว่า + S + V, the + ขั้นกว่า + S + V\" แปลว่า \"ยิ่ง... ก็ยิ่ง...\" ต้องมี the นำหน้าขั้นกว่าทั้งสองฝั่งเสมอ!",
+        "mustKnowRule": "โครงสร้างคู่ขนาน โครงสร้างเปรียบเทียบคู่ขนาน (ยิ่ง...ก็ยิ่ง...) (ออกสอบ O-NET ปี 2568 ข้อ 25!): \"The + ขั้นกว่า + ประโยคสมบูรณ์ (มีประธาน + คำกริยา), the + ขั้นกว่า + ประโยคสมบูรณ์ (มีประธาน + คำกริยา)\" แปลว่า \"ยิ่ง... ก็ยิ่ง...\" ต้องมี the นำหน้าขั้นกว่าทั้งสองฝั่งเสมอ!",
         "essentialVocab": [
           {
             "term": "early → earlier",
-            "partOfSpeech": "adv./adj.",
+            "partOfSpeech": "adv./คำคุณศัพท์บอกลักษณะ",
             "meaning": "เร็ว / แต่เนิ่นๆ → เร็วกว่า",
             "usageNote": "The earlier = ยิ่งเร็วเท่าไร"
           },
           {
             "term": "prepare for",
-            "partOfSpeech": "v.",
+            "partOfSpeech": "คำกริยา (การกระทำ)",
             "meaning": "เตรียมตัวสำหรับ...",
             "usageNote": "prepare for the exam = เตรียมสอบ"
           },
           {
             "term": "confident",
-            "partOfSpeech": "adj.",
+            "partOfSpeech": "คำคุณศัพท์ (บอกลักษณะ)",
             "meaning": "มั่นใจ",
             "usageNote": "3 พยางค์ ใช้ more confident ในขั้นกว่า"
           }
@@ -693,7 +866,7 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
           3
         ],
         "eliminationReason": "ตัด B และ D ทันทีเพราะไม่มีคำว่า the นำหน้า ซึ่งผิดโครงสร้างคู่ขนาน The..., the...",
-        "explanation": "เป็นโครงสร้างคู่ขนาน Double Comparative: \"The + comparative ..., the + comparative ...\" ด้านหน้าคือ The earlier ด้านหลังจึงต้องเป็น the more confident",
+        "explanation": "เป็นโครงสร้างคู่ขนาน โครงสร้างเปรียบเทียบคู่ขนาน (ยิ่ง...ก็ยิ่ง...): \"The + comparative ..., the + comparative ...\" ด้านหน้าคือ The earlier ด้านหลังจึงต้องเป็น the more confident",
         "choiceBreakdowns": [
           "✅ (A) the more ถูกต้อง ตรงตามโครงสร้างคู่ขนาน The earlier..., the more confident...",
           "❌ (B) more ผิดเพราะขาด the นำหน้าในโครงสร้างคู่ขนาน",
@@ -726,19 +899,19 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
         "essentialVocab": [
           {
             "term": "without + N./V-ing",
-            "partOfSpeech": "prep.",
+            "partOfSpeech": "คำบุพบท (บอกตำแหน่ง/เวลา)",
             "meaning": "โดยปราศจาก / โดยไม่...",
             "usageNote": "without a helmet = โดยไม่สวมหมวกกันน็อก"
           },
           {
             "term": "helmet",
-            "partOfSpeech": "n.",
+            "partOfSpeech": "คำนาม (คน/สิ่งของ)",
             "meaning": "หมวกกันน็อก / หมวกนิรภัย",
             "usageNote": "wear a helmet = สวมหมวกกันน็อก"
           },
           {
             "term": "public transport",
-            "partOfSpeech": "n.",
+            "partOfSpeech": "คำนาม (คน/สิ่งของ)",
             "meaning": "ระบบขนส่งสาธารณะ",
             "usageNote": "เช่น รถเมล์ รถไฟฟ้า"
           }
@@ -770,83 +943,169 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
     "gradeLabel": "คอร์สติวเข้ม O-NET ม.3 Writing Booster",
     "category": "reading_writing",
     "categoryLabel": "O-NET Writing Booster",
-    "durationMinutes": 60,
+    "durationMinutes": 50,
     "recommendedWorksheets": [
+      "M3-U2",
       "M3-U1",
-      "M3-U4",
-      "M3-U8"
+      "M3-U7"
     ],
     "onetPartFocus": "O-NET ม.3 Part Writing (O-NET ม.3 ปี 2567 ข้อ 32 (was nominated) & ปี 2559 ข้อ 24 (is viewed as))",
-    "goldenTrick": "เคล็ดลับ 2 วินาที: ถามตัวเองว่า \"ประธานทำกริยานั้นเองได้ไหม?\" เช่น The car, The room, The rules, The movie... สิ่งของเหล่านี้ขับตัวเองไม่ได้ ทำความสะอาดตัวเองไม่ได้ จึงต้องกาข้อที่มี [ be + V.3 ] เท่านั้น!",
-    "overview": "แยกให้ออกว่า \"ประธานทำเอง\" หรือ \"ประธานถูกกระทำ\" โครงสร้างต้องมี be + V.3 ครบคู่เสมอ",
+    "goldenTrick": "เคล็ดลับ 2 วินาที: ถามตัวเองว่า \"ประธานทำกริยานั้นเองได้ไหม?\" เช่น The car, The room, The rules, The movie... สิ่งของเหล่านี้ขับตัวเองไม่ได้ ทำความสะอาดตัวเองไม่ได้ จึงต้องกาข้อที่มี [ be + คำกริยาช่องที่ 3 ] เท่านั้น!",
+    "overview": "แยกให้ออกว่า \"ประธานทำเอง\" หรือ \"ประธานถูกกระทำ\" โครงสร้างต้องมี be + คำกริยาช่องที่ 3 ครบคู่เสมอ",
     "conceptSlides": [
       {
-        "slideTitle": "UNIT 3: PASSIVE VOICE (ประธานถูกกระทำ) — หน้า 5/10",
-        "keyFormula": "ประธานทำกริยาเองไม่ได้ (สิ่งของ / อาคาร / จดหมาย / ภาพยนตร์) ➔ โครงสร้างแม่บท: be + V.3 เสมอ",
+        "slideTitle": "ปูพื้น 1/5 : แยกให้ออก \"ทำเอง\" กับ \"ถูกกระทำ\" + ตัวช่วย is / are / was / were / be",
+        "keyFormula": "ถามตัวเองเสมอว่า: ประธานหน้าประโยค \"ลงมือทำเองได้ไหม?\"\nถ้าเป็นสิ่งของ/สถานที่/เอกสาร (ทำเองไม่ได้) ➔ ต้องใช้สูตร: [ตัวช่วย is/are/was/were/be] + [คำกริยาช่องที่ 3]",
         "bulletPoints": [],
         "signalTable": [
           {
-            "categoryBadge": "1. สูตรแม่บท & ลดรูป (Core Rule)",
+            "categoryBadge": "ขั้นที่ 1 : ดูประธาน (ทำเองได้ vs ทำเองไม่ได้)",
             "colorTheme": "blue",
-            "signal": "Subject + be + V.3 (+ by + ผู้กระทำ)\nลดรูป: Noun + V.3 (ตัด who/which + be ออก)",
-            "ruleOrMeaning": "เน้นว่า \"ประธานเป็นผู้ถูกกระทำ\"\n• ถ้าขยายคำนามข้างหน้า ใช้ V.3 ขยายได้เลย เช่น the movie released in 2023",
-            "example": "The film was nominated for an Oscar in 2022.",
-            "exampleTranslation": "ภาพยนตร์เรื่องนี้ได้รับการเสนอชื่อเข้าชิงรางวัลออสการ์ในปี 2022"
+            "signal": "• ประธานเป็น \"คน\": พนักงานทำความสะอาดหน้าต่าง ➔ ทำเองได้\n• ประธานเป็น \"สิ่งของ/สถานที่\": หน้าต่าง, อีเมล, แบบฟอร์ม, วัด, ศูนย์กีฬา ➔ ทำเองไม่ได้ ต้องถูกกระทำ!",
+            "ruleOrMeaning": "สังเกตคำใบ้พิเศษ: ถ้าเห็นคำว่า \"by ...\" (แปลว่า โดย...) หลังช่องว่าง มั่นใจได้ 99% ว่าเป็นประโยคถูกกระทำ!",
+            "example": "The school library windows are cleaned by the cleaning staff every Friday.",
+            "exampleTranslation": "หน้าต่างห้องสมุด (ทำเองไม่ได้) ถูกทำความสะอาด \"โดย\" พนักงานทำความสะอาดทุกวันศุกร์"
           },
           {
-            "categoryBadge": "2. Present Simple Passive (ปัจจุบัน)",
+            "categoryBadge": "ขั้นที่ 2 : เลือกตัวช่วย \"เป็น อยู่ คือ\" ให้ตรงเวลาและจำนวน",
             "colorTheme": "emerald",
-            "signal": "is / am / are + V.3",
-            "ruleOrMeaning": "เหตุการณ์ที่ถูกทำเป็นประจำ หรือเป็นความจริงในปัจจุบัน\n• คำบอกเวลา: every day, every Friday, these days",
-            "example": "The classroom is cleaned every afternoon.",
-            "exampleTranslation": "ห้องเรียนถูกทำความสะอาดทุกบ่าย"
-          },
-          {
-            "categoryBadge": "3. Past Simple Passive (อดีต)",
-            "colorTheme": "amber",
-            "signal": "was / were + V.3",
-            "ruleOrMeaning": "เหตุการณ์ที่ถูกกระทำและจบไปแล้วในอดีต\n• เอกพจน์ใช้ was / พหูพจน์ใช้ were\n• คำบอกเวลา: yesterday, last year, in 1950",
-            "example": "The historic bridge was built in 1950.",
-            "exampleTranslation": "สะพานประวัติศาสตร์ถูกสร้างขึ้นในปี 1950"
-          },
-          {
-            "categoryBadge": "4. Modal & Future Passive (กริยาช่วย)",
-            "colorTheme": "purple",
-            "signal": "can / must / should / will + be + V.3",
-            "ruleOrMeaning": "หลัง Modal Verb ต้องตามด้วย be (รูปไม่ผัน) + V.3 เสมอ\n• คำบอกเวลาอนาคต: tomorrow, next Monday",
-            "example": "Seatbelts must be fastened during takeoff.",
-            "exampleTranslation": "เข็มขัดนิรภัยต้องถูกคาดไว้ระหว่างเครื่องขึ้น"
+            "signal": "• ปัจจุบัน (every...):  1 อย่างใช้ is   |   หลายอย่าง (เติม -s) ใช้ are\n• อดีต (yesterday / last...):  1 อย่างใช้ was   |   หลายอย่าง (เติม -s) ใช้ were\n• หลัง must / will / can / should:  ใช้คำว่า \"be\" ตัวเดียวเท่านั้น!",
+            "ruleOrMeaning": "เช็กง่ายมาก: ดูประธานว่าเติม -s ไหม (เช่น window\"s\" ใช้ are | email 1 ฉบับ ใช้ was) และถ้าเห็น must / will หน้าช่องว่าง ให้ตอบที่มี \"be\" ทันที",
+            "example": "All official registration forms must be returned to the advisor before five o'clock.",
+            "exampleTranslation": "แบบฟอร์มลงทะเบียนทั้งหมดต้อง \"ถูกส่งคืน\" ให้อาจารย์ที่ปรึกษาก่อนห้าโมงเย็น (หลัง must ใช้ be)"
           }
         ],
+        "spotDifferences": [],
+        "examScanSteps": [],
+        "commonTrap": {
+          "trap": "หลังคำว่า must นักเรียนเผลอเลือก must return (ทำเอง) หรือ must returned (ขาดคำว่า be)",
+          "howToFix": "จำคู่แม่นๆ: ถ้าสิ่งของอยู่หลัง must ต้องใช้ \"must be + กริยาช่อง 3\" เสมอ ห้ามทำคำว่า be หาย!"
+        },
+        "teacherScript": ""
+      },
+      {
+        "slideTitle": "ปูพื้น 2/5 : รู้จักหน้าตา \"คำกริยาช่องที่ 3\" ที่ตามหลัง is / was / be",
+        "keyFormula": "หลังตัวช่วย (is / am / are / was / were / be) ต้องเป็น \"คำกริยาช่องที่ 3\" เสมอ ห้ามใช้กริยาช่อง 1 หรือ -ing (ถ้าประธานทำเองไม่ได้)",
+        "bulletPoints": [],
+        "signalTable": [
+          {
+            "categoryBadge": "แบบที่ 1 : เติม -ed ท้ายคำ (เจอบ่อยถึง 80%)",
+            "colorTheme": "blue",
+            "signal": "• clean ➔ cleaned (ถูกทำความสะอาด)\n• return ➔ returned (ถูกส่งคืน)\n• visit ➔ visited (ถูกเยี่ยมชม)\n• open ➔ opened (ถูกเปิด)\n• release ➔ released (ถูกปล่อยฉาย)",
+            "ruleOrMeaning": "กริยาส่วนใหญ่แค่เติม -ed ก็กลายเป็นช่องที่ 3 แล้ว",
+            "example": "The ancient wooden temple is visited by hundreds of foreign tourists every week.",
+            "exampleTranslation": "วัดไม้โบราณแห่งนี้ถูกเยี่ยมชมโดยนักท่องเที่ยวต่างชาติหลายร้อยคนทุกสัปดาห์"
+          },
+          {
+            "categoryBadge": "แบบที่ 2 : คำเปลี่ยนรูปที่ออกข้อสอบบ่อย (ต้องจำ!)",
+            "colorTheme": "rose",
+            "signal": "• send ➔ sent (ถูกส่ง)\n• write ➔ written (ถูกเขียน — ห้ามใช้ wrote หลัง was!)\n• build ➔ built (ถูกสร้าง)\n• nominate ➔ nominated (ถูกเสนอชื่อ)",
+            "ruleOrMeaning": "ข้อสอบชอบเอา ช่อง 1 (send) หรือ ช่อง 2 (wrote) มาหลอกแทนช่อง 3 (written)",
+            "example": "The mysterious email was sent to all school teachers yesterday morning.",
+            "exampleTranslation": "อีเมลลึกลับฉบับนั้นถูกส่งไปยังคุณครูทุกคนเมื่อเช้าวานนี้ (yesterday = อดีต ใช้ was sent)"
+          }
+        ],
+        "spotDifferences": [],
+        "examScanSteps": [],
+        "commonTrap": {
+          "trap": "เผลอเลือกคำลงท้าย -ing (เช่น sending, opening) มาวางหลัง was",
+          "howToFix": "คำลงท้าย -ing แปลว่า \"กำลังทำเอง\" แต่สิ่งของ (เช่น อีเมล) ส่งตัวเองไม่ได้ จึงต้องใช้ช่อง 3 (was sent)"
+        },
+        "teacherScript": ""
+      },
+      {
+        "slideTitle": "สไลด์ 3/5 : ประกอบร่าง 4 รูปแบบที่ใช้สอบจริงทั้งใน Quiz และ O-NET",
+        "keyFormula": "ปัจจุบัน (is/are + ช่อง 3)  |  อดีต (was/were + ช่อง 3)  |  คำช่วย/อนาคต (must/will + be + ช่อง 3)  |  ลดรูป (คำนาม + ช่อง 3)",
+        "bulletPoints": [],
+        "signalTable": [
+          {
+            "categoryBadge": "1. ปัจจุบัน (every day / every Friday / every week)",
+            "colorTheme": "emerald",
+            "signal": "ประธาน + is / are + กริยาช่องที่ 3",
+            "ruleOrMeaning": "สิ่งของ 1 อย่างใช้ is | หลายอย่าง (เติม -s) ใช้ are",
+            "example": "The school library windows are cleaned by the cleaning staff every Friday afternoon.",
+            "exampleTranslation": "หน้าต่างห้องสมุดโรงเรียนถูกเช็ดทำความสะอาดโดยพนักงานทุกบ่ายวันศุกร์"
+          },
+          {
+            "categoryBadge": "2. อดีต (yesterday / last year / in 2022)",
+            "colorTheme": "amber",
+            "signal": "ประธาน + was / were + กริยาช่องที่ 3",
+            "ruleOrMeaning": "สิ่งของ 1 อย่างใช้ was | หลายอย่าง (เติม -s) ใช้ were",
+            "example": "The film was nominated for Best International Feature Film at the 2022 Oscars.",
+            "exampleTranslation": "ภาพยนตร์เรื่องนี้ถูกเสนอชื่อเข้าชิงรางวัลออสการ์ปี 2022"
+          },
+          {
+            "categoryBadge": "3. มีกริยาช่วย หรือ อนาคต (must / next Monday / tomorrow)",
+            "colorTheme": "purple",
+            "signal": "ประธาน + must / will / can / should + be + กริยาช่องที่ 3",
+            "ruleOrMeaning": "เห็น must หรืออนาคต (next Monday) ➔ มองหาคำที่มี \"be + ช่อง 3\"",
+            "example": "The brand-new sports complex will be opened by the city mayor next Monday.",
+            "exampleTranslation": "ศูนย์กีฬาแห่งใหม่จะถูกเปิดโดยนายกเทศมนตรีในวันจันทร์หน้า"
+          },
+          {
+            "categoryBadge": "4. ลดรูปขยายคำนาม (ออกสอบจริง O-NET ปี 2568 ข้อ 32!)",
+            "colorTheme": "blue",
+            "signal": "คำนาม (สิ่งของ) + กริยาช่องที่ 3 (ไม่ต้องมี is/was ซ้ำ)",
+            "ruleOrMeaning": "ใช้เมื่อประโยคมีกริยาแท้อยู่แล้ว (เช่นมีคำว่า is) แล้วต้องการขยายว่า \"ที่ถูก...\"",
+            "example": "This is the best action movie released in 2023.",
+            "exampleTranslation": "นี่คือหนังแอ็กชันที่ดีที่สุด ที่ถูกนำออกฉายในปี 2023 (มี is แล้ว ใช้ released ได้เลย)"
+          }
+        ],
+        "spotDifferences": [],
+        "examScanSteps": [],
+        "commonTrap": {
+          "trap": "สับสนว่าเมื่อไรต้องใส่ was released กับเมื่อไรใส่แค่ released ตัวเดียว",
+          "howToFix": "เช็กง่ายมาก: ถ้าประโยคยังไม่มีคำกริยาแท้เลย ให้ใส่ was + released (เช่น It was nominated) | แต่ถ้าประโยคมีคำว่า is อยู่หน้าแล้ว (This is the best movie ___) ให้ใส่แค่ released ตัวเดียว!"
+        },
+        "teacherScript": ""
+      },
+      {
+        "slideTitle": "สไลด์ 4/5 : จุดหลอก 3 ข้อที่ข้อสอบชอบเอามาลวง (เทียบถูก ✓ vs ผิด ✗)",
+        "keyFormula": "ตัดตัวเลือกที่ \"ขาด is/are/was/be\" หรือ \"ใช้ -ing\" หรือ \"เลือกเวลาผิด\" ทิ้งได้ทันที!",
+        "bulletPoints": [],
+        "signalTable": [],
         "spotDifferences": [
           {
-            "topic": "Active vs Passive",
-            "summary": "ถ้ามี by + ผู้กระทำ ต้องมี Verb to be นำหน้า V.3 เสมอ (ห้ามวางกริยาช่อง 2 เดี่ยวๆ)",
-            "correct": "Somchai was praised by the teacher.",
-            "wrong": "Somchai praised by the teacher."
+            "topic": "จุดหลอกที่ 1 : ลืมใส่ is / are / was / be หน้ากริยาช่อง 3",
+            "summary": "ประธานเป็นสิ่งของ + มี by... ต้องมีตัวช่วยนำหน้าเสมอ",
+            "correct": "The school library windows are cleaned by the cleaning staff.",
+            "wrong": "The school library windows cleaned by the cleaning staff."
           },
           {
-            "topic": "ต้องใช้ V.3 ไม่ใช่ V.2",
-            "summary": "หลัง is/am/are/was/were/be ต้องเป็นกริยาช่อง 3 (written, sent, built, taken)",
-            "correct": "The letter was written yesterday.",
-            "wrong": "The letter was wrote yesterday."
+            "topic": "จุดหลอกที่ 2 : เอา กริยาช่องที่ 2 มาใส่หลัง was (ต้องใช้ช่อง 3!)",
+            "summary": "หลัง was/were/is/are ต้องเป็นช่อง 3 (written, sent) ไม่ใช่ช่อง 2 (wrote)",
+            "correct": "The important letter was written yesterday morning.",
+            "wrong": "The important letter was wrote yesterday morning."
           },
           {
-            "topic": "Present vs Past (ดูคำบอกเวลา)",
-            "summary": "These days (ปัจจุบัน) ใช้ is/are + V.3  |  Last year / yesterday (อดีต) ใช้ was/were + V.3",
-            "correct": "These days, it is viewed as art.",
-            "wrong": "Last year, it is viewed as art."
+            "topic": "จุดหลอกที่ 3 : เลือกเวลาผิด (อดีต vs อนาคต)",
+            "summary": "เห็น yesterday ใช้ was  |  เห็น next Monday ใช้อนาคต will be",
+            "correct": "The brand-new sports complex will be opened by the mayor next Monday.",
+            "wrong": "The brand-new sports complex opened by the mayor next Monday."
           }
         ],
+        "examScanSteps": [],
+        "commonTrap": {
+          "trap": "เห็นคำลงท้าย -ed อย่าง cleaned หรือ opened ก็รีบกาเลยโดยลืมดูข้างหน้าว่ามี is/are/was/will be ไหม",
+          "howToFix": "เช็ก 2 ชิ้นส่วนทุกครั้ง: \"มีตัวช่วย (is/are/was/be) + มีกริยาช่อง 3 (-ed/sent/written)\" ครบทั้งคู่จึงจะถูก!"
+        },
+        "teacherScript": ""
+      },
+      {
+        "slideTitle": "สไลด์ 5/5 : 4 ขั้นตอนเช็กคำตอบก่อนลุย Quiz จริง",
+        "keyFormula": "ใช้เช็กลิสต์ 4 ข้อนี้ทุกครั้งเวลาทำ Quiz 5 ข้อถัดไป:",
+        "bulletPoints": [],
+        "signalTable": [],
+        "spotDifferences": [],
         "examScanSteps": [
-          "ดูประธานของประโยค: ทำกริยาเองได้ไหม? ถ้าไม่ได้ (เช่น หน้าต่าง, อีเมล, วัด, หนัง) = Passive",
-          "มองหาคำใบ้ by + ผู้กระทำ หลังช่องว่าง ➔ บังคับโครงสร้าง be + V.3",
-          "ดูคำบอกเวลาในโจทย์ เพื่อเลือก Tense (every... = is/are | yesterday = was/were | next... = will be)",
-          "เช็กประธานเอกพจน์ vs พหูพจน์ (เติม -s ใช้ are / were)"
+          "ขั้นที่ 1 ดูประธานหน้าประโยค: เป็นสิ่งของหรือสถานที่ไหม? (หน้าต่าง, อีเมล, แบบฟอร์ม, วัด, ศูนย์กีฬา) ➔ ทำเองไม่ได้ = ถูกกระทำ",
+          "ขั้นที่ 2 เช็กคำใบ้รอบช่องว่าง: มี \"by ...\" หรือมีคำช่วย \"must\" นำหน้าไหม? ➔ เห็น must กา must be + ช่อง 3 ทันที",
+          "ขั้นที่ 3 ดูคำบอกเวลาท้ายประโยค: every... = ปัจจุบัน (is/are) | yesterday = อดีต (was/were) | next Monday = อนาคต (will be)",
+          "ขั้นที่ 4 เช็ก -s ที่ประธาน: เติม -s (windows) ใช้ are | ไม่เติม -s (email / temple) ใช้ was / is"
         ],
         "commonTrap": {
-          "trap": "โดนหลอกด้วยกริยาช่อง 2 (เช่น sent, cleaned, nominated) ที่ไม่มี is/was/were นำหน้า",
-          "howToFix": "REMEMBER: ท่องขึ้นใจ \"Passive = be + V.3 เสมอ\" ถ้าช้อยส์ไหนไม่มี Verb to be (ยกเว้นกรณีลดรูปหลังคำนาม) ให้ตัดทิ้งทันที!"
+          "trap": "แปลความหมายของคำว่าประธานไม่ออก",
+          "howToFix": "กดคลิกคำไหนก็ได้ในประโยคเพื่อดูความหมายภาษาไทยและฟังเสียงอ่านก่อนตอบได้เลยครับ!"
         },
         "teacherScript": ""
       }
@@ -867,15 +1126,15 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
         "correctIndex": 1,
         "clueText": "windows (พหูพจน์) + every Friday (ปัจจุบัน)",
         "howToApproach": [
-          "Step 1 (เช็กประธาน + คำใบ้): ประธานคือ \"The school library windows\" (หน้าต่างห้องสมุด — สิ่งของพหูพจน์) และมีคำใบ้ \"by the cleaning staff\" (โดยพนักงานทำความสะอาด) → เป็นประโยคถูกกระทำ (Passive Voice: be + V.3) แน่นอน!",
+          "Step 1 (เช็กประธาน + คำใบ้): ประธานคือ \"The school library windows\" (หน้าต่างห้องสมุด — สิ่งของพหูพจน์) และมีคำใบ้ \"by the cleaning staff\" (โดยพนักงานทำความสะอาด) → เป็นประโยคถูกกระทำ (Passive Voice: be + คำกริยาช่องที่ 3) แน่นอน!",
           "Step 2 (เช็กกาลเวลา Tense): ท้ายประโยคมีคำบอกความถี่ \"every Friday afternoon\" (ทุกบ่ายวันศุกร์) → เป็นกิจวัตรปัจจุบัน (Present Simple)",
-          "Step 3 (จับคู่ประธานพหูพจน์ + Present Passive): windows (พหูพจน์) ใช้ are + cleaned (V.3) จึงตอบ (B) are cleaned"
+          "Step 3 (จับคู่ประธานพหูพจน์ + Present Passive): windows (พหูพจน์) ใช้ are + cleaned (คำกริยาช่องที่ 3) จึงตอบ (B) are cleaned"
         ],
-        "mustKnowRule": "หัวใจของ Passive Voice คือ \"be + V.3\" เสมอ! เมื่อเจอคำบอกความถี่ (every..., always, usually) และประธานเป็นพหูพจน์ ให้ใช้ \"are + V.3\"",
+        "mustKnowRule": "หัวใจของ Passive Voice คือ \"be + คำกริยาช่องที่ 3\" เสมอ! เมื่อเจอคำบอกความถี่ (every..., always, usually) และประธานเป็นพหูพจน์ ให้ใช้ \"are + คำกริยาช่องที่ 3\"",
         "essentialVocab": [
           {
             "term": "on duty",
-            "partOfSpeech": "prep. phrase",
+            "partOfSpeech": "กลุ่มคำบุพบท",
             "meaning": "ที่เข้าเวร / ปฏิบัติหน้าที่ประจำวัน",
             "usageNote": "students on duty = นักเรียนเวรประจำวัน"
           },
@@ -891,15 +1150,15 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
           2
         ],
         "eliminationReason": "ตัด A (clean) และ C (cleaned) ทันทีเพราะไม่มี Verb to be นำหน้า (หน้าต่างทำความสะอาดตัวเองไม่ได้)",
-        "explanation": "ประธาน \"The school library windows\" เป็นพหูพจน์และถูกทำความสะอาด และมีคำว่า \"every Friday\" บอกกิจวัตรปัจจุบัน จึงใช้ are + V.3 (are cleaned)",
+        "explanation": "ประธาน \"The school library windows\" เป็นพหูพจน์และถูกทำความสะอาด และมีคำว่า \"every Friday\" บอกกิจวัตรปัจจุบัน จึงใช้ are + คำกริยาช่องที่ 3 (are cleaned)",
         "choiceBreakdowns": [
           "❌ (A) clean เป็น Active Voice (หน้าต่างทำความสะอาดเองไม่ได้)",
-          "✅ (B) are cleaned ถูกต้อง ครบโครงสร้าง are (พหูพจน์ ปัจจุบัน) + cleaned (V.3)",
-          "❌ (C) cleaned เป็น V.2 ขาด Verb to be นำหน้า",
+          "✅ (B) are cleaned ถูกต้อง ครบโครงสร้าง are (พหูพจน์ ปัจจุบัน) + cleaned (คำกริยาช่องที่ 3)",
+          "❌ (C) cleaned เป็น คำกริยาช่องที่ 2 (รูปอดีต) ขาด Verb to be นำหน้า",
           "❌ (D) was cleaned ผิดทั้งพจน์ (windows เป็นพหูพจน์) และผิดเวลา (every Friday เป็นปัจจุบัน)"
         ],
         "teacherScript": "มาลองทำโจทย์ซ้อมมือข้อที่ 1 กันครับ จุดสังเกตของข้อนี้คือ \"windows (พหูพจน์) + every Friday (ปัจจุบัน)\" ค่อยๆ มองตาม Step 1 ถึง Step 3 บนหน้าจอ แล้วตัดช้อยส์หลอกออกก่อนเลือกคำตอบครับ",
-        "keyTakeaway": "สิ่งของพหูพจน์ + every... (ปัจจุบัน) + มี by ➔ ใช้ \"are + V.3\" (are cleaned)"
+        "keyTakeaway": "สิ่งของพหูพจน์ + every... (ปัจจุบัน) + มี by ➔ ใช้ \"are + คำกริยาช่องที่ 3\" (are cleaned)"
       },
       {
         "id": "wb-passive-voice-prac-2",
@@ -916,27 +1175,27 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
         "correctIndex": 1,
         "clueText": "email (ถูกส่ง) + yesterday morning (อดีต)",
         "howToApproach": [
-          "Step 1 (เช็กประธาน): \"The mysterious email\" (อีเมลลึกลับ — สิ่งของเอกพจน์) ส่งตัวเองไม่ได้ ต้อง \"ถูกส่ง\" (Passive: be + V.3)",
+          "Step 1 (เช็กประธาน): \"The mysterious email\" (อีเมลลึกลับ — สิ่งของเอกพจน์) ส่งตัวเองไม่ได้ ต้อง \"ถูกส่ง\" (Passive: be + คำกริยาช่องที่ 3)",
           "Step 2 (เช็กเวลา): มีคำว่า \"yesterday morning\" (เมื่อเช้าวานนี้) → เป็นอดีต (Past Simple)",
-          "Step 3 (รวมร่าง Past Passive เอกพจน์): เอกพจน์อดีตใช้ was + V.3 ของ send คือ sent → ตอบ (B) was sent"
+          "Step 3 (รวมร่าง Past Passive เอกพจน์): เอกพจน์อดีตใช้ was + คำกริยาช่องที่ 3 ของ send คือ sent → ตอบ (B) was sent"
         ],
-        "mustKnowRule": "Past Simple Passive (ถูกกระทำในอดีต): ประธานเอกพจน์ใช้ \"was + V.3\" | ประธานพหูพจน์ใช้ \"were + V.3\" (ระวังตัวลวงที่ให้ V.2/V.3 มาเดี่ยวๆ โดยไม่มี was/were!)",
+        "mustKnowRule": "Past Simple Passive (ถูกกระทำในอดีต): ประธานเอกพจน์ใช้ \"was + คำกริยาช่องที่ 3\" | ประธานพหูพจน์ใช้ \"were + คำกริยาช่องที่ 3\" (ระวังตัวลวงที่ให้ คำกริยาช่องที่ 2 (รูปอดีต)/คำกริยาช่องที่ 3 มาเดี่ยวๆ โดยไม่มี was/were!)",
         "essentialVocab": [
           {
             "term": "parcel",
-            "partOfSpeech": "n.",
+            "partOfSpeech": "คำนาม (คน/สิ่งของ)",
             "meaning": "พัสดุไปรษณีย์ / กล่องพัสดุ",
             "usageNote": "มีความหมายเหมือน package"
           },
           {
             "term": "director",
-            "partOfSpeech": "n.",
+            "partOfSpeech": "คำนาม (คน/สิ่งของ)",
             "meaning": "ผู้อำนวยการ",
             "usageNote": "director’s office = ห้องผู้อำนวยการ"
           },
           {
             "term": "send → sent → sent",
-            "partOfSpeech": "v.",
+            "partOfSpeech": "คำกริยา (การกระทำ)",
             "meaning": "ส่ง",
             "usageNote": "กริยา 3 ช่องต้องจำให้แม่น"
           }
@@ -946,15 +1205,15 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
           3
         ],
         "eliminationReason": "ตัด A (sent) เพราะขาด Verb to be และตัด D (was sending) เพราะเป็นรูปกระทำเอง (Active)",
-        "explanation": "อีเมลไม่สามารถส่งตัวเองได้ (ต้องถูกส่ง) และมีคำบอกเวลาอดีต \"yesterday morning\" จึงต้องใช้ Past Simple Passive: was + V.3 (was sent)",
+        "explanation": "อีเมลไม่สามารถส่งตัวเองได้ (ต้องถูกส่ง) และมีคำบอกเวลาอดีต \"yesterday morning\" จึงต้องใช้ Past Simple Passive: was + คำกริยาช่องที่ 3 (was sent)",
         "choiceBreakdowns": [
           "❌ (A) sent ผิดเพราะขาด Verb to be (was) นำหน้า",
-          "✅ (B) was sent ถูกต้อง ประธานเอกพจน์ + เหตุการณ์เมื่อวานนี้ (was + V.3)",
+          "✅ (B) was sent ถูกต้อง ประธานเอกพจน์ + เหตุการณ์เมื่อวานนี้ (was + คำกริยาช่องที่ 3)",
           "❌ (C) is sent ผิดเวลา เพราะ yesterday morning เป็นอดีตไปแล้ว",
           "❌ (D) was sending ผิดเพราะเป็น Active (พัสดุกำลังส่งตัวเองไม่ได้)"
         ],
         "teacherScript": "มาลองทำโจทย์ซ้อมมือข้อที่ 2 กันครับ จุดสังเกตของข้อนี้คือ \"email (ถูกส่ง) + yesterday morning (อดีต)\" ค่อยๆ มองตาม Step 1 ถึง Step 3 บนหน้าจอ แล้วตัดช้อยส์หลอกออกก่อนเลือกคำตอบครับ",
-        "keyTakeaway": "สิ่งของเอกพจน์ส่งตัวเองไม่ได้ + yesterday (อดีต) ➔ ใช้ \"was + V.3\" (was sent)"
+        "keyTakeaway": "สิ่งของเอกพจน์ส่งตัวเองไม่ได้ + yesterday (อดีต) ➔ ใช้ \"was + คำกริยาช่องที่ 3\" (was sent)"
       },
       {
         "id": "wb-passive-voice-prac-3",
@@ -969,23 +1228,23 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
           "returning"
         ],
         "correctIndex": 1,
-        "clueText": "must (modal verb) + be + V.3",
+        "clueText": "must (modal verb) + be + คำกริยาช่องที่ 3",
         "howToApproach": [
-          "Step 1 (เช็กประธาน + คำหน้าช่องว่าง): ประธานคือ \"All official registration forms\" (แบบฟอร์มลงทะเบียน — สิ่งของ) และหน้าช่องว่างมีกริยาช่วย Modal Verb คือคำว่า \"must\"",
-          "Step 2 (ใช้สูตร Modal Passive): แบบฟอร์มส่งคืนตัวเองไม่ได้ ต้อง \"ถูกส่งคืน\" และอยู่หลัง must กฎเหล็กคือ \"Modal + be + V.3\"",
+          "Step 1 (เช็กประธาน + คำหน้าช่องว่าง): ประธานคือ \"All official registration forms\" (แบบฟอร์มลงทะเบียน — สิ่งของ) และหน้าช่องว่างมีกริยาช่วย คำกริยาช่วย (เช่น must, can, should, will) คือคำว่า \"must\"",
+          "Step 2 (ใช้สูตร Modal Passive): แบบฟอร์มส่งคืนตัวเองไม่ได้ ต้อง \"ถูกส่งคืน\" และอยู่หลัง must กฎเหล็กคือ \"Modal + be + คำกริยาช่องที่ 3\"",
           "Step 3 (ฟันธงคำตอบ): หลัง must ต้องเป็น be + returned จึงตอบ (B) be returned"
         ],
-        "mustKnowRule": "สูตร Modal Passive (ออกสอบบ่อยมาก!): หลังกริยาช่วย will, can, must, should, may, have to ถ้าประธานเป็นผู้ถูกกระทำ ต้องใช้ \"be + V.3\" เสมอ (เช่น must be returned, will be opened)",
+        "mustKnowRule": "สูตร Modal Passive (ออกสอบบ่อยมาก!): หลังกริยาช่วย will, can, must, should, may, have to ถ้าประธานเป็นผู้ถูกกระทำ ต้องใช้ \"be + คำกริยาช่องที่ 3\" เสมอ (เช่น must be returned, will be opened)",
         "essentialVocab": [
           {
             "term": "return",
-            "partOfSpeech": "v.",
+            "partOfSpeech": "คำกริยา (การกระทำ)",
             "meaning": "นำมาคืน / ส่งคืน",
             "usageNote": "be returned = ถูกนำมาคืน"
           },
           {
             "term": "semester",
-            "partOfSpeech": "n.",
+            "partOfSpeech": "คำนาม (คน/สิ่งของ)",
             "meaning": "ภาคเรียน / เทอม",
             "usageNote": "คำศัพท์ชีวิตในโรงเรียนที่ออกสอบประจำ"
           }
@@ -994,16 +1253,16 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
           0,
           3
         ],
-        "eliminationReason": "ตัด A (return) เพราะเป็น Active และตัด D (returning) เพราะหลัง must ห้ามตามด้วย V-ing",
-        "explanation": "หลัง Modal verb \"must\" เมื่อประธานเป็นแบบถูกกระทำ จะใช้โครงสร้าง: modal + be + V.3 จึงต้องเป็น must be returned",
+        "eliminationReason": "ตัด A (return) เพราะเป็น Active และตัด D (returning) เพราะหลัง must ห้ามตามด้วย คำกริยาเติม -ing",
+        "explanation": "หลัง Modal verb \"must\" เมื่อประธานเป็นแบบถูกกระทำ จะใช้โครงสร้าง: modal + be + คำกริยาช่องที่ 3 จึงต้องเป็น must be returned",
         "choiceBreakdowns": [
           "❌ (A) return ผิดเพราะเป็น Active Voice (หนังสือนำตัวเองมาคืนไม่ได้)",
-          "✅ (B) be returned ถูกต้อง ตามโครงสร้าง Modal Passive: must + be + V.3",
+          "✅ (B) be returned ถูกต้อง ตามโครงสร้าง Modal Passive: must + be + คำกริยาช่องที่ 3",
           "❌ (C) returned ผิดไวยากรณ์ เพราะหลัง must ต้องเป็นกริยาช่อง 1 (be) เท่านั้น",
-          "❌ (D) returning ผิดไวยากรณ์ หลัง must ห้ามตามด้วย V-ing"
+          "❌ (D) returning ผิดไวยากรณ์ หลัง must ห้ามตามด้วย คำกริยาเติม -ing"
         ],
         "teacherScript": "มาลองทำโจทย์ซ้อมมือข้อที่ 3 กันครับ จุดสังเกตของข้อนี้คือ \"must (modal verb) + be + V.3\" ค่อยๆ มองตาม Step 1 ถึง Step 3 บนหน้าจอ แล้วตัดช้อยส์หลอกออกก่อนเลือกคำตอบครับ",
-        "keyTakeaway": "เจอ กริยาช่วย (must/should/can/will) + ถูกกระทำ ➔ ต้องเป็น \"Modal + be + V.3\" เสมอ!"
+        "keyTakeaway": "เจอ กริยาช่วย (must/should/can/will) + ถูกกระทำ ➔ ต้องเป็น \"Modal + be + คำกริยาช่องที่ 3\" เสมอ!"
       },
       {
         "id": "wb-passive-voice-prac-4",
@@ -1028,13 +1287,13 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
         "essentialVocab": [
           {
             "term": "historical temple",
-            "partOfSpeech": "n.",
+            "partOfSpeech": "คำนาม (คน/สิ่งของ)",
             "meaning": "วัดสำคัญทางประวัติศาสตร์ / วัดโบราณ",
-            "usageNote": "historical (adj.) = เกี่ยวกับประวัติศาสตร์"
+            "usageNote": "historical (คำคุณศัพท์บอกลักษณะ) = เกี่ยวกับประวัติศาสตร์"
           },
           {
             "term": "thousands of",
-            "partOfSpeech": "phrase",
+            "partOfSpeech": "กลุ่มคำ / วลี",
             "meaning": "หลายพัน...",
             "usageNote": "ตามด้วยคำนามพหูพจน์เสมอ (thousands of tourists)"
           }
@@ -1046,13 +1305,13 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
         "eliminationReason": "ตัด C (visits) และ D (has visited) ทันทีเพราะไม่มี Verb to be (วัดไปเยี่ยมชมนักท่องเที่ยวเองไม่ได้)",
         "explanation": "วัดถูกเยี่ยมชมโดยนักท่องเที่ยว มีคำว่า \"by hundreds of foreign tourists\" และบอกความถี่ \"every week\" (ปัจจุบัน) จึงใช้ is visited",
         "choiceBreakdowns": [
-          "✅ (A) is visited ถูกต้อง ประธานเอกพจน์ (temple) + ปัจจุบัน (every week) + ถูกเยี่ยมชม (is + V.3)",
+          "✅ (A) is visited ถูกต้อง ประธานเอกพจน์ (temple) + ปัจจุบัน (every week) + ถูกเยี่ยมชม (is + คำกริยาช่องที่ 3)",
           "❌ (B) was visited ผิดเวลา เพราะ every week เป็นเหตุการณ์ที่เกิดขึ้นเป็นประจำในปัจจุบัน",
           "❌ (C) visits ผิดเพราะเป็น Active Voice",
           "❌ (D) has visited ผิดเพราะเป็น Active Voice"
         ],
         "teacherScript": "มาลองทำโจทย์ซ้อมมือข้อที่ 4 กันครับ จุดสังเกตของข้อนี้คือ \"by foreign tourists + every week\" ค่อยๆ มองตาม Step 1 ถึง Step 3 บนหน้าจอ แล้วตัดช้อยส์หลอกออกก่อนเลือกคำตอบครับ",
-        "keyTakeaway": "สถานที่ทำเองไม่ได้ + by... + every week (ปัจจุบัน) ➔ ใช้ \"is + V.3\" (is visited)"
+        "keyTakeaway": "สถานที่ทำเองไม่ได้ + by... + every week (ปัจจุบัน) ➔ ใช้ \"is + คำกริยาช่องที่ 3\" (is visited)"
       },
       {
         "id": "wb-passive-voice-prac-5",
@@ -1070,26 +1329,26 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
         "clueText": "next Monday (อนาคต) + by the city mayor",
         "howToApproach": [
           "Step 1 (สแกนคำใบ้): มี \"by the city mayor\" (โดยนายกเทศมนตรี) และคำบอกเวลาอนาคต \"next Monday\" (วันจันทร์หน้า)",
-          "Step 2 (เข้าสูตร Future Passive): เหตุการณ์ในอนาคตที่ประธาน \"The brand-new sports complex\" (ศูนย์กีฬาแห่งใหม่) ถูกเปิด ต้องใช้ \"will + be + V.3\"",
+          "Step 2 (เข้าสูตร Future Passive): เหตุการณ์ในอนาคตที่ประธาน \"The brand-new sports complex\" (ศูนย์กีฬาแห่งใหม่) ถูกเปิด ต้องใช้ \"will + be + คำกริยาช่องที่ 3\"",
           "Step 3 (ฟันธงคำตอบ): ตอบ (B) will be opened"
         ],
-        "mustKnowRule": "Future Simple Passive: เมื่อมีคำบอกอนาคต (tomorrow, next week, next Monday, in 2030) และประธานถูกกระทำ ให้ใช้โครงสร้าง \"will be + V.3\" เสมอ",
+        "mustKnowRule": "Future Simple Passive: เมื่อมีคำบอกอนาคต (tomorrow, next week, next Monday, in 2030) และประธานถูกกระทำ ให้ใช้โครงสร้าง \"will be + คำกริยาช่องที่ 3\" เสมอ",
         "essentialVocab": [
           {
             "term": "community",
-            "partOfSpeech": "n.",
+            "partOfSpeech": "คำนาม (คน/สิ่งของ)",
             "meaning": "ชุมชน",
             "usageNote": "community center = ศูนย์ชุมชน"
           },
           {
             "term": "officially",
-            "partOfSpeech": "adv.",
+            "partOfSpeech": "คำกริยาวิเศษณ์ (ขยายการกระทำ)",
             "meaning": "อย่างเป็นทางการ",
             "usageNote": "ขยายกริยา opened"
           },
           {
             "term": "governor",
-            "partOfSpeech": "n.",
+            "partOfSpeech": "คำนาม (คน/สิ่งของ)",
             "meaning": "ผู้ว่าราชการจังหวัด",
             "usageNote": "คำศัพท์หมวดสังคมที่ควรรู้"
           }
@@ -1099,15 +1358,15 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
           2
         ],
         "eliminationReason": "ตัด A (opens) และ C (opened) เพราะขัดกับเวลา next Monday และเป็นรูป Active",
-        "explanation": "มีคำบอกเวลาอนาคต \"next Monday\" และศูนย์กีฬาได้รับการเปิดโดยนายกเทศมนตรี จึงใช้ Future Simple Passive: will be + V.3 (will be opened)",
+        "explanation": "มีคำบอกเวลาอนาคต \"next Monday\" และศูนย์กีฬาได้รับการเปิดโดยนายกเทศมนตรี จึงใช้ Future Simple Passive: will be + คำกริยาช่องที่ 3 (will be opened)",
         "choiceBreakdowns": [
           "❌ (A) opens เป็น Present Active ผิดทั้งเวลาและทิศทางกริยา",
-          "✅ (B) will be opened ถูกต้อง ครบโครงสร้าง Future Passive (will + be + V.3) รับกับ next Monday",
+          "✅ (B) will be opened ถูกต้อง ครบโครงสร้าง Future Passive (will + be + คำกริยาช่องที่ 3) รับกับ next Monday",
           "❌ (C) opened เป็นอดีต ขัดแย้งกับ next Monday",
           "❌ (D) is opening เป็น Active (ศูนย์วิทยาศาสตร์เปิดผู้ว่าฯ เองไม่ได้)"
         ],
         "teacherScript": "มาลองทำโจทย์ซ้อมมือข้อที่ 5 กันครับ จุดสังเกตของข้อนี้คือ \"next Monday (อนาคต) + by the city mayor\" ค่อยๆ มองตาม Step 1 ถึง Step 3 บนหน้าจอ แล้วตัดช้อยส์หลอกออกก่อนเลือกคำตอบครับ",
-        "keyTakeaway": "เห็น next Monday (อนาคต) + ประธานถูกเปิด ➔ ใช้ \"will be + V.3\" (will be opened)"
+        "keyTakeaway": "เห็น next Monday (อนาคต) + ประธานถูกเปิด ➔ ใช้ \"will be + คำกริยาช่องที่ 3\" (will be opened)"
       }
     ],
     "realOnetQuestions": []
@@ -1121,83 +1380,177 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
     "gradeLabel": "คอร์สติวเข้ม O-NET ม.3 Writing Booster",
     "category": "reading_writing",
     "categoryLabel": "O-NET Writing Booster",
-    "durationMinutes": 60,
+    "durationMinutes": 50,
     "recommendedWorksheets": [
-      "M3-U1",
       "M3-U4",
-      "M3-U8"
+      "M3-U5",
+      "M3-U6"
     ],
     "onetPartFocus": "O-NET ม.3 Part Writing (O-NET ม.3 ปี 2566 ข้อ 29 (dark, gritty and interesting) & ปี 2562 ข้อ 36 (excited about the trip))",
     "goldenTrick": "สูตรลับจำ Suffix 3 วินาที: ลงท้าย -tion, -ment, -ness, -ity เป็น \"คำนาม\" | ลงท้าย -ful, -less, -able, -ous, -ic เป็น \"คุณศัพท์\" | ลงท้าย -ly ส่วนใหญ่เป็น \"กริยาวิเศษณ์\"",
     "overview": "ดูตำแหน่งคำหน้า-หลังช่องว่าง จับคู่คำลงท้าย Suffix และจำสูตร -ed (รู้สึก) vs -ing (น่า...)",
     "conceptSlides": [
       {
-        "slideTitle": "UNIT 4: PARTS OF SPEECH (ชนิดและตำแหน่งของคำ) — หน้า 7/10",
-        "keyFormula": "ดูคำข้างหน้าและข้างหลังช่องว่างเพื่อระบุตำแหน่ง: หลัง a/an/the/adj. = Noun | หน้า Noun หรือหลัง Linking Verb = Adj. | ขยายกริยา = Adv. (-ly)",
+        "slideTitle": "ปูพื้น 1/5 : รู้จักหน้าที่ 4 คำหลักในประโยค (คำนาม / กริยา / บอกลักษณะ / ขยายกริยา)",
+        "keyFormula": "คำตระกูลเดียวกัน (เช่น educate / education / educational / educationally) ต่างกันที่ \"ตำแหน่งและหน้าที่\" ในประโยค!",
         "bulletPoints": [],
         "signalTable": [
           {
-            "categoryBadge": "1. Noun (คำนาม)",
+            "categoryBadge": "1. คำนาม = ชื่อคน สัตว์ สิ่งของ หรือเรื่องราว",
             "colorTheme": "blue",
-            "signal": "วางหลัง: a / an / the / my / his / her\nวางหลัง: Preposition (of, in, for) หรือ Adjective",
-            "ruleOrMeaning": "ทำหน้าที่เป็นประธาน (Subject) หรือกรรม (Object)\n• มักลงท้ายด้วย: -tion, -sion, -ment, -ness, -ity, -er/-or (คน)",
-            "example": "The spacious library provides great happiness.",
-            "exampleTranslation": "ห้องสมุดที่กว้างขวางมอบความสุขอย่างยิ่ง"
+            "signal": "วางเป็นประธาน หรือ วางหลัง a / an / the / my / great เมื่อจบกลุ่มคำแล้ว",
+            "ruleOrMeaning": "หากข้างหน้ามีคำบอกลักษณะวางรออยู่ แล้วหลังช่องว่างจบประโยค ➔ ช่องว่างนั้นต้องการ \"คำนาม\"",
+            "example": "Regular physical exercise gives young teenagers great health benefits.",
+            "exampleTranslation": "การออกกำลังกายสม่ำเสมอให้ประโยชน์ด้านสุขภาพที่ยิ่งใหญ่แก่วัยรุ่น (benefits = คำนามท้ายกลุ่มคำ)"
           },
           {
-            "categoryBadge": "2. Adjective (คำคุณศัพท์)",
+            "categoryBadge": "2. คำบอกลักษณะ (คำคุณศัพท์) = บอกสภาพ คุณสมบัติ ความรู้สึก",
             "colorTheme": "emerald",
-            "signal": "1) วางหน้า Noun (ขยายคำนาม)\n2) วางหลัง Linking Verb (be, feel, look, seem)",
-            "ruleOrMeaning": "บอกลักษณะหรือคุณสมบัติของคำนาม\n• มักลงท้ายด้วย: -ful, -less, -ous, -ive, -al, -able, -ic",
-            "example": "The computer lab has modern equipment.",
-            "exampleTranslation": "ห้องปฏิบัติการคอมพิวเตอร์มีอุปกรณ์ที่ทันสมัย"
+            "signal": "วางได้ 2 ที่เท่านั้น:\n1) วาง \"หน้าคำนาม\"\n2) วาง \"หลังคำกริยาเชื่อม\" (is, am, are, was, were, feel, look, seem)",
+            "ruleOrMeaning": "ถ้าข้างหลังมีคำนามรออยู่ หรือข้างหน้าเป็น was / felt ➔ ช่องว่างต้องการคำบอกลักษณะ!",
+            "example": "The documentary about wild animals was deeply educational.",
+            "exampleTranslation": "สารคดีเกี่ยวกับสัตว์ป่านั้นให้ความรู้ลึกซึ้งมาก (educational วางหลัง was เพื่อบอกลักษณะของสารคดี)"
           },
           {
-            "categoryBadge": "3. Adverb (กริยาวิเศษณ์)",
+            "categoryBadge": "3. คำขยายการกระทำ (กริยาวิเศษณ์) = ลงท้าย -ly แปลว่า \"อย่าง...\"",
             "colorTheme": "amber",
-            "signal": "ขยาย Verb แท้ / ขยาย Adjective / ขยายทั้งประโยค\nมักลงท้ายด้วย -ly",
-            "ruleOrMeaning": "บอกอาการว่าทำกริยานั้นอย่างไร (เช่น walked calmly) หรือขยายคุณศัพท์ว่าแค่ไหน (เช่น deeply educational)",
-            "example": "The teacher explained the rules very clearly.",
-            "exampleTranslation": "คุณครูอธิบายกฎระเบียบได้อย่างชัดเจนมาก"
+            "signal": "วางขยาย \"คำกริยาท่าทาง\" (เช่น เดิน, พูด, วิ่ง, อธิบาย) ว่าทำกริยานั้นอย่างไร",
+            "ruleOrMeaning": "95% ของคำกลุ่มนี้ลงท้ายด้วย -ly เสมอ (calmly, clearly, creatively)",
+            "example": "The new school principal walked calmly into the hall to deliver the speech.",
+            "exampleTranslation": "ผู้อำนวยการคนใหม่เดินเข้าไปในหอประชุมอย่างสงบเพื่อกล่าวสุนทรพจน์ (calmly ขยาย walked)"
           },
           {
-            "categoryBadge": "4. -ed vs -ing Adjectives",
+            "categoryBadge": "4. คำกริยาแท้ = บอกการกระทำของประธาน",
             "colorTheme": "purple",
-            "signal": "คนรู้สึก = V-ed (interested, excited, bored)\nสิ่งที่ทำให้รู้สึก / น่า... = V-ing (interesting, exciting, boring)",
-            "ruleOrMeaning": "เช็กที่ตัวประธานหรือคำนามที่ถูกขยาย:\n• คนรู้สึกเอง ใช้ -ed\n• สิ่งของ / หนัง / พล็อตเรื่อง ใช้ -ing",
-            "example": "I was excited because the match was exciting.",
-            "exampleTranslation": "ฉันรู้สึกตื่นเต้น (-ed) เพราะการแข่งขันมันน่าตื่นเต้น (-ing)"
+            "signal": "วางต่อจาก \"ประธาน\" ทันที เพื่อบอกว่าประธานทำอะไร",
+            "ruleOrMeaning": "มักเป็นรูปสั้นๆ ไม่มีหางตกแต่ง เช่น educate, excite, create, walk, give",
+            "example": "Good teachers educate their students with care and patience.",
+            "exampleTranslation": "คุณครูที่ดีให้ความรู้แก่นักเรียนด้วยความใส่ใจและความอดทน (educate = คำกริยาหลังประธาน)"
           }
         ],
+        "spotDifferences": [],
+        "examScanSteps": [],
+        "commonTrap": {
+          "trap": "หลังคำว่า feel / was มีคำขยายอย่าง extremely หรือ deeply มาคั่น (เช่น was deeply ___) เด็กเลยไม่กล้าตอบคำบอกลักษณะ",
+          "howToFix": "จำหลักนี้เลย: คำว่า deeply / very / extremely แปลว่า \"มาก\" มีหน้าที่แค่ช่วยขยาย! ตำแหน่งหลัง was / felt ยังคงบังคับใช้ \"คำบอกลักษณะ\" เหมือนเดิม"
+        },
+        "teacherScript": ""
+      },
+      {
+        "slideTitle": "ปูพื้น 2/5 : กฎแยกคำลงท้าย -ed กับ -ing (ออกสอบทุกปี เก็บคะแนนง่ายสุด!)",
+        "keyFormula": "ท่องให้ขึ้นใจแค่ 2 ประโยค:\n• \"คนรู้สึกเอง ➔ ลงท้าย -ed\" (เช่น excited, interested, bored)\n• \"สิ่งของหรือเรื่องราวน่า... ➔ ลงท้าย -ing\" (เช่น exciting, interesting, boring)",
+        "bulletPoints": [],
+        "signalTable": [
+          {
+            "categoryBadge": "แบบที่ 1 : ลงท้าย -ed (แปลว่า \"รู้สึก...\") — ประธานต้องเป็น \"คน\"",
+            "colorTheme": "blue",
+            "signal": "• excited = รู้สึกตื่นเต้น\n• interested = รู้สึกสนใจ\n• bored = รู้สึกเบื่อ\n• surprised = รู้สึกประหลาดใจ",
+            "ruleOrMeaning": "ดูประธานหน้าประโยค! ถ้าเป็น \"คน\" (เช่น I, students, Tom) ที่เกิดความรู้สึกขึ้นในใจ ➔ กา -ed ทันที!",
+            "example": "The young students felt extremely excited when they heard about the science camp.",
+            "exampleTranslation": "นักเรียนตัวน้อย (คน) รู้สึกตื่นเต้นมากเมื่อได้ยินเรื่องค่ายวิทยาศาสตร์ (ใช้ excited)"
+          },
+          {
+            "categoryBadge": "แบบที่ 2 : ลงท้าย -ing (แปลว่า \"น่า...\") — ใช้กับ \"สิ่งของ / หนัง / ค่าย\"",
+            "colorTheme": "purple",
+            "signal": "• exciting = น่าตื่นเต้น\n• interesting = น่าสนใจ\n• boring = น่าเบื่อ\n• surprising = น่าประหลาดใจ",
+            "ruleOrMeaning": "ถ้าสิ่งที่พูดถึงเป็น \"ภาพยนตร์ พล็อตเรื่อง ค่าย หนังสือ วิชา\" ที่ชวนให้รู้สึก ➔ กา -ing ทันที!",
+            "example": "The plot of this new Batman movie was dark, gritty and very interesting.",
+            "exampleTranslation": "พล็อตเรื่องของหนังแบทแมนภาคนี้มืดมน ดิบ และน่าสนใจมาก (ใช้ interesting — O-NET 2566 ข้อ 29)"
+          }
+        ],
+        "spotDifferences": [],
+        "examScanSteps": [],
+        "commonTrap": {
+          "trap": "จำสลับกันระหว่าง \"ฉันรู้สึกสนใจ\" กับ \"ฉันเป็นคนน่าสนใจ\"",
+          "howToFix": "เช็กง่ายมาก: \"คนรู้สึก = เติม -ed (interested)\"  |  \"สิ่งของ/เรื่องน่าสนใจ = เติม -ing (interesting)\""
+        },
+        "teacherScript": ""
+      },
+      {
+        "slideTitle": "สไลด์ 3/5 : ตารางสังเกต \"ส่วนท้ายคำ (หางคำ)\" แยกชนิดคำแม้แปลไม่ออก!",
+        "keyFormula": "ถ้าเจอ 4 ตัวเลือกหน้าตาคล้ายกันใน Quiz ให้ดูแค่ \"หางคำด้านหลัง\" ของแต่ละข้อแล้วจับคู่ให้ตรงตำแหน่ง!",
+        "bulletPoints": [],
+        "signalTable": [
+          {
+            "categoryBadge": "1. หางคำของ \"คำนาม\"",
+            "colorTheme": "blue",
+            "signal": "• -tion / -sion  (education = การศึกษา, creation = การสร้าง)\n• -ment  (excitement = ความตื่นเต้น)\n• -ness  (happiness = ความสุข, calmness = ความสงบ)\n• เติม -s พหูพจน์  (benefits = ประโยชน์ทั้งหลาย)",
+            "ruleOrMeaning": "วางหลัง a / an / the / my / คำบอกลักษณะ (เมื่อไม่มีคำนามตัวอื่นต่อท้าย)",
+            "example": "Regular physical exercise gives young teenagers great health benefits.",
+            "exampleTranslation": "การออกกำลังกายสม่ำเสมอให้ประโยชน์ (benefits) ด้านสุขภาพที่ดีแก่เด็กวัยรุ่น"
+          },
+          {
+            "categoryBadge": "2. หางคำของ \"คำบอกลักษณะ (คำคุณศัพท์)\"",
+            "colorTheme": "emerald",
+            "signal": "• -al  (educational = ที่ให้ความรู้)\n• -ive  (creative = ที่มีความคิดสร้างสรรค์)\n• -ful / -less  (fearful = หวาดกลัว, faithless = ไร้ศรัทธา)\n• -ed / -ing  (excited = รู้สึกตื่นเต้น, inspiring = น่าสร้างแรงบันดาลใจ)",
+            "ruleOrMeaning": "วางหน้าคำนาม หรือวางหลัง is / am / are / was / felt / seem",
+            "example": "The film director received a big award for his creative and inspiring storytelling.",
+            "exampleTranslation": "ผู้กำกับภาพยนตร์ได้รับรางวัลใหญ่จากทักษะการเล่าเรื่องที่สร้างสรรค์และสร้างแรงบันดาลใจ"
+          },
+          {
+            "categoryBadge": "3. หางคำของ \"คำขยายการกระทำ (กริยาวิเศษณ์)\"",
+            "colorTheme": "amber",
+            "signal": "• -ly  (calmly = อย่างสงบ, clearly = อย่างชัดเจน, deeply = อย่างลึกซึ้ง, creatively = อย่างสร้างสรรค์)",
+            "ruleOrMeaning": "วางขยายกริยาแสดงการกระทำ (walked, spoke, explained) หรือวางหน้าคำบอกลักษณะ",
+            "example": "The new school principal walked calmly into the crowded hall.",
+            "exampleTranslation": "ผู้อำนวยการโรงเรียนคนใหม่เดินอย่างสงบเข้าไปในหอประชุมที่เต็มไปด้วยผู้คน"
+          }
+        ],
+        "spotDifferences": [],
+        "examScanSteps": [],
+        "commonTrap": {
+          "trap": "เห็นคำลงท้าย -ive เช่น creative แล้วไม่รู้ว่าเป็นคำชนิดไหน",
+          "howToFix": "จำ 3 หางออกสอบบ่อยที่สุดใน Unit นี้ให้แม่น: \"-al กับ -ive = คำบอกลักษณะ\" | \"-tion กับ -ment = คำนาม\" | \"-ly = ขยายกริยา\""
+        },
+        "teacherScript": ""
+      },
+      {
+        "slideTitle": "สไลด์ 4/5 : จุดหลอกประจำข้อสอบ (เทียบถูก ✓ vs ผิด ✗ เต็มประโยค)",
+        "keyFormula": "ระวัง 3 จุดนี้ให้ดี: 1) คน(-ed) vs ของ(-ing)  2) หลัง was/feel ห้ามใช้ -ly  3) คำเชื่อม and หน้าหลังต้องชนิดเดียวกัน",
+        "bulletPoints": [],
+        "signalTable": [],
         "spotDifferences": [
           {
-            "topic": "interested vs interesting",
-            "summary": "ประธานเป็นคน (I, students) ใช้ -ed  |  ประธานเป็นสิ่งของ/วิชา ใช้ -ing",
-            "correct": "I am interested in science.",
-            "wrong": "I am interesting in science."
+            "topic": "จุดหลอกที่ 1 : ใช้ -ing กับความรู้สึกของ \"คน\"",
+            "summary": "คนรู้สึกเองต้องใช้ -ed (excited, interested, bored) เท่านั้น!",
+            "correct": "The young students felt extremely excited about the science camp.",
+            "wrong": "The young students felt extremely exciting about the science camp."
           },
           {
-            "topic": "bored vs boring",
-            "summary": "การบรรยายน่าเบื่อ (boring) ทำให้คนฟังรู้สึกเบื่อ (bored)",
-            "correct": "The lecture was boring, so the students felt bored.",
-            "wrong": "The lecture was bored."
+            "topic": "จุดหลอกที่ 2 : ใช้ -ly หลัง was หรือ felt",
+            "summary": "หลัง is/was/felt เป็นการบอกสภาพและลักษณะ ต้องใช้คำบอกลักษณะ (ห้ามลงท้าย -ly!)",
+            "correct": "The documentary about wild animals was deeply educational.",
+            "wrong": "The documentary about wild animals was deeply educationally."
           },
           {
-            "topic": "Linking Verb + Adjective",
-            "summary": "หลัง is/am/are/was/were/feel/seem/look ต้องเป็น Adjective (ห้ามใช้ -ly)",
-            "correct": "The room is clean. / She felt happy.",
-            "wrong": "The room is cleanly. / She felt happily."
+            "topic": "จุดหลอกที่ 3 : คำเชื่อม \"and\" (ซ้าย-ขวาต้องเป็นคำชนิดเดียวกัน)",
+            "summary": "หลัง and คือคำว่า inspiring (คำบอกลักษณะ) ➔ ข้างหน้า and จึงต้องเป็นคำบอกลักษณะเหมือนกัน (creative)",
+            "correct": "He won an award for his creative and inspiring storytelling.",
+            "wrong": "He won an award for his creatively and inspiring storytelling."
           }
         ],
+        "examScanSteps": [],
+        "commonTrap": {
+          "trap": "สับสนว่าเมื่อไรตอบ -ly กับเมื่อไรไม่ตอบ -ly",
+          "howToFix": "แยกง่ายมาก: ถ้าคำข้างหน้าคือ \"is / was / felt\" ➔ ห้ามตอบ -ly! | ถ้าคำข้างหน้าคือ \"กริยาท่าทาง (walked / ran / spoke)\" และไม่มีคำนามตามหลัง ➔ ตอบ -ly!"
+        },
+        "teacherScript": ""
+      },
+      {
+        "slideTitle": "สไลด์ 5/5 : สูตรดูรอบช่องว่าง 4 ขั้นก่อนลุย Quiz จริง",
+        "keyFormula": "มองแค่คำติดหน้าและติดหลังช่องว่าง แล้วเลือกตาม 4 ขั้นนี้ได้เลย:",
+        "bulletPoints": [],
+        "signalTable": [],
+        "spotDifferences": [],
         "examScanSteps": [
-          "ถ้าข้างหน้าเป็น a / an / the / adjective และหลังช่องว่างจบประโยค ➔ ช่องว่างต้องการ Noun",
-          "ถ้าข้างหลังมี Noun อยู่แล้ว หรือข้างหน้ามี and เชื่อมกับ Adjective ➔ ช่องว่างต้องการ Adjective",
-          "ถ้าวางหลัง is / am / are / was / felt / seem ➔ ตอบ Adjective (ห้ามกา -ly)",
-          "ถ้าขยายกริยาแท้ (walked, speaks, runs) ➔ ตอบ Adverb (-ly) | ถ้าช้อยส์เป็น -ed/-ing ให้ดูว่า คนรู้สึก (-ed) หรือ สิ่งของน่า... (-ing)"
+          "ขั้นที่ 1 เห็น \"was / felt\" (+ deeply / extremely) ข้างหน้า ➔ เลือก คำบอกลักษณะ (-al หรือ -ed/-ing ตามประธานคน/สิ่งของ)",
+          "ขั้นที่ 2 เห็น \"walked / speaks / works\" (กริยาท่าทาง) ข้างหน้า ➔ เลือกคำลงท้าย \"-ly\" (calmly)",
+          "ขั้นที่ 3 เห็น \"คำบอกลักษณะ + คำนามขยาย\" ข้างหน้า แล้วจบประโยค ➔ เลือก คำนามหลัก (benefits)",
+          "ขั้นที่ 4 เห็น \"_____ and [คำบอกลักษณะ]\" ➔ เลือก คำบอกลักษณะ ให้เป็นคู่ขนานเดียวกัน (creative)"
         ],
         "commonTrap": {
-          "trap": "เห็นคำกริยาอย่าง felt / seemed / looked แล้วเผลอเลือก Adverb (-ly)",
-          "howToFix": "REMEMBER: feel, seem, look, become, Verb to be เป็น Linking Verbs ต้องตามด้วย Adjective เสมอ!"
+          "trap": "ไม่มั่นใจความหมายของคำรากศัพท์ในตัวเลือก",
+          "howToFix": "คลิกคำศัพท์บนหน้าจอเพื่อดูความหมายภาษาไทยก่อนตัดสินใจ แล้วลองทำ Quiz 5 ข้อกันเลยครับ!"
         },
         "teacherScript": ""
       }
@@ -1218,7 +1571,7 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
         "correctIndex": 2,
         "clueText": "was deeply + [ Adjective ]",
         "howToApproach": [
-          "Step 1 (สแกนคำหน้าช่องว่าง): มีกริยา Linking Verb \"was\" ตามด้วย Adverb บอกระดับ \"deeply\" (was deeply _____)",
+          "Step 1 (สแกนคำหน้าช่องว่าง): มีกริยา คำกริยาเชื่อมบอกสภาพ (เช่น is, was, feel, look, seem) \"was\" ตามด้วย Adverb บอกระดับ \"deeply\" (was deeply _____)",
           "Step 2 (วิเคราะห์ตำแหน่งคำ): หลัง Verb to be (+ Adverb ขยาย) ตำแหน่งที่หายไปคือคำคุณศัพท์ (Adjective) เพื่ออธิบายลักษณะของประธาน \"The documentary\" (สารคดี)",
           "Step 3 (เช็ก Suffix ของ Adjective): มองหาคำลงท้ายด้วย -al คือ (C) educational (ซึ่งให้ความรู้)"
         ],
@@ -1226,19 +1579,19 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
         "essentialVocab": [
           {
             "term": "documentary",
-            "partOfSpeech": "n.",
+            "partOfSpeech": "คำนาม (คน/สิ่งของ)",
             "meaning": "ภาพยนตร์สารคดี / รายการสารคดี",
             "usageNote": "คำนามเอกพจน์"
           },
           {
             "term": "marine animals",
-            "partOfSpeech": "n.",
+            "partOfSpeech": "คำนาม (คน/สิ่งของ)",
             "meaning": "สัตว์ทะเล",
-            "usageNote": "marine (adj.) = เกี่ยวกับทะเล"
+            "usageNote": "marine (คำคุณศัพท์บอกลักษณะ) = เกี่ยวกับทะเล"
           },
           {
             "term": "educational",
-            "partOfSpeech": "adj.",
+            "partOfSpeech": "คำคุณศัพท์ (บอกลักษณะ)",
             "meaning": "ซึ่งให้ความรู้ / เชิงการศึกษา",
             "usageNote": "ลงท้ายด้วย Suffix -al เป็น Adjective"
           }
@@ -1247,7 +1600,7 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
           0,
           3
         ],
-        "eliminationReason": "ตัด A (educate = กริยา) และ D (educationally = Adverb) เพราะหลัง Linking Verb \"was\" ต้องการ Adjective มาบอกลักษณะของประธาน ไม่ใช่ Adverb",
+        "eliminationReason": "ตัด A (educate = กริยา) และ D (educationally = Adverb) เพราะหลัง คำกริยาเชื่อมบอกสภาพ (เช่น is, was, feel, look, seem) \"was\" ต้องการ Adjective มาบอกลักษณะของประธาน ไม่ใช่ Adverb",
         "explanation": "หลัง Linking verb \"was\" และ adverb \"deeply\" ต้องการ Adjective เพื่อบอกคุณลักษณะของสารคดี คำลงท้าย -al เป็น Adjective (educational = ซึ่งให้ความรู้)",
         "choiceBreakdowns": [
           "❌ (A) educate เป็นกริยาช่อง 1 (Verb) วางหลัง was deeply ไม่ได้",
@@ -1281,19 +1634,19 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
         "essentialVocab": [
           {
             "term": "extremely",
-            "partOfSpeech": "adv.",
+            "partOfSpeech": "คำกริยาวิเศษณ์ (ขยายการกระทำ)",
             "meaning": "อย่างยิ่ง / มากที่สุด",
             "usageNote": "ขยาย Adjective ที่ตามมา"
           },
           {
             "term": "excited vs exciting",
-            "partOfSpeech": "adj.",
+            "partOfSpeech": "คำคุณศัพท์ (บอกลักษณะ)",
             "meaning": "รู้สึกตื่นเต้น (คน) vs น่าตื่นเต้น (สิ่งของ)",
             "usageNote": "คู่สับสนอันดับ 1 ในข้อสอบ O-NET"
           },
           {
             "term": "first prize",
-            "partOfSpeech": "n.",
+            "partOfSpeech": "คำนาม (คน/สิ่งของ)",
             "meaning": "รางวัลชนะเลิศอันดับที่ 1",
             "usageNote": "win the first prize = ชนะรางวัลที่ 1"
           }
@@ -1306,8 +1659,8 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
         "explanation": "ประธานคือ \"The young students\" (คน) และกริยาคือ \"felt\" (รู้สึก) จึงต้องใช้ Adjective ลงท้ายด้วย -ed เพื่อบอกความรู้สึกว่า \"รู้สึกตื่นเต้น\"",
         "choiceBreakdowns": [
           "❌ (A) excite เป็นกริยาแท้ (Verb) วางหลัง felt extremely ไม่ได้",
-          "✅ (B) excited (adj. -ed) แปลว่า รู้สึกตื่นเต้น ถูกต้องเพราะประธานเป็นคน (students)",
-          "❌ (C) exciting (adj. -ing) แปลว่า น่าตื่นเต้น ใช้กับสิ่งของหรือเหตุการณ์ ไม่ใช้กับความรู้สึกของคน",
+          "✅ (B) excited (คำคุณศัพท์บอกลักษณะ -ed) แปลว่า รู้สึกตื่นเต้น ถูกต้องเพราะประธานเป็นคน (students)",
+          "❌ (C) exciting (คำคุณศัพท์บอกลักษณะ -ing) แปลว่า น่าตื่นเต้น ใช้กับสิ่งของหรือเหตุการณ์ ไม่ใช้กับความรู้สึกของคน",
           "❌ (D) excitement เป็นคำนาม (ความตื่นเต้น) วางหลัง Adverb extremely ไม่ได้"
         ],
         "teacherScript": "มาลองทำโจทย์ซ้อมมือข้อที่ 2 กันครับ จุดสังเกตของข้อนี้คือ \"students (คน) + felt (รู้สึก) -> -ed\" ค่อยๆ มองตาม Step 1 ถึง Step 3 บนหน้าจอ แล้วตัดช้อยส์หลอกออกก่อนเลือกคำตอบครับ",
@@ -1336,15 +1689,15 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
         "essentialVocab": [
           {
             "term": "fire drill",
-            "partOfSpeech": "n.",
+            "partOfSpeech": "คำนาม (คน/สิ่งของ)",
             "meaning": "การฝึกซ้อมหนีไฟ",
             "usageNote": "คำศัพท์หมวดความปลอดภัยในโรงเรียน"
           },
           {
             "term": "calmly",
-            "partOfSpeech": "adv.",
+            "partOfSpeech": "คำกริยาวิเศษณ์ (ขยายการกระทำ)",
             "meaning": "อย่างสงบ / อย่างมีสติ",
-            "usageNote": "มาจาก calm (adj.) + -ly"
+            "usageNote": "มาจาก calm (คำคุณศัพท์บอกลักษณะ) + -ly"
           }
         ],
         "eliminatedIndices": [
@@ -1378,26 +1731,26 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
         "clueText": "great health + [ Noun ]",
         "howToApproach": [
           "Step 1 (วิเคราะห์โครงสร้างหลังกริยา gives): \"gives young teenagers great health _____\"",
-          "Step 2 (ดูตำแหน่งคำ): great (adj.) + health (noun ทำหน้าที่ขยาย) + _____ (ต้องเป็นคำนามหลัก Head Noun เพื่อเป็นกรรมของกริยา gives!)",
+          "Step 2 (ดูตำแหน่งคำ): great (คำคุณศัพท์บอกลักษณะ) + health (noun ทำหน้าที่ขยาย) + _____ (ต้องเป็นคำนามหลัก คำนามตัวหลัก เพื่อเป็นกรรมของกริยา gives!)",
           "Step 3 (เช็กตัวเลือกที่เป็นคำนาม): คำนามคือ (A) benefits (ประโยชน์ทั้งหลาย)"
         ],
         "mustKnowRule": "ตำแหน่งของคำนาม (Noun Position): หลังกริยาแท้ (เช่น provide, have, give) และหลังคำคุณศัพท์ (great health _____) ตำแหน่งสุดท้ายก่อนบุพบท (to/for/of/in) ต้องเป็น \"คำนามหลัก (Noun)\" เสมอ!",
         "essentialVocab": [
           {
             "term": "provide",
-            "partOfSpeech": "v.",
+            "partOfSpeech": "คำกริยา (การกระทำ)",
             "meaning": "ให้ / จัดหาให้",
             "usageNote": "provide something to someone"
           },
           {
             "term": "health benefits",
-            "partOfSpeech": "n. phrase",
+            "partOfSpeech": "กลุ่มคำนาม",
             "meaning": "ประโยชน์ต่อสุขภาพ",
             "usageNote": "benefits เป็นคำนามพหูพจน์"
           },
           {
             "term": "beneficial",
-            "partOfSpeech": "adj.",
+            "partOfSpeech": "คำคุณศัพท์ (บอกลักษณะ)",
             "meaning": "ที่เป็นประโยชน์",
             "usageNote": "มักใช้ในโครงสร้าง be beneficial to..."
           }
@@ -1409,10 +1762,10 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
         "eliminationReason": "ตัด C (beneficially = Adverb) และ D (beneficent = คุณศัพท์แปลว่าใจบุญ) ทิ้งทันที",
         "explanation": "great (adj) และ health (noun ทำหน้าที่เหมือน adj ขยาย) อยู่หน้าช่องว่าง จึงต้องการคำนามหลัก (Noun: benefits = ประโยชน์)",
         "choiceBreakdowns": [
-          "✅ (A) benefits (n.) = ประโยชน์ ถูกต้อง ทำหน้าที่เป็นคำนามหลัก (กรรมของกริยา provides)",
-          "❌ (B) beneficial (adj.) = ที่เป็นประโยชน์ หากใส่ตรงนี้จะทำให้กลุ่มคำ great health ___ ขาดคำนามหลัก",
-          "❌ (C) beneficially (adv.) = อย่างเป็นประโยชน์ ผิดตำแหน่งคำ",
-          "❌ (D) beneficent (adj.) = มีเมตตา/ใจบุญ ผิดทั้งความหมายและชนิดของคำ"
+          "✅ (A) benefits (คำนาม) = ประโยชน์ ถูกต้อง ทำหน้าที่เป็นคำนามหลัก (กรรมของกริยา provides)",
+          "❌ (B) beneficial (คำคุณศัพท์บอกลักษณะ) = ที่เป็นประโยชน์ หากใส่ตรงนี้จะทำให้กลุ่มคำ great health ___ ขาดคำนามหลัก",
+          "❌ (C) beneficially (คำกริยาวิเศษณ์ขยายการกระทำ) = อย่างเป็นประโยชน์ ผิดตำแหน่งคำ",
+          "❌ (D) beneficent (คำคุณศัพท์บอกลักษณะ) = มีเมตตา/ใจบุญ ผิดทั้งความหมายและชนิดของคำ"
         ],
         "teacherScript": "มาลองทำโจทย์ซ้อมมือข้อที่ 4 กันครับ จุดสังเกตของข้อนี้คือ \"great health + [ Noun ]\" ค่อยๆ มองตาม Step 1 ถึง Step 3 บนหน้าจอ แล้วตัดช้อยส์หลอกออกก่อนเลือกคำตอบครับ",
         "keyTakeaway": "หลัง \"Adjective + คำนามขยาย\" ที่ท้ายกลุ่มคำ ➔ ต้องการ \"คำนามหลัก (Noun)\" เช่น benefits"
@@ -1430,7 +1783,7 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
           "creatively"
         ],
         "correctIndex": 2,
-        "clueText": "and inspiring (adj) storytelling (n.)",
+        "clueText": "and inspiring (adj) storytelling (คำนาม)",
         "howToApproach": [
           "Step 1 (สแกนโครงสร้างคู่ขนาน): มีคำว่า \"for his _____ and inspiring storytelling\"",
           "Step 2 (ใช้กฎ Parallel Structure): คำที่เชื่อมด้วย \"A and B\" ต้องเป็นคำชนิดเดียวกัน! ข้างหลัง and คือคำว่า inspiring (Adjective แปลว่า น่าสร้างแรงบันดาลใจ) ขยายคำนาม storytelling",
@@ -1440,21 +1793,21 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
         "essentialVocab": [
           {
             "term": "creative",
-            "partOfSpeech": "adj.",
+            "partOfSpeech": "คำคุณศัพท์ (บอกลักษณะ)",
             "meaning": "ที่มีความคิดสร้างสรรค์",
             "usageNote": "ลงท้ายด้วย -ive เป็น Adjective"
           },
           {
             "term": "inspiring",
-            "partOfSpeech": "adj.",
+            "partOfSpeech": "คำคุณศัพท์ (บอกลักษณะ)",
             "meaning": "ที่สร้างแรงบันดาลใจ",
             "usageNote": "ขนานกับคำว่า creative"
           },
           {
             "term": "local youth",
-            "partOfSpeech": "n.",
+            "partOfSpeech": "คำนาม (คน/สิ่งของ)",
             "meaning": "เยาวชนในท้องถิ่น",
-            "usageNote": "local (adj.) = ในท้องถิ่น"
+            "usageNote": "local (คำคุณศัพท์บอกลักษณะ) = ในท้องถิ่น"
           }
         ],
         "eliminatedIndices": [
@@ -1470,7 +1823,7 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
           "❌ (D) creatively เป็น Adverb ไม่สามารถเป็นส่วนเติมเต็มหลัง was คู่กับ inspiring ได้"
         ],
         "teacherScript": "มาลองทำโจทย์ซ้อมมือข้อที่ 5 กันครับ จุดสังเกตของข้อนี้คือ \"and inspiring (adj) storytelling (n.)\" ค่อยๆ มองตาม Step 1 ถึง Step 3 บนหน้าจอ แล้วตัดช้อยส์หลอกออกก่อนเลือกคำตอบครับ",
-        "keyTakeaway": "เห็นคำเชื่อม \"and\" หน้า-หลังต้องเป็นคำชนิดเดียวกัน! หลัง and เป็น Adj. ➔ หน้า and ก็ต้องเป็น Adj."
+        "keyTakeaway": "เห็นคำเชื่อม \"and\" หน้า-หลังต้องเป็นคำชนิดเดียวกัน! หลัง and เป็น คำคุณศัพท์ (คำบอกลักษณะ) ➔ หน้า and ก็ต้องเป็น คำคุณศัพท์ (คำบอกลักษณะ)"
       }
     ],
     "realOnetQuestions": []
@@ -1484,83 +1837,137 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
     "gradeLabel": "คอร์สติวเข้ม O-NET ม.3 Writing Booster",
     "category": "reading_writing",
     "categoryLabel": "O-NET Writing Booster",
-    "durationMinutes": 60,
+    "durationMinutes": 50,
     "recommendedWorksheets": [
-      "M3-U1",
-      "M3-U4",
-      "M3-U8"
+      "M3-U9",
+      "M3-U8",
+      "M3-U13"
     ],
     "onetPartFocus": "O-NET ม.3 Part Writing (O-NET ม.3 ปี 2568 ข้อ 31 (tense action scenes) & ปี 2566 ข้อ 25 (latest all-in-one models))",
-    "goldenTrick": "สูตรพิชิตข้อสอบเรียงคำ O-NET: สเต็ปแรก หาคำนามหลัก (Head Noun) ให้เจอ แล้วนำไปวางไว้ \"ท้ายสุด\" ของกลุ่มคำ จากนั้นดูคำคุณศัพท์ที่บอกความคิดเห็น (เช่น beautiful, nice, exciting) ให้นำมาไว้ \"หน้าสุด\" ทันที!",
+    "goldenTrick": "สูตรพิชิตข้อสอบเรียงคำ O-NET: สเต็ปแรก หาคำนามหลัก (คำนามตัวหลัก) ให้เจอ แล้วนำไปวางไว้ \"ท้ายสุด\" ของกลุ่มคำ จากนั้นดูคำคุณศัพท์ที่บอกความคิดเห็น (เช่น beautiful, nice, exciting) ให้นำมาไว้ \"หน้าสุด\" ทันที!",
     "overview": "จำสูตรเรียงลำดับคุณศัพท์ OSASCOMP และโครงสร้างประธาน + กริยา + กรรม + สถานที่ + เวลา",
     "conceptSlides": [
       {
-        "slideTitle": "UNIT 5: SENTENCE ORGANIZATION (การจัดลำดับคำและประโยค) — หน้า 9/10",
-        "keyFormula": "หาคำนามหลัก (Head Noun) ให้เจอก่อน ➔ คำนามหลักต้องวางไว้ท้ายสุดเสมอ! และ สถานที่ (Place) ต้องมาก่อน เวลา (Time)",
+        "slideTitle": "ปูพื้น 1/5 : กฎทองภาษาอังกฤษ \"คำหลักต้องอยู่ท้ายสุดเสมอ!\" (กลับด้านกับไทย)",
+        "keyFormula": "ภาษาไทยเอาชื่อสิ่งของไว้ \"หน้าสุด\" (กระเป๋า หนัง อิตาลี แพง)\nภาษาอังกฤษเอาชื่อสิ่งของไว้ \"ท้ายสุด\" (แพง ➔ อิตาลี ➔ หนัง ➔ กระเป๋า)",
         "bulletPoints": [],
         "signalTable": [
           {
-            "categoryBadge": "1. Basic Order (Place before Time)",
+            "categoryBadge": "หลักที่ 1 : หาคำนามตัวหลักให้เจอ แล้วเช็ก \"ตัวสุดท้าย\" ของช้อยส์!",
             "colorTheme": "blue",
-            "signal": "Subject + Verb + Object + Place (สถานที่) + Time (เวลา)",
-            "ruleOrMeaning": "เมื่อมีทั้งสถานที่และเวลาท้ายประโยค\n• สถานที่ (at the mall / at school) ต้องวางหน้า เวลา (yesterday / last Friday) เสมอ!",
-            "example": "We watched a movie at the mall yesterday.",
-            "exampleTranslation": "พวกเราดูหนังที่ห้างสรรพสินค้า (Place) เมื่อวานนี้ (Time)"
+            "signal": "• ประโยคพูดถึง \"กระเป๋า\" ➔ bag ต้องอยู่ท้ายสุด\n• ประโยคพูดถึง \"รุ่น\" ➔ models ต้องอยู่ท้ายสุด\n• ประโยคพูดถึง \"ฉาก\" ➔ scenes ต้องอยู่ท้ายสุด",
+            "ruleOrMeaning": "แค่กวาดตาดูคำสุดท้ายของตัวเลือกทั้ง 4 ข้อ ข้อไหนไม่ได้เอาคำนามตัวหลักไว้ขวาสุด กากบาททิ้งได้ทันทีใน 2 วินาที!",
+            "example": "My grandmother gave me an expensive Italian leather bag for my graduation gift.",
+            "exampleTranslation": "คุณยายให้กระเป๋าหนังอิตาลีราคาแพงแก่ฉันเป็นของขวัญรับปริญญา (bag อยู่ท้ายสุด)"
           },
           {
-            "categoryBadge": "2. OSASCOMP (เรียง Adjective)",
+            "categoryBadge": "หลักที่ 2 : เรียงคำขยายด้านหน้า (ความเห็นของเรา มาก่อน ความจริง!)",
             "colorTheme": "emerald",
-            "signal": "Opinion ➔ Size ➔ Age ➔ Shape ➔ Color ➔ Origin ➔ Material ➔ Purpose + Noun",
-            "ruleOrMeaning": "ความเห็น (expensive/beautiful) มาก่อนความจริงเสมอ และปิดท้ายด้วย คำนามหลัก (Head Noun)",
-            "example": "an expensive Italian leather bag",
-            "exampleTranslation": "กระเป๋า (Noun) หนัง (Material) อิตาลี (Origin) ราคาแพง (Opinion)"
-          },
-          {
-            "categoryBadge": "3. Adverbs of Frequency (ความถี่)",
-            "colorTheme": "amber",
-            "signal": "วางหน้า Main Verb (กริยาแท้)\nวางหลัง Verb to be (is/am/are)",
-            "ruleOrMeaning": "คำบอกความถี่: always, usually, often, sometimes, rarely, never\n• ท่องจำ: \"หน้ากริยาแท้ หลัง Verb to be\"",
-            "example": "She always walks to school. / He is never late.",
-            "exampleTranslation": "เธอเดินไปโรงเรียนเสมอ (หน้า walks) / เขาไม่เคยสาย (หลัง is)"
-          },
-          {
-            "categoryBadge": "4. Compound Noun Phrases",
-            "colorTheme": "purple",
-            "signal": "[Adjective ลักษณะ/เวลา] + [คำนามขยายบอกประเภท] + [Head Noun คำนามหลัก]",
-            "ruleOrMeaning": "ออกสอบ O-NET บ่อยมาก! ให้แปลว่าพูดถึงอะไร แล้วเอาคำนามหลักนั้นไว้ขวาสุดเสมอ",
-            "example": "tense action scenes / latest all-in-one models",
-            "exampleTranslation": "ฉากแอ็กชันที่ตึงเครียด (scenes ท้ายสุด) / รุ่นออลอินวันล่าสุด (models ท้ายสุด)"
+            "signal": "ลำดับจากซ้ายไปขวา:\n1) ความเห็น / ความใหม่ / อารมณ์ (expensive แพง, latest ใหม่สุด, dramatic เร้าใจ)\n2) ความจริง / สัญชาติ / วัสดุ / ประเภท (Italian อิตาลี, leather หนัง, all-in-one, chase)\n3) คำนามตัวหลัก อยู่ท้ายสุด (bag, models, scenes)",
+            "ruleOrMeaning": "คิดง่ายๆ: คำไหนเป็นความรู้สึกหรือความคิดเห็น (เช่น แพง น่าทึ่ง ใหม่ล่าสุด) ให้อยู่หน้าสุด ส่วนวัสดุหรือประเภทให้อยู่ติดคำนามตัวหลัก",
+            "example": "The newly opened science lab is fully equipped with the latest all-in-one models.",
+            "exampleTranslation": "ห้องแล็บวิทยาศาสตร์ที่เปิดใหม่ติดตั้งอุปกรณ์รุ่นออลอินวันล่าสุดอย่างครบครัน (latest หน้าสุด, models ท้ายสุด)"
           }
         ],
+        "spotDifferences": [],
+        "examScanSteps": [],
+        "commonTrap": {
+          "trap": "แปลตรงตัวแบบภาษาไทยแล้วเผลอเลือก \"models latest all-in-one\" หรือ \"scenes dramatic chase\"",
+          "howToFix": "ท่องให้ขึ้นใจ: \"ภาษาอังกฤษพูดกลับหลัง! ตัวหลักของเรื่องต้องถอยไปอยู่ขวาสุดเสมอ!\""
+        },
+        "teacherScript": ""
+      },
+      {
+        "slideTitle": "สไลด์ 2/5 : การเรียงส่วนท้ายประโยค \"สถานที่\" ต้องมาก่อน \"เวลา\" เสมอ!",
+        "keyFormula": "ท้ายประโยคภาษาอังกฤษบังคับลำดับชัดเจน:\n[สถานที่ (ที่ไหน?)]  มาก่อน  [เวลา (เมื่อไร?)] เสมอ!",
+        "bulletPoints": [],
+        "signalTable": [
+          {
+            "categoryBadge": "ก้อนที่ 1 (วางก่อน) : สถานที่ (Place) vs ก้อนที่ 2 (วางหลัง) : เวลา (Time)",
+            "colorTheme": "amber",
+            "signal": "โครงสร้าง: ประธาน + กริยา + (กรรม) + สถานที่ (at/in...) + เวลา (yesterday/last...)\n\n• สถานที่: at the school auditorium (ที่หอประชุมโรงเรียน)\n• เวลา: last Friday (เมื่อวันศุกร์ที่แล้ว)",
+            "ruleOrMeaning": "ห้ามเอาคำบอกเวลา (yesterday, last Friday) ไปแทรกหน้าสถานที่เด็ดขาด และต้องดูว่าคำว่า at วางอยู่หน้าชื่อสถานที่ถูกต้องไหม",
+            "example": "Our class organized a wonderful charity concert at the school auditorium last Friday.",
+            "exampleTranslation": "ห้องเรียนของเราจัดคอนเสิร์ตการกุศลสุดวิเศษที่หอประชุมโรงเรียน (สถานที่) เมื่อวันศุกร์ที่แล้ว (เวลา)"
+          }
+        ],
+        "spotDifferences": [],
+        "examScanSteps": [],
+        "commonTrap": {
+          "trap": "ข้อสอบแกล้งวางคำบุพบท at ผิดตำแหน่ง เช่น \"at last Friday the school auditorium\"",
+          "howToFix": "เช็ก 2 จุด: 1) คำว่า at ต้องอยู่ติดกับ \"สถานที่\" (at the school auditorium)  2) สถานที่ต้องอยู่ก่อนเวลาเสมอ!"
+        },
+        "teacherScript": ""
+      },
+      {
+        "slideTitle": "สไลด์ 3/5 : คำบอกความถี่ (always ➔ never) เรียงแนวตั้ง & กฎวางตำแหน่ง!",
+        "keyFormula": "คำบอกความถี่วางไว้ 2 ตำแหน่งตามชนิดคำกริยา:\n1) วาง \"หน้า\" คำกริยาทั่วไป (rarely drinks)\n2) วาง \"หลัง\" คำว่า is / am / are (is never late)",
+        "bulletPoints": [],
+        "signalTable": [
+          {
+            "categoryBadge": "ระดับความถี่ (เรียงแนวตั้งจากมากสุด 100% ➔ น้อยสุด 0%)",
+            "colorTheme": "purple",
+            "signal": "• always = เสมอ (100%)\n• usually = เป็นประจำ (80%)\n• often = บ่อยๆ (60%)\n• sometimes = บางครั้ง (40%)\n• rarely = นานๆ ครั้ง / แทบไม่เคย (10%)\n• never = ไม่เคยเลย (0%)",
+            "ruleOrMeaning": "กฎวางตำแหน่งจำง่าย 2 ข้อ:\n1) ถ้ากริยาเป็นคำแสดงการกระทำ (เช่น drinks ดื่ม, walks เดิน, visits เยี่ยม) ➔ วางความถี่ไว้ \"ด้านหน้า\" คำกริยา!\n2) ถ้าในประโยคมีคำว่า is / am / are ➔ วางความถี่ไว้ \"ด้านหลัง\" is / am / are!",
+            "example": "Danai is very health-conscious; he rarely drinks sugary carbonated soda.",
+            "exampleTranslation": "ดนัยเป็นคนรักสุขภาพมาก เขาแทบจะไม่ดื่มน้ำอัดลมรสหวานเลย (rarely อยู่หน้า drinks)"
+          }
+        ],
+        "spotDifferences": [],
+        "examScanSteps": [],
+        "commonTrap": {
+          "trap": "แปลตามภาษาไทยว่า \"เขาดื่ม นานๆ ครั้ง\" แล้วเผลอไปเลือก drinks rarely หรือ drinks never",
+          "howToFix": "ห้ามวาง rarely / always / never ไว้หลังคำกริยาทั่วไปเด็ดขาด! ต้องวาง \"ข้างหน้า\" กริยาแท้เท่านั้น (rarely drinks)"
+        },
+        "teacherScript": ""
+      },
+      {
+        "slideTitle": "สไลด์ 4/5 : จุดหลอกที่ออกสอบบ่อยที่สุด (เทียบถูก ✓ vs ผิด ✗ เต็มประโยค)",
+        "keyFormula": "รวมข้อผิดพลาดที่เจอบ่อยในข้อสอบเรียงคำ ดูเทียบกันชัดๆ ก่อนทำ Quiz:",
+        "bulletPoints": [],
+        "signalTable": [],
         "spotDifferences": [
           {
-            "topic": "Place vs Time (สถานที่กับเวลา)",
-            "summary": "สถานที่ (at school) ต้องมาก่อนเวลา (yesterday) เสมอ",
-            "correct": "We practiced English at school yesterday.",
-            "wrong": "We practiced English yesterday at school."
+            "topic": "จุดหลอกที่ 1 : เอาคำนามตัวหลักไว้หน้าหรือตรงกลาง",
+            "summary": "คำนามหลัก (scenes, models, bag) ต้องอยู่ขวาสุดเสมอ และความเห็นอยู่หน้าสุด",
+            "correct": "The thrilling adventure movie features several dramatic chase scenes filmed in Chiang Mai.",
+            "wrong": "The thrilling adventure movie features several scenes dramatic chase filmed in Chiang Mai."
           },
           {
-            "topic": "Adjective + Compound Noun",
-            "summary": "คำนามหลัก (scenes = ฉาก) ต้องอยู่ขวาสุด ส่วนคำคุณศัพท์บอกความเห็น (tense) อยู่หน้าสุด",
-            "correct": "tense action scenes",
-            "wrong": "action scenes tense / scenes tense action"
+            "topic": "จุดหลอกที่ 2 : เอา \"เวลา\" ไว้หน้า \"สถานที่\"",
+            "summary": "สถานที่ (at the school auditorium) ต้องมาก่อน เวลา (last Friday) เสมอ",
+            "correct": "Our class organized a wonderful charity concert at the school auditorium last Friday.",
+            "wrong": "Our class organized a wonderful charity concert last Friday at the school auditorium."
           },
           {
-            "topic": "Frequency Adverbs (คำบอกความถี่)",
-            "summary": "often / rarely / always ต้องวางหน้ากริยาแท้ (ห้ามวางหลังกริยาแท้)",
-            "correct": "He often visits his grandmother. / He rarely drinks soda.",
-            "wrong": "He visits often his grandmother. / He drinks rarely soda."
+            "topic": "จุดหลอกที่ 3 : วาง rarely / never หลังคำกริยาแท้",
+            "summary": "คำบอกความถี่ต้องวางหน้าคำกริยาแท้ (drinks)",
+            "correct": "Danai is very health-conscious; he rarely drinks sugary carbonated soda.",
+            "wrong": "Danai is very health-conscious; he drinks rarely sugary carbonated soda."
           }
         ],
+        "examScanSteps": [],
+        "commonTrap": {
+          "trap": "สับสนระหว่าง \"Italian expensive leather bag\" กับ \"expensive Italian leather bag\"",
+          "howToFix": "จำหลักเดียว: ความเห็นของเรา (expensive = แพง) ต้องมาก่อนความจริง/สัญชาติ (Italian = อิตาลี) เสมอ!"
+        },
+        "teacherScript": ""
+      },
+      {
+        "slideTitle": "สไลด์ 5/5 : เช็กลิสต์ 4 ข้อก่อนลุย Quiz จริง",
+        "keyFormula": "ทำตาม 4 ข้อนี้เวลาทำ Quiz 5 ข้อข้างหน้า รับรองเก็บเต็มได้สบาย:",
+        "bulletPoints": [],
+        "signalTable": [],
+        "spotDifferences": [],
         "examScanSteps": [
-          "หาคำนามหลัก (Head Noun) ให้เจอก่อน (เช่น bag, models, scenes, family) ➔ ต้องอยู่ท้ายสุดเสมอ!",
-          "คำบอกความเห็น (Opinion เช่น expensive, dramatic, tense, poor) ต้องอยู่หน้าสุด",
-          "ถ้าเรียงท้ายประโยค: สถานที่ (Place) ต้องมาก่อน เวลา (Time) เสมอ",
-          "ถ้าเป็นคำบอกความถี่ (always, often, rarely, never) ➔ วางหน้ากริยาแท้ หลังกริยา be"
+          "ขั้นที่ 1 หา \"คำนามตัวหลัก\" ให้เจอ (เช่น bag / models / scenes) ➔ ต้องอยู่ \"ขวาสุด\" เสมอ! ตัดข้ออื่นทิ้งทันที",
+          "ขั้นที่ 2 เช็ก \"ความเห็น/ความใหม่/อารมณ์\" (expensive / latest / dramatic) ➔ ต้องอยู่ \"หน้าสุด\"",
+          "ขั้นที่ 3 เจอสถานที่กับเวลา ➔ เลือกข้อที่เอา \"at + สถานที่\" ขึ้นก่อน \"เวลา\"",
+          "ขั้นที่ 4 เจอคำบอกความถี่ (rarely) ➔ เลือกข้อที่วาง \"หน้ากริยาแท้\" (rarely drinks)"
         ],
         "commonTrap": {
-          "trap": "เรียงคำตามภาษาไทย เช่น \"กระเป๋าหนังอิตาลีราคาแพง\" แล้วเลือก bag leather Italian expensive",
-          "howToFix": "REMEMBER: ภาษาอังกฤษเอาคำนามหลักไว้ท้ายสุดเสมอ! ดูตัวท้ายสุดของช้อยส์ก่อน จะตัดช้อยส์ผิดออกได้ทันที 2-3 ข้อ"
+          "trap": "แปลคำศัพท์บางคำในประโยคไม่ออก",
+          "howToFix": "อย่าลืมว่ากดคลิกที่คำไหนก็ได้บนหน้าจอเพื่อแปลเป็นภาษาไทยทันที แล้วมาเริ่มลุย Quiz 5 ข้อกันครับ!"
         },
         "teacherScript": ""
       }
@@ -1581,27 +1988,27 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
         "correctIndex": 0,
         "clueText": "Opinion (expensive) → Origin (Italian) → Material (leather) → Noun (bag)",
         "howToApproach": [
-          "Step 1 (ใช้ท่าไม้ตายที่ 1 — หาคำนามหลัก Head Noun): คุณยายให้อะไร? ให้ \"กระเป๋า\" (bag) ดังนั้นคำว่า bag ต้องอยู่ท้ายสุด! (ทุกตัวเลือกเอา bag ไว้ท้ายสุด จึงไปต่อ Step 2)",
+          "Step 1 (ใช้ท่าไม้ตายที่ 1 — หาคำนามหลัก คำนามตัวหลัก): คุณยายให้อะไร? ให้ \"กระเป๋า\" (bag) ดังนั้นคำว่า bag ต้องอยู่ท้ายสุด! (ทุกตัวเลือกเอา bag ไว้ท้ายสุด จึงไปต่อ Step 2)",
           "Step 2 (ใช้สูตรเรียงคุณศัพท์ OSASCOMP): แยกประเภทคุณศัพท์ 3 ตัว: expensive = ความคิดเห็น (Opinion) | Italian = สัญชาติ/ที่มา (Origin) | leather = วัสดุที่ใช้ทำ (Material)",
-          "Step 3 (เรียงตามลำดับ OSASCOMP): Opinion (expensive) → Origin (Italian) → Material (leather) → Head Noun (bag) ตอบข้อ (A)!"
+          "Step 3 (เรียงตามลำดับ OSASCOMP): Opinion (expensive) → Origin (Italian) → Material (leather) → คำนามตัวหลัก (bag) ตอบข้อ (A)!"
         ],
         "mustKnowRule": "สูตรเรียงคำคุณศัพท์ OSASCOMP: Opinion (ความเห็น: expensive) ต้องมาก่อน Origin (สัญชาติ: Italian) และ Material (วัสดุ: leather) ต้องอยู่ติดหน้าคำนามหลัก (bag) เสมอ!",
         "essentialVocab": [
           {
             "term": "expensive",
-            "partOfSpeech": "adj. (Opinion)",
+            "partOfSpeech": "คำคุณศัพท์บอกลักษณะ (Opinion)",
             "meaning": "ราคาแพง",
             "usageNote": "เป็นความเห็น วางไว้หน้าสุดของกลุ่มคุณศัพท์"
           },
           {
             "term": "leather",
-            "partOfSpeech": "n./adj. (Material)",
+            "partOfSpeech": "n./คำคุณศัพท์บอกลักษณะ (Material)",
             "meaning": "หนังสัตว์ / ที่ทำจากหนัง",
             "usageNote": "บอกวัสดุ วางติดหน้าคำนามหลัก"
           },
           {
             "term": "department store",
-            "partOfSpeech": "n.",
+            "partOfSpeech": "คำนาม (คน/สิ่งของ)",
             "meaning": "ห้างสรรพสินค้า",
             "usageNote": "คำศัพท์สถานที่ยอดฮิต"
           }
@@ -1636,11 +2043,11 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
         "correctIndex": 2,
         "clueText": "latest (เวลา/ความใหม่) → all-in-one (ลักษณะ) → models (นามหลัก)",
         "howToApproach": [
-          "Step 1 (หาคำนามหลัก Head Noun ก่อนเสมอ!): ห้องปฏิบัติการวิทยาศาสตร์ติดตั้ง \"รุ่น\" (models) ของอุปกรณ์ ดังนั้นคำนามหลักคือ \"models\" ต้องอยู่ตัวสุดท้าย!",
+          "Step 1 (หาคำนามหลัก คำนามตัวหลัก ก่อนเสมอ!): ห้องปฏิบัติการวิทยาศาสตร์ติดตั้ง \"รุ่น\" (models) ของอุปกรณ์ ดังนั้นคำนามหลักคือ \"models\" ต้องอยู่ตัวสุดท้าย!",
           "Step 2 (กวาดตาดูตัวเลือกที่เอา models ไว้ท้ายสุด): ข้อ A เอา models ไว้หน้าสุด (ตัด!) | ข้อ D เอา models ไว้ตรงกลาง (ตัด!)",
           "Step 3 (เทียบ B กับ C): latest (ใหม่ล่าสุด = Age/Opinion) ต้องวางไว้หน้าชนิดเฉพาะ (all-in-one = Purpose/Type) จึงตอบ (C) latest all-in-one models"
         ],
-        "mustKnowRule": "เทคนิคตัดช้อยส์ข้อสอบเรียงคำ O-NET ใน 5 วินาที: หา \"คำนามหลัก (Head Noun)\" ที่แปลเป็นตัวตั้งต้นในภาษาไทย (เช่น รุ่น = models) แล้วบังคับวางไว้ \"ตัวสุดท้าย\" ของกลุ่มคำนาม!",
+        "mustKnowRule": "เทคนิคตัดช้อยส์ข้อสอบเรียงคำ O-NET ใน 5 วินาที: หา \"คำนามหลัก (คำนามตัวหลัก)\" ที่แปลเป็นตัวตั้งต้นในภาษาไทย (เช่น รุ่น = models) แล้วบังคับวางไว้ \"ตัวสุดท้าย\" ของกลุ่มคำนาม!",
         "essentialVocab": [
           {
             "term": "be equipped with",
@@ -1650,13 +2057,13 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
           },
           {
             "term": "latest",
-            "partOfSpeech": "adj.",
+            "partOfSpeech": "คำคุณศัพท์ (บอกลักษณะ)",
             "meaning": "ใหม่ล่าสุด",
             "usageNote": "วางหน้าชนิดของสิ่งของ"
           },
           {
             "term": "all-in-one",
-            "partOfSpeech": "adj.",
+            "partOfSpeech": "คำคุณศัพท์ (บอกลักษณะ)",
             "meaning": "ที่รวมทุกอย่างไว้ในเครื่องเดียว",
             "usageNote": "ขยายติดหน้าคำนามหลัก models"
           }
@@ -1699,19 +2106,19 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
         "essentialVocab": [
           {
             "term": "perform",
-            "partOfSpeech": "v.",
+            "partOfSpeech": "คำกริยา (การกระทำ)",
             "meaning": "แสดง (ดนตรี/ละคร)",
-            "usageNote": "performance (n.) = การแสดง"
+            "usageNote": "performance (คำนาม) = การแสดง"
           },
           {
             "term": "charity concert",
-            "partOfSpeech": "n.",
+            "partOfSpeech": "คำนาม (คน/สิ่งของ)",
             "meaning": "คอนเสิร์ตการกุศล",
             "usageNote": "charity = การกุศล"
           },
           {
             "term": "auditorium",
-            "partOfSpeech": "n.",
+            "partOfSpeech": "คำนาม (คน/สิ่งของ)",
             "meaning": "หอประชุมใหญ่",
             "usageNote": "school auditorium = หอประชุมโรงเรียน"
           }
@@ -1754,19 +2161,19 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
         "essentialVocab": [
           {
             "term": "rarely",
-            "partOfSpeech": "adv.",
+            "partOfSpeech": "คำกริยาวิเศษณ์ (ขยายการกระทำ)",
             "meaning": "แทบจะไม่ / นานๆ ครั้ง (= seldom)",
             "usageNote": "มีความหมายเชิงปฏิเสธ วางหน้ากริยาแท้"
           },
           {
             "term": "soft drinks",
-            "partOfSpeech": "n.",
+            "partOfSpeech": "คำนาม (คน/สิ่งของ)",
             "meaning": "น้ำอัดลม",
             "usageNote": "คำศัพท์หมวดอาหารและสุขภาพ"
           },
           {
             "term": "junk food",
-            "partOfSpeech": "n.",
+            "partOfSpeech": "คำนาม (คน/สิ่งของ)",
             "meaning": "อาหารขยะ (อาหารที่มีประโยชน์น้อย)",
             "usageNote": "นามนับไม่ได้"
           }
@@ -1801,7 +2208,7 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
         "correctIndex": 1,
         "clueText": "Opinion (dramatic) → Purpose/Type (chase) → Noun (scenes)",
         "howToApproach": [
-          "Step 1 (หาคำนามหลัก Head Noun): ภาพยนตร์ผจญภัยสุดระทึกมีอะไรอยู่? มี \"ฉากทั้งหลาย\" (scenes) → ดังนั้นคำว่า scenes ต้องอยู่ท้ายสุด!",
+          "Step 1 (หาคำนามหลัก คำนามตัวหลัก): ภาพยนตร์ผจญภัยสุดระทึกมีอะไรอยู่? มี \"ฉากทั้งหลาย\" (scenes) → ดังนั้นคำว่า scenes ต้องอยู่ท้ายสุด!",
           "Step 2 (ตัดช้อยส์ที่ scenes ไม่ได้อยู่ท้ายสุด): ตัดข้อ A และข้อ D ทิ้งทันทีใน 2 วินาที!",
           "Step 3 (เทียบ B กับ C): dramatic (ที่ตื่นเต้นเร้าใจ = Opinion) ต้องวางหน้าชนิดของฉาก (chase = การไล่ล่า) จึงตอบ (B) dramatic chase scenes"
         ],
@@ -1809,19 +2216,19 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
         "essentialVocab": [
           {
             "term": "include",
-            "partOfSpeech": "v.",
+            "partOfSpeech": "คำกริยา (การกระทำ)",
             "meaning": "รวมเอาไว้ / ใส่เข้าไปด้วย",
             "usageNote": "included เป็นกริยาช่อง 2"
           },
           {
             "term": "dramatic",
-            "partOfSpeech": "adj.",
+            "partOfSpeech": "คำคุณศัพท์ (บอกลักษณะ)",
             "meaning": "ตื่นเต้นเร้าใจ / เข้มข้นดราม่า",
             "usageNote": "Opinion Adjective วางหน้าสุด"
           },
           {
             "term": "chase scenes",
-            "partOfSpeech": "n. phrase",
+            "partOfSpeech": "กลุ่มคำนาม",
             "meaning": "ฉากการไล่ล่า",
             "usageNote": "chase ขยายคำนามหลัก scenes"
           }
@@ -1860,7 +2267,7 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
       "M3-U16"
     ],
     "onetPartFocus": "ข้อสอบจริง O-NET ม.3 ปี 2565 ข้อ 24–32 (Writing 1: Dear Diary (Items 24–27) & Writing 2: Movie Review — The Batman (Items 28–32))",
-    "goldenTrick": "ทำข้อสอบ Part Writing ปี 2565 ให้ได้เต็ม: 1) Word Order เอาคำนามหลักไว้ท้ายสุด 2) หลังบุพบท/look forward to ตามด้วย V-ing 3) เครื่องหมาย ; ___, หรือ . ___, ใช้ therefore / however!",
+    "goldenTrick": "ทำข้อสอบ Part Writing ปี 2565 ให้ได้เต็ม: 1) Word Order เอาคำนามหลักไว้ท้ายสุด 2) หลังบุพบท/look forward to ตามด้วย คำกริยาเติม -ing 3) เครื่องหมาย ; ___, หรือ . ___, ใช้ therefore / however!",
     "overview": "เจาะลึกข้อสอบจริง O-NET ม.3 วิชาภาษาอังกฤษ Part Writing ปีการศึกษา 2565 ครบทั้ง 9 ข้อ (ข้อ 24–32) พร้อมคำแปลบทอ่านประโยคต่อประโยค จุดสังเกต วิธีมองโจทย์ สิ่งที่ควรรู้ และคำศัพท์จำเป็นในแต่ละข้อ",
     "conceptSlides": [
       {
@@ -1888,7 +2295,7 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
             "exampleTranslation": "เมื่อวานนี้ฉันเตรียมร่างกายของตัวเองสำหรับการวิ่งการกุศลด้วยการซ้อม ____(24)____ เป็นเวลา 2 ชั่วโมง"
           },
           {
-            "signal": "worried about (adj.)",
+            "signal": "worried about (คำคุณศัพท์บอกลักษณะ)",
             "ruleOrMeaning": "รู้สึกเป็นห่วง / กังวลเกี่ยวกับ",
             "example": "My mom and dad are worried about me ____(25)____ so much time on running and other activities.",
             "exampleTranslation": "แม่และพ่อของฉันเป็นห่วงเรื่องที่ฉัน ____(25)____ เวลามากมายไปกับการวิ่งและกิจกรรมอื่นๆ"
@@ -1938,7 +2345,7 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
             "exampleTranslation": "ฉันเข้าไปดูภาพยนตร์เรื่องนี้ด้วยความคาดหวังที่ต่ำ และ ____(28)____ (รู้สึกประหลาดใจในทางที่ดี)"
           },
           {
-            "signal": "pleasantly surprised (adj.)",
+            "signal": "pleasantly surprised (คำคุณศัพท์บอกลักษณะ)",
             "ruleOrMeaning": "รู้สึกประหลาดใจในทางที่ดี / ประทับใจเกินคาด",
             "example": "I went into this film with low expectations and ____(28)____.",
             "exampleTranslation": "ฉันเข้าไปดูภาพยนตร์เรื่องนี้ด้วยความคาดหวังที่ต่ำ และ ____(28)____ (รู้สึกประหลาดใจในทางที่ดี)"
@@ -1962,7 +2369,7 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
             "exampleTranslation": "ความระทึกขวัญและ ____(30)____ คือจุดที่แข็งแกร่งที่สุดของเรื่อง"
           },
           {
-            "signal": "believable (adj.)",
+            "signal": "believable (คำคุณศัพท์บอกลักษณะ)",
             "ruleOrMeaning": "น่าเชื่อถือ / สมจริง",
             "example": "Each actor's ____(31)____ is believable, with Jeffrey Wright's the strongest for me.",
             "exampleTranslation": "____(31)____ ของนักแสดงแต่ละคนน่าเชื่อถือมาก โดยของ Jeffrey Wright นั้นทรงพลังที่สุดสำหรับฉัน"
@@ -1974,7 +2381,7 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
             "exampleTranslation": "การถ่ายทอดบทบาทของ Bruce Wayne ____(32)____ ตัวละครที่มีปมปัญหาและมีข้อบกพร่อง ไม่เคยให้ความรู้สึกสมจริงเท่านี้มาก่อน"
           },
           {
-            "signal": "flawed (adj.)",
+            "signal": "flawed (คำคุณศัพท์บอกลักษณะ)",
             "ruleOrMeaning": "ที่มีข้อบกพร่อง / มีบาดแผลในใจ",
             "example": "The portrayal of Bruce Wayne ____(32)____ a troubled and flawed character has never felt more real.",
             "exampleTranslation": "การถ่ายทอดบทบาทของ Bruce Wayne ____(32)____ ตัวละครที่มีปมปัญหาและมีข้อบกพร่อง ไม่เคยให้ความรู้สึกสมจริงเท่านี้มาก่อน"
@@ -2004,35 +2411,35 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
           "long jogging light"
         ],
         "correctIndex": 0,
-        "clueText": "หลังบุพบท of ต้องการกลุ่มคำนาม (Noun Phrase) ที่มีคำนามหลักอยู่ท้ายสุด",
+        "clueText": "หลังบุพบท of ต้องการกลุ่มคำนาม (กลุ่มคำนาม (ไม่มีคำกริยา)) ที่มีคำนามหลักอยู่ท้ายสุด",
         "howToApproach": [
-          "Step 1 (หาคำนามหลัก Head Noun): ซ้อมอะไรเป็นเวลา 2 ชั่วโมง? → ซ้อม \"การวิ่งเหยาะๆ (jogging)\" ดังนั้นคำว่า jogging ต้องอยู่ท้ายสุด!",
+          "Step 1 (หาคำนามหลัก คำนามตัวหลัก): ซ้อมอะไรเป็นเวลา 2 ชั่วโมง? → ซ้อม \"การวิ่งเหยาะๆ (jogging)\" ดังนั้นคำว่า jogging ต้องอยู่ท้ายสุด!",
           "Step 2 (ตัดช้อยส์ที่ jogging ไม่ได้อยู่ท้ายสุด): ตัดตัวเลือก 2, 3, และ 4 ทิ้งได้ทันทีใน 3 วินาที!",
           "Step 3 (ตรวจสอบความถูกต้อง): เหลือตัวเลือก 1 (long light jogging) เพียงข้อเดียวที่เรียง long + light + jogging ถูกต้อง"
         ],
-        "mustKnowRule": "กฎการเรียงลำดับคำในกลุ่มคำนาม (Word Order): \"คำนามหลัก (Head Noun = jogging)\" ต้องวางไว้ตำแหน่งสุดท้ายเสมอ ส่วนคำคุณศัพท์บอกระยะเวลา/ขนาด (long) วางไว้หน้าลักษณะ (light)",
+        "mustKnowRule": "กฎการเรียงลำดับคำในกลุ่มคำนาม (Word Order): \"คำนามหลัก (คำนามตัวหลัก = jogging)\" ต้องวางไว้ตำแหน่งสุดท้ายเสมอ ส่วนคำคุณศัพท์บอกระยะเวลา/ขนาด (long) วางไว้หน้าลักษณะ (light)",
         "essentialVocab": [
           {
             "term": "prepare",
-            "partOfSpeech": "v.",
+            "partOfSpeech": "คำกริยา (การกระทำ)",
             "meaning": "เตรียมตัว / เตรียมความพร้อม",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Dear Diary (Items 24–27) (O-NET ปี 2565)"
           },
           {
             "term": "charity run",
-            "partOfSpeech": "n.",
+            "partOfSpeech": "คำนาม (คน/สิ่งของ)",
             "meaning": "การวิ่งเพื่อการกุศล",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Dear Diary (Items 24–27) (O-NET ปี 2565)"
           },
           {
             "term": "worried about",
-            "partOfSpeech": "adj.",
+            "partOfSpeech": "คำคุณศัพท์ (บอกลักษณะ)",
             "meaning": "รู้สึกเป็นห่วง / กังวลเกี่ยวกับ",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Dear Diary (Items 24–27) (O-NET ปี 2565)"
           },
           {
             "term": "pay attention to",
-            "partOfSpeech": "idiom",
+            "partOfSpeech": "สำนวน (ต้องแปลรวมกัน)",
             "meaning": "ให้ความสนใจ / ตั้งใจ",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Dear Diary (Items 24–27) (O-NET ปี 2565)"
           },
@@ -2044,7 +2451,7 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
           },
           {
             "term": "from now on",
-            "partOfSpeech": "phrase",
+            "partOfSpeech": "กลุ่มคำ / วลี",
             "meaning": "นับจากนี้เป็นต้นไป",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Dear Diary (Items 24–27) (O-NET ปี 2565)"
           }
@@ -2083,32 +2490,32 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
         "clueText": "worried about me ____(25)____ so much time (มีบุพบท about นำหน้า)",
         "howToApproach": [
           "Step 1 (สแกนคำหน้าช่องว่าง): มีคำว่า \"worried about me ____(25)____\"",
-          "Step 2 (จับคำบุพบท about): คำว่า me เป็นกรรมรองของบุพบท about ดังนั้นกริยาที่ตามหลังต้องเป็นรูป Gerund (V-ing)",
+          "Step 2 (จับคำบุพบท about): คำว่า me เป็นกรรมรองของบุพบท about ดังนั้นกริยาที่ตามหลังต้องเป็นรูป Gerund (คำกริยาเติม -ing)",
           "Step 3 (ฟันธงคำตอบ): เลือกตัวเลือก 3 (spending) ทันที"
         ],
-        "mustKnowRule": "กฎเหล็กหลังคำบุพบท (Preposition Rule): หลังคำบุพบท (in, on, at, of, for, about, without, by) หากมีคำกริยาตามมา กริยานั้นต้องอยู่ในรูป V-ing (Gerund) เสมอ! เช่น worried about (me) spending...",
+        "mustKnowRule": "กฎเหล็กหลังคำบุพบท (Preposition Rule): หลังคำบุพบท (in, on, at, of, for, about, without, by) หากมีคำกริยาตามมา กริยานั้นต้องอยู่ในรูป คำกริยาเติม -ing (Gerund) เสมอ! เช่น worried about (me) spending...",
         "essentialVocab": [
           {
             "term": "prepare",
-            "partOfSpeech": "v.",
+            "partOfSpeech": "คำกริยา (การกระทำ)",
             "meaning": "เตรียมตัว / เตรียมความพร้อม",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Dear Diary (Items 24–27) (O-NET ปี 2565)"
           },
           {
             "term": "charity run",
-            "partOfSpeech": "n.",
+            "partOfSpeech": "คำนาม (คน/สิ่งของ)",
             "meaning": "การวิ่งเพื่อการกุศล",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Dear Diary (Items 24–27) (O-NET ปี 2565)"
           },
           {
             "term": "worried about",
-            "partOfSpeech": "adj.",
+            "partOfSpeech": "คำคุณศัพท์ (บอกลักษณะ)",
             "meaning": "รู้สึกเป็นห่วง / กังวลเกี่ยวกับ",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Dear Diary (Items 24–27) (O-NET ปี 2565)"
           },
           {
             "term": "pay attention to",
-            "partOfSpeech": "idiom",
+            "partOfSpeech": "สำนวน (ต้องแปลรวมกัน)",
             "meaning": "ให้ความสนใจ / ตั้งใจ",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Dear Diary (Items 24–27) (O-NET ปี 2565)"
           },
@@ -2120,7 +2527,7 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
           },
           {
             "term": "from now on",
-            "partOfSpeech": "phrase",
+            "partOfSpeech": "กลุ่มคำ / วลี",
             "meaning": "นับจากนี้เป็นต้นไป",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Dear Diary (Items 24–27) (O-NET ปี 2565)"
           }
@@ -2130,11 +2537,11 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
           1
         ],
         "eliminationReason": "ตัดตัวเลือกที่ผิดโครงสร้างไวยากรณ์หรือผิดความหมายตามบริบท (ข้อ 1 และ ข้อ 2) ออกก่อน เพื่อบีบให้เหลือคำตอบที่ถูกต้องชัดเจน",
-        "explanation": "ตัวเลือก 3 — spending — สังเกตคำบุพบท (Preposition) คำว่า \"about\" กฎเหล็กคือ หลัง Preposition (+ กรรม) กริยาที่ตามมาต้องอยู่ในรูป V-ing (Gerund) เสมอ",
+        "explanation": "ตัวเลือก 3 — spending — สังเกตคำบุพบท (Preposition) คำว่า \"about\" กฎเหล็กคือ หลัง Preposition (+ กรรม) กริยาที่ตามมาต้องอยู่ในรูป คำกริยาเติม -ing (Gerund) เสมอ",
         "choiceBreakdowns": [
           "1. spend (ใช้ (เวลา) — กริยาช่อง 1) → ❌ ผิด เพราะอยู่หลังบุพบท about จะใช้กริยาช่อง 1 ไม่ได้",
-          "2. to spend (ที่จะใช้ — Infinitive with to) → ❌ ผิด เพราะ worried about ไม่ได้ตามด้วย to + V.1",
-          "3. spending (การใช้ (เวลา) — Gerund (V-ing)) → ✅ ถูกต้อง โครงสร้าง worried about + (someone) + V-ing",
+          "2. to spend (ที่จะใช้ — Infinitive with to) → ❌ ผิด เพราะ worried about ไม่ได้ตามด้วย to + กริยาช่องที่ 1 (รูปปกติไม่ผัน)",
+          "3. spending (การใช้ (เวลา) — Gerund (คำกริยาเติม -ing)) → ✅ ถูกต้อง โครงสร้าง worried about + (someone) + คำกริยาเติม -ing",
           "4. to have spent (ที่ได้ใช้ไปแล้ว) → ❌ ผิดโครงสร้างไวยากรณ์"
         ],
         "teacherScript": "มาดูข้อสอบจริง O-NET ปี 2565 ข้อที่ 25 กันครับ! จุดสังเกตสำคัญของข้อนี้คือ \"worried about me ____(25)____ so much time (มีบุพบท about นำหน้า)\" ให้มองตามขั้นตอนวิธีคิด (How to Approach) และทบทวนคำศัพท์ประจำบทอ่านด้านล่างได้เลยครับ",
@@ -2162,29 +2569,29 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
           "Step 2 (ระลึกสำนวนคู่กับ attention): ในภาษาอังกฤษ \"ให้ความสนใจ\" ใช้กริยา \"pay\" คู่กับ \"attention to\" เสมอ",
           "Step 3 (ฟันธงคำตอบ): เลือกตัวเลือก 2 (pay)"
         ],
-        "mustKnowRule": "สำนวนคำปรากฏร่วม (Collocation) ที่ออกสอบ O-NET บ่อยที่สุด: \"pay attention to + คำนาม/V-ing\" แปลว่า \"ให้ความสนใจกับ / ตั้งใจฟังหรือทำสิ่งใดสิ่งหนึ่ง\"",
+        "mustKnowRule": "สำนวนคำปรากฏร่วม (Collocation) ที่ออกสอบ O-NET บ่อยที่สุด: \"pay attention to + คำนาม/คำกริยาเติม -ing\" แปลว่า \"ให้ความสนใจกับ / ตั้งใจฟังหรือทำสิ่งใดสิ่งหนึ่ง\"",
         "essentialVocab": [
           {
             "term": "prepare",
-            "partOfSpeech": "v.",
+            "partOfSpeech": "คำกริยา (การกระทำ)",
             "meaning": "เตรียมตัว / เตรียมความพร้อม",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Dear Diary (Items 24–27) (O-NET ปี 2565)"
           },
           {
             "term": "charity run",
-            "partOfSpeech": "n.",
+            "partOfSpeech": "คำนาม (คน/สิ่งของ)",
             "meaning": "การวิ่งเพื่อการกุศล",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Dear Diary (Items 24–27) (O-NET ปี 2565)"
           },
           {
             "term": "worried about",
-            "partOfSpeech": "adj.",
+            "partOfSpeech": "คำคุณศัพท์ (บอกลักษณะ)",
             "meaning": "รู้สึกเป็นห่วง / กังวลเกี่ยวกับ",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Dear Diary (Items 24–27) (O-NET ปี 2565)"
           },
           {
             "term": "pay attention to",
-            "partOfSpeech": "idiom",
+            "partOfSpeech": "สำนวน (ต้องแปลรวมกัน)",
             "meaning": "ให้ความสนใจ / ตั้งใจ",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Dear Diary (Items 24–27) (O-NET ปี 2565)"
           },
@@ -2196,7 +2603,7 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
           },
           {
             "term": "from now on",
-            "partOfSpeech": "phrase",
+            "partOfSpeech": "กลุ่มคำ / วลี",
             "meaning": "นับจากนี้เป็นต้นไป",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Dear Diary (Items 24–27) (O-NET ปี 2565)"
           }
@@ -2234,7 +2641,7 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
         "correctIndex": 3,
         "clueText": "I understand their concern; ____(27)____, I have decided to focus more...",
         "howToApproach": [
-          "Step 1 (ดูเครื่องหมายวรรคตอนรอบช่องว่าง): หน้าช่องว่างเป็นอัฒภาค (;) และหลังช่องว่างเป็นลูกน้ำ (,) → \"; ____(27)____,\" บังคับใช้ Adverb Transition!",
+          "Step 1 (ดูเครื่องหมายวรรคตอนรอบช่องว่าง): หน้าช่องว่างเป็นอัฒภาค (;) และหลังช่องว่างเป็นลูกน้ำ (,) → \"; ____(27)____,\" บังคับใช้ คำเชื่อมขึ้นประโยคใหม่!",
           "Step 2 (วิเคราะห์ความสัมพันธ์): \"เข้าใจความกังวลของพ่อแม่\" (เหตุ) → \"จึงตัดสินใจตั้งใจเรียนมากขึ้น\" (ผลลัพธ์)",
           "Step 3 (ฟันธงคำตอบ): เลือกคำเชื่อมบอกผลลัพธ์ ตัวเลือก 4 (therefore)"
         ],
@@ -2242,25 +2649,25 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
         "essentialVocab": [
           {
             "term": "prepare",
-            "partOfSpeech": "v.",
+            "partOfSpeech": "คำกริยา (การกระทำ)",
             "meaning": "เตรียมตัว / เตรียมความพร้อม",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Dear Diary (Items 24–27) (O-NET ปี 2565)"
           },
           {
             "term": "charity run",
-            "partOfSpeech": "n.",
+            "partOfSpeech": "คำนาม (คน/สิ่งของ)",
             "meaning": "การวิ่งเพื่อการกุศล",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Dear Diary (Items 24–27) (O-NET ปี 2565)"
           },
           {
             "term": "worried about",
-            "partOfSpeech": "adj.",
+            "partOfSpeech": "คำคุณศัพท์ (บอกลักษณะ)",
             "meaning": "รู้สึกเป็นห่วง / กังวลเกี่ยวกับ",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Dear Diary (Items 24–27) (O-NET ปี 2565)"
           },
           {
             "term": "pay attention to",
-            "partOfSpeech": "idiom",
+            "partOfSpeech": "สำนวน (ต้องแปลรวมกัน)",
             "meaning": "ให้ความสนใจ / ตั้งใจ",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Dear Diary (Items 24–27) (O-NET ปี 2565)"
           },
@@ -2272,7 +2679,7 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
           },
           {
             "term": "from now on",
-            "partOfSpeech": "phrase",
+            "partOfSpeech": "กลุ่มคำ / วลี",
             "meaning": "นับจากนี้เป็นต้นไป",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Dear Diary (Items 24–27) (O-NET ปี 2565)"
           }
@@ -2314,53 +2721,53 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
           "Step 2 (เช็กประธานเพื่อแยก -ed กับ -ing): ประธานคือ \"I\" (คน) รู้สึกประหลาดใจ ต้องลงท้ายด้วย -ed (surprised)",
           "Step 3 (ฟันธงคำตอบ): เลือกตัวเลือก 4 (was pleasantly surprised)"
         ],
-        "mustKnowRule": "1) กฎคู่ขนาน (Parallelism): ประธาน I + went (V.2) and + was (V.2) 2) กฎ Adjective -ed vs -ing: ประธานเป็นคน (I) รู้สึกประหลาดใจ ต้องใช้ surprised (-ed) ขยายด้วย Adverb (pleasantly)",
+        "mustKnowRule": "1) กฎคู่ขนาน (Parallelism): ประธาน I + went (คำกริยาช่องที่ 2 (รูปอดีต)) and + was (คำกริยาช่องที่ 2 (รูปอดีต)) 2) กฎ Adjective -ed vs -ing: ประธานเป็นคน (I) รู้สึกประหลาดใจ ต้องใช้ surprised (-ed) ขยายด้วย Adverb (pleasantly)",
         "essentialVocab": [
           {
             "term": "expectation",
-            "partOfSpeech": "n.",
+            "partOfSpeech": "คำนาม (คน/สิ่งของ)",
             "meaning": "ความคาดหวัง",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 2: Movie Review — The Batman (Items 28–32) (O-NET ปี 2565)"
           },
           {
             "term": "pleasantly surprised",
-            "partOfSpeech": "adj.",
+            "partOfSpeech": "คำคุณศัพท์ (บอกลักษณะ)",
             "meaning": "รู้สึกประหลาดใจในทางที่ดี / ประทับใจเกินคาด",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 2: Movie Review — The Batman (Items 28–32) (O-NET ปี 2565)"
           },
           {
             "term": "standard",
-            "partOfSpeech": "n.",
+            "partOfSpeech": "คำนาม (คน/สิ่งของ)",
             "meaning": "มาตรฐาน",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 2: Movie Review — The Batman (Items 28–32) (O-NET ปี 2565)"
           },
           {
             "term": "judge",
-            "partOfSpeech": "v.",
+            "partOfSpeech": "คำกริยา (การกระทำ)",
             "meaning": "ตัดสิน / ประเมิน",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 2: Movie Review — The Batman (Items 28–32) (O-NET ปี 2565)"
           },
           {
             "term": "aspect",
-            "partOfSpeech": "n.",
+            "partOfSpeech": "คำนาม (คน/สิ่งของ)",
             "meaning": "แง่มุม / องค์ประกอบ",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 2: Movie Review — The Batman (Items 28–32) (O-NET ปี 2565)"
           },
           {
             "term": "believable",
-            "partOfSpeech": "adj.",
+            "partOfSpeech": "คำคุณศัพท์ (บอกลักษณะ)",
             "meaning": "น่าเชื่อถือ / สมจริง",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 2: Movie Review — The Batman (Items 28–32) (O-NET ปี 2565)"
           },
           {
             "term": "portrayal",
-            "partOfSpeech": "n.",
+            "partOfSpeech": "คำนาม (คน/สิ่งของ)",
             "meaning": "การถ่ายทอดบทบาท / การสวมบทบาท",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 2: Movie Review — The Batman (Items 28–32) (O-NET ปี 2565)"
           },
           {
             "term": "flawed",
-            "partOfSpeech": "adj.",
+            "partOfSpeech": "คำคุณศัพท์ (บอกลักษณะ)",
             "meaning": "ที่มีข้อบกพร่อง / มีบาดแผลในใจ",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 2: Movie Review — The Batman (Items 28–32) (O-NET ปี 2565)"
           }
@@ -2398,35 +2805,35 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
           "long jogging light"
         ],
         "correctIndex": 0,
-        "clueText": "หลังบุพบท of ต้องการกลุ่มคำนาม (Noun Phrase) ที่มีคำนามหลักอยู่ท้ายสุด",
+        "clueText": "หลังบุพบท of ต้องการกลุ่มคำนาม (กลุ่มคำนาม (ไม่มีคำกริยา)) ที่มีคำนามหลักอยู่ท้ายสุด",
         "howToApproach": [
-          "Step 1 (หาคำนามหลัก Head Noun): ซ้อมอะไรเป็นเวลา 2 ชั่วโมง? → ซ้อม \"การวิ่งเหยาะๆ (jogging)\" ดังนั้นคำว่า jogging ต้องอยู่ท้ายสุด!",
+          "Step 1 (หาคำนามหลัก คำนามตัวหลัก): ซ้อมอะไรเป็นเวลา 2 ชั่วโมง? → ซ้อม \"การวิ่งเหยาะๆ (jogging)\" ดังนั้นคำว่า jogging ต้องอยู่ท้ายสุด!",
           "Step 2 (ตัดช้อยส์ที่ jogging ไม่ได้อยู่ท้ายสุด): ตัดตัวเลือก 2, 3, และ 4 ทิ้งได้ทันทีใน 3 วินาที!",
           "Step 3 (ตรวจสอบความถูกต้อง): เหลือตัวเลือก 1 (long light jogging) เพียงข้อเดียวที่เรียง long + light + jogging ถูกต้อง"
         ],
-        "mustKnowRule": "กฎการเรียงลำดับคำในกลุ่มคำนาม (Word Order): \"คำนามหลัก (Head Noun = jogging)\" ต้องวางไว้ตำแหน่งสุดท้ายเสมอ ส่วนคำคุณศัพท์บอกระยะเวลา/ขนาด (long) วางไว้หน้าลักษณะ (light)",
+        "mustKnowRule": "กฎการเรียงลำดับคำในกลุ่มคำนาม (Word Order): \"คำนามหลัก (คำนามตัวหลัก = jogging)\" ต้องวางไว้ตำแหน่งสุดท้ายเสมอ ส่วนคำคุณศัพท์บอกระยะเวลา/ขนาด (long) วางไว้หน้าลักษณะ (light)",
         "essentialVocab": [
           {
             "term": "prepare",
-            "partOfSpeech": "v.",
+            "partOfSpeech": "คำกริยา (การกระทำ)",
             "meaning": "เตรียมตัว / เตรียมความพร้อม",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Dear Diary (Items 24–27) (O-NET ปี 2565)"
           },
           {
             "term": "charity run",
-            "partOfSpeech": "n.",
+            "partOfSpeech": "คำนาม (คน/สิ่งของ)",
             "meaning": "การวิ่งเพื่อการกุศล",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Dear Diary (Items 24–27) (O-NET ปี 2565)"
           },
           {
             "term": "worried about",
-            "partOfSpeech": "adj.",
+            "partOfSpeech": "คำคุณศัพท์ (บอกลักษณะ)",
             "meaning": "รู้สึกเป็นห่วง / กังวลเกี่ยวกับ",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Dear Diary (Items 24–27) (O-NET ปี 2565)"
           },
           {
             "term": "pay attention to",
-            "partOfSpeech": "idiom",
+            "partOfSpeech": "สำนวน (ต้องแปลรวมกัน)",
             "meaning": "ให้ความสนใจ / ตั้งใจ",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Dear Diary (Items 24–27) (O-NET ปี 2565)"
           },
@@ -2438,7 +2845,7 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
           },
           {
             "term": "from now on",
-            "partOfSpeech": "phrase",
+            "partOfSpeech": "กลุ่มคำ / วลี",
             "meaning": "นับจากนี้เป็นต้นไป",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Dear Diary (Items 24–27) (O-NET ปี 2565)"
           }
@@ -2477,32 +2884,32 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
         "clueText": "worried about me ____(25)____ so much time (มีบุพบท about นำหน้า)",
         "howToApproach": [
           "Step 1 (สแกนคำหน้าช่องว่าง): มีคำว่า \"worried about me ____(25)____\"",
-          "Step 2 (จับคำบุพบท about): คำว่า me เป็นกรรมรองของบุพบท about ดังนั้นกริยาที่ตามหลังต้องเป็นรูป Gerund (V-ing)",
+          "Step 2 (จับคำบุพบท about): คำว่า me เป็นกรรมรองของบุพบท about ดังนั้นกริยาที่ตามหลังต้องเป็นรูป Gerund (คำกริยาเติม -ing)",
           "Step 3 (ฟันธงคำตอบ): เลือกตัวเลือก 3 (spending) ทันที"
         ],
-        "mustKnowRule": "กฎเหล็กหลังคำบุพบท (Preposition Rule): หลังคำบุพบท (in, on, at, of, for, about, without, by) หากมีคำกริยาตามมา กริยานั้นต้องอยู่ในรูป V-ing (Gerund) เสมอ! เช่น worried about (me) spending...",
+        "mustKnowRule": "กฎเหล็กหลังคำบุพบท (Preposition Rule): หลังคำบุพบท (in, on, at, of, for, about, without, by) หากมีคำกริยาตามมา กริยานั้นต้องอยู่ในรูป คำกริยาเติม -ing (Gerund) เสมอ! เช่น worried about (me) spending...",
         "essentialVocab": [
           {
             "term": "prepare",
-            "partOfSpeech": "v.",
+            "partOfSpeech": "คำกริยา (การกระทำ)",
             "meaning": "เตรียมตัว / เตรียมความพร้อม",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Dear Diary (Items 24–27) (O-NET ปี 2565)"
           },
           {
             "term": "charity run",
-            "partOfSpeech": "n.",
+            "partOfSpeech": "คำนาม (คน/สิ่งของ)",
             "meaning": "การวิ่งเพื่อการกุศล",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Dear Diary (Items 24–27) (O-NET ปี 2565)"
           },
           {
             "term": "worried about",
-            "partOfSpeech": "adj.",
+            "partOfSpeech": "คำคุณศัพท์ (บอกลักษณะ)",
             "meaning": "รู้สึกเป็นห่วง / กังวลเกี่ยวกับ",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Dear Diary (Items 24–27) (O-NET ปี 2565)"
           },
           {
             "term": "pay attention to",
-            "partOfSpeech": "idiom",
+            "partOfSpeech": "สำนวน (ต้องแปลรวมกัน)",
             "meaning": "ให้ความสนใจ / ตั้งใจ",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Dear Diary (Items 24–27) (O-NET ปี 2565)"
           },
@@ -2514,7 +2921,7 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
           },
           {
             "term": "from now on",
-            "partOfSpeech": "phrase",
+            "partOfSpeech": "กลุ่มคำ / วลี",
             "meaning": "นับจากนี้เป็นต้นไป",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Dear Diary (Items 24–27) (O-NET ปี 2565)"
           }
@@ -2524,11 +2931,11 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
           1
         ],
         "eliminationReason": "ตัดตัวเลือกที่ผิดโครงสร้างไวยากรณ์หรือผิดความหมายตามบริบท (ข้อ 1 และ ข้อ 2) ออกก่อน เพื่อบีบให้เหลือคำตอบที่ถูกต้องชัดเจน",
-        "explanation": "ตัวเลือก 3 — spending — สังเกตคำบุพบท (Preposition) คำว่า \"about\" กฎเหล็กคือ หลัง Preposition (+ กรรม) กริยาที่ตามมาต้องอยู่ในรูป V-ing (Gerund) เสมอ",
+        "explanation": "ตัวเลือก 3 — spending — สังเกตคำบุพบท (Preposition) คำว่า \"about\" กฎเหล็กคือ หลัง Preposition (+ กรรม) กริยาที่ตามมาต้องอยู่ในรูป คำกริยาเติม -ing (Gerund) เสมอ",
         "choiceBreakdowns": [
           "1. spend (ใช้ (เวลา) — กริยาช่อง 1) → ❌ ผิด เพราะอยู่หลังบุพบท about จะใช้กริยาช่อง 1 ไม่ได้",
-          "2. to spend (ที่จะใช้ — Infinitive with to) → ❌ ผิด เพราะ worried about ไม่ได้ตามด้วย to + V.1",
-          "3. spending (การใช้ (เวลา) — Gerund (V-ing)) → ✅ ถูกต้อง โครงสร้าง worried about + (someone) + V-ing",
+          "2. to spend (ที่จะใช้ — Infinitive with to) → ❌ ผิด เพราะ worried about ไม่ได้ตามด้วย to + กริยาช่องที่ 1 (รูปปกติไม่ผัน)",
+          "3. spending (การใช้ (เวลา) — Gerund (คำกริยาเติม -ing)) → ✅ ถูกต้อง โครงสร้าง worried about + (someone) + คำกริยาเติม -ing",
           "4. to have spent (ที่ได้ใช้ไปแล้ว) → ❌ ผิดโครงสร้างไวยากรณ์"
         ],
         "teacherScript": "มาดูข้อสอบจริง O-NET ปี 2565 ข้อที่ 25 กันครับ! จุดสังเกตสำคัญของข้อนี้คือ \"worried about me ____(25)____ so much time (มีบุพบท about นำหน้า)\" ให้มองตามขั้นตอนวิธีคิด (How to Approach) และทบทวนคำศัพท์ประจำบทอ่านด้านล่างได้เลยครับ",
@@ -2556,29 +2963,29 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
           "Step 2 (ระลึกสำนวนคู่กับ attention): ในภาษาอังกฤษ \"ให้ความสนใจ\" ใช้กริยา \"pay\" คู่กับ \"attention to\" เสมอ",
           "Step 3 (ฟันธงคำตอบ): เลือกตัวเลือก 2 (pay)"
         ],
-        "mustKnowRule": "สำนวนคำปรากฏร่วม (Collocation) ที่ออกสอบ O-NET บ่อยที่สุด: \"pay attention to + คำนาม/V-ing\" แปลว่า \"ให้ความสนใจกับ / ตั้งใจฟังหรือทำสิ่งใดสิ่งหนึ่ง\"",
+        "mustKnowRule": "สำนวนคำปรากฏร่วม (Collocation) ที่ออกสอบ O-NET บ่อยที่สุด: \"pay attention to + คำนาม/คำกริยาเติม -ing\" แปลว่า \"ให้ความสนใจกับ / ตั้งใจฟังหรือทำสิ่งใดสิ่งหนึ่ง\"",
         "essentialVocab": [
           {
             "term": "prepare",
-            "partOfSpeech": "v.",
+            "partOfSpeech": "คำกริยา (การกระทำ)",
             "meaning": "เตรียมตัว / เตรียมความพร้อม",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Dear Diary (Items 24–27) (O-NET ปี 2565)"
           },
           {
             "term": "charity run",
-            "partOfSpeech": "n.",
+            "partOfSpeech": "คำนาม (คน/สิ่งของ)",
             "meaning": "การวิ่งเพื่อการกุศล",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Dear Diary (Items 24–27) (O-NET ปี 2565)"
           },
           {
             "term": "worried about",
-            "partOfSpeech": "adj.",
+            "partOfSpeech": "คำคุณศัพท์ (บอกลักษณะ)",
             "meaning": "รู้สึกเป็นห่วง / กังวลเกี่ยวกับ",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Dear Diary (Items 24–27) (O-NET ปี 2565)"
           },
           {
             "term": "pay attention to",
-            "partOfSpeech": "idiom",
+            "partOfSpeech": "สำนวน (ต้องแปลรวมกัน)",
             "meaning": "ให้ความสนใจ / ตั้งใจ",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Dear Diary (Items 24–27) (O-NET ปี 2565)"
           },
@@ -2590,7 +2997,7 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
           },
           {
             "term": "from now on",
-            "partOfSpeech": "phrase",
+            "partOfSpeech": "กลุ่มคำ / วลี",
             "meaning": "นับจากนี้เป็นต้นไป",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Dear Diary (Items 24–27) (O-NET ปี 2565)"
           }
@@ -2628,7 +3035,7 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
         "correctIndex": 3,
         "clueText": "I understand their concern; ____(27)____, I have decided to focus more...",
         "howToApproach": [
-          "Step 1 (ดูเครื่องหมายวรรคตอนรอบช่องว่าง): หน้าช่องว่างเป็นอัฒภาค (;) และหลังช่องว่างเป็นลูกน้ำ (,) → \"; ____(27)____,\" บังคับใช้ Adverb Transition!",
+          "Step 1 (ดูเครื่องหมายวรรคตอนรอบช่องว่าง): หน้าช่องว่างเป็นอัฒภาค (;) และหลังช่องว่างเป็นลูกน้ำ (,) → \"; ____(27)____,\" บังคับใช้ คำเชื่อมขึ้นประโยคใหม่!",
           "Step 2 (วิเคราะห์ความสัมพันธ์): \"เข้าใจความกังวลของพ่อแม่\" (เหตุ) → \"จึงตัดสินใจตั้งใจเรียนมากขึ้น\" (ผลลัพธ์)",
           "Step 3 (ฟันธงคำตอบ): เลือกคำเชื่อมบอกผลลัพธ์ ตัวเลือก 4 (therefore)"
         ],
@@ -2636,25 +3043,25 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
         "essentialVocab": [
           {
             "term": "prepare",
-            "partOfSpeech": "v.",
+            "partOfSpeech": "คำกริยา (การกระทำ)",
             "meaning": "เตรียมตัว / เตรียมความพร้อม",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Dear Diary (Items 24–27) (O-NET ปี 2565)"
           },
           {
             "term": "charity run",
-            "partOfSpeech": "n.",
+            "partOfSpeech": "คำนาม (คน/สิ่งของ)",
             "meaning": "การวิ่งเพื่อการกุศล",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Dear Diary (Items 24–27) (O-NET ปี 2565)"
           },
           {
             "term": "worried about",
-            "partOfSpeech": "adj.",
+            "partOfSpeech": "คำคุณศัพท์ (บอกลักษณะ)",
             "meaning": "รู้สึกเป็นห่วง / กังวลเกี่ยวกับ",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Dear Diary (Items 24–27) (O-NET ปี 2565)"
           },
           {
             "term": "pay attention to",
-            "partOfSpeech": "idiom",
+            "partOfSpeech": "สำนวน (ต้องแปลรวมกัน)",
             "meaning": "ให้ความสนใจ / ตั้งใจ",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Dear Diary (Items 24–27) (O-NET ปี 2565)"
           },
@@ -2666,7 +3073,7 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
           },
           {
             "term": "from now on",
-            "partOfSpeech": "phrase",
+            "partOfSpeech": "กลุ่มคำ / วลี",
             "meaning": "นับจากนี้เป็นต้นไป",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Dear Diary (Items 24–27) (O-NET ปี 2565)"
           }
@@ -2708,53 +3115,53 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
           "Step 2 (เช็กประธานเพื่อแยก -ed กับ -ing): ประธานคือ \"I\" (คน) รู้สึกประหลาดใจ ต้องลงท้ายด้วย -ed (surprised)",
           "Step 3 (ฟันธงคำตอบ): เลือกตัวเลือก 4 (was pleasantly surprised)"
         ],
-        "mustKnowRule": "1) กฎคู่ขนาน (Parallelism): ประธาน I + went (V.2) and + was (V.2) 2) กฎ Adjective -ed vs -ing: ประธานเป็นคน (I) รู้สึกประหลาดใจ ต้องใช้ surprised (-ed) ขยายด้วย Adverb (pleasantly)",
+        "mustKnowRule": "1) กฎคู่ขนาน (Parallelism): ประธาน I + went (คำกริยาช่องที่ 2 (รูปอดีต)) and + was (คำกริยาช่องที่ 2 (รูปอดีต)) 2) กฎ Adjective -ed vs -ing: ประธานเป็นคน (I) รู้สึกประหลาดใจ ต้องใช้ surprised (-ed) ขยายด้วย Adverb (pleasantly)",
         "essentialVocab": [
           {
             "term": "expectation",
-            "partOfSpeech": "n.",
+            "partOfSpeech": "คำนาม (คน/สิ่งของ)",
             "meaning": "ความคาดหวัง",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 2: Movie Review — The Batman (Items 28–32) (O-NET ปี 2565)"
           },
           {
             "term": "pleasantly surprised",
-            "partOfSpeech": "adj.",
+            "partOfSpeech": "คำคุณศัพท์ (บอกลักษณะ)",
             "meaning": "รู้สึกประหลาดใจในทางที่ดี / ประทับใจเกินคาด",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 2: Movie Review — The Batman (Items 28–32) (O-NET ปี 2565)"
           },
           {
             "term": "standard",
-            "partOfSpeech": "n.",
+            "partOfSpeech": "คำนาม (คน/สิ่งของ)",
             "meaning": "มาตรฐาน",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 2: Movie Review — The Batman (Items 28–32) (O-NET ปี 2565)"
           },
           {
             "term": "judge",
-            "partOfSpeech": "v.",
+            "partOfSpeech": "คำกริยา (การกระทำ)",
             "meaning": "ตัดสิน / ประเมิน",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 2: Movie Review — The Batman (Items 28–32) (O-NET ปี 2565)"
           },
           {
             "term": "aspect",
-            "partOfSpeech": "n.",
+            "partOfSpeech": "คำนาม (คน/สิ่งของ)",
             "meaning": "แง่มุม / องค์ประกอบ",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 2: Movie Review — The Batman (Items 28–32) (O-NET ปี 2565)"
           },
           {
             "term": "believable",
-            "partOfSpeech": "adj.",
+            "partOfSpeech": "คำคุณศัพท์ (บอกลักษณะ)",
             "meaning": "น่าเชื่อถือ / สมจริง",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 2: Movie Review — The Batman (Items 28–32) (O-NET ปี 2565)"
           },
           {
             "term": "portrayal",
-            "partOfSpeech": "n.",
+            "partOfSpeech": "คำนาม (คน/สิ่งของ)",
             "meaning": "การถ่ายทอดบทบาท / การสวมบทบาท",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 2: Movie Review — The Batman (Items 28–32) (O-NET ปี 2565)"
           },
           {
             "term": "flawed",
-            "partOfSpeech": "adj.",
+            "partOfSpeech": "คำคุณศัพท์ (บอกลักษณะ)",
             "meaning": "ที่มีข้อบกพร่อง / มีบาดแผลในใจ",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 2: Movie Review — The Batman (Items 28–32) (O-NET ปี 2565)"
           }
@@ -2800,49 +3207,49 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
         "essentialVocab": [
           {
             "term": "expectation",
-            "partOfSpeech": "n.",
+            "partOfSpeech": "คำนาม (คน/สิ่งของ)",
             "meaning": "ความคาดหวัง",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 2: Movie Review — The Batman (Items 28–32) (O-NET ปี 2565)"
           },
           {
             "term": "pleasantly surprised",
-            "partOfSpeech": "adj.",
+            "partOfSpeech": "คำคุณศัพท์ (บอกลักษณะ)",
             "meaning": "รู้สึกประหลาดใจในทางที่ดี / ประทับใจเกินคาด",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 2: Movie Review — The Batman (Items 28–32) (O-NET ปี 2565)"
           },
           {
             "term": "standard",
-            "partOfSpeech": "n.",
+            "partOfSpeech": "คำนาม (คน/สิ่งของ)",
             "meaning": "มาตรฐาน",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 2: Movie Review — The Batman (Items 28–32) (O-NET ปี 2565)"
           },
           {
             "term": "judge",
-            "partOfSpeech": "v.",
+            "partOfSpeech": "คำกริยา (การกระทำ)",
             "meaning": "ตัดสิน / ประเมิน",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 2: Movie Review — The Batman (Items 28–32) (O-NET ปี 2565)"
           },
           {
             "term": "aspect",
-            "partOfSpeech": "n.",
+            "partOfSpeech": "คำนาม (คน/สิ่งของ)",
             "meaning": "แง่มุม / องค์ประกอบ",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 2: Movie Review — The Batman (Items 28–32) (O-NET ปี 2565)"
           },
           {
             "term": "believable",
-            "partOfSpeech": "adj.",
+            "partOfSpeech": "คำคุณศัพท์ (บอกลักษณะ)",
             "meaning": "น่าเชื่อถือ / สมจริง",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 2: Movie Review — The Batman (Items 28–32) (O-NET ปี 2565)"
           },
           {
             "term": "portrayal",
-            "partOfSpeech": "n.",
+            "partOfSpeech": "คำนาม (คน/สิ่งของ)",
             "meaning": "การถ่ายทอดบทบาท / การสวมบทบาท",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 2: Movie Review — The Batman (Items 28–32) (O-NET ปี 2565)"
           },
           {
             "term": "flawed",
-            "partOfSpeech": "adj.",
+            "partOfSpeech": "คำคุณศัพท์ (บอกลักษณะ)",
             "meaning": "ที่มีข้อบกพร่อง / มีบาดแผลในใจ",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 2: Movie Review — The Batman (Items 28–32) (O-NET ปี 2565)"
           }
@@ -2880,57 +3287,57 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
         "correctIndex": 2,
         "clueText": "The thriller and ____(30)____ are the strongest aspects.",
         "howToApproach": [
-          "Step 1 (หาคำนามหลัก Head Noun): จุดแข็งของหนังคือความระทึกขวัญและ \"เรื่องราว (story)\" → คำว่า story ต้องอยู่ท้ายสุด!",
+          "Step 1 (หาคำนามหลัก คำนามตัวหลัก): จุดแข็งของหนังคือความระทึกขวัญและ \"เรื่องราว (story)\" → คำว่า story ต้องอยู่ท้ายสุด!",
           "Step 2 (ตัดช้อยส์ที่ story ไม่ได้อยู่ท้ายสุด): ตัดข้อ 1, 2, และ 4 ทิ้งได้ทันทีใน 2 วินาที!",
           "Step 3 (ฟันธงคำตอบ): เหลือตัวเลือก 3 (gothic detective story) เพียงข้อเดียว!"
         ],
-        "mustKnowRule": "การเรียงลำดับคำในกลุ่มคำนาม (Noun Phrase Order): \"ลักษณะบรรยากาศ (gothic) + ประเภท/ชนิด (detective) + คำนามหลัก (story)\" คำนามหลักต้องวางไว้ท้ายสุดเสมอ!",
+        "mustKnowRule": "การเรียงลำดับคำในกลุ่มคำนาม (กลุ่มคำนาม (ไม่มีคำกริยา) Order): \"ลักษณะบรรยากาศ (gothic) + ประเภท/ชนิด (detective) + คำนามหลัก (story)\" คำนามหลักต้องวางไว้ท้ายสุดเสมอ!",
         "essentialVocab": [
           {
             "term": "expectation",
-            "partOfSpeech": "n.",
+            "partOfSpeech": "คำนาม (คน/สิ่งของ)",
             "meaning": "ความคาดหวัง",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 2: Movie Review — The Batman (Items 28–32) (O-NET ปี 2565)"
           },
           {
             "term": "pleasantly surprised",
-            "partOfSpeech": "adj.",
+            "partOfSpeech": "คำคุณศัพท์ (บอกลักษณะ)",
             "meaning": "รู้สึกประหลาดใจในทางที่ดี / ประทับใจเกินคาด",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 2: Movie Review — The Batman (Items 28–32) (O-NET ปี 2565)"
           },
           {
             "term": "standard",
-            "partOfSpeech": "n.",
+            "partOfSpeech": "คำนาม (คน/สิ่งของ)",
             "meaning": "มาตรฐาน",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 2: Movie Review — The Batman (Items 28–32) (O-NET ปี 2565)"
           },
           {
             "term": "judge",
-            "partOfSpeech": "v.",
+            "partOfSpeech": "คำกริยา (การกระทำ)",
             "meaning": "ตัดสิน / ประเมิน",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 2: Movie Review — The Batman (Items 28–32) (O-NET ปี 2565)"
           },
           {
             "term": "aspect",
-            "partOfSpeech": "n.",
+            "partOfSpeech": "คำนาม (คน/สิ่งของ)",
             "meaning": "แง่มุม / องค์ประกอบ",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 2: Movie Review — The Batman (Items 28–32) (O-NET ปี 2565)"
           },
           {
             "term": "believable",
-            "partOfSpeech": "adj.",
+            "partOfSpeech": "คำคุณศัพท์ (บอกลักษณะ)",
             "meaning": "น่าเชื่อถือ / สมจริง",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 2: Movie Review — The Batman (Items 28–32) (O-NET ปี 2565)"
           },
           {
             "term": "portrayal",
-            "partOfSpeech": "n.",
+            "partOfSpeech": "คำนาม (คน/สิ่งของ)",
             "meaning": "การถ่ายทอดบทบาท / การสวมบทบาท",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 2: Movie Review — The Batman (Items 28–32) (O-NET ปี 2565)"
           },
           {
             "term": "flawed",
-            "partOfSpeech": "adj.",
+            "partOfSpeech": "คำคุณศัพท์ (บอกลักษณะ)",
             "meaning": "ที่มีข้อบกพร่อง / มีบาดแผลในใจ",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 2: Movie Review — The Batman (Items 28–32) (O-NET ปี 2565)"
           }
@@ -2976,49 +3383,49 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
         "essentialVocab": [
           {
             "term": "expectation",
-            "partOfSpeech": "n.",
+            "partOfSpeech": "คำนาม (คน/สิ่งของ)",
             "meaning": "ความคาดหวัง",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 2: Movie Review — The Batman (Items 28–32) (O-NET ปี 2565)"
           },
           {
             "term": "pleasantly surprised",
-            "partOfSpeech": "adj.",
+            "partOfSpeech": "คำคุณศัพท์ (บอกลักษณะ)",
             "meaning": "รู้สึกประหลาดใจในทางที่ดี / ประทับใจเกินคาด",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 2: Movie Review — The Batman (Items 28–32) (O-NET ปี 2565)"
           },
           {
             "term": "standard",
-            "partOfSpeech": "n.",
+            "partOfSpeech": "คำนาม (คน/สิ่งของ)",
             "meaning": "มาตรฐาน",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 2: Movie Review — The Batman (Items 28–32) (O-NET ปี 2565)"
           },
           {
             "term": "judge",
-            "partOfSpeech": "v.",
+            "partOfSpeech": "คำกริยา (การกระทำ)",
             "meaning": "ตัดสิน / ประเมิน",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 2: Movie Review — The Batman (Items 28–32) (O-NET ปี 2565)"
           },
           {
             "term": "aspect",
-            "partOfSpeech": "n.",
+            "partOfSpeech": "คำนาม (คน/สิ่งของ)",
             "meaning": "แง่มุม / องค์ประกอบ",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 2: Movie Review — The Batman (Items 28–32) (O-NET ปี 2565)"
           },
           {
             "term": "believable",
-            "partOfSpeech": "adj.",
+            "partOfSpeech": "คำคุณศัพท์ (บอกลักษณะ)",
             "meaning": "น่าเชื่อถือ / สมจริง",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 2: Movie Review — The Batman (Items 28–32) (O-NET ปี 2565)"
           },
           {
             "term": "portrayal",
-            "partOfSpeech": "n.",
+            "partOfSpeech": "คำนาม (คน/สิ่งของ)",
             "meaning": "การถ่ายทอดบทบาท / การสวมบทบาท",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 2: Movie Review — The Batman (Items 28–32) (O-NET ปี 2565)"
           },
           {
             "term": "flawed",
-            "partOfSpeech": "adj.",
+            "partOfSpeech": "คำคุณศัพท์ (บอกลักษณะ)",
             "meaning": "ที่มีข้อบกพร่อง / มีบาดแผลในใจ",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 2: Movie Review — The Batman (Items 28–32) (O-NET ปี 2565)"
           }
@@ -3063,49 +3470,49 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
         "essentialVocab": [
           {
             "term": "expectation",
-            "partOfSpeech": "n.",
+            "partOfSpeech": "คำนาม (คน/สิ่งของ)",
             "meaning": "ความคาดหวัง",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 2: Movie Review — The Batman (Items 28–32) (O-NET ปี 2565)"
           },
           {
             "term": "pleasantly surprised",
-            "partOfSpeech": "adj.",
+            "partOfSpeech": "คำคุณศัพท์ (บอกลักษณะ)",
             "meaning": "รู้สึกประหลาดใจในทางที่ดี / ประทับใจเกินคาด",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 2: Movie Review — The Batman (Items 28–32) (O-NET ปี 2565)"
           },
           {
             "term": "standard",
-            "partOfSpeech": "n.",
+            "partOfSpeech": "คำนาม (คน/สิ่งของ)",
             "meaning": "มาตรฐาน",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 2: Movie Review — The Batman (Items 28–32) (O-NET ปี 2565)"
           },
           {
             "term": "judge",
-            "partOfSpeech": "v.",
+            "partOfSpeech": "คำกริยา (การกระทำ)",
             "meaning": "ตัดสิน / ประเมิน",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 2: Movie Review — The Batman (Items 28–32) (O-NET ปี 2565)"
           },
           {
             "term": "aspect",
-            "partOfSpeech": "n.",
+            "partOfSpeech": "คำนาม (คน/สิ่งของ)",
             "meaning": "แง่มุม / องค์ประกอบ",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 2: Movie Review — The Batman (Items 28–32) (O-NET ปี 2565)"
           },
           {
             "term": "believable",
-            "partOfSpeech": "adj.",
+            "partOfSpeech": "คำคุณศัพท์ (บอกลักษณะ)",
             "meaning": "น่าเชื่อถือ / สมจริง",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 2: Movie Review — The Batman (Items 28–32) (O-NET ปี 2565)"
           },
           {
             "term": "portrayal",
-            "partOfSpeech": "n.",
+            "partOfSpeech": "คำนาม (คน/สิ่งของ)",
             "meaning": "การถ่ายทอดบทบาท / การสวมบทบาท",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 2: Movie Review — The Batman (Items 28–32) (O-NET ปี 2565)"
           },
           {
             "term": "flawed",
-            "partOfSpeech": "adj.",
+            "partOfSpeech": "คำคุณศัพท์ (บอกลักษณะ)",
             "meaning": "ที่มีข้อบกพร่อง / มีบาดแผลในใจ",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 2: Movie Review — The Batman (Items 28–32) (O-NET ปี 2565)"
           }
@@ -3143,7 +3550,7 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
       "M3-U16"
     ],
     "onetPartFocus": "ข้อสอบจริง O-NET ม.3 ปี 2566 ข้อ 24–32 (Writing 1: Dear Diary — My New School (Items 24–27) & Writing 2: Movie Review — The Batman (Items 28–32))",
-    "goldenTrick": "ทำข้อสอบ Part Writing ปี 2566 ให้ได้เต็ม: 1) Word Order เอาคำนามหลักไว้ท้ายสุด 2) หลังบุพบท/look forward to ตามด้วย V-ing 3) เครื่องหมาย ; ___, หรือ . ___, ใช้ therefore / however!",
+    "goldenTrick": "ทำข้อสอบ Part Writing ปี 2566 ให้ได้เต็ม: 1) Word Order เอาคำนามหลักไว้ท้ายสุด 2) หลังบุพบท/look forward to ตามด้วย คำกริยาเติม -ing 3) เครื่องหมาย ; ___, หรือ . ___, ใช้ therefore / however!",
     "overview": "เจาะลึกข้อสอบจริง O-NET ม.3 วิชาภาษาอังกฤษ Part Writing ปีการศึกษา 2566 ครบทั้ง 9 ข้อ (ข้อ 24–32) พร้อมคำแปลบทอ่านประโยคต่อประโยค จุดสังเกต วิธีมองโจทย์ สิ่งที่ควรรู้ และคำศัพท์จำเป็นในแต่ละข้อ",
     "conceptSlides": [
       {
@@ -3160,19 +3567,19 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
         ],
         "signalTable": [
           {
-            "signal": "spacious (adj.)",
+            "signal": "spacious (คำคุณศัพท์บอกลักษณะ)",
             "ruleOrMeaning": "กว้างขวาง / โอ่โถง",
             "example": "Dear Diary,",
             "exampleTranslation": "ถึงไดอารี่ที่รัก"
           },
           {
-            "signal": "well equipped (adj.)",
+            "signal": "well equipped (คำคุณศัพท์บอกลักษณะ)",
             "ruleOrMeaning": "ที่ติดตั้งอุปกรณ์ไว้อย่างครบครัน",
             "example": "The computer lab is well equipped with the ____(25)____ of computers.",
             "exampleTranslation": "ห้องคอมพิวเตอร์ได้รับการติดตั้งอย่างดีด้วยคอมพิวเตอร์ ____(25)____ (รุ่นออลอินวันใหม่ล่าสุด)"
           },
           {
-            "signal": "all-in-one (adj.)",
+            "signal": "all-in-one (คำคุณศัพท์บอกลักษณะ)",
             "ruleOrMeaning": "ที่รวมทุกอย่างไว้ในเครื่องเดียว",
             "example": "Dear Diary,",
             "exampleTranslation": "ถึงไดอารี่ที่รัก"
@@ -3217,13 +3624,13 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
             "exampleTranslation": "มันราวกับว่าทุกฉากทุกช็อตคือช่องในการ์ตูนคอมิก แต่มาอยู่ในรูปแบบคนแสดงจริง (live action)"
           },
           {
-            "signal": "gritty (adj.)",
+            "signal": "gritty (คำคุณศัพท์บอกลักษณะ)",
             "ruleOrMeaning": "ดิบเถื่อนและสมจริง",
             "example": "The plot was dark, gritty and ____(29)____.",
             "exampleTranslation": "โครงเรื่องมีความมืดมน สมจริงดิบเถื่อน และ ____(29)____ (น่าสนใจ)"
           },
           {
-            "signal": "stunning (adj.)",
+            "signal": "stunning (คำคุณศัพท์บอกลักษณะ)",
             "ruleOrMeaning": "สวยงามน่าทึ่ง / ตระการตา",
             "example": "The cinematography was stunning, definitely the best cinematography I ____(31)____ in a superhero film.",
             "exampleTranslation": "งานกำกับภาพนั้นสวยงามตระการตา เป็นงานภาพที่ดีที่สุดเท่าที่ฉัน ____(31)____ (เคยดูมา) ในหนังซูเปอร์ฮีโร่อย่างแน่นอน"
@@ -3275,19 +3682,19 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
         "essentialVocab": [
           {
             "term": "spacious",
-            "partOfSpeech": "adj.",
+            "partOfSpeech": "คำคุณศัพท์ (บอกลักษณะ)",
             "meaning": "กว้างขวาง / โอ่โถง",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Dear Diary — My New School (Items 24–27) (O-NET ปี 2566)"
           },
           {
             "term": "well equipped",
-            "partOfSpeech": "adj.",
+            "partOfSpeech": "คำคุณศัพท์ (บอกลักษณะ)",
             "meaning": "ที่ติดตั้งอุปกรณ์ไว้อย่างครบครัน",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Dear Diary — My New School (Items 24–27) (O-NET ปี 2566)"
           },
           {
             "term": "all-in-one",
-            "partOfSpeech": "adj.",
+            "partOfSpeech": "คำคุณศัพท์ (บอกลักษณะ)",
             "meaning": "ที่รวมทุกอย่างไว้ในเครื่องเดียว",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Dear Diary — My New School (Items 24–27) (O-NET ปี 2566)"
           },
@@ -3331,27 +3738,27 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
         "correctIndex": 2,
         "clueText": "...equipped with the ____(25)____ of computers.",
         "howToApproach": [
-          "Step 1 (หาคำนามหลัก Head Noun): คอมพิวเตอร์ \"รุ่น (models)\" ใหม่ล่าสุด → คำว่า models ต้องอยู่ท้ายสุด!",
+          "Step 1 (หาคำนามหลัก คำนามตัวหลัก): คอมพิวเตอร์ \"รุ่น (models)\" ใหม่ล่าสุด → คำว่า models ต้องอยู่ท้ายสุด!",
           "Step 2 (กวาดตาดูตัวเลือก 1–4): มีเพียงตัวเลือก 3 (latest all-in-one models) ข้อเดียวที่เอา models ไว้ท้ายสุด!",
           "Step 3 (ฟันธงคำตอบทันที): ตอบตัวเลือก 3 ใน 3 วินาที!"
         ],
-        "mustKnowRule": "สูตรลัดเรียงกลุ่มคำนาม (Word Order): ในโครงสร้าง \"the + [Adjectives + Head Noun] + of computers\" คำนามหลัก (models = รุ่น) ต้องวางไว้ตำแหน่งสุดท้ายติดหน้า of เสมอ!",
+        "mustKnowRule": "สูตรลัดเรียงกลุ่มคำนาม (Word Order): ในโครงสร้าง \"the + [Adjectives + คำนามตัวหลัก] + of computers\" คำนามหลัก (models = รุ่น) ต้องวางไว้ตำแหน่งสุดท้ายติดหน้า of เสมอ!",
         "essentialVocab": [
           {
             "term": "spacious",
-            "partOfSpeech": "adj.",
+            "partOfSpeech": "คำคุณศัพท์ (บอกลักษณะ)",
             "meaning": "กว้างขวาง / โอ่โถง",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Dear Diary — My New School (Items 24–27) (O-NET ปี 2566)"
           },
           {
             "term": "well equipped",
-            "partOfSpeech": "adj.",
+            "partOfSpeech": "คำคุณศัพท์ (บอกลักษณะ)",
             "meaning": "ที่ติดตั้งอุปกรณ์ไว้อย่างครบครัน",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Dear Diary — My New School (Items 24–27) (O-NET ปี 2566)"
           },
           {
             "term": "all-in-one",
-            "partOfSpeech": "adj.",
+            "partOfSpeech": "คำคุณศัพท์ (บอกลักษณะ)",
             "meaning": "ที่รวมทุกอย่างไว้ในเครื่องเดียว",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Dear Diary — My New School (Items 24–27) (O-NET ปี 2566)"
           },
@@ -3396,26 +3803,26 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
         "clueText": "I'm really looking forward to ____(26)____ to school tomorrow.",
         "howToApproach": [
           "Step 1 (สแกนสำนวนหน้าช่องว่าง): เห็น \"looking forward to ____(26)____\"",
-          "Step 2 (ระวังกับดัก to + V.1): อย่าหลงเลือก go! เพราะ look forward to ต้องตามด้วย V-ing เท่านั้น",
+          "Step 2 (ระวังกับดัก to + กริยาช่องที่ 1 (รูปปกติไม่ผัน)): อย่าหลงเลือก go! เพราะ look forward to ต้องตามด้วย คำกริยาเติม -ing เท่านั้น",
           "Step 3 (ฟันธงคำตอบ): เลือกตัวเลือก 2 (going)"
         ],
-        "mustKnowRule": "สำนวนออกสอบบ่อยที่สุดใน O-NET: \"look forward to + V-ing\" (ตั้งตารอคอยที่จะ...) คำว่า to ในสำนวนนี้เป็นคำบุพบท (Preposition) ห้ามตามด้วยกริยาช่อง 1 เด็ดขาด ต้องตามด้วย V-ing เสมอ!",
+        "mustKnowRule": "สำนวนออกสอบบ่อยที่สุดใน O-NET: \"look forward to + คำกริยาเติม -ing\" (ตั้งตารอคอยที่จะ...) คำว่า to ในสำนวนนี้เป็นคำบุพบท (Preposition) ห้ามตามด้วยกริยาช่อง 1 เด็ดขาด ต้องตามด้วย คำกริยาเติม -ing เสมอ!",
         "essentialVocab": [
           {
             "term": "spacious",
-            "partOfSpeech": "adj.",
+            "partOfSpeech": "คำคุณศัพท์ (บอกลักษณะ)",
             "meaning": "กว้างขวาง / โอ่โถง",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Dear Diary — My New School (Items 24–27) (O-NET ปี 2566)"
           },
           {
             "term": "well equipped",
-            "partOfSpeech": "adj.",
+            "partOfSpeech": "คำคุณศัพท์ (บอกลักษณะ)",
             "meaning": "ที่ติดตั้งอุปกรณ์ไว้อย่างครบครัน",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Dear Diary — My New School (Items 24–27) (O-NET ปี 2566)"
           },
           {
             "term": "all-in-one",
-            "partOfSpeech": "adj.",
+            "partOfSpeech": "คำคุณศัพท์ (บอกลักษณะ)",
             "meaning": "ที่รวมทุกอย่างไว้ในเครื่องเดียว",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Dear Diary — My New School (Items 24–27) (O-NET ปี 2566)"
           },
@@ -3433,13 +3840,13 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
         "eliminationReason": "ตัดตัวเลือกที่ผิดโครงสร้างไวยากรณ์หรือผิดความหมายตามบริบท (ข้อ 1 และ ข้อ 3) ออกก่อน เพื่อบีบให้เหลือคำตอบที่ถูกต้องชัดเจน",
         "explanation": "ตัวเลือก 2 — going — ดอกจันล้านดวง! สำนวน \"look forward to\" คำว่า to ในสำนวนนี้เป็นคำบุพบท (Preposition) ไม่ใช่ to infinitive ดังนั้นกริยาที่ตามหลังต้องเติม -ing (Gerund) เสมอ!",
         "choiceBreakdowns": [
-          "1. go (ไป (V.1)) → ❌ ผิด เป็นตัวลวงยอดฮิต นักเรียนเห็น to มักเผลอเลือก go",
-          "2. going (การไป (V-ing)) → ✅ ถูกต้อง โครงสร้าง look forward to + V-ing",
+          "1. go (ไป (คำกริยาช่องที่ 1 (รูปปกติ))) → ❌ ผิด เป็นตัวลวงยอดฮิต นักเรียนเห็น to มักเผลอเลือก go",
+          "2. going (การไป (คำกริยาเติม -ing)) → ✅ ถูกต้อง โครงสร้าง look forward to + คำกริยาเติม -ing",
           "3. will be going (จะกำลังไป) → ❌ ผิดโครงสร้างไวยากรณ์",
           "4. have gone (ได้ไปแล้ว) → ❌ ผิดโครงสร้างไวยากรณ์"
         ],
         "teacherScript": "มาดูข้อสอบจริง O-NET ปี 2566 ข้อที่ 26 กันครับ! จุดสังเกตสำคัญของข้อนี้คือ \"I'm really looking forward to ____(26)____ to school tomorrow.\" ให้มองตามขั้นตอนวิธีคิด (How to Approach) และทบทวนคำศัพท์ประจำบทอ่านด้านล่างได้เลยครับ",
-        "keyTakeaway": "ดอกจันล้านดวง: สำนวน \"look forward to\" คำว่า to เป็นบุพบท ➔ ต้องตามด้วย V-ing เท่านั้น! (going)"
+        "keyTakeaway": "ดอกจันล้านดวง: สำนวน \"look forward to\" คำว่า to เป็นบุพบท ➔ ต้องตามด้วย คำกริยาเติม -ing เท่านั้น! (going)"
       },
       {
         "id": "onet-warmup-2566-4",
@@ -3463,23 +3870,23 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
           "Step 2 (หาคำเชื่อมบอกสาเหตุในตัวเลือก): ไม่มีคำว่า because ในช้อยส์ แต่มีคำว่า \"as\" ซึ่งแปลว่า \"เพราะว่า\"!",
           "Step 3 (ฟันธงคำตอบ): เลือกตัวเลือก 1 (as)"
         ],
-        "mustKnowRule": "คำเชื่อมบอกเหตุผล (Reason Conjunctions): คำว่า \"as\" และ \"since\" เมื่อวางเชื่อมประโยค (S + V) มีความหมายเหมือนกับ \"because\" แปลว่า \"เพราะว่า / เนื่องจาก\"",
+        "mustKnowRule": "คำเชื่อมบอกเหตุผล (Reason Conjunctions): คำว่า \"as\" และ \"since\" เมื่อวางเชื่อมประโยค (ประโยคสมบูรณ์ (มีประธาน + คำกริยา)) มีความหมายเหมือนกับ \"because\" แปลว่า \"เพราะว่า / เนื่องจาก\"",
         "essentialVocab": [
           {
             "term": "spacious",
-            "partOfSpeech": "adj.",
+            "partOfSpeech": "คำคุณศัพท์ (บอกลักษณะ)",
             "meaning": "กว้างขวาง / โอ่โถง",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Dear Diary — My New School (Items 24–27) (O-NET ปี 2566)"
           },
           {
             "term": "well equipped",
-            "partOfSpeech": "adj.",
+            "partOfSpeech": "คำคุณศัพท์ (บอกลักษณะ)",
             "meaning": "ที่ติดตั้งอุปกรณ์ไว้อย่างครบครัน",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Dear Diary — My New School (Items 24–27) (O-NET ปี 2566)"
           },
           {
             "term": "all-in-one",
-            "partOfSpeech": "adj.",
+            "partOfSpeech": "คำคุณศัพท์ (บอกลักษณะ)",
             "meaning": "ที่รวมทุกอย่างไว้ในเครื่องเดียว",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Dear Diary — My New School (Items 24–27) (O-NET ปี 2566)"
           },
@@ -3530,31 +3937,31 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
         "essentialVocab": [
           {
             "term": "as though",
-            "partOfSpeech": "conj.",
+            "partOfSpeech": "คำเชื่อมประโยค",
             "meaning": "ราวกับว่า (= as if)",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 2: Movie Review — The Batman (Items 28–32) (O-NET ปี 2566)"
           },
           {
             "term": "live action",
-            "partOfSpeech": "n.",
+            "partOfSpeech": "คำนาม (คน/สิ่งของ)",
             "meaning": "ภาพยนตร์ที่ใช้คนแสดงจริง (ไม่ใช่แอนิเมชัน)",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 2: Movie Review — The Batman (Items 28–32) (O-NET ปี 2566)"
           },
           {
             "term": "gritty",
-            "partOfSpeech": "adj.",
+            "partOfSpeech": "คำคุณศัพท์ (บอกลักษณะ)",
             "meaning": "ดิบเถื่อนและสมจริง",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 2: Movie Review — The Batman (Items 28–32) (O-NET ปี 2566)"
           },
           {
             "term": "stunning",
-            "partOfSpeech": "adj.",
+            "partOfSpeech": "คำคุณศัพท์ (บอกลักษณะ)",
             "meaning": "สวยงามน่าทึ่ง / ตระการตา",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 2: Movie Review — The Batman (Items 28–32) (O-NET ปี 2566)"
           },
           {
             "term": "cameo",
-            "partOfSpeech": "n.",
+            "partOfSpeech": "คำนาม (คน/สิ่งของ)",
             "meaning": "บทบาทนักแสดงรับเชิญสั้นๆ",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 2: Movie Review — The Batman (Items 28–32) (O-NET ปี 2566)"
           },
@@ -3608,19 +4015,19 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
         "essentialVocab": [
           {
             "term": "spacious",
-            "partOfSpeech": "adj.",
+            "partOfSpeech": "คำคุณศัพท์ (บอกลักษณะ)",
             "meaning": "กว้างขวาง / โอ่โถง",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Dear Diary — My New School (Items 24–27) (O-NET ปี 2566)"
           },
           {
             "term": "well equipped",
-            "partOfSpeech": "adj.",
+            "partOfSpeech": "คำคุณศัพท์ (บอกลักษณะ)",
             "meaning": "ที่ติดตั้งอุปกรณ์ไว้อย่างครบครัน",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Dear Diary — My New School (Items 24–27) (O-NET ปี 2566)"
           },
           {
             "term": "all-in-one",
-            "partOfSpeech": "adj.",
+            "partOfSpeech": "คำคุณศัพท์ (บอกลักษณะ)",
             "meaning": "ที่รวมทุกอย่างไว้ในเครื่องเดียว",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Dear Diary — My New School (Items 24–27) (O-NET ปี 2566)"
           },
@@ -3664,27 +4071,27 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
         "correctIndex": 2,
         "clueText": "...equipped with the ____(25)____ of computers.",
         "howToApproach": [
-          "Step 1 (หาคำนามหลัก Head Noun): คอมพิวเตอร์ \"รุ่น (models)\" ใหม่ล่าสุด → คำว่า models ต้องอยู่ท้ายสุด!",
+          "Step 1 (หาคำนามหลัก คำนามตัวหลัก): คอมพิวเตอร์ \"รุ่น (models)\" ใหม่ล่าสุด → คำว่า models ต้องอยู่ท้ายสุด!",
           "Step 2 (กวาดตาดูตัวเลือก 1–4): มีเพียงตัวเลือก 3 (latest all-in-one models) ข้อเดียวที่เอา models ไว้ท้ายสุด!",
           "Step 3 (ฟันธงคำตอบทันที): ตอบตัวเลือก 3 ใน 3 วินาที!"
         ],
-        "mustKnowRule": "สูตรลัดเรียงกลุ่มคำนาม (Word Order): ในโครงสร้าง \"the + [Adjectives + Head Noun] + of computers\" คำนามหลัก (models = รุ่น) ต้องวางไว้ตำแหน่งสุดท้ายติดหน้า of เสมอ!",
+        "mustKnowRule": "สูตรลัดเรียงกลุ่มคำนาม (Word Order): ในโครงสร้าง \"the + [Adjectives + คำนามตัวหลัก] + of computers\" คำนามหลัก (models = รุ่น) ต้องวางไว้ตำแหน่งสุดท้ายติดหน้า of เสมอ!",
         "essentialVocab": [
           {
             "term": "spacious",
-            "partOfSpeech": "adj.",
+            "partOfSpeech": "คำคุณศัพท์ (บอกลักษณะ)",
             "meaning": "กว้างขวาง / โอ่โถง",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Dear Diary — My New School (Items 24–27) (O-NET ปี 2566)"
           },
           {
             "term": "well equipped",
-            "partOfSpeech": "adj.",
+            "partOfSpeech": "คำคุณศัพท์ (บอกลักษณะ)",
             "meaning": "ที่ติดตั้งอุปกรณ์ไว้อย่างครบครัน",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Dear Diary — My New School (Items 24–27) (O-NET ปี 2566)"
           },
           {
             "term": "all-in-one",
-            "partOfSpeech": "adj.",
+            "partOfSpeech": "คำคุณศัพท์ (บอกลักษณะ)",
             "meaning": "ที่รวมทุกอย่างไว้ในเครื่องเดียว",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Dear Diary — My New School (Items 24–27) (O-NET ปี 2566)"
           },
@@ -3729,26 +4136,26 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
         "clueText": "I'm really looking forward to ____(26)____ to school tomorrow.",
         "howToApproach": [
           "Step 1 (สแกนสำนวนหน้าช่องว่าง): เห็น \"looking forward to ____(26)____\"",
-          "Step 2 (ระวังกับดัก to + V.1): อย่าหลงเลือก go! เพราะ look forward to ต้องตามด้วย V-ing เท่านั้น",
+          "Step 2 (ระวังกับดัก to + กริยาช่องที่ 1 (รูปปกติไม่ผัน)): อย่าหลงเลือก go! เพราะ look forward to ต้องตามด้วย คำกริยาเติม -ing เท่านั้น",
           "Step 3 (ฟันธงคำตอบ): เลือกตัวเลือก 2 (going)"
         ],
-        "mustKnowRule": "สำนวนออกสอบบ่อยที่สุดใน O-NET: \"look forward to + V-ing\" (ตั้งตารอคอยที่จะ...) คำว่า to ในสำนวนนี้เป็นคำบุพบท (Preposition) ห้ามตามด้วยกริยาช่อง 1 เด็ดขาด ต้องตามด้วย V-ing เสมอ!",
+        "mustKnowRule": "สำนวนออกสอบบ่อยที่สุดใน O-NET: \"look forward to + คำกริยาเติม -ing\" (ตั้งตารอคอยที่จะ...) คำว่า to ในสำนวนนี้เป็นคำบุพบท (Preposition) ห้ามตามด้วยกริยาช่อง 1 เด็ดขาด ต้องตามด้วย คำกริยาเติม -ing เสมอ!",
         "essentialVocab": [
           {
             "term": "spacious",
-            "partOfSpeech": "adj.",
+            "partOfSpeech": "คำคุณศัพท์ (บอกลักษณะ)",
             "meaning": "กว้างขวาง / โอ่โถง",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Dear Diary — My New School (Items 24–27) (O-NET ปี 2566)"
           },
           {
             "term": "well equipped",
-            "partOfSpeech": "adj.",
+            "partOfSpeech": "คำคุณศัพท์ (บอกลักษณะ)",
             "meaning": "ที่ติดตั้งอุปกรณ์ไว้อย่างครบครัน",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Dear Diary — My New School (Items 24–27) (O-NET ปี 2566)"
           },
           {
             "term": "all-in-one",
-            "partOfSpeech": "adj.",
+            "partOfSpeech": "คำคุณศัพท์ (บอกลักษณะ)",
             "meaning": "ที่รวมทุกอย่างไว้ในเครื่องเดียว",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Dear Diary — My New School (Items 24–27) (O-NET ปี 2566)"
           },
@@ -3766,13 +4173,13 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
         "eliminationReason": "ตัดตัวเลือกที่ผิดโครงสร้างไวยากรณ์หรือผิดความหมายตามบริบท (ข้อ 1 และ ข้อ 3) ออกก่อน เพื่อบีบให้เหลือคำตอบที่ถูกต้องชัดเจน",
         "explanation": "ตัวเลือก 2 — going — ดอกจันล้านดวง! สำนวน \"look forward to\" คำว่า to ในสำนวนนี้เป็นคำบุพบท (Preposition) ไม่ใช่ to infinitive ดังนั้นกริยาที่ตามหลังต้องเติม -ing (Gerund) เสมอ!",
         "choiceBreakdowns": [
-          "1. go (ไป (V.1)) → ❌ ผิด เป็นตัวลวงยอดฮิต นักเรียนเห็น to มักเผลอเลือก go",
-          "2. going (การไป (V-ing)) → ✅ ถูกต้อง โครงสร้าง look forward to + V-ing",
+          "1. go (ไป (คำกริยาช่องที่ 1 (รูปปกติ))) → ❌ ผิด เป็นตัวลวงยอดฮิต นักเรียนเห็น to มักเผลอเลือก go",
+          "2. going (การไป (คำกริยาเติม -ing)) → ✅ ถูกต้อง โครงสร้าง look forward to + คำกริยาเติม -ing",
           "3. will be going (จะกำลังไป) → ❌ ผิดโครงสร้างไวยากรณ์",
           "4. have gone (ได้ไปแล้ว) → ❌ ผิดโครงสร้างไวยากรณ์"
         ],
         "teacherScript": "มาดูข้อสอบจริง O-NET ปี 2566 ข้อที่ 26 กันครับ! จุดสังเกตสำคัญของข้อนี้คือ \"I'm really looking forward to ____(26)____ to school tomorrow.\" ให้มองตามขั้นตอนวิธีคิด (How to Approach) และทบทวนคำศัพท์ประจำบทอ่านด้านล่างได้เลยครับ",
-        "keyTakeaway": "ดอกจันล้านดวง: สำนวน \"look forward to\" คำว่า to เป็นบุพบท ➔ ต้องตามด้วย V-ing เท่านั้น! (going)"
+        "keyTakeaway": "ดอกจันล้านดวง: สำนวน \"look forward to\" คำว่า to เป็นบุพบท ➔ ต้องตามด้วย คำกริยาเติม -ing เท่านั้น! (going)"
       },
       {
         "id": "onet-real-2566-item-27",
@@ -3796,23 +4203,23 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
           "Step 2 (หาคำเชื่อมบอกสาเหตุในตัวเลือก): ไม่มีคำว่า because ในช้อยส์ แต่มีคำว่า \"as\" ซึ่งแปลว่า \"เพราะว่า\"!",
           "Step 3 (ฟันธงคำตอบ): เลือกตัวเลือก 1 (as)"
         ],
-        "mustKnowRule": "คำเชื่อมบอกเหตุผล (Reason Conjunctions): คำว่า \"as\" และ \"since\" เมื่อวางเชื่อมประโยค (S + V) มีความหมายเหมือนกับ \"because\" แปลว่า \"เพราะว่า / เนื่องจาก\"",
+        "mustKnowRule": "คำเชื่อมบอกเหตุผล (Reason Conjunctions): คำว่า \"as\" และ \"since\" เมื่อวางเชื่อมประโยค (ประโยคสมบูรณ์ (มีประธาน + คำกริยา)) มีความหมายเหมือนกับ \"because\" แปลว่า \"เพราะว่า / เนื่องจาก\"",
         "essentialVocab": [
           {
             "term": "spacious",
-            "partOfSpeech": "adj.",
+            "partOfSpeech": "คำคุณศัพท์ (บอกลักษณะ)",
             "meaning": "กว้างขวาง / โอ่โถง",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Dear Diary — My New School (Items 24–27) (O-NET ปี 2566)"
           },
           {
             "term": "well equipped",
-            "partOfSpeech": "adj.",
+            "partOfSpeech": "คำคุณศัพท์ (บอกลักษณะ)",
             "meaning": "ที่ติดตั้งอุปกรณ์ไว้อย่างครบครัน",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Dear Diary — My New School (Items 24–27) (O-NET ปี 2566)"
           },
           {
             "term": "all-in-one",
-            "partOfSpeech": "adj.",
+            "partOfSpeech": "คำคุณศัพท์ (บอกลักษณะ)",
             "meaning": "ที่รวมทุกอย่างไว้ในเครื่องเดียว",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Dear Diary — My New School (Items 24–27) (O-NET ปี 2566)"
           },
@@ -3863,31 +4270,31 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
         "essentialVocab": [
           {
             "term": "as though",
-            "partOfSpeech": "conj.",
+            "partOfSpeech": "คำเชื่อมประโยค",
             "meaning": "ราวกับว่า (= as if)",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 2: Movie Review — The Batman (Items 28–32) (O-NET ปี 2566)"
           },
           {
             "term": "live action",
-            "partOfSpeech": "n.",
+            "partOfSpeech": "คำนาม (คน/สิ่งของ)",
             "meaning": "ภาพยนตร์ที่ใช้คนแสดงจริง (ไม่ใช่แอนิเมชัน)",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 2: Movie Review — The Batman (Items 28–32) (O-NET ปี 2566)"
           },
           {
             "term": "gritty",
-            "partOfSpeech": "adj.",
+            "partOfSpeech": "คำคุณศัพท์ (บอกลักษณะ)",
             "meaning": "ดิบเถื่อนและสมจริง",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 2: Movie Review — The Batman (Items 28–32) (O-NET ปี 2566)"
           },
           {
             "term": "stunning",
-            "partOfSpeech": "adj.",
+            "partOfSpeech": "คำคุณศัพท์ (บอกลักษณะ)",
             "meaning": "สวยงามน่าทึ่ง / ตระการตา",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 2: Movie Review — The Batman (Items 28–32) (O-NET ปี 2566)"
           },
           {
             "term": "cameo",
-            "partOfSpeech": "n.",
+            "partOfSpeech": "คำนาม (คน/สิ่งของ)",
             "meaning": "บทบาทนักแสดงรับเชิญสั้นๆ",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 2: Movie Review — The Batman (Items 28–32) (O-NET ปี 2566)"
           },
@@ -3939,31 +4346,31 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
         "essentialVocab": [
           {
             "term": "as though",
-            "partOfSpeech": "conj.",
+            "partOfSpeech": "คำเชื่อมประโยค",
             "meaning": "ราวกับว่า (= as if)",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 2: Movie Review — The Batman (Items 28–32) (O-NET ปี 2566)"
           },
           {
             "term": "live action",
-            "partOfSpeech": "n.",
+            "partOfSpeech": "คำนาม (คน/สิ่งของ)",
             "meaning": "ภาพยนตร์ที่ใช้คนแสดงจริง (ไม่ใช่แอนิเมชัน)",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 2: Movie Review — The Batman (Items 28–32) (O-NET ปี 2566)"
           },
           {
             "term": "gritty",
-            "partOfSpeech": "adj.",
+            "partOfSpeech": "คำคุณศัพท์ (บอกลักษณะ)",
             "meaning": "ดิบเถื่อนและสมจริง",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 2: Movie Review — The Batman (Items 28–32) (O-NET ปี 2566)"
           },
           {
             "term": "stunning",
-            "partOfSpeech": "adj.",
+            "partOfSpeech": "คำคุณศัพท์ (บอกลักษณะ)",
             "meaning": "สวยงามน่าทึ่ง / ตระการตา",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 2: Movie Review — The Batman (Items 28–32) (O-NET ปี 2566)"
           },
           {
             "term": "cameo",
-            "partOfSpeech": "n.",
+            "partOfSpeech": "คำนาม (คน/สิ่งของ)",
             "meaning": "บทบาทนักแสดงรับเชิญสั้นๆ",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 2: Movie Review — The Batman (Items 28–32) (O-NET ปี 2566)"
           },
@@ -3979,11 +4386,11 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
           1
         ],
         "eliminationReason": "ตัดตัวเลือกที่ผิดโครงสร้างไวยากรณ์หรือผิดความหมายตามบริบท (ข้อ 1 และ ข้อ 2) ออกก่อน เพื่อบีบให้เหลือคำตอบที่ถูกต้องชัดเจน",
-        "explanation": "ตัวเลือก 3 — interesting — สังเกตคำเชื่อม \"and\" ที่เชื่อมคำคุณศัพท์ (Adjective) 3 ตัวเข้าด้วยกัน: dark (adj.), gritty (adj.) and ____ (adj.) และประธานคือ \"The plot\" (โครงเรื่อง — สิ่งของ) ต้องใช้คุณศัพท์เติม -ing เพื่อแปลว่า \"น่าสนใจ\"",
+        "explanation": "ตัวเลือก 3 — interesting — สังเกตคำเชื่อม \"and\" ที่เชื่อมคำคุณศัพท์ (Adjective) 3 ตัวเข้าด้วยกัน: dark (คำคุณศัพท์บอกลักษณะ), gritty (คำคุณศัพท์บอกลักษณะ) and ____ (คำคุณศัพท์บอกลักษณะ) และประธานคือ \"The plot\" (โครงเรื่อง — สิ่งของ) ต้องใช้คุณศัพท์เติม -ing เพื่อแปลว่า \"น่าสนใจ\"",
         "choiceBreakdowns": [
-          "1. interest (ความสนใจ (n.) / ทำให้สนใจ (v.)) → ❌ ผิดชนิดของคำ เพราะต้องการ Adjective",
-          "2. interested (รู้สึกสนใจ (adj. ใช้กับคน)) → ❌ ผิด เพราะโครงเรื่อง (plot) ไม่ใช่คน จึงรู้สึกเองไม่ได้",
-          "3. interesting (น่าสนใจ (adj. ใช้กับสิ่งของ/เรื่องราว)) → ✅ ถูกต้อง เป็น Adjective ขยาย The plot และขนานกับ dark, gritty",
+          "1. interest (ความสนใจ (คำนาม) / ทำให้สนใจ (คำกริยา)) → ❌ ผิดชนิดของคำ เพราะต้องการ Adjective",
+          "2. interested (รู้สึกสนใจ (คำคุณศัพท์บอกลักษณะ ใช้กับคน)) → ❌ ผิด เพราะโครงเรื่อง (plot) ไม่ใช่คน จึงรู้สึกเองไม่ได้",
+          "3. interesting (น่าสนใจ (คำคุณศัพท์บอกลักษณะ ใช้กับสิ่งของ/เรื่องราว)) → ✅ ถูกต้อง เป็น Adjective ขยาย The plot และขนานกับ dark, gritty",
           "4. was interested (รู้สึกสนใจ) → ❌ ผิดทั้งโครงสร้าง (มี was ซ้ำ) และความหมาย"
         ],
         "teacherScript": "มาดูข้อสอบจริง O-NET ปี 2566 ข้อที่ 29 กันครับ! จุดสังเกตสำคัญของข้อนี้คือ \"The plot was dark, gritty and ____(29)____.\" ให้มองตามขั้นตอนวิธีคิด (How to Approach) และทบทวนคำศัพท์ประจำบทอ่านด้านล่างได้เลยครับ",
@@ -4007,39 +4414,39 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
         "correctIndex": 2,
         "clueText": "The ____(30)____ was great to see in a Batman movie.",
         "howToApproach": [
-          "Step 1 (หาคำนามหลัก Head Noun): คำนามหลักคือ \"process\" (กระบวนการ) ต้องอยู่ท้ายสุด → ตัดข้อ 1 และข้อ 4 ทิ้งทันที!",
+          "Step 1 (หาคำนามหลัก คำนามตัวหลัก): คำนามหลักคือ \"process\" (กระบวนการ) ต้องอยู่ท้ายสุด → ตัดข้อ 1 และข้อ 4 ทิ้งทันที!",
           "Step 2 (เรียงตำแหน่งคำว่า whole): คำว่า whole ต้องอยู่ติดหลัง The (\"The whole...\") จึงเรียงเป็น The whole detective process",
           "Step 3 (ฟันธงคำตอบ): เลือกตัวเลือก 3 (whole detective process)"
         ],
-        "mustKnowRule": "1) คำนามหลัก (process = กระบวนการ) ต้องอยู่ท้ายสุด 2) คำว่า \"whole\" (ทั้งหมด) ต้องวางหลังคำนำหน้า The ทันที (\"The whole + adj./noun + Head Noun\")",
+        "mustKnowRule": "1) คำนามหลัก (process = กระบวนการ) ต้องอยู่ท้ายสุด 2) คำว่า \"whole\" (ทั้งหมด) ต้องวางหลังคำนำหน้า The ทันที (\"The whole + คำคุณศัพท์บอกลักษณะ/noun + คำนามตัวหลัก\")",
         "essentialVocab": [
           {
             "term": "as though",
-            "partOfSpeech": "conj.",
+            "partOfSpeech": "คำเชื่อมประโยค",
             "meaning": "ราวกับว่า (= as if)",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 2: Movie Review — The Batman (Items 28–32) (O-NET ปี 2566)"
           },
           {
             "term": "live action",
-            "partOfSpeech": "n.",
+            "partOfSpeech": "คำนาม (คน/สิ่งของ)",
             "meaning": "ภาพยนตร์ที่ใช้คนแสดงจริง (ไม่ใช่แอนิเมชัน)",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 2: Movie Review — The Batman (Items 28–32) (O-NET ปี 2566)"
           },
           {
             "term": "gritty",
-            "partOfSpeech": "adj.",
+            "partOfSpeech": "คำคุณศัพท์ (บอกลักษณะ)",
             "meaning": "ดิบเถื่อนและสมจริง",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 2: Movie Review — The Batman (Items 28–32) (O-NET ปี 2566)"
           },
           {
             "term": "stunning",
-            "partOfSpeech": "adj.",
+            "partOfSpeech": "คำคุณศัพท์ (บอกลักษณะ)",
             "meaning": "สวยงามน่าทึ่ง / ตระการตา",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 2: Movie Review — The Batman (Items 28–32) (O-NET ปี 2566)"
           },
           {
             "term": "cameo",
-            "partOfSpeech": "n.",
+            "partOfSpeech": "คำนาม (คน/สิ่งของ)",
             "meaning": "บทบาทนักแสดงรับเชิญสั้นๆ",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 2: Movie Review — The Batman (Items 28–32) (O-NET ปี 2566)"
           },
@@ -4087,35 +4494,35 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
           "Step 2 (ใช้สูตร the best ... I have seen): บอกประสบการณ์ที่ดีที่สุดเท่าที่เคยดูมาในชีวิต ใช้ Present Perfect",
           "Step 3 (ฟันธงคำตอบ): เลือกตัวเลือก 4 (have seen)"
         ],
-        "mustKnowRule": "โครงสร้างขั้นสุดบอกประสบการณ์: \"the best / the most ... (that) I have (ever) + V.3\" ต้องใช้คู่กับ Present Perfect Tense (have/has + V.3) เสมอ!",
+        "mustKnowRule": "โครงสร้างขั้นสุดบอกประสบการณ์: \"the best / the most ... (that) I have (ever) + คำกริยาช่องที่ 3\" ต้องใช้คู่กับ Present Perfect Tense (have/has + คำกริยาช่องที่ 3) เสมอ!",
         "essentialVocab": [
           {
             "term": "as though",
-            "partOfSpeech": "conj.",
+            "partOfSpeech": "คำเชื่อมประโยค",
             "meaning": "ราวกับว่า (= as if)",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 2: Movie Review — The Batman (Items 28–32) (O-NET ปี 2566)"
           },
           {
             "term": "live action",
-            "partOfSpeech": "n.",
+            "partOfSpeech": "คำนาม (คน/สิ่งของ)",
             "meaning": "ภาพยนตร์ที่ใช้คนแสดงจริง (ไม่ใช่แอนิเมชัน)",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 2: Movie Review — The Batman (Items 28–32) (O-NET ปี 2566)"
           },
           {
             "term": "gritty",
-            "partOfSpeech": "adj.",
+            "partOfSpeech": "คำคุณศัพท์ (บอกลักษณะ)",
             "meaning": "ดิบเถื่อนและสมจริง",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 2: Movie Review — The Batman (Items 28–32) (O-NET ปี 2566)"
           },
           {
             "term": "stunning",
-            "partOfSpeech": "adj.",
+            "partOfSpeech": "คำคุณศัพท์ (บอกลักษณะ)",
             "meaning": "สวยงามน่าทึ่ง / ตระการตา",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 2: Movie Review — The Batman (Items 28–32) (O-NET ปี 2566)"
           },
           {
             "term": "cameo",
-            "partOfSpeech": "n.",
+            "partOfSpeech": "คำนาม (คน/สิ่งของ)",
             "meaning": "บทบาทนักแสดงรับเชิญสั้นๆ",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 2: Movie Review — The Batman (Items 28–32) (O-NET ปี 2566)"
           },
@@ -4131,10 +4538,10 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
           1
         ],
         "eliminationReason": "ตัดตัวเลือกที่ผิดโครงสร้างไวยากรณ์หรือผิดความหมายตามบริบท (ข้อ 1 และ ข้อ 2) ออกก่อน เพื่อบีบให้เหลือคำตอบที่ถูกต้องชัดเจน",
-        "explanation": "ตัวเลือก 4 — have seen — สังเกตคำคุณศัพท์ขั้นสุด \"the best cinematography\" เมื่อพูดถึงประสบการณ์ที่ผ่านมาในชีวิตว่า \"ดีที่สุดเท่าที่ฉันเคยดูมา\" จะใช้คู่กับ Present Perfect Tense (have/has + V.3) เสมอ!",
+        "explanation": "ตัวเลือก 4 — have seen — สังเกตคำคุณศัพท์ขั้นสุด \"the best cinematography\" เมื่อพูดถึงประสบการณ์ที่ผ่านมาในชีวิตว่า \"ดีที่สุดเท่าที่ฉันเคยดูมา\" จะใช้คู่กับ Present Perfect Tense (have/has + คำกริยาช่องที่ 3) เสมอ!",
         "choiceBreakdowns": [
           "1. see (ดู (Present Simple)) → ❌ ผิด เพราะไม่สื่อถึงประสบการณ์ที่ผ่านมาจนถึงปัจจุบัน",
-          "2. saw (ดูแล้ว (Past Simple)) → ❌ ผิด เพราะโครงสร้าง the best ... I have (ever) + V.3 ต้องใช้ Present Perfect",
+          "2. saw (ดูแล้ว (Past Simple)) → ❌ ผิด เพราะโครงสร้าง the best ... I have (ever) + คำกริยาช่องที่ 3 ต้องใช้ Present Perfect",
           "3. will see (จะดู (Future Simple)) → ❌ ผิด เพราะดูหนังเรื่องนี้จบไปแล้วจึงมารีวิว",
           "4. have seen (เคยได้ดูมา (Present Perfect)) → ✅ ถูกต้อง รับกับโครงสร้าง the best ... I have seen"
         ],
@@ -4166,31 +4573,31 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
         "essentialVocab": [
           {
             "term": "as though",
-            "partOfSpeech": "conj.",
+            "partOfSpeech": "คำเชื่อมประโยค",
             "meaning": "ราวกับว่า (= as if)",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 2: Movie Review — The Batman (Items 28–32) (O-NET ปี 2566)"
           },
           {
             "term": "live action",
-            "partOfSpeech": "n.",
+            "partOfSpeech": "คำนาม (คน/สิ่งของ)",
             "meaning": "ภาพยนตร์ที่ใช้คนแสดงจริง (ไม่ใช่แอนิเมชัน)",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 2: Movie Review — The Batman (Items 28–32) (O-NET ปี 2566)"
           },
           {
             "term": "gritty",
-            "partOfSpeech": "adj.",
+            "partOfSpeech": "คำคุณศัพท์ (บอกลักษณะ)",
             "meaning": "ดิบเถื่อนและสมจริง",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 2: Movie Review — The Batman (Items 28–32) (O-NET ปี 2566)"
           },
           {
             "term": "stunning",
-            "partOfSpeech": "adj.",
+            "partOfSpeech": "คำคุณศัพท์ (บอกลักษณะ)",
             "meaning": "สวยงามน่าทึ่ง / ตระการตา",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 2: Movie Review — The Batman (Items 28–32) (O-NET ปี 2566)"
           },
           {
             "term": "cameo",
-            "partOfSpeech": "n.",
+            "partOfSpeech": "คำนาม (คน/สิ่งของ)",
             "meaning": "บทบาทนักแสดงรับเชิญสั้นๆ",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 2: Movie Review — The Batman (Items 28–32) (O-NET ปี 2566)"
           },
@@ -4234,7 +4641,7 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
       "M3-U16"
     ],
     "onetPartFocus": "ข้อสอบจริง O-NET ม.3 ปี 2567 ข้อ 24–32 (Writing 1: Official Announcement — English Club (Items 24–27) & Writing 2: Movie Review — The Quiet Girl (Items 28–32))",
-    "goldenTrick": "ทำข้อสอบ Part Writing ปี 2567 ให้ได้เต็ม: 1) Word Order เอาคำนามหลักไว้ท้ายสุด 2) หลังบุพบท/look forward to ตามด้วย V-ing 3) เครื่องหมาย ; ___, หรือ . ___, ใช้ therefore / however!",
+    "goldenTrick": "ทำข้อสอบ Part Writing ปี 2567 ให้ได้เต็ม: 1) Word Order เอาคำนามหลักไว้ท้ายสุด 2) หลังบุพบท/look forward to ตามด้วย คำกริยาเติม -ing 3) เครื่องหมาย ; ___, หรือ . ___, ใช้ therefore / however!",
     "overview": "เจาะลึกข้อสอบจริง O-NET ม.3 วิชาภาษาอังกฤษ Part Writing ปีการศึกษา 2567 ครบทั้ง 9 ข้อ (ข้อ 24–32) พร้อมคำแปลบทอ่านประโยคต่อประโยค จุดสังเกต วิธีมองโจทย์ สิ่งที่ควรรู้ และคำศัพท์จำเป็นในแต่ละข้อ",
     "conceptSlides": [
       {
@@ -4301,13 +4708,13 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
         ],
         "signalTable": [
           {
-            "signal": "withdrawn (adj.)",
+            "signal": "withdrawn (คำคุณศัพท์บอกลักษณะ)",
             "ruleOrMeaning": "เก็บตัว / เงียบขรึม",
             "example": "It tells the story of Cait, a withdrawn little girl from a ____(28)____.",
             "exampleTranslation": "หนังเล่าเรื่องราวของ Cait เด็กหญิงตัวเล็กๆ ที่เก็บตัวซึ่งมาจาก ____(28)____ (ครอบครัวชนบทที่ยากจนและมีลูกมาก)"
           },
           {
-            "signal": "rural (adj.)",
+            "signal": "rural (คำคุณศัพท์บอกลักษณะ)",
             "ruleOrMeaning": "ในชนบท (ตรงข้ามกับ urban = ในเมือง)",
             "example": "Quite simply, \"The Quiet Girl\" is the best Irish movie I've ever seen.",
             "exampleTranslation": "พูดง่ายๆ เลยก็คือ \"The Quiet Girl\" เป็นภาพยนตร์ไอริชที่ดีที่สุดเท่าที่ฉันเคยดูมา"
@@ -4365,13 +4772,13 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
         "essentialVocab": [
           {
             "term": "announcement",
-            "partOfSpeech": "n.",
+            "partOfSpeech": "คำนาม (คน/สิ่งของ)",
             "meaning": "ประกาศ",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Official Announcement — English Club (Items 24–27) (O-NET ปี 2567)"
           },
           {
             "term": "participant",
-            "partOfSpeech": "n.",
+            "partOfSpeech": "คำนาม (คน/สิ่งของ)",
             "meaning": "ผู้เข้าร่วม",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Official Announcement — English Club (Items 24–27) (O-NET ปี 2567)"
           },
@@ -4383,13 +4790,13 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
           },
           {
             "term": "register",
-            "partOfSpeech": "v.",
+            "partOfSpeech": "คำกริยา (การกระทำ)",
             "meaning": "ลงทะเบียน / สมัคร",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Official Announcement — English Club (Items 24–27) (O-NET ปี 2567)"
           },
           {
             "term": "onward",
-            "partOfSpeech": "adv.",
+            "partOfSpeech": "คำกริยาวิเศษณ์ (ขยายการกระทำ)",
             "meaning": "เป็นต้นไป (มักใช้คู่กับ from ... onward)",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Official Announcement — English Club (Items 24–27) (O-NET ปี 2567)"
           }
@@ -4431,17 +4838,17 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
           "Step 2 (วิเคราะห์เวลาตามความจริง): นักเรียนนำทักษะที่ \"ได้เรียนมาแล้วจนถึงตอนนี้\" มาฝึกใช้ในชมรม จึงใช้ Present Perfect (have learned)",
           "Step 3 (ฟันธงคำตอบ): เลือกตัวเลือก 3 (have learned)"
         ],
-        "mustKnowRule": "การใช้ Present Perfect (have/has + V.3) เพื่อพูดถึงความรู้หรือทักษะที่ได้เรียนรู้สะสมมาตั้งแต่อดีตจนถึงปัจจุบัน (\"the skills they have learned\")",
+        "mustKnowRule": "การใช้ Present Perfect (have/has + คำกริยาช่องที่ 3) เพื่อพูดถึงความรู้หรือทักษะที่ได้เรียนรู้สะสมมาตั้งแต่อดีตจนถึงปัจจุบัน (\"the skills they have learned\")",
         "essentialVocab": [
           {
             "term": "announcement",
-            "partOfSpeech": "n.",
+            "partOfSpeech": "คำนาม (คน/สิ่งของ)",
             "meaning": "ประกาศ",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Official Announcement — English Club (Items 24–27) (O-NET ปี 2567)"
           },
           {
             "term": "participant",
-            "partOfSpeech": "n.",
+            "partOfSpeech": "คำนาม (คน/สิ่งของ)",
             "meaning": "ผู้เข้าร่วม",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Official Announcement — English Club (Items 24–27) (O-NET ปี 2567)"
           },
@@ -4453,13 +4860,13 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
           },
           {
             "term": "register",
-            "partOfSpeech": "v.",
+            "partOfSpeech": "คำกริยา (การกระทำ)",
             "meaning": "ลงทะเบียน / สมัคร",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Official Announcement — English Club (Items 24–27) (O-NET ปี 2567)"
           },
           {
             "term": "onward",
-            "partOfSpeech": "adv.",
+            "partOfSpeech": "คำกริยาวิเศษณ์ (ขยายการกระทำ)",
             "meaning": "เป็นต้นไป (มักใช้คู่กับ from ... onward)",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Official Announcement — English Club (Items 24–27) (O-NET ปี 2567)"
           }
@@ -4471,7 +4878,7 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
         "eliminationReason": "ตัดตัวเลือกที่ผิดโครงสร้างไวยากรณ์หรือผิดความหมายตามบริบท (ข้อ 1 และ ข้อ 2) ออกก่อน เพื่อบีบให้เหลือคำตอบที่ถูกต้องชัดเจน",
         "explanation": "ตัวเลือก 3 — have learned — วิเคราะห์ความหมายตามความจริง: นักเรียนมาเข้าชมรมเพื่อฝึกฝนทักษะภาษาอังกฤษที่พวกเขา \"ได้เรียนมาแล้ว (ตั้งแต่อดีตจนถึงปัจจุบัน)\" จึงต้องใช้ Present Perfect Tense (have learned)",
         "choiceBreakdowns": [
-          "1. learning (กำลังเรียน (V-ing ขาด Verb to be)) → ❌ ผิดโครงสร้าง เพราะตามหลังประธาน they ต้องมีกริยาแท้",
+          "1. learning (กำลังเรียน (คำกริยาเติม -ing ขาด Verb to be)) → ❌ ผิดโครงสร้าง เพราะตามหลังประธาน they ต้องมีกริยาแท้",
           "2. will learn (จะเรียน (Future)) → ❌ ผิดความหมาย เพราะนำทักษะที่เรียนมาแล้วมาฝึกใช้",
           "3. have learned (ได้เรียนรู้มาแล้ว (Present Perfect)) → ✅ ถูกต้อง สื่อถึงความรู้ที่ได้เรียนสะสมมาจนถึงปัจจุบัน",
           "4. had learned (ได้เรียนจบไปก่อนอีกเหตุการณ์ในอดีต (Past Perfect)) → ❌ ผิด เพราะเนื้อหาทั้งประกาศเป็น Present/Future ไม่ใช่อดีต"
@@ -4505,13 +4912,13 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
         "essentialVocab": [
           {
             "term": "announcement",
-            "partOfSpeech": "n.",
+            "partOfSpeech": "คำนาม (คน/สิ่งของ)",
             "meaning": "ประกาศ",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Official Announcement — English Club (Items 24–27) (O-NET ปี 2567)"
           },
           {
             "term": "participant",
-            "partOfSpeech": "n.",
+            "partOfSpeech": "คำนาม (คน/สิ่งของ)",
             "meaning": "ผู้เข้าร่วม",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Official Announcement — English Club (Items 24–27) (O-NET ปี 2567)"
           },
@@ -4523,13 +4930,13 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
           },
           {
             "term": "register",
-            "partOfSpeech": "v.",
+            "partOfSpeech": "คำกริยา (การกระทำ)",
             "meaning": "ลงทะเบียน / สมัคร",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Official Announcement — English Club (Items 24–27) (O-NET ปี 2567)"
           },
           {
             "term": "onward",
-            "partOfSpeech": "adv.",
+            "partOfSpeech": "คำกริยาวิเศษณ์ (ขยายการกระทำ)",
             "meaning": "เป็นต้นไป (มักใช้คู่กับ from ... onward)",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Official Announcement — English Club (Items 24–27) (O-NET ปี 2567)"
           }
@@ -4575,13 +4982,13 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
         "essentialVocab": [
           {
             "term": "announcement",
-            "partOfSpeech": "n.",
+            "partOfSpeech": "คำนาม (คน/สิ่งของ)",
             "meaning": "ประกาศ",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Official Announcement — English Club (Items 24–27) (O-NET ปี 2567)"
           },
           {
             "term": "participant",
-            "partOfSpeech": "n.",
+            "partOfSpeech": "คำนาม (คน/สิ่งของ)",
             "meaning": "ผู้เข้าร่วม",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Official Announcement — English Club (Items 24–27) (O-NET ปี 2567)"
           },
@@ -4593,13 +5000,13 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
           },
           {
             "term": "register",
-            "partOfSpeech": "v.",
+            "partOfSpeech": "คำกริยา (การกระทำ)",
             "meaning": "ลงทะเบียน / สมัคร",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Official Announcement — English Club (Items 24–27) (O-NET ปี 2567)"
           },
           {
             "term": "onward",
-            "partOfSpeech": "adv.",
+            "partOfSpeech": "คำกริยาวิเศษณ์ (ขยายการกระทำ)",
             "meaning": "เป็นต้นไป (มักใช้คู่กับ from ... onward)",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Official Announcement — English Club (Items 24–27) (O-NET ปี 2567)"
           }
@@ -4617,7 +5024,7 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
           "4. Once registered you are → ❌ ผิด เพราะสลับเอา you are ไปไว้ท้ายสุด"
         ],
         "teacherScript": "มาดูข้อสอบจริง O-NET ปี 2567 ข้อที่ 27 กันครับ! จุดสังเกตสำคัญของข้อนี้คือ \"____(27)____, you will be emailed a Zoom link...\" ให้มองตามขั้นตอนวิธีคิด (How to Approach) และทบทวนคำศัพท์ประจำบทอ่านด้านล่างได้เลยครับ",
-        "keyTakeaway": "คำเชื่อมขึ้นต้นประโยคย่อย \"Once + S + be + V.3,\" = เมื่อคุณลงทะเบียนเรียบร้อยแล้ว..."
+        "keyTakeaway": "คำเชื่อมขึ้นต้นประโยคย่อย \"Once + S + be + คำกริยาช่องที่ 3,\" = เมื่อคุณลงทะเบียนเรียบร้อยแล้ว..."
       },
       {
         "id": "onet-warmup-2567-5",
@@ -4637,27 +5044,27 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
         "correctIndex": 1,
         "clueText": "...a withdrawn little girl from a ____(28)____.",
         "howToApproach": [
-          "Step 1 (หาคำนามหลัก Head Noun): เด็กหญิงมาจาก \"ครอบครัว (family)\" ดังนั้นคำว่า family ต้องอยู่ตัวสุดท้าย!",
+          "Step 1 (หาคำนามหลัก คำนามตัวหลัก): เด็กหญิงมาจาก \"ครอบครัว (family)\" ดังนั้นคำว่า family ต้องอยู่ตัวสุดท้าย!",
           "Step 2 (กวาดตาดูตัวเลือก 1–4): มีเพียงตัวเลือก 2 (poor big rural family) ข้อเดียวเท่านั้นที่มีคำว่า family อยู่ท้ายสุด!",
           "Step 3 (ฟันธงคำตอบทันที): กาตัวเลือก 2 ใน 3 วินาที!"
         ],
-        "mustKnowRule": "ท่าไม้ตายข้อสอบเรียงคำ O-NET: หา \"คำนามหลัก (Head Noun = family)\" แล้วบังคับวางไว้ตัวสุดท้าย! คำคุณศัพท์เรียงตาม OSASCOMP: Opinion (poor) → Size (big) → Type (rural) → Noun (family)",
+        "mustKnowRule": "ท่าไม้ตายข้อสอบเรียงคำ O-NET: หา \"คำนามหลัก (คำนามตัวหลัก = family)\" แล้วบังคับวางไว้ตัวสุดท้าย! คำคุณศัพท์เรียงตาม OSASCOMP: Opinion (poor) → Size (big) → Type (rural) → Noun (family)",
         "essentialVocab": [
           {
             "term": "withdrawn",
-            "partOfSpeech": "adj.",
+            "partOfSpeech": "คำคุณศัพท์ (บอกลักษณะ)",
             "meaning": "เก็บตัว / เงียบขรึม",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 2: Movie Review — The Quiet Girl (Items 28–32) (O-NET ปี 2567)"
           },
           {
             "term": "rural",
-            "partOfSpeech": "adj.",
+            "partOfSpeech": "คำคุณศัพท์ (บอกลักษณะ)",
             "meaning": "ในชนบท (ตรงข้ามกับ urban = ในเมือง)",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 2: Movie Review — The Quiet Girl (Items 28–32) (O-NET ปี 2567)"
           },
           {
             "term": "pregnancy",
-            "partOfSpeech": "n.",
+            "partOfSpeech": "คำนาม (คน/สิ่งของ)",
             "meaning": "การตั้งครรภ์",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 2: Movie Review — The Quiet Girl (Items 28–32) (O-NET ปี 2567)"
           },
@@ -4669,7 +5076,7 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
           },
           {
             "term": "nominate",
-            "partOfSpeech": "v.",
+            "partOfSpeech": "คำกริยา (การกระทำ)",
             "meaning": "เสนอชื่อเข้าชิงรางวัล",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 2: Movie Review — The Quiet Girl (Items 28–32) (O-NET ปี 2567)"
           }
@@ -4679,7 +5086,7 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
           2
         ],
         "eliminationReason": "ตัดตัวเลือกที่ผิดโครงสร้างไวยากรณ์หรือผิดความหมายตามบริบท (ข้อ 1 และ ข้อ 3) ออกก่อน เพื่อบีบให้เหลือคำตอบที่ถูกต้องชัดเจน",
-        "explanation": "ตัวเลือก 2 — poor big rural family — ใช้เทคนิคสำคัญที่สุดของเรื่อง Sentence Organization: หา \"คำนามหลัก (Head Noun)\" ให้เจอ! เด็กหญิงมาจาก \"ครอบครัว\" (family) ดังนั้นคำว่า family ต้องอยู่ตัวสุดท้าย! กวาดตาดูตัวเลือกทั้ง 4 ข้อ มีเพียงข้อ 2 ข้อเดียวเท่านั้นที่คำว่า family อยู่ท้ายสุด!",
+        "explanation": "ตัวเลือก 2 — poor big rural family — ใช้เทคนิคสำคัญที่สุดของเรื่อง Sentence Organization: หา \"คำนามหลัก (คำนามตัวหลัก)\" ให้เจอ! เด็กหญิงมาจาก \"ครอบครัว\" (family) ดังนั้นคำว่า family ต้องอยู่ตัวสุดท้าย! กวาดตาดูตัวเลือกทั้ง 4 ข้อ มีเพียงข้อ 2 ข้อเดียวเท่านั้นที่คำว่า family อยู่ท้ายสุด!",
         "choiceBreakdowns": [
           "1. family big poor rural → ❌ ผิด เพราะเอาคำนามหลัก family ไปไว้หน้าสุด",
           "2. poor big rural family (ครอบครัวชนบทขนาดใหญ่ที่ยากจน) → ✅ ถูกต้อง เป็นตัวเลือกเดียวที่วางคำนามหลัก family ไว้ท้ายสุดหลังคำคุณศัพท์",
@@ -4717,13 +5124,13 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
         "essentialVocab": [
           {
             "term": "announcement",
-            "partOfSpeech": "n.",
+            "partOfSpeech": "คำนาม (คน/สิ่งของ)",
             "meaning": "ประกาศ",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Official Announcement — English Club (Items 24–27) (O-NET ปี 2567)"
           },
           {
             "term": "participant",
-            "partOfSpeech": "n.",
+            "partOfSpeech": "คำนาม (คน/สิ่งของ)",
             "meaning": "ผู้เข้าร่วม",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Official Announcement — English Club (Items 24–27) (O-NET ปี 2567)"
           },
@@ -4735,13 +5142,13 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
           },
           {
             "term": "register",
-            "partOfSpeech": "v.",
+            "partOfSpeech": "คำกริยา (การกระทำ)",
             "meaning": "ลงทะเบียน / สมัคร",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Official Announcement — English Club (Items 24–27) (O-NET ปี 2567)"
           },
           {
             "term": "onward",
-            "partOfSpeech": "adv.",
+            "partOfSpeech": "คำกริยาวิเศษณ์ (ขยายการกระทำ)",
             "meaning": "เป็นต้นไป (มักใช้คู่กับ from ... onward)",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Official Announcement — English Club (Items 24–27) (O-NET ปี 2567)"
           }
@@ -4783,17 +5190,17 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
           "Step 2 (วิเคราะห์เวลาตามความจริง): นักเรียนนำทักษะที่ \"ได้เรียนมาแล้วจนถึงตอนนี้\" มาฝึกใช้ในชมรม จึงใช้ Present Perfect (have learned)",
           "Step 3 (ฟันธงคำตอบ): เลือกตัวเลือก 3 (have learned)"
         ],
-        "mustKnowRule": "การใช้ Present Perfect (have/has + V.3) เพื่อพูดถึงความรู้หรือทักษะที่ได้เรียนรู้สะสมมาตั้งแต่อดีตจนถึงปัจจุบัน (\"the skills they have learned\")",
+        "mustKnowRule": "การใช้ Present Perfect (have/has + คำกริยาช่องที่ 3) เพื่อพูดถึงความรู้หรือทักษะที่ได้เรียนรู้สะสมมาตั้งแต่อดีตจนถึงปัจจุบัน (\"the skills they have learned\")",
         "essentialVocab": [
           {
             "term": "announcement",
-            "partOfSpeech": "n.",
+            "partOfSpeech": "คำนาม (คน/สิ่งของ)",
             "meaning": "ประกาศ",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Official Announcement — English Club (Items 24–27) (O-NET ปี 2567)"
           },
           {
             "term": "participant",
-            "partOfSpeech": "n.",
+            "partOfSpeech": "คำนาม (คน/สิ่งของ)",
             "meaning": "ผู้เข้าร่วม",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Official Announcement — English Club (Items 24–27) (O-NET ปี 2567)"
           },
@@ -4805,13 +5212,13 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
           },
           {
             "term": "register",
-            "partOfSpeech": "v.",
+            "partOfSpeech": "คำกริยา (การกระทำ)",
             "meaning": "ลงทะเบียน / สมัคร",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Official Announcement — English Club (Items 24–27) (O-NET ปี 2567)"
           },
           {
             "term": "onward",
-            "partOfSpeech": "adv.",
+            "partOfSpeech": "คำกริยาวิเศษณ์ (ขยายการกระทำ)",
             "meaning": "เป็นต้นไป (มักใช้คู่กับ from ... onward)",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Official Announcement — English Club (Items 24–27) (O-NET ปี 2567)"
           }
@@ -4823,7 +5230,7 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
         "eliminationReason": "ตัดตัวเลือกที่ผิดโครงสร้างไวยากรณ์หรือผิดความหมายตามบริบท (ข้อ 1 และ ข้อ 2) ออกก่อน เพื่อบีบให้เหลือคำตอบที่ถูกต้องชัดเจน",
         "explanation": "ตัวเลือก 3 — have learned — วิเคราะห์ความหมายตามความจริง: นักเรียนมาเข้าชมรมเพื่อฝึกฝนทักษะภาษาอังกฤษที่พวกเขา \"ได้เรียนมาแล้ว (ตั้งแต่อดีตจนถึงปัจจุบัน)\" จึงต้องใช้ Present Perfect Tense (have learned)",
         "choiceBreakdowns": [
-          "1. learning (กำลังเรียน (V-ing ขาด Verb to be)) → ❌ ผิดโครงสร้าง เพราะตามหลังประธาน they ต้องมีกริยาแท้",
+          "1. learning (กำลังเรียน (คำกริยาเติม -ing ขาด Verb to be)) → ❌ ผิดโครงสร้าง เพราะตามหลังประธาน they ต้องมีกริยาแท้",
           "2. will learn (จะเรียน (Future)) → ❌ ผิดความหมาย เพราะนำทักษะที่เรียนมาแล้วมาฝึกใช้",
           "3. have learned (ได้เรียนรู้มาแล้ว (Present Perfect)) → ✅ ถูกต้อง สื่อถึงความรู้ที่ได้เรียนสะสมมาจนถึงปัจจุบัน",
           "4. had learned (ได้เรียนจบไปก่อนอีกเหตุการณ์ในอดีต (Past Perfect)) → ❌ ผิด เพราะเนื้อหาทั้งประกาศเป็น Present/Future ไม่ใช่อดีต"
@@ -4857,13 +5264,13 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
         "essentialVocab": [
           {
             "term": "announcement",
-            "partOfSpeech": "n.",
+            "partOfSpeech": "คำนาม (คน/สิ่งของ)",
             "meaning": "ประกาศ",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Official Announcement — English Club (Items 24–27) (O-NET ปี 2567)"
           },
           {
             "term": "participant",
-            "partOfSpeech": "n.",
+            "partOfSpeech": "คำนาม (คน/สิ่งของ)",
             "meaning": "ผู้เข้าร่วม",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Official Announcement — English Club (Items 24–27) (O-NET ปี 2567)"
           },
@@ -4875,13 +5282,13 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
           },
           {
             "term": "register",
-            "partOfSpeech": "v.",
+            "partOfSpeech": "คำกริยา (การกระทำ)",
             "meaning": "ลงทะเบียน / สมัคร",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Official Announcement — English Club (Items 24–27) (O-NET ปี 2567)"
           },
           {
             "term": "onward",
-            "partOfSpeech": "adv.",
+            "partOfSpeech": "คำกริยาวิเศษณ์ (ขยายการกระทำ)",
             "meaning": "เป็นต้นไป (มักใช้คู่กับ from ... onward)",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Official Announcement — English Club (Items 24–27) (O-NET ปี 2567)"
           }
@@ -4927,13 +5334,13 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
         "essentialVocab": [
           {
             "term": "announcement",
-            "partOfSpeech": "n.",
+            "partOfSpeech": "คำนาม (คน/สิ่งของ)",
             "meaning": "ประกาศ",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Official Announcement — English Club (Items 24–27) (O-NET ปี 2567)"
           },
           {
             "term": "participant",
-            "partOfSpeech": "n.",
+            "partOfSpeech": "คำนาม (คน/สิ่งของ)",
             "meaning": "ผู้เข้าร่วม",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Official Announcement — English Club (Items 24–27) (O-NET ปี 2567)"
           },
@@ -4945,13 +5352,13 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
           },
           {
             "term": "register",
-            "partOfSpeech": "v.",
+            "partOfSpeech": "คำกริยา (การกระทำ)",
             "meaning": "ลงทะเบียน / สมัคร",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Official Announcement — English Club (Items 24–27) (O-NET ปี 2567)"
           },
           {
             "term": "onward",
-            "partOfSpeech": "adv.",
+            "partOfSpeech": "คำกริยาวิเศษณ์ (ขยายการกระทำ)",
             "meaning": "เป็นต้นไป (มักใช้คู่กับ from ... onward)",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Official Announcement — English Club (Items 24–27) (O-NET ปี 2567)"
           }
@@ -4969,7 +5376,7 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
           "4. Once registered you are → ❌ ผิด เพราะสลับเอา you are ไปไว้ท้ายสุด"
         ],
         "teacherScript": "มาดูข้อสอบจริง O-NET ปี 2567 ข้อที่ 27 กันครับ! จุดสังเกตสำคัญของข้อนี้คือ \"____(27)____, you will be emailed a Zoom link...\" ให้มองตามขั้นตอนวิธีคิด (How to Approach) และทบทวนคำศัพท์ประจำบทอ่านด้านล่างได้เลยครับ",
-        "keyTakeaway": "คำเชื่อมขึ้นต้นประโยคย่อย \"Once + S + be + V.3,\" = เมื่อคุณลงทะเบียนเรียบร้อยแล้ว..."
+        "keyTakeaway": "คำเชื่อมขึ้นต้นประโยคย่อย \"Once + S + be + คำกริยาช่องที่ 3,\" = เมื่อคุณลงทะเบียนเรียบร้อยแล้ว..."
       },
       {
         "id": "onet-real-2567-item-28",
@@ -4989,27 +5396,27 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
         "correctIndex": 1,
         "clueText": "...a withdrawn little girl from a ____(28)____.",
         "howToApproach": [
-          "Step 1 (หาคำนามหลัก Head Noun): เด็กหญิงมาจาก \"ครอบครัว (family)\" ดังนั้นคำว่า family ต้องอยู่ตัวสุดท้าย!",
+          "Step 1 (หาคำนามหลัก คำนามตัวหลัก): เด็กหญิงมาจาก \"ครอบครัว (family)\" ดังนั้นคำว่า family ต้องอยู่ตัวสุดท้าย!",
           "Step 2 (กวาดตาดูตัวเลือก 1–4): มีเพียงตัวเลือก 2 (poor big rural family) ข้อเดียวเท่านั้นที่มีคำว่า family อยู่ท้ายสุด!",
           "Step 3 (ฟันธงคำตอบทันที): กาตัวเลือก 2 ใน 3 วินาที!"
         ],
-        "mustKnowRule": "ท่าไม้ตายข้อสอบเรียงคำ O-NET: หา \"คำนามหลัก (Head Noun = family)\" แล้วบังคับวางไว้ตัวสุดท้าย! คำคุณศัพท์เรียงตาม OSASCOMP: Opinion (poor) → Size (big) → Type (rural) → Noun (family)",
+        "mustKnowRule": "ท่าไม้ตายข้อสอบเรียงคำ O-NET: หา \"คำนามหลัก (คำนามตัวหลัก = family)\" แล้วบังคับวางไว้ตัวสุดท้าย! คำคุณศัพท์เรียงตาม OSASCOMP: Opinion (poor) → Size (big) → Type (rural) → Noun (family)",
         "essentialVocab": [
           {
             "term": "withdrawn",
-            "partOfSpeech": "adj.",
+            "partOfSpeech": "คำคุณศัพท์ (บอกลักษณะ)",
             "meaning": "เก็บตัว / เงียบขรึม",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 2: Movie Review — The Quiet Girl (Items 28–32) (O-NET ปี 2567)"
           },
           {
             "term": "rural",
-            "partOfSpeech": "adj.",
+            "partOfSpeech": "คำคุณศัพท์ (บอกลักษณะ)",
             "meaning": "ในชนบท (ตรงข้ามกับ urban = ในเมือง)",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 2: Movie Review — The Quiet Girl (Items 28–32) (O-NET ปี 2567)"
           },
           {
             "term": "pregnancy",
-            "partOfSpeech": "n.",
+            "partOfSpeech": "คำนาม (คน/สิ่งของ)",
             "meaning": "การตั้งครรภ์",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 2: Movie Review — The Quiet Girl (Items 28–32) (O-NET ปี 2567)"
           },
@@ -5021,7 +5428,7 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
           },
           {
             "term": "nominate",
-            "partOfSpeech": "v.",
+            "partOfSpeech": "คำกริยา (การกระทำ)",
             "meaning": "เสนอชื่อเข้าชิงรางวัล",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 2: Movie Review — The Quiet Girl (Items 28–32) (O-NET ปี 2567)"
           }
@@ -5031,7 +5438,7 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
           2
         ],
         "eliminationReason": "ตัดตัวเลือกที่ผิดโครงสร้างไวยากรณ์หรือผิดความหมายตามบริบท (ข้อ 1 และ ข้อ 3) ออกก่อน เพื่อบีบให้เหลือคำตอบที่ถูกต้องชัดเจน",
-        "explanation": "ตัวเลือก 2 — poor big rural family — ใช้เทคนิคสำคัญที่สุดของเรื่อง Sentence Organization: หา \"คำนามหลัก (Head Noun)\" ให้เจอ! เด็กหญิงมาจาก \"ครอบครัว\" (family) ดังนั้นคำว่า family ต้องอยู่ตัวสุดท้าย! กวาดตาดูตัวเลือกทั้ง 4 ข้อ มีเพียงข้อ 2 ข้อเดียวเท่านั้นที่คำว่า family อยู่ท้ายสุด!",
+        "explanation": "ตัวเลือก 2 — poor big rural family — ใช้เทคนิคสำคัญที่สุดของเรื่อง Sentence Organization: หา \"คำนามหลัก (คำนามตัวหลัก)\" ให้เจอ! เด็กหญิงมาจาก \"ครอบครัว\" (family) ดังนั้นคำว่า family ต้องอยู่ตัวสุดท้าย! กวาดตาดูตัวเลือกทั้ง 4 ข้อ มีเพียงข้อ 2 ข้อเดียวเท่านั้นที่คำว่า family อยู่ท้ายสุด!",
         "choiceBreakdowns": [
           "1. family big poor rural → ❌ ผิด เพราะเอาคำนามหลัก family ไปไว้หน้าสุด",
           "2. poor big rural family (ครอบครัวชนบทขนาดใหญ่ที่ยากจน) → ✅ ถูกต้อง เป็นตัวเลือกเดียวที่วางคำนามหลัก family ไว้ท้ายสุดหลังคำคุณศัพท์",
@@ -5063,23 +5470,23 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
           "Step 2 (เช็กความหมายบอกวัตถุประสงค์): ถูกส่งตัวไป \"เพื่อที่จะใช้เวลา (to spend some time)\" กับครอบครัวป้า",
           "Step 3 (ฟันธงคำตอบ): เลือกตัวเลือก 4 (to spend)"
         ],
-        "mustKnowRule": "การใช้ Infinitive of Purpose (\"to + V.1\"): เมื่อในประโยคมีกริยาแท้อยู่แล้ว (is sent away) และต้องการบอกจุดประสงค์ว่า \"เพื่อที่จะ...\" ให้ใช้ \"to + กริยาช่อง 1 (to spend)\" เสมอ!",
+        "mustKnowRule": "การใช้ Infinitive of Purpose (\"to + กริยาช่องที่ 1 (รูปปกติไม่ผัน)\"): เมื่อในประโยคมีกริยาแท้อยู่แล้ว (is sent away) และต้องการบอกจุดประสงค์ว่า \"เพื่อที่จะ...\" ให้ใช้ \"to + กริยาช่อง 1 (to spend)\" เสมอ!",
         "essentialVocab": [
           {
             "term": "withdrawn",
-            "partOfSpeech": "adj.",
+            "partOfSpeech": "คำคุณศัพท์ (บอกลักษณะ)",
             "meaning": "เก็บตัว / เงียบขรึม",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 2: Movie Review — The Quiet Girl (Items 28–32) (O-NET ปี 2567)"
           },
           {
             "term": "rural",
-            "partOfSpeech": "adj.",
+            "partOfSpeech": "คำคุณศัพท์ (บอกลักษณะ)",
             "meaning": "ในชนบท (ตรงข้ามกับ urban = ในเมือง)",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 2: Movie Review — The Quiet Girl (Items 28–32) (O-NET ปี 2567)"
           },
           {
             "term": "pregnancy",
-            "partOfSpeech": "n.",
+            "partOfSpeech": "คำนาม (คน/สิ่งของ)",
             "meaning": "การตั้งครรภ์",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 2: Movie Review — The Quiet Girl (Items 28–32) (O-NET ปี 2567)"
           },
@@ -5091,7 +5498,7 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
           },
           {
             "term": "nominate",
-            "partOfSpeech": "v.",
+            "partOfSpeech": "คำกริยา (การกระทำ)",
             "meaning": "เสนอชื่อเข้าชิงรางวัล",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 2: Movie Review — The Quiet Girl (Items 28–32) (O-NET ปี 2567)"
           }
@@ -5101,15 +5508,15 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
           1
         ],
         "eliminationReason": "ตัดตัวเลือกที่ผิดโครงสร้างไวยากรณ์หรือผิดความหมายตามบริบท (ข้อ 1 และ ข้อ 2) ออกก่อน เพื่อบีบให้เหลือคำตอบที่ถูกต้องชัดเจน",
-        "explanation": "ตัวเลือก 4 — to spend — ดูความหมาย: เธอถูกส่งตัวไป \"เพื่อที่จะใช้\" เวลาอยู่กับครอบครัวของป้า การบอกจุดประสงค์ (เพื่อที่จะ...) ต้องใช้โครงสร้าง Infinitive with to (to + V.1 = to spend)",
+        "explanation": "ตัวเลือก 4 — to spend — ดูความหมาย: เธอถูกส่งตัวไป \"เพื่อที่จะใช้\" เวลาอยู่กับครอบครัวของป้า การบอกจุดประสงค์ (เพื่อที่จะ...) ต้องใช้โครงสร้าง Infinitive with to (to + กริยาช่องที่ 1 (รูปปกติไม่ผัน) = to spend)",
         "choiceBreakdowns": [
-          "1. spend (ใช้เวลา (V.1)) → ❌ ผิด เพราะในประโยคมีกริยาแท้ is sent อยู่แล้ว จะวาง V.1 ซ้อนไม่ได้",
-          "2. spent (ใช้เวลา (V.2/V.3)) → ❌ ผิดโครงสร้าง",
-          "3. spends (ใช้เวลา (V.1 เติม s)) → ❌ ผิด เพราะมีกริยาแท้ is sent อยู่แล้ว",
-          "4. to spend (เพื่อที่จะใช้ (เวลา)) → ✅ ถูกต้อง ใช้ to + V.1 บอกวัตถุประสงค์ของการถูกส่งตัวไป"
+          "1. spend (ใช้เวลา (คำกริยาช่องที่ 1 (รูปปกติ))) → ❌ ผิด เพราะในประโยคมีกริยาแท้ is sent อยู่แล้ว จะวาง คำกริยาช่องที่ 1 (รูปปกติ) ซ้อนไม่ได้",
+          "2. spent (ใช้เวลา (คำกริยาช่องที่ 2 (รูปอดีต)/คำกริยาช่องที่ 3)) → ❌ ผิดโครงสร้าง",
+          "3. spends (ใช้เวลา (คำกริยาช่องที่ 1 (รูปปกติ) เติม s)) → ❌ ผิด เพราะมีกริยาแท้ is sent อยู่แล้ว",
+          "4. to spend (เพื่อที่จะใช้ (เวลา)) → ✅ ถูกต้อง ใช้ to + กริยาช่องที่ 1 (รูปปกติไม่ผัน) บอกวัตถุประสงค์ของการถูกส่งตัวไป"
         ],
         "teacherScript": "มาดูข้อสอบจริง O-NET ปี 2567 ข้อที่ 29 กันครับ! จุดสังเกตสำคัญของข้อนี้คือ \"...she is sent away ____(29)____ some time with her aunt's family.\" ให้มองตามขั้นตอนวิธีคิด (How to Approach) และทบทวนคำศัพท์ประจำบทอ่านด้านล่างได้เลยครับ",
-        "keyTakeaway": "บอกจุดประสงค์ \"ถูกส่งตัวไป เพื่อที่จะ... (spend)\" ➔ ใช้ to + V.1 (to spend)"
+        "keyTakeaway": "บอกจุดประสงค์ \"ถูกส่งตัวไป เพื่อที่จะ... (spend)\" ➔ ใช้ to + กริยาช่องที่ 1 (รูปปกติไม่ผัน) (to spend)"
       },
       {
         "id": "onet-real-2567-item-30",
@@ -5133,23 +5540,23 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
           "Step 2 (ตัดตัวเลือกที่ผิดโครงสร้างและความหมาย): ตัด On the other hand (ต้องมีลูกน้ำคั่นหลังตัวมันเอง) และตัด Before (จะค้นพบความอบอุ่นของบ้านใหม่ก่อนมาถึงไม่ได้)",
           "Step 3 (ฟันธงคำตอบ): เลือกตัวเลือก 3 (As soon as = ทันทีที่)"
         ],
-        "mustKnowRule": "คำเชื่อมบอกเวลาต่อเนื่องทันที: \"As soon as + S + V, S + V\" แปลว่า \"ทันทีที่... ก็...\" ใช้เมื่อเหตุการณ์ที่สองเริ่มขึ้นทันทีที่เหตุการณ์แรกเกิดขึ้น",
+        "mustKnowRule": "คำเชื่อมบอกเวลาต่อเนื่องทันที: \"As soon as + ประโยคสมบูรณ์ (มีประธาน + คำกริยา), ประโยคสมบูรณ์ (มีประธาน + คำกริยา)\" แปลว่า \"ทันทีที่... ก็...\" ใช้เมื่อเหตุการณ์ที่สองเริ่มขึ้นทันทีที่เหตุการณ์แรกเกิดขึ้น",
         "essentialVocab": [
           {
             "term": "withdrawn",
-            "partOfSpeech": "adj.",
+            "partOfSpeech": "คำคุณศัพท์ (บอกลักษณะ)",
             "meaning": "เก็บตัว / เงียบขรึม",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 2: Movie Review — The Quiet Girl (Items 28–32) (O-NET ปี 2567)"
           },
           {
             "term": "rural",
-            "partOfSpeech": "adj.",
+            "partOfSpeech": "คำคุณศัพท์ (บอกลักษณะ)",
             "meaning": "ในชนบท (ตรงข้ามกับ urban = ในเมือง)",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 2: Movie Review — The Quiet Girl (Items 28–32) (O-NET ปี 2567)"
           },
           {
             "term": "pregnancy",
-            "partOfSpeech": "n.",
+            "partOfSpeech": "คำนาม (คน/สิ่งของ)",
             "meaning": "การตั้งครรภ์",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 2: Movie Review — The Quiet Girl (Items 28–32) (O-NET ปี 2567)"
           },
@@ -5161,7 +5568,7 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
           },
           {
             "term": "nominate",
-            "partOfSpeech": "v.",
+            "partOfSpeech": "คำกริยา (การกระทำ)",
             "meaning": "เสนอชื่อเข้าชิงรางวัล",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 2: Movie Review — The Quiet Girl (Items 28–32) (O-NET ปี 2567)"
           }
@@ -5176,7 +5583,7 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
           "1. Before (ก่อนที่) → ❌ ผิดความหมาย (จะค้นพบความอบอุ่นของบ้านใหม่ \"ก่อน\" มาถึงบ้านใหม่ไม่ได้)",
           "2. Because (เพราะว่า) → ❌ ผิดความหมายตามบริบทการเล่าลำดับเหตุการณ์",
           "3. As soon as (ทันทีที่ / เมื่อ) → ✅ ถูกต้อง สื่อลำดับเวลาว่าเมื่อมาถึงบ้านใหม่ก็เริ่มสัมผัสได้ถึงความอบอุ่น",
-          "4. On the other hand (ในทางกลับกัน) → ❌ ผิดทั้งความหมายและโครงสร้าง (On the other hand ต้องมี comma คั่น ไม่ได้ตามด้วย S+V แบบอนุประโยค)"
+          "4. On the other hand (ในทางกลับกัน) → ❌ ผิดทั้งความหมายและโครงสร้าง (On the other hand ต้องมี comma คั่น ไม่ได้ตามด้วย ประโยคสมบูรณ์ (มีประธาน + คำกริยา) แบบอนุประโยค)"
         ],
         "teacherScript": "มาดูข้อสอบจริง O-NET ปี 2567 ข้อที่ 30 กันครับ! จุดสังเกตสำคัญของข้อนี้คือ \"____(30)____ Cait arrives at the new home, she begins to discover...\" ให้มองตามขั้นตอนวิธีคิด (How to Approach) และทบทวนคำศัพท์ประจำบทอ่านด้านล่างได้เลยครับ",
         "keyTakeaway": "เห็นประโยคที่เกิดต่อเนื่องกันทันที (\"มาถึงบ้านปุ๊บ ➔ ก็เริ่มค้นพบปั๊บ\") ➔ ใช้ As soon as (ทันทีที่)"
@@ -5207,19 +5614,19 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
         "essentialVocab": [
           {
             "term": "withdrawn",
-            "partOfSpeech": "adj.",
+            "partOfSpeech": "คำคุณศัพท์ (บอกลักษณะ)",
             "meaning": "เก็บตัว / เงียบขรึม",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 2: Movie Review — The Quiet Girl (Items 28–32) (O-NET ปี 2567)"
           },
           {
             "term": "rural",
-            "partOfSpeech": "adj.",
+            "partOfSpeech": "คำคุณศัพท์ (บอกลักษณะ)",
             "meaning": "ในชนบท (ตรงข้ามกับ urban = ในเมือง)",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 2: Movie Review — The Quiet Girl (Items 28–32) (O-NET ปี 2567)"
           },
           {
             "term": "pregnancy",
-            "partOfSpeech": "n.",
+            "partOfSpeech": "คำนาม (คน/สิ่งของ)",
             "meaning": "การตั้งครรภ์",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 2: Movie Review — The Quiet Girl (Items 28–32) (O-NET ปี 2567)"
           },
@@ -5231,7 +5638,7 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
           },
           {
             "term": "nominate",
-            "partOfSpeech": "v.",
+            "partOfSpeech": "คำกริยา (การกระทำ)",
             "meaning": "เสนอชื่อเข้าชิงรางวัล",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 2: Movie Review — The Quiet Girl (Items 28–32) (O-NET ปี 2567)"
           }
@@ -5269,27 +5676,27 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
         "correctIndex": 3,
         "clueText": "It ____(32)____ for Best International Feature Film at the 2022 Oscars.",
         "howToApproach": [
-          "Step 1 (เช็กประธาน It กับกริยา nominate): ภาพยนตร์เสนอชื่อตัวเองไม่ได้ ต้อง \"ได้รับการเสนอชื่อ\" (Passive: be + V.3) → ตัดข้อ 1, 2, 3 ที่เป็น Active ทิ้งรวดเดียว!",
+          "Step 1 (เช็กประธาน It กับกริยา nominate): ภาพยนตร์เสนอชื่อตัวเองไม่ได้ ต้อง \"ได้รับการเสนอชื่อ\" (Passive: be + คำกริยาช่องที่ 3) → ตัดข้อ 1, 2, 3 ที่เป็น Active ทิ้งรวดเดียว!",
           "Step 2 (เช็กปี ค.ศ. 2022): เป็นอดีต เอกพจน์ ใช้ was nominated",
           "Step 3 (ฟันธงคำตอบ): เลือกตัวเลือก 4 (was nominated)"
         ],
-        "mustKnowRule": "Past Simple Passive: ประธานเป็นสิ่งของ (It = ภาพยนตร์) เสนอชื่อตัวเองไม่ได้ ต้อง \"ถูกเสนอชื่อเข้าชิง\" + เหตุการณ์ในอดีต (at the 2022 Oscars) ใช้โครงสร้าง \"was + V.3 (was nominated)\"!",
+        "mustKnowRule": "Past Simple Passive: ประธานเป็นสิ่งของ (It = ภาพยนตร์) เสนอชื่อตัวเองไม่ได้ ต้อง \"ถูกเสนอชื่อเข้าชิง\" + เหตุการณ์ในอดีต (at the 2022 Oscars) ใช้โครงสร้าง \"was + คำกริยาช่องที่ 3 (was nominated)\"!",
         "essentialVocab": [
           {
             "term": "withdrawn",
-            "partOfSpeech": "adj.",
+            "partOfSpeech": "คำคุณศัพท์ (บอกลักษณะ)",
             "meaning": "เก็บตัว / เงียบขรึม",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 2: Movie Review — The Quiet Girl (Items 28–32) (O-NET ปี 2567)"
           },
           {
             "term": "rural",
-            "partOfSpeech": "adj.",
+            "partOfSpeech": "คำคุณศัพท์ (บอกลักษณะ)",
             "meaning": "ในชนบท (ตรงข้ามกับ urban = ในเมือง)",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 2: Movie Review — The Quiet Girl (Items 28–32) (O-NET ปี 2567)"
           },
           {
             "term": "pregnancy",
-            "partOfSpeech": "n.",
+            "partOfSpeech": "คำนาม (คน/สิ่งของ)",
             "meaning": "การตั้งครรภ์",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 2: Movie Review — The Quiet Girl (Items 28–32) (O-NET ปี 2567)"
           },
@@ -5301,7 +5708,7 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
           },
           {
             "term": "nominate",
-            "partOfSpeech": "v.",
+            "partOfSpeech": "คำกริยา (การกระทำ)",
             "meaning": "เสนอชื่อเข้าชิงรางวัล",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 2: Movie Review — The Quiet Girl (Items 28–32) (O-NET ปี 2567)"
           }
@@ -5311,15 +5718,15 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
           1
         ],
         "eliminationReason": "ตัดตัวเลือกที่ผิดโครงสร้างไวยากรณ์หรือผิดความหมายตามบริบท (ข้อ 1 และ ข้อ 2) ออกก่อน เพื่อบีบให้เหลือคำตอบที่ถูกต้องชัดเจน",
-        "explanation": "ตัวเลือก 4 — was nominated — เช็ก 2 จุดตามสูตร Passive Voice: 1) ประธาน It (ภาพยนตร์) เสนอชื่อตัวเองไม่ได้ ต้อง \"ถูกเสนอชื่อ\" (be + V.3) 2) มีคำบอกเวลาอดีต \"at the 2022 Oscars\" ดังนั้นต้องใช้ Past Simple Passive คือ was nominated!",
+        "explanation": "ตัวเลือก 4 — was nominated — เช็ก 2 จุดตามสูตร Passive Voice: 1) ประธาน It (ภาพยนตร์) เสนอชื่อตัวเองไม่ได้ ต้อง \"ถูกเสนอชื่อ\" (be + คำกริยาช่องที่ 3) 2) มีคำบอกเวลาอดีต \"at the 2022 Oscars\" ดังนั้นต้องใช้ Past Simple Passive คือ was nominated!",
         "choiceBreakdowns": [
           "1. nominates (เสนอชื่อเอง (Active ปัจจุบัน)) → ❌ ผิด เพราะหนังเสนอชื่อตัวเองไม่ได้ และปี 2022 เป็นอดีต",
           "2. nominated (เสนอชื่อเอง (Active อดีต ขาด was)) → ❌ ผิด เป็นตัวลวงยอดฮิตที่ขาด Verb to be",
           "3. was nominating (กำลังเสนอชื่อเอง (Past Continuous Active)) → ❌ ผิด เพราะเป็นรูปกระทำเอง",
-          "4. was nominated (ได้รับการเสนอชื่อ (Past Simple Passive)) → ✅ ถูกต้อง โครงสร้าง was + V.3 (nominated) ครบถ้วน"
+          "4. was nominated (ได้รับการเสนอชื่อ (Past Simple Passive)) → ✅ ถูกต้อง โครงสร้าง was + คำกริยาช่องที่ 3 (nominated) ครบถ้วน"
         ],
         "teacherScript": "มาดูข้อสอบจริง O-NET ปี 2567 ข้อที่ 32 กันครับ! จุดสังเกตสำคัญของข้อนี้คือ \"It ____(32)____ for Best International Feature Film at the 2022 Oscars.\" ให้มองตามขั้นตอนวิธีคิด (How to Approach) และทบทวนคำศัพท์ประจำบทอ่านด้านล่างได้เลยครับ",
-        "keyTakeaway": "It (หนัง) เสนอชื่อตัวเองเข้าชิงออสการ์ไม่ได้ + ปี 2022 (อดีต) ➔ Passive อดีต: was + V.3 (was nominated)"
+        "keyTakeaway": "It (หนัง) เสนอชื่อตัวเองเข้าชิงออสการ์ไม่ได้ + ปี 2022 (อดีต) ➔ Passive อดีต: was + คำกริยาช่องที่ 3 (was nominated)"
       }
     ]
   },
@@ -5339,7 +5746,7 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
       "M3-U16"
     ],
     "onetPartFocus": "ข้อสอบจริง O-NET ม.3 ปี 2568 ข้อ 24–32 (Writing 1: Cloze Passage with Chart (Items 24–27) & Writing 2: A Movie Review — Mission Impossible: Dead Reckoning (Items 28–32))",
-    "goldenTrick": "ทำข้อสอบ Part Writing ปี 2568 ให้ได้เต็ม: 1) Word Order เอาคำนามหลักไว้ท้ายสุด 2) หลังบุพบท/look forward to ตามด้วย V-ing 3) เครื่องหมาย ; ___, หรือ . ___, ใช้ therefore / however!",
+    "goldenTrick": "ทำข้อสอบ Part Writing ปี 2568 ให้ได้เต็ม: 1) Word Order เอาคำนามหลักไว้ท้ายสุด 2) หลังบุพบท/look forward to ตามด้วย คำกริยาเติม -ing 3) เครื่องหมาย ; ___, หรือ . ___, ใช้ therefore / however!",
     "overview": "เจาะลึกข้อสอบจริง O-NET ม.3 วิชาภาษาอังกฤษ Part Writing ปีการศึกษา 2568 ครบทั้ง 9 ข้อ (ข้อ 24–32) พร้อมคำแปลบทอ่านประโยคต่อประโยค จุดสังเกต วิธีมองโจทย์ สิ่งที่ควรรู้ และคำศัพท์จำเป็นในแต่ละข้อ",
     "conceptSlides": [
       {
@@ -5378,7 +5785,7 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
             "exampleTranslation": "โดยภาพรวมแล้ว การเป็นเจ้าของสมาร์ตโฟน ____(24)____ (ได้เพิ่มขึ้น) ในช่วงระยะเวลา 6 ปีดังกล่าว"
           },
           {
-            "signal": "significant (adj.)",
+            "signal": "significant (คำคุณศัพท์บอกลักษณะ)",
             "ruleOrMeaning": "สำคัญ / มากอย่างมีนัยสำคัญ",
             "example": "____(26)____, the most significant increases in smartphone ownership in 2016 ____(27)____ people aged 45 to 54, from 46% to 84%; from those in the 55 to 64 categories, from 9% to 59%; and from those aged 65 to 74, from 5% to 50%.",
             "exampleTranslation": "____(26)____ (อย่างไรก็ตาม) การเพิ่มขึ้นของการเป็นเจ้าของสมาร์ตโฟนที่มากที่สุดในปี 2016 ____(27)____ (มาจาก) กลุ่มคนอายุ 45 ถึง 54 ปี (จาก 46% เป็น 84%), กลุ่มอายุ 55 ถึง 64 ปี (จาก 9% เป็น 59%) และกลุ่มอายุ 65 ถึง 74 ปี (จาก 5% เป็น 50%)"
@@ -5411,7 +5818,7 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
         ],
         "signalTable": [
           {
-            "signal": "incredible (adj.)",
+            "signal": "incredible (คำคุณศัพท์บอกลักษณะ)",
             "ruleOrMeaning": "น่าทึ่ง / ยอดเยี่ยมเหลือเชื่อ",
             "example": "\"Mission Impossible: Dead Reckoning\" is an incredible movie that left me thoroughly impressed.",
             "exampleTranslation": "\"Mission Impossible: Dead Reckoning\" เป็นภาพยนตร์ที่ยอดเยี่ยมเหลือเชื่อซึ่งทำให้ฉันประทับใจอย่างที่สุด"
@@ -5423,19 +5830,19 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
             "exampleTranslation": "\"Mission Impossible: Dead Reckoning\" เป็นภาพยนตร์ที่ยอดเยี่ยมเหลือเชื่อซึ่งทำให้ฉันประทับใจอย่างที่สุด"
           },
           {
-            "signal": "impressed (adj.)",
+            "signal": "impressed (คำคุณศัพท์บอกลักษณะ)",
             "ruleOrMeaning": "รู้สึกประทับใจ",
             "example": "\"Mission Impossible: Dead Reckoning\" is an incredible movie that left me thoroughly impressed.",
             "exampleTranslation": "\"Mission Impossible: Dead Reckoning\" เป็นภาพยนตร์ที่ยอดเยี่ยมเหลือเชื่อซึ่งทำให้ฉันประทับใจอย่างที่สุด"
           },
           {
-            "signal": "fantastic (adj.)",
+            "signal": "fantastic (คำคุณศัพท์บอกลักษณะ)",
             "ruleOrMeaning": "ยอดเยี่ยม / มหัศจรรย์",
             "example": "\"Mission Impossible: Dead Reckoning\" is an incredible movie that left me thoroughly impressed.",
             "exampleTranslation": "\"Mission Impossible: Dead Reckoning\" เป็นภาพยนตร์ที่ยอดเยี่ยมเหลือเชื่อซึ่งทำให้ฉันประทับใจอย่างที่สุด"
           },
           {
-            "signal": "frantic (adj.)",
+            "signal": "frantic (คำคุณศัพท์บอกลักษณะ)",
             "ruleOrMeaning": "เร่งเร้า / ตื่นเต้นระทึกใจ",
             "example": "This movie features ____(31)____ to stunning frantic music.",
             "exampleTranslation": "ภาพยนตร์เรื่องนี้นำเสนอ ____(31)____ (ฉากแอ็กชันที่ตึงเครียดเร้าใจ) เข้ากับดนตรีประกอบที่ตื่นเต้นเร้าใจอย่างน่าทึ่ง"
@@ -5474,44 +5881,44 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
         "clueText": "...from 2011 to 2016. Overall, smartphone ownership ____(24)____ during the six-year period.",
         "howToApproach": [
           "Step 1 (สแกนหาคำบอกเวลา): ประโยคแรกระบุชัดเจนว่า \"from 2011 to 2016\" และท้ายประโยคมี \"during the six-year period\" (ช่วง 6 ปีในอดีต)",
-          "Step 2 (ตัดตัวเลือกผิด Tense และไม่เป็นกริยาแท้): ตัด increase (ปัจจุบันพหูพจน์), will increase (อนาคต), และ increasing (V-ing ไม่ใช่กริยาแท้)",
+          "Step 2 (ตัดตัวเลือกผิด Tense และไม่เป็นกริยาแท้): ตัด increase (ปัจจุบันพหูพจน์), will increase (อนาคต), และ increasing (คำกริยาเติม -ing ไม่ใช่กริยาแท้)",
           "Step 3 (ฟันธงคำตอบ): เลือกกริยาช่อง 2 ตัวเลือก (3) increased"
         ],
-        "mustKnowRule": "Past Simple Tense สำหรับข้อมูลสถิติในอดีต: เมื่อมีช่วงเวลาในอดีตที่จบสิ้นไปแล้วระบุชัดเจน (เช่น \"from 2011 to 2016\") กริยาแท้ต้องใช้ช่องที่ 2 (V.2 = increased) เสมอ!",
+        "mustKnowRule": "Past Simple Tense สำหรับข้อมูลสถิติในอดีต: เมื่อมีช่วงเวลาในอดีตที่จบสิ้นไปแล้วระบุชัดเจน (เช่น \"from 2011 to 2016\") กริยาแท้ต้องใช้ช่องที่ 2 (คำกริยาช่องที่ 2 (รูปอดีต) = increased) เสมอ!",
         "essentialVocab": [
           {
             "term": "illustrate",
-            "partOfSpeech": "v.",
+            "partOfSpeech": "คำกริยา (การกระทำ)",
             "meaning": "แสดงให้เห็น / อธิบายด้วยภาพ",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Cloze Passage with Chart (Items 24–27) (O-NET ปี 2568)"
           },
           {
             "term": "ownership",
-            "partOfSpeech": "n.",
+            "partOfSpeech": "คำนาม (คน/สิ่งของ)",
             "meaning": "การเป็นเจ้าของ",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Cloze Passage with Chart (Items 24–27) (O-NET ปี 2568)"
           },
           {
             "term": "overall",
-            "partOfSpeech": "adv.",
+            "partOfSpeech": "คำกริยาวิเศษณ์ (ขยายการกระทำ)",
             "meaning": "โดยภาพรวม",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Cloze Passage with Chart (Items 24–27) (O-NET ปี 2568)"
           },
           {
             "term": "in general",
-            "partOfSpeech": "phrase",
+            "partOfSpeech": "กลุ่มคำ / วลี",
             "meaning": "โดยทั่วไปแล้ว",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Cloze Passage with Chart (Items 24–27) (O-NET ปี 2568)"
           },
           {
             "term": "significant",
-            "partOfSpeech": "adj.",
+            "partOfSpeech": "คำคุณศัพท์ (บอกลักษณะ)",
             "meaning": "สำคัญ / มากอย่างมีนัยสำคัญ",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Cloze Passage with Chart (Items 24–27) (O-NET ปี 2568)"
           },
           {
             "term": "category",
-            "partOfSpeech": "n.",
+            "partOfSpeech": "คำนาม (คน/สิ่งของ)",
             "meaning": "หมวดหมู่ / กลุ่ม",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Cloze Passage with Chart (Items 24–27) (O-NET ปี 2568)"
           }
@@ -5521,12 +5928,12 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
           1
         ],
         "eliminationReason": "ตัดตัวเลือกที่ผิดโครงสร้างไวยากรณ์หรือผิดความหมายตามบริบท (ข้อ 1 และ ข้อ 2) ออกก่อน เพื่อบีบให้เหลือคำตอบที่ถูกต้องชัดเจน",
-        "explanation": "ตัวเลือก (3) — increased — ดูคำบอกเวลาในประโยคก่อนหน้า: \"from 2011 to 2016\" ซึ่งเป็นช่วงเวลาในอดีตที่จบสิ้นไปแล้ว ดังนั้นกริยาแท้ของประโยคนี้ต้องใช้ Past Simple Tense (V.2) คือ increased",
+        "explanation": "ตัวเลือก (3) — increased — ดูคำบอกเวลาในประโยคก่อนหน้า: \"from 2011 to 2016\" ซึ่งเป็นช่วงเวลาในอดีตที่จบสิ้นไปแล้ว ดังนั้นกริยาแท้ของประโยคนี้ต้องใช้ Past Simple Tense (คำกริยาช่องที่ 2 (รูปอดีต)) คือ increased",
         "choiceBreakdowns": [
-          "(1) increase (เพิ่มขึ้น (V.1 พหูพจน์)) → ❌ ผิดทั้งเวลา (ต้องเป็นอดีต) และพจน์ (ownership เป็นเอกพจน์)",
+          "(1) increase (เพิ่มขึ้น (คำกริยาช่องที่ 1 (รูปปกติ) พหูพจน์)) → ❌ ผิดทั้งเวลา (ต้องเป็นอดีต) และพจน์ (ownership เป็นเอกพจน์)",
           "(2) will increase (จะเพิ่มขึ้น (Future)) → ❌ ผิด เพราะปี 2011–2016 เป็นอดีตไปแล้ว",
-          "(3) increased (ได้เพิ่มขึ้น (Past Simple V.2)) → ✅ ถูกต้อง เหตุการณ์เกิดขึ้นและจบในอดีตช่วงปี 2011–2016",
-          "(4) increasing (กำลังเพิ่มขึ้น (V-ing ขาด Verb to be)) → ❌ ผิด เพราะไม่สามารถเป็นกริยาแท้ของประโยคได้"
+          "(3) increased (ได้เพิ่มขึ้น (Past Simple คำกริยาช่องที่ 2 (รูปอดีต))) → ✅ ถูกต้อง เหตุการณ์เกิดขึ้นและจบในอดีตช่วงปี 2011–2016",
+          "(4) increasing (กำลังเพิ่มขึ้น (คำกริยาเติม -ing ขาด Verb to be)) → ❌ ผิด เพราะไม่สามารถเป็นกริยาแท้ของประโยคได้"
         ],
         "teacherScript": "มาดูข้อสอบจริง O-NET ปี 2568 ข้อที่ 24 กันครับ! จุดสังเกตสำคัญของข้อนี้คือ \"...from 2011 to 2016. Overall, smartphone ownership ____(24)____ during the six-year period.\" ให้มองตามขั้นตอนวิธีคิด (How to Approach) และทบทวนคำศัพท์ประจำบทอ่านด้านล่างได้เลยครับ",
         "keyTakeaway": "เห็นช่วงปีอดีตจบแล้ว \"from 2011 to 2016\" ➔ กริยาต้องใช้ Past Simple ช่อง 2 (increased) ทันที!"
@@ -5549,45 +5956,45 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
         "correctIndex": 1,
         "clueText": "In general, the younger people were, ____(25)____ to own a smartphone.",
         "howToApproach": [
-          "Step 1 (จับคำใบ้หน้าลูกน้ำ): เห็น \"the younger people were,\" (The + ขั้นกว่า + S + V)",
-          "Step 2 (เข้าสูตรคู่ขนานหลังลูกน้ำ): ต้องขึ้นต้นด้วย \"the + ขั้นกว่า (more likely)\" แล้วตามด้วย \"S + V (they were)\"",
+          "Step 1 (จับคำใบ้หน้าลูกน้ำ): เห็น \"the younger people were,\" (The + ขั้นกว่า + ประโยคสมบูรณ์ (มีประธาน + คำกริยา))",
+          "Step 2 (เข้าสูตรคู่ขนานหลังลูกน้ำ): ต้องขึ้นต้นด้วย \"the + ขั้นกว่า (more likely)\" แล้วตามด้วย \"ประโยคสมบูรณ์ (มีประธาน + คำกริยา) (they were)\"",
           "Step 3 (ฟันธงคำตอบ): เลือกตัวเลือก (2) the more likely they were"
         ],
-        "mustKnowRule": "โครงสร้างคู่ขนาน Double Comparative: \"The + comparative + S + V, the + comparative + S + V\" (ยิ่ง...ก็ยิ่ง...) ต้องเรียง \"the more likely\" ติดกันก่อน แล้วจึงตามด้วย \"they were\"!",
+        "mustKnowRule": "โครงสร้างคู่ขนาน โครงสร้างเปรียบเทียบคู่ขนาน (ยิ่ง...ก็ยิ่ง...): \"The + comparative + ประโยคสมบูรณ์ (มีประธาน + คำกริยา), the + comparative + ประโยคสมบูรณ์ (มีประธาน + คำกริยา)\" (ยิ่ง...ก็ยิ่ง...) ต้องเรียง \"the more likely\" ติดกันก่อน แล้วจึงตามด้วย \"they were\"!",
         "essentialVocab": [
           {
             "term": "illustrate",
-            "partOfSpeech": "v.",
+            "partOfSpeech": "คำกริยา (การกระทำ)",
             "meaning": "แสดงให้เห็น / อธิบายด้วยภาพ",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Cloze Passage with Chart (Items 24–27) (O-NET ปี 2568)"
           },
           {
             "term": "ownership",
-            "partOfSpeech": "n.",
+            "partOfSpeech": "คำนาม (คน/สิ่งของ)",
             "meaning": "การเป็นเจ้าของ",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Cloze Passage with Chart (Items 24–27) (O-NET ปี 2568)"
           },
           {
             "term": "overall",
-            "partOfSpeech": "adv.",
+            "partOfSpeech": "คำกริยาวิเศษณ์ (ขยายการกระทำ)",
             "meaning": "โดยภาพรวม",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Cloze Passage with Chart (Items 24–27) (O-NET ปี 2568)"
           },
           {
             "term": "in general",
-            "partOfSpeech": "phrase",
+            "partOfSpeech": "กลุ่มคำ / วลี",
             "meaning": "โดยทั่วไปแล้ว",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Cloze Passage with Chart (Items 24–27) (O-NET ปี 2568)"
           },
           {
             "term": "significant",
-            "partOfSpeech": "adj.",
+            "partOfSpeech": "คำคุณศัพท์ (บอกลักษณะ)",
             "meaning": "สำคัญ / มากอย่างมีนัยสำคัญ",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Cloze Passage with Chart (Items 24–27) (O-NET ปี 2568)"
           },
           {
             "term": "category",
-            "partOfSpeech": "n.",
+            "partOfSpeech": "คำนาม (คน/สิ่งของ)",
             "meaning": "หมวดหมู่ / กลุ่ม",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Cloze Passage with Chart (Items 24–27) (O-NET ปี 2568)"
           }
@@ -5597,15 +6004,15 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
           2
         ],
         "eliminationReason": "ตัดตัวเลือกที่ผิดโครงสร้างไวยากรณ์หรือผิดความหมายตามบริบท (ข้อ 1 และ ข้อ 3) ออกก่อน เพื่อบีบให้เหลือคำตอบที่ถูกต้องชัดเจน",
-        "explanation": "ตัวเลือก (2) — the more likely they were — สังเกตโครงสร้าง \"the younger people were,\" นี่คือโครงสร้างคู่ขนาน Double Comparative (ยิ่ง...ก็ยิ่ง...): The + comparative + S + V, the + comparative + S + V ดังนั้นหลังลูกน้ำต้องขึ้นต้นด้วย \"the more likely\" แล้วตามด้วย S + V คือ \"they were\"",
+        "explanation": "ตัวเลือก (2) — the more likely they were — สังเกตโครงสร้าง \"the younger people were,\" นี่คือโครงสร้างคู่ขนาน โครงสร้างเปรียบเทียบคู่ขนาน (ยิ่ง...ก็ยิ่ง...) (ยิ่ง...ก็ยิ่ง...): The + comparative + ประโยคสมบูรณ์ (มีประธาน + คำกริยา), the + comparative + ประโยคสมบูรณ์ (มีประธาน + คำกริยา) ดังนั้นหลังลูกน้ำต้องขึ้นต้นด้วย \"the more likely\" แล้วตามด้วย ประโยคสมบูรณ์ (มีประธาน + คำกริยา) คือ \"they were\"",
         "choiceBreakdowns": [
           "(1) the more they likely were → ❌ ผิด เพราะแยก the more ออกจาก likely (more ต้องติดกับ likely)",
           "(2) the more likely they were (พวกเขาก็ยิ่งมีแนวโน้มมากขึ้นเท่านั้น) → ✅ ถูกต้อง ตรงตามโครงสร้าง The + comparative (the more likely) + S (they) + V (were)",
-          "(3) they were the more likely → ❌ ผิด เพราะเอา S + V ขึ้นมาไว้หน้า the more likely",
+          "(3) they were the more likely → ❌ ผิด เพราะเอา ประโยคสมบูรณ์ (มีประธาน + คำกริยา) ขึ้นมาไว้หน้า the more likely",
           "(4) likely the more they were → ❌ ผิด เพราะไม่ได้ขึ้นต้นด้วย the + ขั้นกว่า"
         ],
         "teacherScript": "มาดูข้อสอบจริง O-NET ปี 2568 ข้อที่ 25 กันครับ! จุดสังเกตสำคัญของข้อนี้คือ \"In general, the younger people were, ____(25)____ to own a smartphone.\" ให้มองตามขั้นตอนวิธีคิด (How to Approach) และทบทวนคำศัพท์ประจำบทอ่านด้านล่างได้เลยครับ",
-        "keyTakeaway": "เจอ \"The younger..., \" ขั้นกว่าหน้าลูกน้ำ ➔ หลังลูกน้ำต้องขึ้นด้วย \"the more likely\" แล้วตามด้วย S+V (they were)!"
+        "keyTakeaway": "เจอ \"The younger..., \" ขั้นกว่าหน้าลูกน้ำ ➔ หลังลูกน้ำต้องขึ้นด้วย \"the more likely\" แล้วตามด้วย ประโยคสมบูรณ์ (มีประธาน + คำกริยา) (they were)!"
       },
       {
         "id": "onet-warmup-2568-3",
@@ -5629,41 +6036,41 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
           "Step 2 (วิเคราะห์ความหมาย): ประโยคหน้าพูดถึงคนอายุน้อย แต่ประโยคหลังหักมุมไปพูดถึงคนอายุ 45–74 ปีที่มีการเพิ่มขึ้นสูงสุด (ขัดแย้งกัน)",
           "Step 3 (ฟันธงคำตอบ): ขัดแย้ง + มีลูกน้ำตามหลัง เลือกตัวเลือก (3) However"
         ],
-        "mustKnowRule": "การใช้ Adverb Transition เชื่อมความขัดแย้ง: เมื่อขึ้นต้นประโยคใหม่และมีเครื่องหมายลูกน้ำ (,) ตามหลังทันที (\"____, S + V\") ต้องใช้ \"However,\" (ห้ามใช้ Although หน้าลูกน้ำเด็ดขาด!)",
+        "mustKnowRule": "การใช้ คำเชื่อมขึ้นประโยคใหม่ เชื่อมความขัดแย้ง: เมื่อขึ้นต้นประโยคใหม่และมีเครื่องหมายลูกน้ำ (,) ตามหลังทันที (\"____, ประโยคสมบูรณ์ (มีประธาน + คำกริยา)\") ต้องใช้ \"However,\" (ห้ามใช้ Although หน้าลูกน้ำเด็ดขาด!)",
         "essentialVocab": [
           {
             "term": "illustrate",
-            "partOfSpeech": "v.",
+            "partOfSpeech": "คำกริยา (การกระทำ)",
             "meaning": "แสดงให้เห็น / อธิบายด้วยภาพ",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Cloze Passage with Chart (Items 24–27) (O-NET ปี 2568)"
           },
           {
             "term": "ownership",
-            "partOfSpeech": "n.",
+            "partOfSpeech": "คำนาม (คน/สิ่งของ)",
             "meaning": "การเป็นเจ้าของ",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Cloze Passage with Chart (Items 24–27) (O-NET ปี 2568)"
           },
           {
             "term": "overall",
-            "partOfSpeech": "adv.",
+            "partOfSpeech": "คำกริยาวิเศษณ์ (ขยายการกระทำ)",
             "meaning": "โดยภาพรวม",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Cloze Passage with Chart (Items 24–27) (O-NET ปี 2568)"
           },
           {
             "term": "in general",
-            "partOfSpeech": "phrase",
+            "partOfSpeech": "กลุ่มคำ / วลี",
             "meaning": "โดยทั่วไปแล้ว",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Cloze Passage with Chart (Items 24–27) (O-NET ปี 2568)"
           },
           {
             "term": "significant",
-            "partOfSpeech": "adj.",
+            "partOfSpeech": "คำคุณศัพท์ (บอกลักษณะ)",
             "meaning": "สำคัญ / มากอย่างมีนัยสำคัญ",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Cloze Passage with Chart (Items 24–27) (O-NET ปี 2568)"
           },
           {
             "term": "category",
-            "partOfSpeech": "n.",
+            "partOfSpeech": "คำนาม (คน/สิ่งของ)",
             "meaning": "หมวดหมู่ / กลุ่ม",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Cloze Passage with Chart (Items 24–27) (O-NET ปี 2568)"
           }
@@ -5673,12 +6080,12 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
           1
         ],
         "eliminationReason": "ตัดตัวเลือกที่ผิดโครงสร้างไวยากรณ์หรือผิดความหมายตามบริบท (ข้อ 1 และ ข้อ 2) ออกก่อน เพื่อบีบให้เหลือคำตอบที่ถูกต้องชัดเจน",
-        "explanation": "ตัวเลือก (3) — However — ดู 2 จุด: 1) ความหมาย: ประโยคหน้าพูดถึง \"คนอายุน้อย\" แต่ประโยคหลังสลับไปพูดถึง \"คนอายุ 45–74 ปีที่มีอัตราเพิ่มขึ้นมากที่สุด\" (ขัดแย้งกัน) 2) โครงสร้าง: อยู่ต้นประโยคและมีเครื่องหมายจุลภาค (,) ตามหลังทันที จึงต้องใช้ Adverb Transition คือ However",
+        "explanation": "ตัวเลือก (3) — However — ดู 2 จุด: 1) ความหมาย: ประโยคหน้าพูดถึง \"คนอายุน้อย\" แต่ประโยคหลังสลับไปพูดถึง \"คนอายุ 45–74 ปีที่มีอัตราเพิ่มขึ้นมากที่สุด\" (ขัดแย้งกัน) 2) โครงสร้าง: อยู่ต้นประโยคและมีเครื่องหมายจุลภาค (,) ตามหลังทันที จึงต้องใช้ คำเชื่อมขึ้นประโยคใหม่ คือ However",
         "choiceBreakdowns": [
           "(1) Since (เนื่องจาก / ตั้งแต่) → ❌ ผิดความหมายและไม่วางเดี่ยวๆ หน้าเครื่องหมายลูกน้ำแบบนี้",
           "(2) Unless (เว้นแต่ว่า) → ❌ ผิดความหมายและโครงสร้าง",
           "(3) However (อย่างไรก็ตาม) → ✅ ถูกต้อง เชื่อมใจความขัดแย้งระหว่างประโยค และมีลูกน้ำ (,) ตามหลังถูกต้อง",
-          "(4) Although (แม้ว่า) → ❌ ผิดโครงสร้าง เพราะ Although ต้องตามด้วย S + V ทันที ห้ามมีลูกน้ำคั่นหลัง Although"
+          "(4) Although (แม้ว่า) → ❌ ผิดโครงสร้าง เพราะ Although ต้องตามด้วย ประโยคสมบูรณ์ (มีประธาน + คำกริยา) ทันที ห้ามมีลูกน้ำคั่นหลัง Although"
         ],
         "teacherScript": "มาดูข้อสอบจริง O-NET ปี 2568 ข้อที่ 26 กันครับ! จุดสังเกตสำคัญของข้อนี้คือ \"In general, the younger people were... ____(26)____, the most significant increases... people aged 45 to 54... 65 to 74\" ให้มองตามขั้นตอนวิธีคิด (How to Approach) และทบทวนคำศัพท์ประจำบทอ่านด้านล่างได้เลยครับ",
         "keyTakeaway": "ทริคทอง 3 วิ: เห็นช่องว่างอยู่หน้าลูกน้ำ (____, ) ➔ ตัด Since/Unless/Although ทิ้งหมด แล้วตอบ \"However,\" ได้เลย!"
@@ -5709,37 +6116,37 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
         "essentialVocab": [
           {
             "term": "illustrate",
-            "partOfSpeech": "v.",
+            "partOfSpeech": "คำกริยา (การกระทำ)",
             "meaning": "แสดงให้เห็น / อธิบายด้วยภาพ",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Cloze Passage with Chart (Items 24–27) (O-NET ปี 2568)"
           },
           {
             "term": "ownership",
-            "partOfSpeech": "n.",
+            "partOfSpeech": "คำนาม (คน/สิ่งของ)",
             "meaning": "การเป็นเจ้าของ",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Cloze Passage with Chart (Items 24–27) (O-NET ปี 2568)"
           },
           {
             "term": "overall",
-            "partOfSpeech": "adv.",
+            "partOfSpeech": "คำกริยาวิเศษณ์ (ขยายการกระทำ)",
             "meaning": "โดยภาพรวม",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Cloze Passage with Chart (Items 24–27) (O-NET ปี 2568)"
           },
           {
             "term": "in general",
-            "partOfSpeech": "phrase",
+            "partOfSpeech": "กลุ่มคำ / วลี",
             "meaning": "โดยทั่วไปแล้ว",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Cloze Passage with Chart (Items 24–27) (O-NET ปี 2568)"
           },
           {
             "term": "significant",
-            "partOfSpeech": "adj.",
+            "partOfSpeech": "คำคุณศัพท์ (บอกลักษณะ)",
             "meaning": "สำคัญ / มากอย่างมีนัยสำคัญ",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Cloze Passage with Chart (Items 24–27) (O-NET ปี 2568)"
           },
           {
             "term": "category",
-            "partOfSpeech": "n.",
+            "partOfSpeech": "คำนาม (คน/สิ่งของ)",
             "meaning": "หมวดหมู่ / กลุ่ม",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 1: Cloze Passage with Chart (Items 24–27) (O-NET ปี 2568)"
           }
@@ -5757,7 +6164,7 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
           "(4) came from (มาจาก (อดีต)) → ✅ ถูกต้อง สอดคล้องกับเวลา in 2016 และความหมายว่ามาจากกลุ่มอายุ 45–54 ปี"
         ],
         "teacherScript": "มาดูข้อสอบจริง O-NET ปี 2568 ข้อที่ 27 กันครับ! จุดสังเกตสำคัญของข้อนี้คือ \"...the most significant increases in smartphone ownership in 2016 ____(27)____ people aged 45 to 54...\" ให้มองตามขั้นตอนวิธีคิด (How to Approach) และทบทวนคำศัพท์ประจำบทอ่านด้านล่างได้เลยครับ",
-        "keyTakeaway": "ปี 2016 เป็นอดีตใช้ \"came\" (V.2) + หลังเซมิโคลอนมีคำว่า \"from those...\" ➔ คู่หูคือ \"came from\"!"
+        "keyTakeaway": "ปี 2016 เป็นอดีตใช้ \"came\" (คำกริยาช่องที่ 2 (รูปอดีต)) + หลังเซมิโคลอนมีคำว่า \"from those...\" ➔ คู่หูคือ \"came from\"!"
       },
       {
         "id": "onet-warmup-2568-5",
@@ -5785,37 +6192,37 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
         "essentialVocab": [
           {
             "term": "incredible",
-            "partOfSpeech": "adj.",
+            "partOfSpeech": "คำคุณศัพท์ (บอกลักษณะ)",
             "meaning": "น่าทึ่ง / ยอดเยี่ยมเหลือเชื่อ",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 2: A Movie Review — Mission Impossible: Dead Reckoning (Items 28–32) (O-NET ปี 2568)"
           },
           {
             "term": "thoroughly",
-            "partOfSpeech": "adv.",
+            "partOfSpeech": "คำกริยาวิเศษณ์ (ขยายการกระทำ)",
             "meaning": "อย่างที่สุด / อย่างครบถ้วน",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 2: A Movie Review — Mission Impossible: Dead Reckoning (Items 28–32) (O-NET ปี 2568)"
           },
           {
             "term": "impressed",
-            "partOfSpeech": "adj.",
+            "partOfSpeech": "คำคุณศัพท์ (บอกลักษณะ)",
             "meaning": "รู้สึกประทับใจ",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 2: A Movie Review — Mission Impossible: Dead Reckoning (Items 28–32) (O-NET ปี 2568)"
           },
           {
             "term": "fantastic",
-            "partOfSpeech": "adj.",
+            "partOfSpeech": "คำคุณศัพท์ (บอกลักษณะ)",
             "meaning": "ยอดเยี่ยม / มหัศจรรย์",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 2: A Movie Review — Mission Impossible: Dead Reckoning (Items 28–32) (O-NET ปี 2568)"
           },
           {
             "term": "frantic",
-            "partOfSpeech": "adj.",
+            "partOfSpeech": "คำคุณศัพท์ (บอกลักษณะ)",
             "meaning": "เร่งเร้า / ตื่นเต้นระทึกใจ",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 2: A Movie Review — Mission Impossible: Dead Reckoning (Items 28–32) (O-NET ปี 2568)"
           },
           {
             "term": "release",
-            "partOfSpeech": "v.",
+            "partOfSpeech": "คำกริยา (การกระทำ)",
             "meaning": "เปิดตัว / ออกฉาย (ภาพยนตร์)",
             "usageNote": "คำศัพท์สำคัญในบทอ่าน Writing 2: A Movie Review — Mission Impossible: Dead Reckoning (Items 28–32) (O-NET ปี 2568)"
           }
@@ -5856,32 +6263,32 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
         "clueText": "...from 2011 to 2016. Overall, smartphone ownership ____(24)____ during the six-year period.",
         "howToApproach": [
           "Step 1 (สแกนหาคำบอกเวลา): ประโยคแรกระบุชัดเจนว่า \"from 2011 to 2016\" และท้ายประโยคมี \"during the six-year period\" (ช่วง 6 ปีในอดีต)",
-          "Step 2 (ตัดตัวเลือกผิด Tense และไม่เป็นกริยาแท้): ตัด increase (ปัจจุบันพหูพจน์), will increase (อนาคต), และ increasing (V-ing ไม่ใช่กริยาแท้)",
+          "Step 2 (ตัดตัวเลือกผิด Tense และไม่เป็นกริยาแท้): ตัด increase (ปัจจุบันพหูพจน์), will increase (อนาคต), และ increasing (คำกริยาเติม -ing ไม่ใช่กริยาแท้)",
           "Step 3 (ฟันธงคำตอบ): เลือกกริยาช่อง 2 ตัวเลือก (3) increased"
         ],
-        "mustKnowRule": "Past Simple Tense สำหรับข้อมูลสถิติในอดีต: เมื่อมีช่วงเวลาในอดีตที่จบสิ้นไปแล้วระบุชัดเจน (เช่น \"from 2011 to 2016\") กริยาแท้ต้องใช้ช่องที่ 2 (V.2 = increased) เสมอ!",
+        "mustKnowRule": "Past Simple Tense สำหรับข้อมูลสถิติในอดีต: เมื่อมีช่วงเวลาในอดีตที่จบสิ้นไปแล้วระบุชัดเจน (เช่น \"from 2011 to 2016\") กริยาแท้ต้องใช้ช่องที่ 2 (คำกริยาช่องที่ 2 (รูปอดีต) = increased) เสมอ!",
         "essentialVocab": [
           {
             "term": "illustrate",
-            "partOfSpeech": "v.",
+            "partOfSpeech": "คำกริยา (การกระทำ)",
             "meaning": "แสดงให้เห็น / อธิบายด้วยภาพ",
             "usageNote": "เจอประจำในประโยคเปิดข้อสอบกราฟ: The chart illustrates..."
           },
           {
             "term": "ownership",
-            "partOfSpeech": "n.",
+            "partOfSpeech": "คำนาม (คน/สิ่งของ)",
             "meaning": "การเป็นเจ้าของ",
             "usageNote": "own (เป็นเจ้าของ) + -ship (คำนาม) = การเป็นเจ้าของ"
           },
           {
             "term": "overall",
-            "partOfSpeech": "adv.",
+            "partOfSpeech": "คำกริยาวิเศษณ์ (ขยายการกระทำ)",
             "meaning": "โดยภาพรวมทั้งหมด",
             "usageNote": "ใช้นำหน้าประโยคเพื่อสรุปแนวโน้มใหญ่ของกราฟ"
           },
           {
             "term": "increase",
-            "partOfSpeech": "v.",
+            "partOfSpeech": "คำกริยา (การกระทำ)",
             "meaning": "เพิ่มขึ้น (ตรงข้ามกับ decrease = ลดลง)",
             "usageNote": "ช่อง 2 คือ increased (เติม -d) ออกสอบสถิติทุกปี!"
           }
@@ -5892,12 +6299,12 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
           3
         ],
         "eliminationReason": "ตัด 3 ข้อรวดใน 5 วิ: ช่วงเวลา \"from 2011 to 2016\" เป็นอดีต ➔ ตัดข้อ 1 (increase = ปัจจุบัน) และข้อ 2 (will increase = อนาคต) ทิ้ง! ส่วนข้อ 4 (increasing) ขาด is/was นำหน้า เป็นกริยาแท้ไม่ได้ จึงเหลือข้อ 3 คำเดียว",
-        "explanation": "ตัวเลือก (3) — increased — ดูคำบอกเวลาในประโยคก่อนหน้า: \"from 2011 to 2016\" ซึ่งเป็นช่วงเวลาในอดีตที่จบสิ้นไปแล้ว ดังนั้นกริยาแท้ของประโยคนี้ต้องใช้ Past Simple Tense (V.2) คือ increased",
+        "explanation": "ตัวเลือก (3) — increased — ดูคำบอกเวลาในประโยคก่อนหน้า: \"from 2011 to 2016\" ซึ่งเป็นช่วงเวลาในอดีตที่จบสิ้นไปแล้ว ดังนั้นกริยาแท้ของประโยคนี้ต้องใช้ Past Simple Tense (คำกริยาช่องที่ 2 (รูปอดีต)) คือ increased",
         "choiceBreakdowns": [
-          "(1) increase (เพิ่มขึ้น (V.1 พหูพจน์)) → ❌ ผิดทั้งเวลา (ต้องเป็นอดีต) และพจน์ (ownership เป็นเอกพจน์)",
+          "(1) increase (เพิ่มขึ้น (คำกริยาช่องที่ 1 (รูปปกติ) พหูพจน์)) → ❌ ผิดทั้งเวลา (ต้องเป็นอดีต) และพจน์ (ownership เป็นเอกพจน์)",
           "(2) will increase (จะเพิ่มขึ้น (Future)) → ❌ ผิด เพราะปี 2011–2016 เป็นอดีตไปแล้ว",
-          "(3) increased (ได้เพิ่มขึ้น (Past Simple V.2)) → ✅ ถูกต้อง เหตุการณ์เกิดขึ้นและจบในอดีตช่วงปี 2011–2016",
-          "(4) increasing (กำลังเพิ่มขึ้น (V-ing ขาด Verb to be)) → ❌ ผิด เพราะไม่สามารถเป็นกริยาแท้ของประโยคได้"
+          "(3) increased (ได้เพิ่มขึ้น (Past Simple คำกริยาช่องที่ 2 (รูปอดีต))) → ✅ ถูกต้อง เหตุการณ์เกิดขึ้นและจบในอดีตช่วงปี 2011–2016",
+          "(4) increasing (กำลังเพิ่มขึ้น (คำกริยาเติม -ing ขาด Verb to be)) → ❌ ผิด เพราะไม่สามารถเป็นกริยาแท้ของประโยคได้"
         ],
         "teacherScript": "มาดูข้อสอบจริง O-NET ปี 2568 ข้อที่ 24 กันครับ! จุดสังเกตสำคัญของข้อนี้คือ \"...from 2011 to 2016. Overall, smartphone ownership ____(24)____ during the six-year period.\" ให้มองตามขั้นตอนวิธีคิด (How to Approach) และทบทวนคำศัพท์ประจำบทอ่านด้านล่างได้เลยครับ",
         "passageImage": "/images/onet/onet-2568-chart.jpg",
@@ -5922,27 +6329,27 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
         "correctIndex": 1,
         "clueText": "In general, the younger people were, ____(25)____ to own a smartphone.",
         "howToApproach": [
-          "Step 1 (จับคำใบ้หน้าลูกน้ำ): เห็น \"the younger people were,\" (The + ขั้นกว่า + S + V)",
-          "Step 2 (เข้าสูตรคู่ขนานหลังลูกน้ำ): ต้องขึ้นต้นด้วย \"the + ขั้นกว่า (more likely)\" แล้วตามด้วย \"S + V (they were)\"",
+          "Step 1 (จับคำใบ้หน้าลูกน้ำ): เห็น \"the younger people were,\" (The + ขั้นกว่า + ประโยคสมบูรณ์ (มีประธาน + คำกริยา))",
+          "Step 2 (เข้าสูตรคู่ขนานหลังลูกน้ำ): ต้องขึ้นต้นด้วย \"the + ขั้นกว่า (more likely)\" แล้วตามด้วย \"ประโยคสมบูรณ์ (มีประธาน + คำกริยา) (they were)\"",
           "Step 3 (ฟันธงคำตอบ): เลือกตัวเลือก (2) the more likely they were"
         ],
-        "mustKnowRule": "โครงสร้างคู่ขนาน Double Comparative: \"The + comparative + S + V, the + comparative + S + V\" (ยิ่ง...ก็ยิ่ง...) ต้องเรียง \"the more likely\" ติดกันก่อน แล้วจึงตามด้วย \"they were\"!",
+        "mustKnowRule": "โครงสร้างคู่ขนาน โครงสร้างเปรียบเทียบคู่ขนาน (ยิ่ง...ก็ยิ่ง...): \"The + comparative + ประโยคสมบูรณ์ (มีประธาน + คำกริยา), the + comparative + ประโยคสมบูรณ์ (มีประธาน + คำกริยา)\" (ยิ่ง...ก็ยิ่ง...) ต้องเรียง \"the more likely\" ติดกันก่อน แล้วจึงตามด้วย \"they were\"!",
         "essentialVocab": [
           {
             "term": "in general",
-            "partOfSpeech": "phrase",
+            "partOfSpeech": "กลุ่มคำ / วลี",
             "meaning": "โดยทั่วไป",
             "usageNote": "วลีขึ้นต้นประโยคเพื่อบอกแนวโน้มส่วนมาก"
           },
           {
             "term": "likely to + V.1",
-            "partOfSpeech": "adj. phrase",
+            "partOfSpeech": "กลุ่มคำบอกลักษณะ",
             "meaning": "มีแนวโน้มที่จะ...",
             "usageNote": "more likely = มีแนวโน้มมากกว่า (ออกสอบทั้ง Reading และ Writing)"
           },
           {
             "term": "own",
-            "partOfSpeech": "v.",
+            "partOfSpeech": "คำกริยา (การกระทำ)",
             "meaning": "เป็นเจ้าของ / ครอบครอง",
             "usageNote": "own a smartphone = เป็นเจ้าของสมาร์ตโฟน"
           }
@@ -5953,17 +6360,17 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
           3
         ],
         "eliminationReason": "ใช้สูตรคู่ขนาน \"The + ขั้นกว่า..., the + ขั้นกว่า...\": ข้างหลังลูกน้ำต้องขึ้นต้นด้วย \"the\" ทันที (ตัดข้อ 3 และข้อ 4 ทิ้งได้เลย!) จากนั้นเทียบข้อ 1 กับ 2: คำว่า \"more\" ต้องติดกับ \"likely\" (more likely = มีแนวโน้มมากกว่า) จึงตัดข้อ 1 ทิ้ง ตอบข้อ 2 ทันที!",
-        "explanation": "ตัวเลือก (2) — the more likely they were — สังเกตโครงสร้าง \"the younger people were,\" นี่คือโครงสร้างคู่ขนาน Double Comparative (ยิ่ง...ก็ยิ่ง...): The + comparative + S + V, the + comparative + S + V ดังนั้นหลังลูกน้ำต้องขึ้นต้นด้วย \"the more likely\" แล้วตามด้วย S + V คือ \"they were\"",
+        "explanation": "ตัวเลือก (2) — the more likely they were — สังเกตโครงสร้าง \"the younger people were,\" นี่คือโครงสร้างคู่ขนาน โครงสร้างเปรียบเทียบคู่ขนาน (ยิ่ง...ก็ยิ่ง...) (ยิ่ง...ก็ยิ่ง...): The + comparative + ประโยคสมบูรณ์ (มีประธาน + คำกริยา), the + comparative + ประโยคสมบูรณ์ (มีประธาน + คำกริยา) ดังนั้นหลังลูกน้ำต้องขึ้นต้นด้วย \"the more likely\" แล้วตามด้วย ประโยคสมบูรณ์ (มีประธาน + คำกริยา) คือ \"they were\"",
         "choiceBreakdowns": [
           "(1) the more they likely were → ❌ ผิด เพราะแยก the more ออกจาก likely (more ต้องติดกับ likely)",
           "(2) the more likely they were (พวกเขาก็ยิ่งมีแนวโน้มมากขึ้นเท่านั้น) → ✅ ถูกต้อง ตรงตามโครงสร้าง The + comparative (the more likely) + S (they) + V (were)",
-          "(3) they were the more likely → ❌ ผิด เพราะเอา S + V ขึ้นมาไว้หน้า the more likely",
+          "(3) they were the more likely → ❌ ผิด เพราะเอา ประโยคสมบูรณ์ (มีประธาน + คำกริยา) ขึ้นมาไว้หน้า the more likely",
           "(4) likely the more they were → ❌ ผิด เพราะไม่ได้ขึ้นต้นด้วย the + ขั้นกว่า"
         ],
         "teacherScript": "มาดูข้อสอบจริง O-NET ปี 2568 ข้อที่ 25 กันครับ! จุดสังเกตสำคัญของข้อนี้คือ \"In general, the younger people were, ____(25)____ to own a smartphone.\" ให้มองตามขั้นตอนวิธีคิด (How to Approach) และทบทวนคำศัพท์ประจำบทอ่านด้านล่างได้เลยครับ",
         "passageImage": "/images/onet/onet-2568-chart.jpg",
         "passageImageCaption": "แผนภูมิข้อสอบจริง O-NET ปี 2568 (Items 24–27): Smartphone ownership by age group: 2011 and 2016",
-        "keyTakeaway": "เจอ \"The younger..., \" ขั้นกว่าหน้าลูกน้ำ ➔ หลังลูกน้ำต้องขึ้นด้วย \"the more likely\" แล้วตามด้วย S+V (they were)!"
+        "keyTakeaway": "เจอ \"The younger..., \" ขั้นกว่าหน้าลูกน้ำ ➔ หลังลูกน้ำต้องขึ้นด้วย \"the more likely\" แล้วตามด้วย ประโยคสมบูรณ์ (มีประธาน + คำกริยา) (they were)!"
       },
       {
         "id": "onet-real-2568-item-26",
@@ -5987,23 +6394,23 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
           "Step 2 (วิเคราะห์ความหมาย): ประโยคหน้าพูดถึงคนอายุน้อย แต่ประโยคหลังหักมุมไปพูดถึงคนอายุ 45–74 ปีที่มีการเพิ่มขึ้นสูงสุด (ขัดแย้งกัน)",
           "Step 3 (ฟันธงคำตอบ): ขัดแย้ง + มีลูกน้ำตามหลัง เลือกตัวเลือก (3) However"
         ],
-        "mustKnowRule": "การใช้ Adverb Transition เชื่อมความขัดแย้ง: เมื่อขึ้นต้นประโยคใหม่และมีเครื่องหมายลูกน้ำ (,) ตามหลังทันที (\"____, S + V\") ต้องใช้ \"However,\" (ห้ามใช้ Although หน้าลูกน้ำเด็ดขาด!)",
+        "mustKnowRule": "การใช้ คำเชื่อมขึ้นประโยคใหม่ เชื่อมความขัดแย้ง: เมื่อขึ้นต้นประโยคใหม่และมีเครื่องหมายลูกน้ำ (,) ตามหลังทันที (\"____, ประโยคสมบูรณ์ (มีประธาน + คำกริยา)\") ต้องใช้ \"However,\" (ห้ามใช้ Although หน้าลูกน้ำเด็ดขาด!)",
         "essentialVocab": [
           {
             "term": "However,",
-            "partOfSpeech": "adv.",
+            "partOfSpeech": "คำกริยาวิเศษณ์ (ขยายการกระทำ)",
             "meaning": "อย่างไรก็ตาม (ขัดแย้ง)",
             "usageNote": "มักขึ้นต้นประโยคใหม่และมีลูกน้ำ (,) ตามหลังเสมอ"
           },
           {
             "term": "significant",
-            "partOfSpeech": "adj.",
+            "partOfSpeech": "คำคุณศัพท์ (บอกลักษณะ)",
             "meaning": "อย่างมีนัยสำคัญ / ชัดเจนมาก",
             "usageNote": "significant increases = การเพิ่มขึ้นอย่างเห็นได้ชัด"
           },
           {
             "term": "aged 45 to 54",
-            "partOfSpeech": "phrase",
+            "partOfSpeech": "กลุ่มคำ / วลี",
             "meaning": "ที่มีอายุ 45 ถึง 54 ปี",
             "usageNote": "ใช้บอกช่วงอายุในข้อสอบกราฟ/สถิติ"
           }
@@ -6013,13 +6420,13 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
           1,
           3
         ],
-        "eliminationReason": "ทริคทอง 3 วินาที (แทบไม่ต้องแปลทั้งหมด!): สังเกตหลังช่องว่างมีเครื่องหมายลูกน้ำ (,) คั่นทันที คำเชื่อมตระกูล Since (1), Unless (2), Although (4) ต้องตามด้วยประโยค S+V ทันที ห้ามมีลูกน้ำคั่น! มีแค่ \"However,\" ตัวเดียวที่วางหน้าลูกน้ำได้!",
-        "explanation": "ตัวเลือก (3) — However — ดู 2 จุด: 1) ความหมาย: ประโยคหน้าพูดถึง \"คนอายุน้อย\" แต่ประโยคหลังสลับไปพูดถึง \"คนอายุ 45–74 ปีที่มีอัตราเพิ่มขึ้นมากที่สุด\" (ขัดแย้งกัน) 2) โครงสร้าง: อยู่ต้นประโยคและมีเครื่องหมายจุลภาค (,) ตามหลังทันที จึงต้องใช้ Adverb Transition คือ However",
+        "eliminationReason": "ทริคทอง 3 วินาที (แทบไม่ต้องแปลทั้งหมด!): สังเกตหลังช่องว่างมีเครื่องหมายลูกน้ำ (,) คั่นทันที คำเชื่อมตระกูล Since (1), Unless (2), Although (4) ต้องตามด้วยประโยค ประโยคสมบูรณ์ (มีประธาน + คำกริยา) ทันที ห้ามมีลูกน้ำคั่น! มีแค่ \"However,\" ตัวเดียวที่วางหน้าลูกน้ำได้!",
+        "explanation": "ตัวเลือก (3) — However — ดู 2 จุด: 1) ความหมาย: ประโยคหน้าพูดถึง \"คนอายุน้อย\" แต่ประโยคหลังสลับไปพูดถึง \"คนอายุ 45–74 ปีที่มีอัตราเพิ่มขึ้นมากที่สุด\" (ขัดแย้งกัน) 2) โครงสร้าง: อยู่ต้นประโยคและมีเครื่องหมายจุลภาค (,) ตามหลังทันที จึงต้องใช้ คำเชื่อมขึ้นประโยคใหม่ คือ However",
         "choiceBreakdowns": [
           "(1) Since (เนื่องจาก / ตั้งแต่) → ❌ ผิดความหมายและไม่วางเดี่ยวๆ หน้าเครื่องหมายลูกน้ำแบบนี้",
           "(2) Unless (เว้นแต่ว่า) → ❌ ผิดความหมายและโครงสร้าง",
           "(3) However (อย่างไรก็ตาม) → ✅ ถูกต้อง เชื่อมใจความขัดแย้งระหว่างประโยค และมีลูกน้ำ (,) ตามหลังถูกต้อง",
-          "(4) Although (แม้ว่า) → ❌ ผิดโครงสร้าง เพราะ Although ต้องตามด้วย S + V ทันที ห้ามมีลูกน้ำคั่นหลัง Although"
+          "(4) Although (แม้ว่า) → ❌ ผิดโครงสร้าง เพราะ Although ต้องตามด้วย ประโยคสมบูรณ์ (มีประธาน + คำกริยา) ทันที ห้ามมีลูกน้ำคั่นหลัง Although"
         ],
         "teacherScript": "มาดูข้อสอบจริง O-NET ปี 2568 ข้อที่ 26 กันครับ! จุดสังเกตสำคัญของข้อนี้คือ \"In general, the younger people were... ____(26)____, the most significant increases... people aged 45 to 54... 65 to 74\" ให้มองตามขั้นตอนวิธีคิด (How to Approach) และทบทวนคำศัพท์ประจำบทอ่านด้านล่างได้เลยครับ",
         "passageImage": "/images/onet/onet-2568-chart.jpg",
@@ -6052,19 +6459,19 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
         "essentialVocab": [
           {
             "term": "come from",
-            "partOfSpeech": "phrasal v.",
+            "partOfSpeech": "กริยาวลี (ต้องแปลรวมกัน)",
             "meaning": "มาจาก / มีที่มาจาก",
             "usageNote": "ช่อง 2 คือ came from (ใช้กับอดีต in 2016)"
           },
           {
             "term": "category",
-            "partOfSpeech": "n.",
+            "partOfSpeech": "คำนาม (คน/สิ่งของ)",
             "meaning": "หมวดหมู่ / กลุ่ม",
             "usageNote": "รูปพหูพจน์เปลี่ยน y เป็น ies ➔ categories"
           },
           {
             "term": "from ... to ...",
-            "partOfSpeech": "prep. phrase",
+            "partOfSpeech": "กลุ่มคำบุพบท",
             "meaning": "จาก ... ไปยัง ... (บอกช่วงตัวเลข)",
             "usageNote": "from 46% to 84% = เพิ่มจาก 46% เป็น 84%"
           }
@@ -6085,7 +6492,7 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
         "teacherScript": "มาดูข้อสอบจริง O-NET ปี 2568 ข้อที่ 27 กันครับ! จุดสังเกตสำคัญของข้อนี้คือ \"...the most significant increases in smartphone ownership in 2016 ____(27)____ people aged 45 to 54...\" ให้มองตามขั้นตอนวิธีคิด (How to Approach) และทบทวนคำศัพท์ประจำบทอ่านด้านล่างได้เลยครับ",
         "passageImage": "/images/onet/onet-2568-chart.jpg",
         "passageImageCaption": "แผนภูมิข้อสอบจริง O-NET ปี 2568 (Items 24–27): Smartphone ownership by age group: 2011 and 2016",
-        "keyTakeaway": "ปี 2016 เป็นอดีตใช้ \"came\" (V.2) + หลังเซมิโคลอนมีคำว่า \"from those...\" ➔ คู่หูคือ \"came from\"!"
+        "keyTakeaway": "ปี 2016 เป็นอดีตใช้ \"came\" (คำกริยาช่องที่ 2 (รูปอดีต)) + หลังเซมิโคลอนมีคำว่า \"from those...\" ➔ คู่หูคือ \"came from\"!"
       },
       {
         "id": "onet-real-2568-item-28",
@@ -6113,25 +6520,25 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
         "essentialVocab": [
           {
             "term": "incredible",
-            "partOfSpeech": "adj.",
+            "partOfSpeech": "คำคุณศัพท์ (บอกลักษณะ)",
             "meaning": "น่าทึ่ง / ยอดเยี่ยมเหลือเชื่อ",
             "usageNote": "คำชมเชิงบวก (+) เจอบ่อยในรีวิวหนัง/สินค้า"
           },
           {
             "term": "impressed",
-            "partOfSpeech": "adj.",
+            "partOfSpeech": "คำคุณศัพท์ (บอกลักษณะ)",
             "meaning": "รู้สึกประทับใจ",
             "usageNote": "คนรู้สึกใช้ -ed (left me impressed = ทำให้ฉันประทับใจ)"
           },
           {
             "term": "play (a role)",
-            "partOfSpeech": "v.",
+            "partOfSpeech": "คำกริยา (การกระทำ)",
             "meaning": "แสดงเป็น / รับบทเป็น",
             "usageNote": "Tom Cruise, who plays Ethan Hunt = ทอม ครูซ ผู้รับบทอีธาน ฮันต์"
           },
           {
             "term": "against",
-            "partOfSpeech": "prep.",
+            "partOfSpeech": "คำบุพบท (บอกตำแหน่ง/เวลา)",
             "meaning": "ต่อต้าน / สู้กับ",
             "usageNote": "this time against AI = ครั้งนี้ต้องสู้กับ AI"
           }
@@ -6178,25 +6585,25 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
         "essentialVocab": [
           {
             "term": "fantastic",
-            "partOfSpeech": "adj.",
+            "partOfSpeech": "คำคุณศัพท์ (บอกลักษณะ)",
             "meaning": "ยอดเยี่ยม / มหัศจรรย์ (+)",
             "usageNote": "คำชมระดับสูง ความหมายเดียวกับ great / amazing"
           },
           {
             "term": "fearful",
-            "partOfSpeech": "adj.",
+            "partOfSpeech": "คำคุณศัพท์ (บอกลักษณะ)",
             "meaning": "หวาดกลัว / น่ากลัว (-)",
             "usageNote": "fear (ความกลัว) + -ful"
           },
           {
             "term": "faithless",
-            "partOfSpeech": "adj.",
+            "partOfSpeech": "คำคุณศัพท์ (บอกลักษณะ)",
             "meaning": "ไร้ศรัทธา / ไม่ซื่อสัตย์ (-)",
             "usageNote": "faith (ศรัทธา) + -less (ปราศจาก)"
           },
           {
             "term": "fortunate",
-            "partOfSpeech": "adj.",
+            "partOfSpeech": "คำคุณศัพท์ (บอกลักษณะ)",
             "meaning": "โชคดี",
             "usageNote": "ความหมายบวก แต่ใช้กับเรื่องโชค ไม่ใช่ฝีมือการแสดง"
           }
@@ -6239,23 +6646,23 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
           "Step 2 (ตัดตัวเลือกที่ไม่เกี่ยวข้อง): ตัด (1) so และ (2) before ทิ้งทันที",
           "Step 3 (ฟันธงตามเฉลยทางการ สทศ.): สทศ. เฉลยตัวเลือก (4) although เพื่อเน้นความขัดแย้งระหว่างอายุ 61 ปีกับความคล่องแคล่วเหมือนคนหนุ่ม"
         ],
-        "mustKnowRule": "คำเชื่อมความขัดแย้ง Although + S + V: ใช้เชื่อมใจความที่สวนทางกันระหว่าง \"อายุมากถึง 61 ปีแล้ว\" กับ \"ยังวิ่งและกระโดดได้เหมือนชายหนุ่มที่อายุน้อยกว่ามาก\" (ตามกุญแจเฉลยทางการ สทศ.)",
+        "mustKnowRule": "คำเชื่อมความขัดแย้ง Although + ประโยคสมบูรณ์ (มีประธาน + คำกริยา): ใช้เชื่อมใจความที่สวนทางกันระหว่าง \"อายุมากถึง 61 ปีแล้ว\" กับ \"ยังวิ่งและกระโดดได้เหมือนชายหนุ่มที่อายุน้อยกว่ามาก\" (ตามกุญแจเฉลยทางการ สทศ.)",
         "essentialVocab": [
           {
             "term": "although",
-            "partOfSpeech": "conj.",
+            "partOfSpeech": "คำเชื่อมประโยค",
             "meaning": "แม้ว่า / ทั้งๆ ที่ (ขัดแย้ง)",
-            "usageNote": "ตามด้วยประโยค S + V เพื่อเชื่อม 2 ฝั่งที่สวนทางกัน"
+            "usageNote": "ตามด้วยประโยค ประโยคสมบูรณ์ (มีประธาน + คำกริยา) เพื่อเชื่อม 2 ฝั่งที่สวนทางกัน"
           },
           {
             "term": "couldn't believe",
-            "partOfSpeech": "v. phrase",
+            "partOfSpeech": "กลุ่มคำกริยา",
             "meaning": "ไม่อยากจะเชื่อเลยว่า...",
             "usageNote": "เป็นอดีตของ can't believe"
           },
           {
             "term": "much younger",
-            "partOfSpeech": "adj. phrase",
+            "partOfSpeech": "กลุ่มคำบอกลักษณะ",
             "meaning": "อายุน้อยกว่ามาก",
             "usageNote": "much ขยายขั้นกว่า (younger) แปลว่า ...กว่ามาก"
           }
@@ -6293,7 +6700,7 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
         "correctIndex": 3,
         "clueText": "This movie features ____(31)____ to stunning frantic music.",
         "howToApproach": [
-          "Step 1 (หาคำนามหลัก Head Noun): ภาพยนตร์นำเสนอ \"ฉากทั้งหลาย (scenes)\" → คำว่า scenes ต้องวางไว้ตัวสุดท้าย! (ตัดข้อ 1 และข้อ 3 ทิ้งทันที)",
+          "Step 1 (หาคำนามหลัก คำนามตัวหลัก): ภาพยนตร์นำเสนอ \"ฉากทั้งหลาย (scenes)\" → คำว่า scenes ต้องวางไว้ตัวสุดท้าย! (ตัดข้อ 1 และข้อ 3 ทิ้งทันที)",
           "Step 2 (เรียงคุณศัพท์หน้าคำนาม): tense (ตึงเครียดเร้าใจ) ขยายหน้าชนิดของฉาก (action scenes = ฉากแอ็กชัน)",
           "Step 3 (ฟันธงคำตอบ): เลือกตัวเลือก (4) tense action scenes"
         ],
@@ -6301,19 +6708,19 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
         "essentialVocab": [
           {
             "term": "feature",
-            "partOfSpeech": "v.",
+            "partOfSpeech": "คำกริยา (การกระทำ)",
             "meaning": "นำเสนอ / มีจุดเด่นเป็น...",
             "usageNote": "คำนามคือลักษณะเด่น แต่ในข้อนี้หลัง This movie เป็นกริยาแปลว่า \"มี...ให้ชม\""
           },
           {
             "term": "tense",
-            "partOfSpeech": "adj.",
+            "partOfSpeech": "คำคุณศัพท์ (บอกลักษณะ)",
             "meaning": "ตึงเครียด / ลุ้นระทึก",
-            "usageNote": "เป็น Opinion Adj. วางหน้าคำนามหลัก (tense action scenes)"
+            "usageNote": "เป็น Opinion คำคุณศัพท์ (คำบอกลักษณะ) วางหน้าคำนามหลัก (tense action scenes)"
           },
           {
             "term": "stunning / frantic",
-            "partOfSpeech": "adj.",
+            "partOfSpeech": "คำคุณศัพท์ (บอกลักษณะ)",
             "meaning": "น่าทึ่งสุดๆ / เร่งเร้าตื่นเต้น",
             "usageNote": "stunning frantic music = ดนตรีประกอบที่เร่งเร้าสุดตระการตา"
           }
@@ -6322,8 +6729,8 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
           0,
           2
         ],
-        "eliminationReason": "ใช้สูตรหา \"คำนามหลัก (Head Noun)\": หนังเรื่องนี้นำเสนอ \"ฉาก\" (scenes) ดังนั้นคำว่า scenes ต้องอยู่ท้ายสุด! แค่มองคำท้ายสุดก็ตัดข้อ 1 (...tense) และข้อ 3 (...action) ทิ้งได้ทันทีใน 2 วินาที!",
-        "explanation": "ตัวเลือก (4) — tense action scenes — ใช้สูตรหากินเรื่อง Sentence Organization: หา \"คำนามหลัก (Head Noun)\" ให้เจอ! หนังนำเสนอ \"ฉาก\" (scenes) ดังนั้นคำว่า scenes ต้องอยู่ตัวสุดท้าย! ตัดข้อ 1 และ 3 ทิ้งทันที แล้วเรียงคุณศัพท์บอกความรู้สึก (tense = ตึงเครียด) ไว้หน้าชนิดของฉาก (action = แอ็กชัน)",
+        "eliminationReason": "ใช้สูตรหา \"คำนามหลัก (คำนามตัวหลัก)\": หนังเรื่องนี้นำเสนอ \"ฉาก\" (scenes) ดังนั้นคำว่า scenes ต้องอยู่ท้ายสุด! แค่มองคำท้ายสุดก็ตัดข้อ 1 (...tense) และข้อ 3 (...action) ทิ้งได้ทันทีใน 2 วินาที!",
+        "explanation": "ตัวเลือก (4) — tense action scenes — ใช้สูตรหากินเรื่อง Sentence Organization: หา \"คำนามหลัก (คำนามตัวหลัก)\" ให้เจอ! หนังนำเสนอ \"ฉาก\" (scenes) ดังนั้นคำว่า scenes ต้องอยู่ตัวสุดท้าย! ตัดข้อ 1 และ 3 ทิ้งทันที แล้วเรียงคุณศัพท์บอกความรู้สึก (tense = ตึงเครียด) ไว้หน้าชนิดของฉาก (action = แอ็กชัน)",
         "choiceBreakdowns": [
           "(1) action scenes tense → ❌ ผิด เพราะเอาคุณศัพท์ tense ไปไว้หลังคำนาม scenes",
           "(2) action tense scenes → ❌ ผิด เพราะเอาชนิด (action) ไว้หน้าคุณศัพท์บอกความรู้สึก (tense)",
@@ -6352,26 +6759,26 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
         "clueText": "This is the best movie ____(32)____ in 2023.",
         "howToApproach": [
           "Step 1 (เช็กกริยาแท้ของประโยค): มีกริยาแท้ \"is\" อยู่หน้า the best movie แล้ว (ตัดข้อ 1 release ทิ้งทันที)",
-          "Step 2 (เช็กว่า movie กระทำเองหรือถูกกระทำ): ภาพยนตร์ \"ถูกนำออกฉาย\" ในปี 2023 (Passive) จึงต้องใช้ V.3 คือ released",
+          "Step 2 (เช็กว่า movie กระทำเองหรือถูกกระทำ): ภาพยนตร์ \"ถูกนำออกฉาย\" ในปี 2023 (Passive) จึงต้องใช้ คำกริยาช่องที่ 3 คือ released",
           "Step 3 (ฟันธงคำตอบ): เลือกตัวเลือก (2) released"
         ],
-        "mustKnowRule": "Reduced Relative Clause (Passive Participle): เมื่อประโยคมีกริยาแท้ (is) อยู่แล้ว และต้องการขยายคำนาม (movie) ว่า \"ที่ถูกนำออกฉายในปี 2023\" ให้ใช้กริยาช่อง 3 (V.3 = released) ลดรูปมาจาก \"that was released\"!",
+        "mustKnowRule": "การลดรูปขยายคำนามแบบถูกกระทำ: เมื่อประโยคมีกริยาแท้ (is) อยู่แล้ว และต้องการขยายคำนาม (movie) ว่า \"ที่ถูกนำออกฉายในปี 2023\" ให้ใช้กริยาช่อง 3 (คำกริยาช่องที่ 3 = released) ลดรูปมาจาก \"that was released\"!",
         "essentialVocab": [
           {
             "term": "release",
-            "partOfSpeech": "v.",
+            "partOfSpeech": "คำกริยา (การกระทำ)",
             "meaning": "ปล่อยฉาย / เปิดตัว",
             "usageNote": "ในข้อนี้ลดรูปจาก (that was) released = ที่ถูกนำออกฉาย"
           },
           {
             "term": "amazing experience",
-            "partOfSpeech": "n. phrase",
+            "partOfSpeech": "กลุ่มคำนาม",
             "meaning": "ประสบการณ์ที่น่าทึ่ง",
             "usageNote": "amazing (-ing) = สิ่งที่ทำให้รู้สึกทึ่ง"
           },
           {
             "term": "action movie fans",
-            "partOfSpeech": "n. phrase",
+            "partOfSpeech": "กลุ่มคำนาม",
             "meaning": "แฟนหนังแอ็กชัน",
             "usageNote": "fans ในที่นี้แปลว่าแฟนคลับ/ผู้ชื่นชอบ"
           }
@@ -6381,16 +6788,16 @@ export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] = [
           2,
           3
         ],
-        "eliminationReason": "เช็กกริยาแท้: ประโยคมี \"is\" อยู่แล้ว ➔ ตัดข้อ 1 (release) ทิ้ง! จากนั้นดูความหมาย: หนัง \"ปล่อยฉายตัวเอง\" ไม่ได้ (ตัดข้อ 3 releasing) และปี 2023 ฉายไปแล้ว (ตัดข้อ 4 to release) ➔ เหลือข้อ 2 released (ถูกปล่อยฉาย = V.3) ข้อเดียว!",
-        "explanation": "ตัวเลือก (2) — released — ในประโยคมีกริยาแท้ \"is\" อยู่แล้ว ดังนั้นส่วนที่ขยายคำว่า movie จึงเป็นการลดรูปประโยคขยาย (Reduced Relative Clause) ภาพยนตร์ \"ถูกปล่อยฉาย\" (Passive) ย่อมาจาก \"the best movie (that was) released in 2023\" จึงเหลือเพียง V.3 คือ released",
+        "eliminationReason": "เช็กกริยาแท้: ประโยคมี \"is\" อยู่แล้ว ➔ ตัดข้อ 1 (release) ทิ้ง! จากนั้นดูความหมาย: หนัง \"ปล่อยฉายตัวเอง\" ไม่ได้ (ตัดข้อ 3 releasing) และปี 2023 ฉายไปแล้ว (ตัดข้อ 4 to release) ➔ เหลือข้อ 2 released (ถูกปล่อยฉาย = คำกริยาช่องที่ 3) ข้อเดียว!",
+        "explanation": "ตัวเลือก (2) — released — ในประโยคมีกริยาแท้ \"is\" อยู่แล้ว ดังนั้นส่วนที่ขยายคำว่า movie จึงเป็นการลดรูปประโยคขยาย (การลดรูปประโยคขยายคำนาม) ภาพยนตร์ \"ถูกปล่อยฉาย\" (Passive) ย่อมาจาก \"the best movie (that was) released in 2023\" จึงเหลือเพียง คำกริยาช่องที่ 3 คือ released",
         "choiceBreakdowns": [
-          "(1) release (ปล่อยฉาย (V.1)) → ❌ ผิด เพราะมีกริยาแท้ is อยู่แล้ว และหนังไม่ได้ปล่อยฉายตัวเอง",
-          "(2) released (ที่ถูกปล่อยฉาย (V.3 ลดรูปจาก that was released)) → ✅ ถูกต้อง ใช้ Past Participle (V.3) ขยายคำนาม movie ในความหมายถูกกระทำ",
-          "(3) releasing (ที่กำลังปล่อยฉายเอง (V-ing Active)) → ❌ ผิด เพราะภาพยนตร์เป็นผู้ถูกปล่อยฉาย ไม่ใช่ผู้กระทำเอง",
+          "(1) release (ปล่อยฉาย (คำกริยาช่องที่ 1 (รูปปกติ))) → ❌ ผิด เพราะมีกริยาแท้ is อยู่แล้ว และหนังไม่ได้ปล่อยฉายตัวเอง",
+          "(2) released (ที่ถูกปล่อยฉาย (คำกริยาช่องที่ 3 ลดรูปจาก that was released)) → ✅ ถูกต้อง ใช้ Past Participle (คำกริยาช่องที่ 3) ขยายคำนาม movie ในความหมายถูกกระทำ",
+          "(3) releasing (ที่กำลังปล่อยฉายเอง (คำกริยาเติม -ing Active)) → ❌ ผิด เพราะภาพยนตร์เป็นผู้ถูกปล่อยฉาย ไม่ใช่ผู้กระทำเอง",
           "(4) to release (เพื่อที่จะปล่อยฉาย) → ❌ ผิด เพราะปี 2023 เป็นอดีตที่หนังออกฉายไปแล้ว"
         ],
         "teacherScript": "มาดูข้อสอบจริง O-NET ปี 2568 ข้อที่ 32 กันครับ! จุดสังเกตสำคัญของข้อนี้คือ \"This is the best movie ____(32)____ in 2023.\" ให้มองตามขั้นตอนวิธีคิด (How to Approach) และทบทวนคำศัพท์ประจำบทอ่านด้านล่างได้เลยครับ",
-        "keyTakeaway": "ประโยคมีกริยาแท้ \"is\" แล้ว + หนังถูกปล่อยฉายใน 2023 ➔ ใช้ V.3 ลดรูป (released) = \"ที่ถูกปล่อยฉาย\"!"
+        "keyTakeaway": "ประโยคมีกริยาแท้ \"is\" แล้ว + หนังถูกปล่อยฉายใน 2023 ➔ ใช้ คำกริยาช่องที่ 3 ลดรูป (released) = \"ที่ถูกปล่อยฉาย\"!"
       }
     ]
   }

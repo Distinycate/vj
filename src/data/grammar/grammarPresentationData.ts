@@ -9,7 +9,20 @@ import { GRAMMAR_UNITS_PART_2B } from './grammarUnitsPart2B.ts';
 import { GRAMMAR_UNITS_PART_3 } from './grammarUnitsPart3.ts';
 import { GRAMMAR_UNITS_PART_4 } from './grammarUnitsPart4.ts';
 import { GRAMMAR_UNITS_PART_5 } from './grammarUnitsPart5.ts';
-import { ONET_WRITING_BOOSTER_UNITS } from './onetWritingBoosterUnits.ts';
+import { ONET_WRITING_BOOSTER_UNITS as RAW_ONET_WRITING_BOOSTER_UNITS } from './onetWritingBoosterUnits.ts';
+import { COURSE_TRACKS } from './courseTracks.ts';
+import { DUAL_MODE_M1 } from './dualModePlansM1.ts';
+import { DUAL_MODE_M2 } from './dualModePlansM2.ts';
+import { DUAL_MODE_M3 } from './dualModePlansM3.ts';
+import { DUAL_MODE_BOOSTER } from './dualModePlansBooster.ts';
+import { UNIT_CEFR_METADATA } from './cefrMetadataMap.ts';
+import { CEFR_EXTENDED_UNITS as RAW_CEFR_EXTENDED_UNITS } from './cefrExtendedUnits.ts';
+import { CEFR_EXTENDED_SLIDE_2 } from './cefrExtendedSlide2.ts';
+import { SINGLE_TOPIC_FOUNDATION_UNITS } from './singleTopicUnitsFoundations.ts';
+import { SINGLE_TOPIC_ADVANCED_UNITS } from './singleTopicUnitsAdvanced.ts';
+import { SYNTAX_UNIT_317 } from './syntaxFoundationUnitsPart1.ts';
+import { SYNTAX_UNIT_318 } from './syntaxFoundationUnitsPart2.ts';
+import type { CefrBand, LanguageSkill, UnitEnrichmentEntry } from './types.ts';
 import {
   QUICK_GRAMMAR_CHEAT_SHEETS,
   type QuickGrammarCheatSheet,
@@ -17,10 +30,32 @@ import {
   type CheatSheetRow,
   type CheatSheetTrap,
 } from './quickGrammarCheatSheets.ts';
+import {
+  CLASSROOM_TEACHING_TRACKS,
+  getClassroomTrack,
+  getTrackStepNeighbors,
+  findPrimaryTrackForUnit,
+  type ClassroomTrackId,
+  type OrderedTrackLesson,
+  type ClassroomTeachingTrack,
+} from './teachingCurriculumTracks.ts';
 
 export type {
   GrammarGradeCategory,
   TeachingTopicCategory,
+  CefrBand,
+  ThaiStandardCode,
+  LanguageSkill,
+  TeachingPedagogyMode,
+  TblTaskType,
+  TblFocusType,
+  ActiveChannelTask,
+  ThreeChannelActivities,
+  TwoW3PLessonPlan,
+  TblLessonPlan,
+  DualModeLessonPlan,
+  CourseTrackSession,
+  CourseTrackDefinition,
   SignalRow,
   ConceptSlide,
   EssentialVocabItem,
@@ -29,12 +64,19 @@ export type {
 } from './types.ts';
 
 export {
-  ONET_WRITING_BOOSTER_UNITS,
+  COURSE_TRACKS,
   QUICK_GRAMMAR_CHEAT_SHEETS,
+  CLASSROOM_TEACHING_TRACKS,
+  getClassroomTrack,
+  getTrackStepNeighbors,
+  findPrimaryTrackForUnit,
   type QuickGrammarCheatSheet,
   type CheatSheetSection,
   type CheatSheetRow,
   type CheatSheetTrap,
+  type ClassroomTrackId,
+  type OrderedTrackLesson,
+  type ClassroomTeachingTrack,
 };
 
 const UNIT_CURRICULUM_META: Record<
@@ -219,18 +261,74 @@ const RAW_UNITS: GrammarTeachingUnit[] = [
   ...GRAMMAR_UNITS_PART_5,
 ];
 
+const ALL_UNIT_ENRICHMENTS: Record<number, UnitEnrichmentEntry> = {
+  ...DUAL_MODE_M1,
+  ...DUAL_MODE_M2,
+  ...DUAL_MODE_M3,
+  ...DUAL_MODE_BOOSTER,
+};
+
+function applyUnitEnrichment(unit: GrammarTeachingUnit): GrammarTeachingUnit {
+  const enrichment = ALL_UNIT_ENRICHMENTS[unit.unitNumber];
+  const cefrMeta = UNIT_CEFR_METADATA[unit.unitNumber];
+
+  const withCefr = cefrMeta
+    ? {
+        ...unit,
+        cefrBand: unit.cefrBand ?? cefrMeta.cefrBand,
+        thaiStandards: unit.thaiStandards ?? cefrMeta.thaiStandards,
+        targetSkills: unit.targetSkills ?? cefrMeta.targetSkills,
+        l1InterferenceFocus: unit.l1InterferenceFocus ?? cefrMeta.l1InterferenceFocus,
+      }
+    : unit;
+
+  if (!enrichment) return withCefr;
+
+  const enrichQuestions = (qs: GrammarTeachingUnit['practiceQuestions']) =>
+    qs.map((q) => {
+      const qa = enrichment.questionAnalysis?.[q.id];
+      if (!qa) return q;
+      return {
+        ...q,
+        howToApproach: q.howToApproach?.length ? q.howToApproach : qa.howToApproach,
+        mustKnowRule: q.mustKnowRule || qa.mustKnowRule,
+        essentialVocab: q.essentialVocab?.length ? q.essentialVocab : qa.essentialVocab,
+        keyTakeaway: q.keyTakeaway || qa.keyTakeaway,
+      };
+    });
+
+  return {
+    ...withCefr,
+    dualModePlan: withCefr.dualModePlan ?? enrichment.dualModePlan,
+    conceptSlides: withCefr.conceptSlides.map((slide, idx) => {
+      const extra = enrichment.slideExtras?.[idx];
+      if (!extra) return slide;
+      return {
+        ...slide,
+        spotDifferences: slide.spotDifferences?.length ? slide.spotDifferences : extra.spotDifferences,
+        examScanSteps: slide.examScanSteps?.length ? slide.examScanSteps : extra.examScanSteps,
+        teacherScript: slide.teacherScript?.trim() ? slide.teacherScript : (extra.teacherScript ?? slide.teacherScript),
+      };
+    }),
+    practiceQuestions: enrichQuestions(withCefr.practiceQuestions),
+    realOnetQuestions: enrichQuestions(withCefr.realOnetQuestions),
+  };
+}
+
 export const GRAMMAR_TEACHING_UNITS: GrammarTeachingUnit[] = RAW_UNITS.map((unit) => {
   const meta = UNIT_CURRICULUM_META[unit.unitNumber];
-  if (!meta) return unit;
-  return {
-    ...unit,
-    gradeLevel: unit.gradeLevel ?? meta.gradeLevel,
-    gradeLabel: unit.gradeLabel ?? meta.gradeLabel,
-    category: unit.category ?? meta.category,
-    categoryLabel: unit.categoryLabel ?? meta.categoryLabel,
-    durationMinutes: unit.durationMinutes ?? meta.durationMinutes,
-    recommendedWorksheets: unit.recommendedWorksheets ?? meta.recommendedWorksheets,
-  };
+  const withMeta = meta
+    ? {
+        ...unit,
+        gradeLevel: unit.gradeLevel ?? meta.gradeLevel,
+        gradeLabel: unit.gradeLabel ?? meta.gradeLabel,
+        category: unit.category ?? meta.category,
+        categoryLabel: unit.categoryLabel ?? meta.categoryLabel,
+        durationMinutes: unit.durationMinutes ?? meta.durationMinutes,
+        recommendedWorksheets: unit.recommendedWorksheets ?? meta.recommendedWorksheets,
+      }
+    : unit;
+  return applyUnitEnrichment(withMeta);
 });
 
 export const GRAMMAR_GRADE_TABS: Array<{
@@ -259,10 +357,50 @@ export const TEACHING_CATEGORY_TABS: Array<{
   { key: 'reading_writing', label: 'การอ่าน & วัฒนธรรม (3)', icon: '📖' },
 ];
 
+export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] =
+  RAW_ONET_WRITING_BOOSTER_UNITS.map(applyUnitEnrichment);
+
+export const CEFR_EXTENDED_UNITS: GrammarTeachingUnit[] = RAW_CEFR_EXTENDED_UNITS.map((unit) => {
+  const extraSlide = CEFR_EXTENDED_SLIDE_2[unit.unitNumber];
+  if (!extraSlide || unit.conceptSlides.length >= 2) return unit;
+  return {
+    ...unit,
+    conceptSlides: [...unit.conceptSlides, extraSlide],
+  };
+});
+
+export const SINGLE_TOPIC_MASTERY_UNITS: GrammarTeachingUnit[] = [
+  ...SINGLE_TOPIC_FOUNDATION_UNITS,
+  ...SINGLE_TOPIC_ADVANCED_UNITS,
+  SYNTAX_UNIT_317,
+  SYNTAX_UNIT_318,
+];
+
 export const ALL_TEACHING_UNITS: GrammarTeachingUnit[] = [
   ...ONET_WRITING_BOOSTER_UNITS,
   ...GRAMMAR_TEACHING_UNITS,
+  ...CEFR_EXTENDED_UNITS,
+  ...SINGLE_TOPIC_MASTERY_UNITS,
 ];
+
+export const CEFR_BAND_TABS: Array<{ key: 'ALL' | CefrBand; label: string; desc: string }> = [
+  { key: 'ALL', label: 'ทุก CEFR', desc: 'Pre-A1 ถึง B2 (60 หน่วย)' },
+  { key: 'Pre-A1', label: 'Pre-A1', desc: 'ปูพื้นเสียง/โฟนิกส์' },
+  { key: 'A1', label: 'A1', desc: 'ป.6 / พื้นฐาน ม.1' },
+  { key: 'A2', label: 'A2', desc: 'ม.1–ม.3 มาตรฐาน' },
+  { key: 'B1', label: 'B1', desc: 'ม.3 เข้มข้น / ม.ปลาย' },
+  { key: 'B2', label: 'B2', desc: 'ม.ปลายเข้มข้น / ป.ตรี' },
+];
+
+export function getUnitsByCefr(band: 'ALL' | CefrBand): GrammarTeachingUnit[] {
+  if (band === 'ALL') return ALL_TEACHING_UNITS;
+  return ALL_TEACHING_UNITS.filter((unit) => unit.cefrBand === band);
+}
+
+export function getUnitsBySkill(skill: 'ALL' | LanguageSkill): GrammarTeachingUnit[] {
+  if (skill === 'ALL') return ALL_TEACHING_UNITS;
+  return ALL_TEACHING_UNITS.filter((unit) => unit.targetSkills?.includes(skill));
+}
 
 export function getGrammarUnitById(unitId: string): GrammarTeachingUnit | undefined {
   return ALL_TEACHING_UNITS.find((unit) => unit.id === unitId);

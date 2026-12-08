@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { requireSession } from '@/lib/server/session';
 import { supabaseAdmin } from '@/lib/server/supabaseAdmin';
+import { assertSameOrigin } from '@/lib/server/security';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -116,22 +117,19 @@ export async function GET(request: Request) {
 
 export async function PATCH(request: Request) {
   try {
+    assertSameOrigin(request);
     const session = await requireSession();
     if (session.subjectType !== 'STUDENT') {
       return NextResponse.json({ error: 'Only students can update profile attributes' }, { status: 403 });
     }
 
     const body = await request.json().catch(() => null);
-    const { avatarSeed, avatarStyle, currentRank, rankScore } = body || {};
+    const { avatarSeed, avatarStyle } = body || {};
 
-    const updates: Record<string, any> = {};
+    // Restrict student profile PATCH strictly to cosmetic avatar preferences (never rank/scores)
+    const updates: Record<string, string> = {};
     if (avatarSeed && typeof avatarSeed === 'string') updates.avatar_seed = avatarSeed.slice(0, 50);
     if (avatarStyle && typeof avatarStyle === 'string') updates.avatar_style = avatarStyle.slice(0, 50);
-    if (typeof currentRank === 'number') updates.current_rank = currentRank;
-    if (typeof rankScore === 'number') {
-      updates.rank_score = rankScore;
-      updates.rank_updated_at = new Date().toISOString();
-    }
 
     if (Object.keys(updates).length === 0) {
       return NextResponse.json({ error: 'No valid updates provided' }, { status: 400 });

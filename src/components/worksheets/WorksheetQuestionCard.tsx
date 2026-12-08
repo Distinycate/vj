@@ -290,6 +290,49 @@ export default function WorksheetQuestionCard({
         ))}
       </div>
 
+      {/* Matching / definition prompts without inline blanks still need a visible answer slot */}
+      {promptParts.length === 1 && (
+        <div className="mt-3 pt-2.5 border-t border-slate-800/80 flex items-center gap-2 flex-wrap">
+          <span className="text-xs font-bold text-slate-400">คำตอบของคุณ:</span>
+          {isFilled ? (
+            <span
+              className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-white font-mono font-black text-sm shadow-md ${
+                reviewResult
+                  ? reviewResult.isCorrect
+                    ? 'bg-emerald-600'
+                    : 'bg-rose-600 line-through'
+                  : 'bg-gradient-to-r from-emerald-500 to-teal-600'
+              }`}
+            >
+              <span>{value}</span>
+              {!reviewResult && (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onClear();
+                  }}
+                  className="hover:opacity-75 cursor-pointer"
+                  aria-label="ลบคำตอบข้อนี้"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </span>
+          ) : (
+            <span
+              className={`inline-block px-4 py-1.5 rounded-xl border-2 border-dashed text-xs font-mono font-bold transition-all ${
+                isActive
+                  ? 'border-amber-400 bg-amber-400/10 text-amber-300 animate-pulse'
+                  : 'border-slate-600 bg-slate-800/50 text-slate-400'
+              }`}
+            >
+              [ แตะคำจากคลังคำศัพท์ด้านล่างเพื่อเติม ]
+            </span>
+          )}
+        </div>
+      )}
+
       {renderReviewExplanation()}
     </div>
   );

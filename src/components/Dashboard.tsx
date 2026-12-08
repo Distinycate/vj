@@ -29,6 +29,7 @@ import QuestList from '@/components/dashboard/QuestList';
 import FeaturedEventBanners from '@/components/dashboard/FeaturedEventBanners';
 import SpacedRepetitionTab from '@/components/dashboard/SpacedRepetitionTab';
 import WordCollectionTab from '@/components/dashboard/WordCollectionTab';
+import CefrFourSkillsHubCard from '@/components/CefrFourSkillsHubCard';
 
 const CARD_RARITY_RANK: Record<string, number> = { N: 0, R: 1, SR: 2, SSR: 3, UR: 4 };
 
@@ -864,31 +865,40 @@ export default function Dashboard() {
 
         {/* Quick Study Links inside Roadmap only */}
         {activeTab === 'roadmap' && !isExternalUser && (
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-            <Link
-              href="/challenge/worksheets"
-              className="min-h-11 flex items-center justify-center gap-1.5 text-xs text-slate-200 hover:text-white bg-slate-900 hover:bg-slate-800 border border-slate-800 px-3 py-2 rounded-xl transition-colors font-bold"
-            >
-              <span>📖 ใบงานคำศัพท์</span>
-            </Link>
-            <Link
-              href="/challenge/grammar"
-              className="min-h-11 flex items-center justify-center gap-1.5 text-xs text-slate-200 hover:text-white bg-slate-900 hover:bg-slate-800 border border-slate-800 px-3 py-2 rounded-xl transition-colors font-bold"
-            >
-              <span>⚡ สูตรลัดไวยากรณ์</span>
-            </Link>
-            <Link
-              href="/challenge/onet"
-              className="min-h-11 flex items-center justify-center gap-1.5 text-xs text-slate-200 hover:text-white bg-slate-900 hover:bg-slate-800 border border-slate-800 px-3 py-2 rounded-xl transition-colors font-bold"
-            >
-              <span>🎯 O-NET Challenge</span>
-            </Link>
-            <Link
-              href="/events"
-              className="min-h-11 flex items-center justify-center gap-1.5 text-xs text-slate-200 hover:text-white bg-slate-900 hover:bg-slate-800 border border-slate-800 px-3 py-2 rounded-xl transition-colors font-bold"
-            >
-              <span>⭐ กิจกรรม / ซ่อมเสริม</span>
-            </Link>
+          <div className="space-y-3">
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+              <Link
+                href="/challenge/grammar-bible"
+                className="min-h-11 flex items-center justify-center gap-1.5 text-xs text-emerald-200 hover:text-white bg-emerald-950/40 hover:bg-emerald-900/50 border border-emerald-500/40 px-3 py-2 rounded-xl transition-colors font-black"
+              >
+                <span>📚 คัมภีร์แกรมม่า</span>
+              </Link>
+              <Link
+                href="/challenge/worksheets"
+                className="min-h-11 flex items-center justify-center gap-1.5 text-xs text-slate-200 hover:text-white bg-slate-900 hover:bg-slate-800 border border-slate-800 px-3 py-2 rounded-xl transition-colors font-bold"
+              >
+                <span>📖 ใบงานคำศัพท์</span>
+              </Link>
+              <Link
+                href="/challenge/grammar"
+                className="min-h-11 flex items-center justify-center gap-1.5 text-xs text-slate-200 hover:text-white bg-slate-900 hover:bg-slate-800 border border-slate-800 px-3 py-2 rounded-xl transition-colors font-bold"
+              >
+                <span>⚡ สูตรลัดไวยากรณ์</span>
+              </Link>
+              <Link
+                href="/challenge/onet"
+                className="min-h-11 flex items-center justify-center gap-1.5 text-xs text-slate-200 hover:text-white bg-slate-900 hover:bg-slate-800 border border-slate-800 px-3 py-2 rounded-xl transition-colors font-bold"
+              >
+                <span>🎯 O-NET Challenge</span>
+              </Link>
+              <Link
+                href="/events"
+                className="min-h-11 flex items-center justify-center gap-1.5 text-xs text-slate-200 hover:text-white bg-slate-900 hover:bg-slate-800 border border-slate-800 px-3 py-2 rounded-xl transition-colors font-bold"
+              >
+                <span>⭐ กิจกรรม / ซ่อมเสริม</span>
+              </Link>
+            </div>
+            <CefrFourSkillsHubCard />
           </div>
         )}
 
