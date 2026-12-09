@@ -82,3 +82,15 @@ test('S5/R6: service worker uses static allowlist v4, origin validation is stric
   assert.match(loginPage, /role === 'student'/);
   assert.match(loginPage, /loginRole !== 'student'/);
 });
+
+test('S6: RLS hardening migration enables RLS on Team Battle and server-only public tables', () => {
+  const rlsMigration = readFileSync(
+    'supabase/migrations/20261209123000_enable_rls_public_tables.sql',
+    'utf8'
+  );
+  for (const tbl of ['teams', 'team_members', 'team_score_events', 'team_battle_seasons']) {
+    assert.match(rlsMigration, new RegExp(`ALTER TABLE IF EXISTS public\\.${tbl} ENABLE ROW LEVEL SECURITY;`));
+  }
+  assert.match(rlsMigration, /REVOKE ALL ON public\.%I FROM PUBLIC, anon, authenticated;/);
+  assert.match(rlsMigration, /GRANT ALL ON public\.%I TO service_role;/);
+});
