@@ -208,7 +208,12 @@ export default function StudentHero({ student, progress, stats, rankConfig, setS
               {soundOn ? <Volume2 className="w-4 h-4 text-emerald-400" /> : <VolumeX className="w-4 h-4 text-slate-500" />}
             </button>
             <button 
-              onClick={logout} 
+              onClick={async () => {
+                const res = await logout();
+                if (res && res.ok === false) {
+                  alert(res.error || 'ออกจากระบบไม่สำเร็จ กรุณาลองใหม่อีกครั้ง');
+                }
+              }} 
               title="ออกจากระบบ"
               className="min-h-11 px-4 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/30 flex items-center justify-center transition-all cursor-pointer hover:scale-105 active:scale-95"
             >

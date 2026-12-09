@@ -1,9 +1,27 @@
-const CACHE_NAME = 'vocab-journey-cache-v3';
+const CACHE_NAME = 'vocab-journey-cache-v4';
 const ASSETS_TO_CACHE = [
   '/manifest.json',
   '/globe.svg',
   '/favicon.ico'
 ];
+
+const STATIC_CACHE_ALLOWLIST = [
+  '/manifest.json',
+  '/globe.svg',
+  '/favicon.ico',
+];
+
+const STATIC_PREFIX_ALLOWLIST = [
+  '/_next/static/',
+  '/icons/',
+  '/images/',
+  '/audio/',
+];
+
+function isCacheableStaticPath(pathname) {
+  if (STATIC_CACHE_ALLOWLIST.includes(pathname)) return true;
+  return STATIC_PREFIX_ALLOWLIST.some((prefix) => pathname.startsWith(prefix));
+}
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -33,22 +51,35 @@ self.addEventListener('fetch', (event) => {
   // Only handle GET requests
   if (event.request.method !== 'GET') return;
 
-  // Never return cached sessions/assessment epochs after a season reset (or logout).
-  const pathname = new URL(event.request.url).pathname;
+  const url = new URL(event.request.url);
+  if (url.origin !== self.location.origin) return;
+
+  const pathname = url.pathname;
   if (pathname === '/students_season2_summary.csv') {
-    // Delete only the retired export; preserve offline assets and existing sessions.
-    event.waitUntil(caches.keys().then(keys => Promise.all(keys.map(async key => (await caches.open(key)).delete(event.request, { ignoreSearch: true })))));
+    event.waitUntil(
+      caches.keys().then((keys) =>
+        Promise.all(keys.map(async (key) => (await caches.open(key)).delete(event.request, { ignoreSearch: true })))
+      )
+    );
     return;
   }
-  if (pathname.startsWith('/api/') || event.request.url.includes('supabase.co') || event.request.url.includes('_next/webpack-hmr')) {
+
+  // Strictly limit SW caching to static assets only (never HTML pages, APIs, or user data)
+  if (!isCacheableStaticPath(pathname)) {
     return;
   }
 
   event.respondWith(
     fetch(event.request)
       .then((response) => {
-        // If successful, clone and store in cache
-        if (response && response.status === 200 && response.type === 'basic') {
+        const cacheControl = (response.headers.get('cache-control') || '').toLowerCase();
+        if (
+          response &&
+          response.status === 200 &&
+          response.type === 'basic' &&
+          !cacheControl.includes('no-store') &&
+          !cacheControl.includes('private')
+        ) {
           const responseToCache = response.clone();
           caches.open(CACHE_NAME).then((cache) => {
             cache.put(event.request, responseToCache);
@@ -56,9 +87,6 @@ self.addEventListener('fetch', (event) => {
         }
         return response;
       })
-      .catch(() => {
-        // Offline fallback
-        return caches.match(event.request);
-      })
+      .catch(() => caches.match(event.request))
   );
 });

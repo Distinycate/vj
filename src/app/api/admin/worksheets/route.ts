@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { requireRole } from '@/lib/server/session';
+import { requireInternalTeacherRole } from '@/lib/server/session';
 import { supabaseAdmin } from '@/lib/server/supabaseAdmin';
 import { assertSameOrigin } from '@/lib/server/security';
 import { ALL_WORKSHEETS } from '@/data/worksheets/index';
@@ -14,7 +14,7 @@ function cleanClassroomLabel(gradeLevel?: string | null, roomNumber?: string | n
 export async function GET(request: Request) {
   try {
     assertSameOrigin(request);
-    await requireRole(['ADMIN', 'TEACHER']);
+    await requireInternalTeacherRole(['ADMIN', 'TEACHER']);
 
     // 1. Fetch internal students
     const { data: students, error: sErr } = await supabaseAdmin
@@ -113,7 +113,7 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   try {
     assertSameOrigin(request);
-    await requireRole(['ADMIN', 'TEACHER']);
+    await requireInternalTeacherRole(['ADMIN', 'TEACHER']);
 
     const body = await request.json().catch(() => null);
     if (!body || (!body.unitId && !body.unitIds)) {

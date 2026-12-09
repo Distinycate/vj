@@ -1,0 +1,84 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
+
+const importScript = readFileSync('scripts/import_new_students_2567.cjs', 'utf8');
+const loginRoute = readFileSync('src/app/api/auth/login/route.ts', 'utf8');
+const changePasswordRoute = readFileSync('src/app/api/auth/change-password/route.ts', 'utf8');
+const sessionLib = readFileSync('src/lib/server/session.ts', 'utf8');
+const securityLib = readFileSync('src/lib/server/security.ts', 'utf8');
+const adminOnetRoute = readFileSync('src/app/api/admin/onet/route.ts', 'utf8');
+const adminWorksheetsRoute = readFileSync('src/app/api/admin/worksheets/route.ts', 'utf8');
+const adminStudentsRoute = readFileSync('src/app/api/admin/students/route.ts', 'utf8');
+const adminActions = readFileSync('src/app/admin/actions.ts', 'utf8');
+const studentProfileRoute = readFileSync('src/app/api/student/profile/route.ts', 'utf8');
+const verbActions = readFileSync('src/app/events/verb-master/actions.ts', 'utf8');
+const christmasActions = readFileSync('src/app/events/christmas/actions.ts', 'utf8');
+const serviceWorker = readFileSync('public/sw.js', 'utf8');
+const appStore = readFileSync('src/store/useAppStore.ts', 'utf8');
+const loginPage = readFileSync('src/app/page.tsx', 'utf8');
+const loginRpcMigration = readFileSync(
+  'supabase/migrations/20261209120000_remove_login_rpc_backdoors.sql',
+  'utf8'
+);
+
+test('S1: import_new_students_2567.cjs has no embedded JWT or service_role fallback and exits on missing env', () => {
+  assert.doesNotMatch(importScript, /eyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}/);
+  assert.match(importScript, /if \(!url \|\| !key\)/);
+  assert.match(importScript, /process\.exit\(1\)/);
+});
+
+test('S2: main login route has zero emergency backdoors and enforces real password check', () => {
+  assert.doesNotMatch(loginRoute, /usedEmergencyBackdoor/);
+  assert.doesNotMatch(loginRoute, /p === '1234'/);
+  assert.doesNotMatch(loginRoute, /p === '123456'/);
+  assert.match(loginRoute, /if \(!passwordValid\)/);
+  assert.match(sessionLib, /PASSWORD_CHANGE_REQUIRED/);
+  assert.match(changePasswordRoute, /revokeAllUserSessions/);
+  assert.match(changePasswordRoute, /currentPassword/);
+  assert.doesNotMatch(loginRpcMigration, /'1234'/);
+  assert.doesNotMatch(loginRpcMigration, /'123456'/);
+  assert.match(loginRpcMigration, /REVOKE ALL ON FUNCTION public\.login_student/);
+  assert.match(loginRpcMigration, /REVOKE ALL ON FUNCTION public\.login_teacher/);
+});
+
+test('S3: internal admin APIs and Server Actions enforce requireInternalTeacherRole and cross-school boundaries', () => {
+  assert.match(adminOnetRoute, /requireInternalTeacherRole\(\['ADMIN', 'TEACHER'\]\)/);
+  assert.doesNotMatch(adminOnetRoute, /await requireRole\(/);
+
+  assert.match(adminWorksheetsRoute, /requireInternalTeacherRole\(\['ADMIN', 'TEACHER'\]\)/);
+  assert.doesNotMatch(adminWorksheetsRoute, /await requireRole\(/);
+
+  assert.match(adminStudentsRoute, /ALLOWED_STUDENT_PATCH_FIELDS/);
+  assert.match(adminStudentsRoute, /requireInternalTeacherRole\(\['ADMIN'\]\)/);
+
+  assert.doesNotMatch(adminActions, /await requireSession\(\)/);
+  assert.match(adminActions, /export async function getAdminInitialData\(\)/);
+  assert.doesNotMatch(adminActions, /Fallback for prototype/);
+
+  assert.match(studentProfileRoute, /session\.teacherType === 'NETWORK'/);
+  assert.match(studentProfileRoute, /cls\?\.teacher_id !== session\.subjectId/);
+});
+
+test('S4: legacy Verb Master and Christmas server actions bind ownership to session and guard admin setup', () => {
+  assert.match(verbActions, /requireRole\(\['STUDENT'\]\)/);
+  assert.match(verbActions, /assertVerbAttemptOwner/);
+  assert.match(verbActions, /requireInternalTeacherRole\(\['ADMIN'\]\)/);
+
+  assert.match(christmasActions, /requireRole\(\['STUDENT'\]\)/);
+  assert.match(christmasActions, /assertChristmasAttemptOwner/);
+});
+
+test('S5/R6: service worker uses static allowlist v4, origin validation is strict in prod, logout awaits confirmation, and student IDs are not persisted', () => {
+  assert.match(serviceWorker, /vocab-journey-cache-v4/);
+  assert.match(serviceWorker, /STATIC_CACHE_ALLOWLIST/);
+  assert.match(serviceWorker, /no-store/);
+
+  assert.match(securityLib, /process\.env\.NODE_ENV !== 'production'/);
+
+  assert.match(appStore, /logout: async \(\) =>/);
+  assert.match(appStore, /if \(!res\.ok\)/);
+
+  assert.match(loginPage, /role === 'student'/);
+  assert.match(loginPage, /loginRole !== 'student'/);
+});

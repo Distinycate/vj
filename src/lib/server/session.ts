@@ -155,12 +155,22 @@ export async function getSession(): Promise<ActiveSession | null> {
   }
 }
 
-export async function requireSession(): Promise<ActiveSession> {
+export async function requireSession(options?: {
+  allowPendingPasswordChange?: boolean;
+}): Promise<ActiveSession> {
   const session = await getSession();
   if (!session) {
     const error: any = new Error('UNAUTHORIZED');
     error.status = 401;
     throw error;
+  }
+  if (!options?.allowPendingPasswordChange) {
+    const cookieStore = await cookies();
+    if (cookieStore.get('vj_must_change_password')?.value === 'true') {
+      const error: any = new Error('PASSWORD_CHANGE_REQUIRED');
+      error.status = 403;
+      throw error;
+    }
   }
   return session;
 }

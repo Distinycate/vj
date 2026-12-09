@@ -42,6 +42,12 @@ export async function GET(request: Request) {
   try {
     assertSameOrigin(request);
     const session = await requireRole(['STUDENT', 'TEACHER', 'ADMIN']);
+    if (
+      (session.subjectType === 'TEACHER' && session.teacherType === 'NETWORK') ||
+      (session.subjectType === 'STUDENT' && session.user.userType === 'EXTERNAL')
+    ) {
+      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+    }
 
     // 1. Fetch O-NET challenge settings
     const { data: eventRow } = await supabaseAdmin

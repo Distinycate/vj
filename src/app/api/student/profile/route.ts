@@ -14,13 +14,32 @@ export async function GET(request: Request) {
 
     let targetStudentId = session.subjectId;
 
-    // BOLA Protection: Students can ONLY query their own profile
+    // BOLA & Cross-School Protection
     if (session.subjectType === 'STUDENT') {
       targetStudentId = session.subjectId;
     } else {
-      // Teachers/Admins can inspect student profiles
-      if (requestedStudentId) {
-        targetStudentId = requestedStudentId;
+      if (!requestedStudentId) {
+        return NextResponse.json({ error: 'Missing studentId' }, { status: 400 });
+      }
+      targetStudentId = requestedStudentId;
+
+      const { data: scopeRow } = await supabaseAdmin
+        .from('students')
+        .select('id, user_type, classroom_id, classrooms(teacher_id)')
+        .eq('id', targetStudentId)
+        .maybeSingle();
+
+      if (!scopeRow) {
+        return NextResponse.json({ error: 'Student not found' }, { status: 404 });
+      }
+
+      if (session.teacherType === 'NETWORK') {
+        const cls = Array.isArray(scopeRow.classrooms) ? scopeRow.classrooms[0] : scopeRow.classrooms;
+        if (scopeRow.user_type !== 'EXTERNAL' || cls?.teacher_id !== session.subjectId) {
+          return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+        }
+      } else if (session.role !== 'ADMIN' && scopeRow.user_type === 'EXTERNAL') {
+        return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
       }
     }
 

@@ -131,10 +131,15 @@ export default function Home() {
         const parsed = JSON.parse(savedUser);
         const username = typeof parsed?.username === 'string' ? parsed.username : '';
         const role = ['student', 'teacher', 'executive'].includes(parsed?.role) ? parsed.role : 'student';
-        localStorage.setItem('vj_saved_user', JSON.stringify({ username, role }));
-        setLoginUsername(username);
-        setLoginRole(role);
-        setRememberMe(Boolean(username));
+        // Never persist student national IDs on shared school computers
+        if (role === 'student' || /^\d{10,13}$/.test(username.trim())) {
+          localStorage.removeItem('vj_saved_user');
+        } else {
+          localStorage.setItem('vj_saved_user', JSON.stringify({ username, role }));
+          setLoginUsername(username);
+          setLoginRole(role);
+          setRememberMe(Boolean(username));
+        }
       } catch {
         localStorage.removeItem('vj_saved_user');
       }
@@ -180,7 +185,7 @@ export default function Home() {
         return;
       }
 
-      if (rememberMe) {
+      if (rememberMe && loginRole !== 'student' && !/^\d{10,13}$/.test(loginUsername.trim())) {
         localStorage.setItem(
           'vj_saved_user',
           JSON.stringify({ username: loginUsername.trim(), role: loginRole })

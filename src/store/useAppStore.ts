@@ -24,7 +24,7 @@ interface AppState {
   setBossMode: (isBoss: boolean) => void;
   hasStudiedCurrentStage: boolean;
   setStudiedCurrentStage: (studied: boolean) => void;
-  logout: () => void;
+  logout: () => Promise<{ ok: boolean; error?: string }>;
 }
 
 export const useAppStore = create<AppState>((set) => ({
@@ -52,19 +52,30 @@ export const useAppStore = create<AppState>((set) => ({
   isBossMode: false,
   setBossMode: (isBossMode) => set({ isBossMode }),
   setStudiedCurrentStage: (hasStudiedCurrentStage) => set({ hasStudiedCurrentStage }),
-  logout: () => {
-    clearStudentSession();
-    fetch('/api/auth/logout', { method: 'POST' }).catch(() => {});
-    set({
-      student: null, 
-      progress: null, 
-      currentScreen: 'dashboard',
-      selectedStageNumber: null,
-      currentCategory: null,
-      inventory: [],
-      recommendations: [],
-      isReviewMode: false,
-      hasStudiedCurrentStage: false
-    });
+  logout: async () => {
+    try {
+      const res = await fetch('/api/auth/logout', {
+        method: 'POST',
+        credentials: 'include',
+      });
+      if (!res.ok) {
+        return { ok: false, error: 'ออกจากระบบไม่สำเร็จ กรุณาลองใหม่อีกครั้ง' };
+      }
+      clearStudentSession();
+      set({
+        student: null,
+        progress: null,
+        currentScreen: 'dashboard',
+        selectedStageNumber: null,
+        currentCategory: null,
+        inventory: [],
+        recommendations: [],
+        isReviewMode: false,
+        hasStudiedCurrentStage: false,
+      });
+      return { ok: true };
+    } catch {
+      return { ok: false, error: 'ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์เพื่อออกจากระบบได้ กรุณาลองใหม่' };
+    }
   },
 }));

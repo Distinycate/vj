@@ -4,8 +4,12 @@ const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 
-const url = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://ljgpljhszzlneawwpcwt.supabase.co';
-const key = process.env.SUPABASE_SERVICE_ROLE_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxqZ3BsamhzenpsbmVhd3dwY3d0Iiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc4MjY0NTExNiwiZXhwIjoyMDk4MjIxMTE2fQ.YNzWelst3ke-5f37uRusxbcb4w5lhYQmFAfXb6InqGM';
+const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+if (!url || !key) {
+  console.error("Missing required environment variables: NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY");
+  process.exit(1);
+}
 const supabase = createClient(url, key);
 
 const CLASSROOM_MAP = {

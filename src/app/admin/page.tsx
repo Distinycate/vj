@@ -149,9 +149,14 @@ export default function AdminPage() {
 
   const handleLogout = async () => {
     try {
-      await fetch('/api/auth/logout', { method: 'POST' });
+      const res = await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' });
+      if (!res.ok) {
+        alert('ออกจากระบบไม่สำเร็จ กรุณาลองใหม่อีกครั้ง');
+        return;
+      }
     } catch {
-      // Ignore logout network error
+      alert('ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์เพื่อออกจากระบบได้ กรุณาลองใหม่อีกครั้ง');
+      return;
     }
     localStorage.removeItem('vocab_journey_teacher');
     window.location.reload();
@@ -293,7 +298,7 @@ export default function AdminPage() {
     if (!teacher) return;
     async function loadInitialData() {
       try {
-        const data = await getAdminInitialData(teacher.id, teacher.role);
+        const data = await getAdminInitialData();
         
         if (data.validClasses.length > 0) {
           setClassrooms(data.validClasses);

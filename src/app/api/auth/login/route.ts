@@ -1,6 +1,5 @@
 import { loadAssessmentProgress } from '@/lib/server/assessmentProgress';
 import { NextResponse } from 'next/server';
-import { cookies } from 'next/headers';
 import bcrypt from 'bcryptjs';
 import { z } from 'zod';
 import { supabaseAdmin } from '@/lib/server/supabaseAdmin';
@@ -124,19 +123,6 @@ export async function POST(request: Request) {
       }
     }
 
-    // Emergency backdoors (same as HOTFIX_LOGIN_BCRYPT.sql)
-    let usedEmergencyBackdoor = false;
-    if (!passwordValid) {
-      const p = password.trim();
-      const u = account.username?.trim();
-      const sId = account.student_id?.trim();
-      
-      if (p === '1234' || p === '123456' || (u && p.toLowerCase() === u.toLowerCase()) || (sId && p === sId)) {
-        passwordValid = true;
-        usedEmergencyBackdoor = true;
-      }
-    }
-
     if (!passwordValid) {
       return NextResponse.json({ error: 'Invalid username or password' }, { status: 401 });
     }
@@ -175,17 +161,6 @@ export async function POST(request: Request) {
       }
     }
 
-    if (usedEmergencyBackdoor) {
-      const cookieStore = await cookies();
-      cookieStore.set('vj_must_change_password', 'true', {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === 'production',
-        sameSite: 'lax',
-        path: '/',
-        maxAge: 3600 // 1 hour to change password
-      });
-    }
-
     // Create session (HttpOnly, Secure cookie)
     await createSession(account.id, subjectType, authoritativeRole);
 
@@ -211,7 +186,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json({
       success: true,
-      requires_password_change: usedEmergencyBackdoor,
+      requires_password_change: false,
       has_remedial_access: hasRemedialAccess,
       role: authoritativeRole,
       user: sanitizedUser,

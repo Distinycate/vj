@@ -1,8 +1,22 @@
 import { NextResponse } from 'next/server';
-import { requireInternalTeacherRole, requireRole } from '@/lib/server/session';
+import { requireInternalTeacherRole } from '@/lib/server/session';
 import { supabaseAdmin } from '@/lib/server/supabaseAdmin';
 import { assertSameOrigin } from '@/lib/server/security';
 import { enrichStudentsWithLiveMetrics } from '@/lib/server/adminAnalyticsEnricher';
+
+const ALLOWED_STUDENT_PATCH_FIELDS = new Set([
+  'student_name',
+  'first_name',
+  'last_name',
+  'grade_level',
+  'room_number',
+  'student_id',
+  'classroom_id',
+  'academic_year',
+  'is_active',
+  'is_verified',
+  'is_skull',
+]);
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -144,15 +158,23 @@ export async function PATCH(request: Request) {
       return NextResponse.json({ error: 'Missing studentId' }, { status: 400 });
     }
 
-    const updateFields = body.updates && typeof body.updates === 'object' ? { ...body.updates } : { ...body };
-    delete updateFields.studentId;
-    delete updateFields.password;
-    delete updateFields.role;
+    const rawUpdates = body.updates && typeof body.updates === 'object' ? body.updates : body;
+    const updateFields: Record<string, unknown> = {};
+    for (const [key, value] of Object.entries(rawUpdates)) {
+      if (ALLOWED_STUDENT_PATCH_FIELDS.has(key)) {
+        updateFields[key] = value;
+      }
+    }
+
+    if (Object.keys(updateFields).length === 0) {
+      return NextResponse.json({ error: 'No permitted update fields provided' }, { status: 400 });
+    }
 
     const { data, error } = await supabaseAdmin
       .from('students')
       .update(updateFields)
       .eq('id', body.studentId)
+      .eq('user_type', 'INTERNAL')
       .select('*')
       .single();
 
@@ -171,7 +193,7 @@ export async function PATCH(request: Request) {
 export async function DELETE(request: Request) {
   try {
     assertSameOrigin(request);
-    await requireRole(['ADMIN']);
+    await requireInternalTeacherRole(['ADMIN']);
 
     const { searchParams } = new URL(request.url);
     const studentId = searchParams.get('studentId');
@@ -182,7 +204,8 @@ export async function DELETE(request: Request) {
     const { error } = await supabaseAdmin
       .from('students')
       .delete()
-      .eq('id', studentId);
+      .eq('id', studentId)
+      .eq('user_type', 'INTERNAL');
 
     if (error) throw error;
 
