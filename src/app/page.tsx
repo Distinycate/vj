@@ -275,15 +275,6 @@ export default function Home() {
       
     } catch (err: any) {
       console.error(err);
-      
-      // Log error to registration_logs if possible (don't block UI if this fails)
-      supabase.from('registration_logs').insert([{
-        username: regUsername.trim(),
-        error_code: err.code || 'UNKNOWN',
-        error_message: err.message,
-        device_info: navigator.userAgent
-      }]).then(() => {}, () => {});
-
       setError(err.message || 'ข้อมูลนี้มีอยู่ในระบบแล้ว หรือเกิดข้อผิดพลาด');
     } finally {
       setIsLoading(false);

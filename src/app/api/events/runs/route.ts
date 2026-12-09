@@ -60,7 +60,17 @@ export async function GET(request: Request) {
           };
         });
 
-      return NextResponse.json({ success: true, runs: activeRuns });
+      const { data: legacyEvents } = await supabaseAdmin
+        .from('events')
+        .select('id, slug, title, description, theme, event_type, status, created_at')
+        .neq('event_type', 'remedial_fixed')
+        .order('created_at', { ascending: false });
+
+      return NextResponse.json({
+        success: true,
+        runs: activeRuns,
+        legacyEvents: legacyEvents || [],
+      });
     }
 
     const { searchParams } = new URL(request.url);

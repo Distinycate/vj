@@ -2,8 +2,8 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { supabase } from '@/utils/supabase/client';
 import { getStudentSession, StudentSession } from '@/utils/studentSession';
+import { actionGetChristmasStudyCamp } from '../actions';
 
 export default function ChristmasStudyCamp() {
   const [student, setStudent] = useState<StudentSession | null>(null);
@@ -20,15 +20,13 @@ export default function ChristmasStudyCamp() {
     setStudent(session);
 
     async function loadWords() {
-      const { data: event } = await supabase.from('events').select('id').eq('slug', 'christmas-word-hunt').single();
-      if (event) {
-        const { data } = await supabase.from('event_vocabulary')
-          .select('*')
-          .eq('event_id', event.id)
-          .eq('is_active', true)
-          .order('order_no', { ascending: true });
-        
-        if (data) setWords(data);
+      const res = await actionGetChristmasStudyCamp();
+      if (!res.success && res.unauthorized) {
+        window.location.href = '/?error=กรุณาเข้าสู่ระบบ';
+        return;
+      }
+      if (res.success && res.words) {
+        setWords(res.words);
       }
       setLoading(false);
     }

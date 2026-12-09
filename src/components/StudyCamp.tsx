@@ -117,18 +117,15 @@ export default function StudyCamp({ onStartGame, onExit }: StudyCampProps = {}) 
       return;
     }
     try {
-      const expiresAt = new Date();
-      expiresAt.setHours(expiresAt.getHours() + 24);
-
-      await supabase.from('student_buffs').insert([
-        {
-          student_id: studentData.id,
-          buff_type: 'PASSIVE_EXP_BOOST',
-          multiplier: 1.05,
-          expires_at: expiresAt.toISOString(),
-        },
-      ]);
-      setBuffGranted(true);
+      const res = await fetch('/api/student/account-actions', {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'grant_lore_buff' }),
+      });
+      if (res.ok) {
+        setBuffGranted(true);
+      }
     } catch (e) {
       console.error('Error granting buff:', e);
     }

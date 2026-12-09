@@ -2,9 +2,9 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { supabase } from '@/utils/supabase/client';
 import { getStudentSession, StudentSession } from '@/utils/studentSession';
 import { calculateGrade } from '@/utils/eventScoring';
+import { actionGetChristmasResult } from '../actions';
 
 export default function ChristmasResultPage() {
   const [attemptId, setAttemptId] = useState<string | null>(null);
@@ -33,30 +33,19 @@ export default function ChristmasResultPage() {
     setAttemptId(id);
 
     async function loadData() {
-      // Fetch attempt
-      const { data: attemptData } = await supabase.from('event_vocab_attempts')
-        .select('*')
-        .eq('id', id)
-        .eq('user_id', session!.id)
-        .single();
-
-      if (!attemptData || attemptData.status !== 'completed') {
+      const res = await actionGetChristmasResult(id!);
+      if (!res.success) {
+        if (res.unauthorized) {
+          window.location.href = '/?error=กรุณาเข้าสู่ระบบนักเรียน';
+          return;
+        }
         window.location.href = '/events/christmas';
         return;
       }
 
-      setAttempt(attemptData);
-      setGrade(calculateGrade(Number(attemptData.score || 0), attemptData.correct_count, attemptData.total_questions));
-      
-      const oneMinuteAgo = new Date(Date.now() - 60000).toISOString();
-      const { data: badgesData } = await supabase.from('event_rewards')
-        .select('reward_name')
-        .eq('event_id', attemptData.event_id)
-        .eq('user_id', session!.id)
-        .eq('reward_type', 'badge')
-        .gte('earned_at', oneMinuteAgo);
-
-      setNewBadges(badgesData || []);
+      setAttempt(res.attempt);
+      setGrade(calculateGrade(Number(res.attempt.score || 0), res.attempt.correct_count, res.attempt.total_questions));
+      setNewBadges(res.newBadges || []);
       setLoading(false);
     }
 

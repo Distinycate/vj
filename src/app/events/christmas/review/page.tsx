@@ -2,8 +2,8 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { supabase } from '@/utils/supabase/client';
 import { getStudentSession, StudentSession } from '@/utils/studentSession';
+import { actionGetChristmasReview } from '../actions';
 
 export default function ChristmasReview() {
   const [student, setStudent] = useState<StudentSession | null>(null);
@@ -20,35 +20,17 @@ export default function ChristmasReview() {
     setStudent(session);
 
     async function loadData() {
-      const { data: event } = await supabase.from('events').select('id').eq('slug', 'christmas-word-hunt').single();
-      if (!event) {
-        setErrorMsg('ไม่พบกิจกรรม');
+      const res = await actionGetChristmasReview();
+      if (!res.success) {
+        if (res.unauthorized) {
+          window.location.href = '/?error=กรุณาเข้าสู่ระบบ';
+          return;
+        }
+        setErrorMsg(res.error || 'ไม่พบกิจกรรม');
         setLoading(false);
         return;
       }
-
-      const { data: mastery } = await supabase.from('event_vocab_mastery')
-        .select('wrong_count, vocabulary_id')
-        .eq('event_id', event.id)
-        .eq('user_id', session!.id)
-        .gt('wrong_count', 0)
-        .order('wrong_count', { ascending: false });
-
-      if (mastery && mastery.length > 0) {
-        const vocabIds = mastery.map(m => m.vocabulary_id);
-        const { data: words } = await supabase.from('event_vocabulary')
-          .select('*')
-          .in('id', vocabIds);
-        
-        if (words) {
-          // Merge with wrong_count
-          const merged = words.map(w => ({
-            ...w,
-            wrong_count: mastery.find(m => m.vocabulary_id === w.id)?.wrong_count || 0
-          })).sort((a, b) => b.wrong_count - a.wrong_count);
-          setWeakWords(merged);
-        }
-      }
+      setWeakWords(res.weakWords || []);
       setLoading(false);
     }
     loadData();

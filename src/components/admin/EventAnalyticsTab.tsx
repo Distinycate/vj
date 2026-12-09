@@ -1,5 +1,4 @@
 import { useState, useEffect } from 'react';
-import { supabase } from '@/utils/supabase/client';
 import { Sparkles, Users, Play, Pause, Wrench, Trophy, X, Gift } from 'lucide-react';
 import { adjustStudentCoins, adjustStudentTickets } from '@/utils/cardBattle';
 import RemedialEventManager from './RemedialEventManager';
@@ -20,13 +19,17 @@ export default function EventAnalyticsTab({ teacher }: { teacher: any }) {
   const loadEvents = async () => {
     setLoading(true);
     setError('');
-    const { data, error: loadError } = await supabase
-      .from('events')
-      .select('*')
-      .neq('event_type', 'remedial_fixed')
-      .order('created_at', { ascending: false });
-    if (data) setEvents(data);
-    if (loadError) setError(`โหลดกิจกรรมไม่สำเร็จ: ${loadError.message}`);
+    try {
+      const res = await fetch('/api/admin/events', { credentials: 'include' });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || !json.success) {
+        setError(`โหลดกิจกรรมไม่สำเร็จ: ${json.error || res.status}`);
+      } else {
+        setEvents(json.events || []);
+      }
+    } catch (e: any) {
+      setError(`โหลดกิจกรรมไม่สำเร็จ: ${e?.message || 'network error'}`);
+    }
     setLoading(false);
   };
 
@@ -37,13 +40,17 @@ export default function EventAnalyticsTab({ teacher }: { teacher: any }) {
   const openEndEventModal = async (event: any) => {
     setEndEventModal(event);
     setTopPlayers([]);
-    const { data } = await supabase.from('event_attempts')
-      .select('user_id, score, accuracy, students(student_name, student_id)')
-      .eq('event_id', event.id)
-      .eq('status', 'completed')
-      .order('score', { ascending: false })
-      .limit(3);
-    if (data) setTopPlayers(data);
+    try {
+      const res = await fetch(`/api/admin/events?topPlayersForEventId=${encodeURIComponent(event.id)}`, {
+        credentials: 'include',
+      });
+      const json = await res.json().catch(() => ({}));
+      if (res.ok && json.success) {
+        setTopPlayers(json.topPlayers || []);
+      }
+    } catch {
+      setTopPlayers([]);
+    }
   };
 
   const confirmEndEvent = async () => {
@@ -60,9 +67,17 @@ export default function EventAnalyticsTab({ teacher }: { teacher: any }) {
         }
       }
       
-      // Update status
-      const { error: updateError } = await supabase.from('events').update({ status: 'completed' }).eq('id', endEventModal.id);
-      if (updateError) throw updateError;
+      // Update status via authenticated Admin API
+      const res = await fetch('/api/admin/events', {
+        method: 'PATCH',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ eventId: endEventModal.id, status: 'completed' }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || !json.success) {
+        throw new Error(json.error || 'ไม่สามารถปิดกิจกรรมได้');
+      }
       
       setEndEventModal(null);
       await loadEvents();
@@ -75,9 +90,15 @@ export default function EventAnalyticsTab({ teacher }: { teacher: any }) {
 
   const toggleEventStatus = async (id: string, currentStatus: string) => {
     const newStatus = currentStatus === 'active' ? 'upcoming' : 'active';
-    const { error: updateError } = await supabase.from('events').update({ status: newStatus }).eq('id', id);
-    if (updateError) {
-      setError(`เปลี่ยนสถานะไม่สำเร็จ: ${updateError.message}`);
+    const res = await fetch('/api/admin/events', {
+      method: 'PATCH',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ eventId: id, status: newStatus }),
+    });
+    const json = await res.json().catch(() => ({}));
+    if (!res.ok || !json.success) {
+      setError(`เปลี่ยนสถานะไม่สำเร็จ: ${json.error || res.status}`);
       return;
     }
     loadEvents();

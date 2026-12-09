@@ -2,9 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { supabase } from '@/utils/supabase/client';
-import { getStudentSession } from '@/utils/studentSession';
-import { getStudentEventProgress } from '@/services/verbEventService';
+import { getStudentEventProgressAction } from './actions';
 
 export default function VerbMasterLandingPage() {
   const [stats, setStats] = useState({ totalVerbs: 0, practicedVerbs: 0, masteredVerbs: 0, accuracy: 0 });
@@ -13,22 +11,18 @@ export default function VerbMasterLandingPage() {
 
   useEffect(() => {
     async function load() {
-      const session = getStudentSession();
-      if (!session) {
-        setMessage('กรุณาเข้าสู่ระบบนักเรียนจากหน้าหลัก');
+      const res = await getStudentEventProgressAction();
+      if (!res.success) {
+        setMessage(res.error || 'ไม่สามารถโหลดผลกิจกรรมได้');
         return;
       }
-      const { data: event, error } = await supabase.from('events').select('id,status').eq('slug', 'verb-master').maybeSingle();
-      if (error || !event) {
-        setMessage('ยังไม่ได้ติดตั้งหรือสร้างกิจกรรม Verb Master');
-        return;
-      }
-      setEventStatus(event.status);
-      const [{ count }, progress] = await Promise.all([
-        supabase.from('event_verbs').select('*', { count: 'exact', head: true }).eq('event_id', event.id).eq('is_active', true),
-        getStudentEventProgress(event.id, session.id),
-      ]);
-      setStats({ totalVerbs: count || 0, ...progress });
+      setEventStatus(res.eventStatus ?? null);
+      setStats({
+        totalVerbs: res.totalVerbs ?? 0,
+        practicedVerbs: res.practicedVerbs ?? 0,
+        masteredVerbs: res.masteredVerbs ?? 0,
+        accuracy: res.accuracy ?? 0,
+      });
     }
     load().catch(() => setMessage('ไม่สามารถโหลดผลกิจกรรมได้'));
   }, []);

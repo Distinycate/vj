@@ -2,8 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { supabase } from '@/utils/supabase/client';
-import { getStudentSession } from '@/utils/studentSession';
+import { actionGetVerbMasterReview } from '../actions';
 
 type WeakVerb = { wrong_count: number; event_verbs: { base_form?: string; past_simple?: string; past_participle?: string; meaning_th?: string } | null };
 
@@ -11,12 +10,13 @@ export default function ReviewPage() {
   const [words, setWords] = useState<WeakVerb[]>([]);
   const [needsLogin, setNeedsLogin] = useState(false);
   useEffect(() => {
-    const session = getStudentSession();
-    if (!session) return setNeedsLogin(true);
-    supabase.from('event_verb_mastery')
-      .select('wrong_count,event_verbs(base_form,past_simple,past_participle,meaning_th)')
-      .eq('user_id', session.id).gt('wrong_count', 0).order('wrong_count', { ascending: false })
-      .then(({ data }) => setWords((data || []) as unknown as WeakVerb[]));
+    actionGetVerbMasterReview().then((res) => {
+      if (!res.success) {
+        if (res.unauthorized) setNeedsLogin(true);
+        return;
+      }
+      setWords((res.words || []) as unknown as WeakVerb[]);
+    });
   }, []);
   return (
     <div className="min-h-screen bg-slate-900 text-slate-100 p-6">

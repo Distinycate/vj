@@ -19,10 +19,64 @@ const studentAccountActionSchema = z.discriminatedUnion('action', [
     action: z.literal('verify_account'),
   }),
   z.object({
+    action: z.literal('grant_lore_buff'),
+  }),
+  z.object({
+    action: z.literal('mark_messages_read'),
+    messageIds: z.array(z.uuid()).min(1).max(100),
+  }),
+  z.object({
     action: z.literal('claim_daily_quest'),
     questId: z.string().trim().min(1).max(80),
   }),
 ]);
+
+export async function GET(request: Request) {
+  try {
+    const session = await requireRole(['STUDENT']);
+    const { searchParams } = new URL(request.url);
+    const type = searchParams.get('type');
+
+    if (type === 'inbox') {
+      const { data, error } = await supabaseAdmin
+        .from('student_messages')
+        .select('*')
+        .eq('student_id', session.subjectId)
+        .order('created_at', { ascending: false })
+        .limit(50);
+      if (error) {
+        return NextResponse.json({ error: 'Failed to load messages' }, { status: 500 });
+      }
+      return NextResponse.json(
+        { success: true, messages: data || [] },
+        { headers: { 'Cache-Control': 'no-store, max-age=0' } }
+      );
+    }
+
+    if (type === 'quests') {
+      const today = new Date().toISOString().split('T')[0];
+      const { data, error } = await supabaseAdmin
+        .from('student_daily_quests')
+        .select('*, daily_quests(*)')
+        .eq('student_id', session.subjectId)
+        .eq('quest_date', today);
+      if (error) {
+        return NextResponse.json({ error: 'Failed to load daily quests' }, { status: 500 });
+      }
+      return NextResponse.json(
+        { success: true, quests: data || [] },
+        { headers: { 'Cache-Control': 'no-store, max-age=0' } }
+      );
+    }
+
+    return NextResponse.json({ error: 'Invalid query type' }, { status: 400 });
+  } catch (error: any) {
+    if (error?.status === 401) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    if (error?.status === 403) return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+    console.error('Student account-actions GET error:', error);
+    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+  }
+}
 
 export async function POST(request: Request) {
   try {
@@ -32,6 +86,41 @@ export async function POST(request: Request) {
     const parsed = studentAccountActionSchema.safeParse(await request.json().catch(() => null));
     if (!parsed.success) {
       return NextResponse.json({ error: 'Invalid account action payload' }, { status: 400 });
+    }
+
+    if (parsed.data.action === 'mark_messages_read') {
+      const { error } = await supabaseAdmin
+        .from('student_messages')
+        .update({ is_read: true })
+        .eq('student_id', session.subjectId)
+        .in('id', parsed.data.messageIds);
+      if (error) {
+        return NextResponse.json({ error: 'ไม่สามารถอัปเดตสถานะข้อความได้' }, { status: 500 });
+      }
+      return NextResponse.json(
+        { success: true },
+        { headers: { 'Cache-Control': 'no-store, max-age=0' } }
+      );
+    }
+
+    if (parsed.data.action === 'grant_lore_buff') {
+      const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
+      const { error } = await supabaseAdmin.from('student_buffs').insert([
+        {
+          student_id: session.subjectId,
+          buff_type: 'PASSIVE_EXP_BOOST',
+          multiplier: 1.05,
+          expires_at: expiresAt,
+        },
+      ]);
+      if (error) {
+        console.error('grant_lore_buff insert failed:', error.code);
+        return NextResponse.json({ error: 'ไม่สามารถบันทึกบัฟได้' }, { status: 500 });
+      }
+      return NextResponse.json(
+        { success: true, expiresAt },
+        { headers: { 'Cache-Control': 'no-store, max-age=0' } }
+      );
     }
 
     if (parsed.data.action === 'verify_account') {

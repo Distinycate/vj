@@ -1,6 +1,7 @@
 'use server';
 
 import {
+  getStudentEventProgress,
   startAttempt,
   getNextQuestion,
   submitAnswer,
@@ -153,5 +154,80 @@ export async function actionSetupVerbMasterEvent() {
     return { success: true };
   } catch (e: any) {
     return { success: false, error: e.message };
+  }
+}
+
+export async function getStudentEventProgressAction() {
+  try {
+    const userId = await requireAuthenticatedInternalStudent();
+    const { data: event, error } = await supabaseAdmin
+      .from('events')
+      .select('id, status')
+      .eq('slug', 'verb-master')
+      .maybeSingle();
+    if (error || !event) {
+      return { success: false as const, error: 'ยังไม่ได้ติดตั้งหรือสร้างกิจกรรม Verb Master' };
+    }
+    const [{ count }, progress] = await Promise.all([
+      supabaseAdmin
+        .from('event_verbs')
+        .select('*', { count: 'exact', head: true })
+        .eq('event_id', event.id)
+        .eq('is_active', true),
+      getStudentEventProgress(event.id, userId),
+    ]);
+    return {
+      success: true as const,
+      eventStatus: event.status as string,
+      totalVerbs: count || 0,
+      ...progress,
+    };
+  } catch (e: any) {
+    if (e?.status === 401 || e?.status === 403) {
+      return { success: false as const, error: 'กรุณาเข้าสู่ระบบนักเรียนจากหน้าหลัก' };
+    }
+    return { success: false as const, error: e?.message || 'ไม่สามารถโหลดผลกิจกรรมได้' };
+  }
+}
+
+export async function actionGetVerbMasterReview() {
+  try {
+    const userId = await requireAuthenticatedInternalStudent();
+    const { data, error } = await supabaseAdmin
+      .from('event_verb_mastery')
+      .select('wrong_count,event_verbs(base_form,past_simple,past_participle,meaning_th)')
+      .eq('user_id', userId)
+      .gt('wrong_count', 0)
+      .order('wrong_count', { ascending: false });
+    if (error) return { success: false as const, error: error.message };
+    return { success: true as const, words: data || [] };
+  } catch (e: any) {
+    if (e?.status === 401 || e?.status === 403) {
+      return { success: false as const, unauthorized: true as const };
+    }
+    return { success: false as const, error: e?.message || 'โหลดรายการทบทวนไม่สำเร็จ' };
+  }
+}
+
+export async function actionGetVerbMasterLeaderboard() {
+  try {
+    await requireAuthenticatedInternalStudent();
+    const { data: event } = await supabaseAdmin
+      .from('events')
+      .select('id')
+      .eq('slug', 'verb-master')
+      .maybeSingle();
+    if (!event) return { success: true as const, leaders: [] };
+    const { data, error } = await supabaseAdmin
+      .from('event_attempts')
+      .select('user_id,score,accuracy,students(student_name)')
+      .eq('event_id', event.id)
+      .eq('status', 'completed')
+      .order('score', { ascending: false })
+      .limit(20);
+    if (error) return { success: false as const, error: error.message };
+    return { success: true as const, leaders: data || [] };
+  } catch (e: any) {
+    return { success: false as const, error: e?.message || 'โหลดอันดับไม่สำเร็จ' };
   }
 }

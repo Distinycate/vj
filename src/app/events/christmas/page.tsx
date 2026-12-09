@@ -2,12 +2,10 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { supabase } from '@/utils/supabase/client';
 import { getStudentSession, StudentSession } from '@/utils/studentSession';
-import { useRouter } from 'next/navigation';
+import { actionGetChristmasOverview } from './actions';
 
 export default function ChristmasEventLanding() {
-  const router = useRouter();
   const [student, setStudent] = useState<StudentSession | null>(null);
   const [eventData, setEventData] = useState<any>(null);
   const [stats, setStats] = useState({ totalWords: 60, learnedCount: 0, masteredCount: 0, badgesCount: 0 });
@@ -23,47 +21,21 @@ export default function ChristmasEventLanding() {
     setStudent(session);
 
     async function loadData() {
-      // Fetch Event Data
-      const { data: event } = await supabase.from('events').select('id, title, description, status').eq('slug', 'christmas-word-hunt').single();
-      if (!event || event.status !== 'active') {
-        setErrorMsg('กิจกรรมนี้ยังไม่เปิดให้เข้าร่วม');
+      const res = await actionGetChristmasOverview();
+      if (!res.success) {
+        if (res.unauthorized) {
+          window.location.href = '/?error=กรุณาเข้าสู่ระบบนักเรียน';
+          return;
+        }
+        setErrorMsg(res.error || 'กิจกรรมนี้ยังไม่เปิดให้เข้าร่วม');
         setLoading(false);
         return;
       }
-      setEventData(event);
-
-      // Fetch Total Words
-      const { count: totalWords } = await supabase.from('event_vocabulary')
-        .select('id', { count: 'exact', head: true })
-        .eq('event_id', event.id)
-        .eq('is_active', true);
-
-      // Fetch Mastery
-      const { data: mastery } = await supabase.from('event_vocab_mastery')
-        .select('mastery_level')
-        .eq('event_id', event.id)
-        .eq('user_id', session!.id);
-        
-      const masteredCount = mastery?.filter(m => m.mastery_level >= 5).length || 0;
-      const learnedCount = mastery?.length || 0;
-
-      // Fetch Badges
-      const { data: rewards } = await supabase.from('event_rewards')
-        .select('reward_name')
-        .eq('event_id', event.id)
-        .eq('user_id', session!.id)
-        .eq('reward_type', 'badge');
-
-      setStats({
-        totalWords: totalWords || 60,
-        learnedCount,
-        masteredCount,
-        badgesCount: rewards?.length || 0
-      });
-
+      setEventData(res.event);
+      if (res.stats) setStats(res.stats);
       setLoading(false);
     }
-    
+
     loadData();
   }, []);
 

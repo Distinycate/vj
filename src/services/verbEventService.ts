@@ -1,4 +1,5 @@
-import { supabase } from '../utils/supabase/client';
+import 'server-only';
+import { supabaseAdmin as supabase } from '@/lib/server/supabaseAdmin';
 import { generateVerbQuestion, QuestionType, VerbData } from '../utils/verbQuestionGenerator';
 import { checkCompoundTypingAnswer, checkTypingAnswer } from '../utils/answerCheck';
 import { calculateAttemptScore, calculateGrade } from '../utils/eventScoring';

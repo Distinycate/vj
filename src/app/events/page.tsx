@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { supabase } from '@/utils/supabase/client';
 import { getStudentSession, StudentSession } from '@/utils/studentSession';
 import { Sparkles, Trophy, CheckCircle2, Clock, Play, ArrowRight, BookOpen } from 'lucide-react';
 
@@ -18,20 +17,15 @@ export default function EventsPage() {
 
     async function loadData() {
       try {
-        // 1. Load assigned runs for student
-        const runsRes = await fetch('/api/events/runs').then(r => r.ok ? r.json() : { runs: [] }).catch(() => ({ runs: [] }));
+        // Load assigned remedial runs and school-wide events via authenticated API
+        const runsRes = await fetch('/api/events/runs', { credentials: 'include' })
+          .then(r => r.ok ? r.json() : { runs: [], legacyEvents: [] })
+          .catch(() => ({ runs: [], legacyEvents: [] }));
         if (runsRes.runs) {
           setAssignedRuns(runsRes.runs);
         }
-
-        // 2. Load general legacy events (school-wide events only)
-        const { data } = await supabase
-          .from('events')
-          .select('*')
-          .neq('event_type', 'remedial_fixed')
-          .order('created_at', { ascending: false });
-        if (data) {
-          setLegacyEvents(data);
+        if (runsRes.legacyEvents) {
+          setLegacyEvents(runsRes.legacyEvents);
         }
       } catch (e) {
         console.warn('Failed to load events:', e);

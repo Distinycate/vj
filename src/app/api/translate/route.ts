@@ -1,7 +1,13 @@
 import { NextResponse } from 'next/server';
+import { checkRateLimit } from '@/lib/server/security';
 
 export async function GET(request: Request) {
   try {
+    const ip = request.headers.get('x-forwarded-for')?.split(',')[0].trim() || 'unknown-ip';
+    if (!checkRateLimit(`translate:${ip}`, 60, 60000)) {
+      return NextResponse.json({ error: 'Too many requests' }, { status: 429 });
+    }
+
     const { searchParams } = new URL(request.url);
     const rawWord = (searchParams.get('word') || searchParams.get('q') || searchParams.get('text'))?.trim() || '';
 
@@ -9,7 +15,10 @@ export async function GET(request: Request) {
       return NextResponse.json({ error: 'Word parameter is required' }, { status: 400 });
     }
 
-    const clean = rawWord.toLowerCase().replace(/[^a-zA-Z\s-]/g, '').trim();
+    const clean = rawWord.slice(0, 60).toLowerCase().replace(/[^a-zA-Z\s-]/g, '').trim();
+    if (!clean) {
+      return NextResponse.json({ error: 'Invalid word parameter' }, { status: 400 });
+    }
 
     // Query Google Translate gtx endpoint
     const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=th&dt=t&q=${encodeURIComponent(clean)}`;

@@ -361,14 +361,10 @@ export default function Dashboard() {
 
     setMessagesLoading(true);
     try {
-      const { data: messagesData } = await supabase
-        .from('student_messages')
-        .select('*')
-        .eq('student_id', student.id)
-        .order('created_at', { ascending: false });
-      
-      if (messagesData) {
-        setMessages(messagesData);
+      const res = await fetch('/api/student/account-actions?type=inbox', { credentials: 'include' });
+      const json = await res.json().catch(() => ({}));
+      if (res.ok && json.success && Array.isArray(json.messages)) {
+        setMessages(json.messages);
         tabLoadTimestamps.current['inbox'] = Date.now();
       }
     } catch (e) {
@@ -385,16 +381,13 @@ export default function Dashboard() {
 
     setQuestsLoading(true);
     try {
-      const { data: questData, error: questError } = await supabase
-        .from('student_daily_quests')
-        .select('*, daily_quests(*)')
-        .eq('student_id', student.id)
-        .eq('quest_date', new Date().toISOString().split('T')[0]);
-      
-      if (questError) throw questError;
+      const res = await fetch('/api/student/account-actions?type=quests', { credentials: 'include' });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || !json.success) throw new Error(json.error || 'Failed to fetch daily quests');
 
-      if (questData && questData.length > 0) {
-        setDailyQuests(questData.map(q => ({
+      const questData = json.quests;
+      if (Array.isArray(questData) && questData.length > 0) {
+        setDailyQuests(questData.map((q: any) => ({
           id: q.id,
           title: q.daily_quests.title,
           target_value: q.daily_quests.target_value,
@@ -502,12 +495,18 @@ export default function Dashboard() {
     if (unreadMessages.length === 0) return;
     
     try {
-      await supabase
-        .from('student_messages')
-        .update({ is_read: true })
-        .in('id', unreadMessages.map(m => m.id));
-      
-      setMessages(messages.map(m => ({ ...m, is_read: true })));
+      const res = await fetch('/api/student/account-actions', {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'mark_messages_read',
+          messageIds: unreadMessages.map(m => m.id),
+        }),
+      });
+      if (res.ok) {
+        setMessages(messages.map(m => ({ ...m, is_read: true })));
+      }
     } catch (e) {
       console.error("Error marking messages as read:", e);
     }
@@ -518,14 +517,6 @@ export default function Dashboard() {
     setClaimingQuests(prev => new Set(prev).add(questId));
 
     try {
-      // 1. Update DB (if table exists)
-      const { error } = await supabase
-        .from('student_daily_quests')
-        .update({ is_claimed: true })
-        .eq('id', questId);
-      
-      // If error (e.g. demo mode / mock data), we just ignore
-      
       const questToClaim = dailyQuests.find(q => q.id === questId);
       const currentProgress = useAppStore.getState().progress;
       

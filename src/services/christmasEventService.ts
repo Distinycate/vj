@@ -1,4 +1,5 @@
-import { supabase } from '../utils/supabase/client';
+import 'server-only';
+import { supabaseAdmin as supabase } from '@/lib/server/supabaseAdmin';
 import { checkChristmasAnswer } from '../utils/christmasAnswerCheck';
 import { calculateAttemptScore, calculateGrade } from '../utils/eventScoring';
 

@@ -2,17 +2,18 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { supabase } from '@/utils/supabase/client';
+import { actionGetVerbMasterLeaderboard } from '../actions';
 
 type Leader = { user_id: string; score: number; accuracy: number; students: { student_name?: string } | null };
 
 export default function LeaderboardPage() {
   const [leaders, setLeaders] = useState<Leader[]>([]);
   useEffect(() => {
-    supabase.from('event_attempts')
-      .select('user_id,score,accuracy,students(student_name)')
-      .eq('status', 'completed').order('score', { ascending: false }).limit(20)
-      .then(({ data }) => setLeaders((data || []) as unknown as Leader[]));
+    actionGetVerbMasterLeaderboard().then((res) => {
+      if (res.success) {
+        setLeaders((res.leaders || []) as unknown as Leader[]);
+      }
+    });
   }, []);
   return (
     <div className="min-h-screen bg-slate-900 text-slate-100 p-6">

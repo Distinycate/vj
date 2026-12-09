@@ -208,18 +208,8 @@ export function validateQuestionSet(questions: any[]) {
 
 export async function logQuestionValidationError(question: any, reason: string | null) {
   if (!reason) return;
-  
-  try {
-    const { supabase } = await import('./supabase/client.ts');
-    await supabase.from('question_validation_logs').insert([{
-      question_id: `GEN_${Date.now()}_${Math.random().toString(36).substring(2, 8)}`,
-      word_id: question.word_id || question.id || null,
-      question_type: question.question_type || 'UNKNOWN',
-      error_type: reason,
-      error_message: `Question rejected during generation: ${reason}`,
-      raw_question_json: question
-    }]);
-  } catch (err) {
-    console.error("Failed to log question validation error:", err);
-  }
+  console.warn('Question rejected during generation:', reason, {
+    word_id: question?.word_id || question?.id || null,
+    question_type: question?.question_type || 'UNKNOWN',
+  });
 }

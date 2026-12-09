@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { supabase } from '@/utils/supabase/client';
+import { actionGetChristmasLeaderboard } from '../actions';
 
 type Leader = { user_id: string; score: number; accuracy: number; students: { student_name?: string } | null };
 
@@ -11,26 +11,12 @@ export default function ChristmasLeaderboard() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    supabase.from('events')
-      .select('id')
-      .eq('slug', 'christmas-word-hunt')
-      .single()
-      .then(({ data: event }) => {
-         if (event) {
-           supabase.from('event_vocab_attempts')
-             .select('user_id,score,accuracy,students(student_name)')
-             .eq('event_id', event.id)
-             .eq('status', 'completed')
-             .order('score', { ascending: false })
-             .limit(50)
-             .then(({ data }) => {
-               setLeaders((data || []) as unknown as Leader[]);
-               setLoading(false);
-             });
-         } else {
-           setLoading(false);
-         }
-      });
+    actionGetChristmasLeaderboard().then((res) => {
+      if (res.success) {
+        setLeaders((res.leaders || []) as unknown as Leader[]);
+      }
+      setLoading(false);
+    });
   }, []);
 
   if (loading) return <div className="min-h-screen bg-slate-900 text-white flex items-center justify-center">กำลังโหลด...</div>;

@@ -213,6 +213,52 @@ test('S7: all 31 SECURITY DEFINER RPCs are locked to service_role and routed thr
   assert.match(adminSystemApi, /assertSameOrigin\(request\)/);
 
   assert.match(registerCardTeacherApi, /bcrypt\.hash/);
-  assert.match(registerCardTeacherApi, /createSession/);
+  assert.match(registerCardTeacherApi, /requireInternalTeacherRole\(\['ADMIN'\]\)/);
+  assert.doesNotMatch(registerCardTeacherApi, /createSession\(/);
   assert.match(registerCardTeacherApi, /assertSameOrigin\(request\)/);
+});
+
+test('S8: CARD_TEACHER creation is strictly ADMIN-only and public self-registration UI is removed', () => {
+  const registerCardTeacherApi = readFileSync('src/app/api/auth/register-card-teacher/route.ts', 'utf8');
+  const cardTeacherPage = readFileSync('src/app/card-teacher/page.tsx', 'utf8');
+  const settingsTab = readFileSync('src/components/admin/SettingsTab.tsx', 'utf8');
+
+  assert.match(registerCardTeacherApi, /requireInternalTeacherRole\(\['ADMIN'\]\)/);
+  assert.match(registerCardTeacherApi, /revokeAllUserSessions/);
+  assert.doesNotMatch(registerCardTeacherApi, /createSession\(/);
+
+  assert.doesNotMatch(cardTeacherPage, /registerCardTeacher/);
+  assert.doesNotMatch(cardTeacherPage, /สมัครครูใหม่/);
+
+  assert.match(settingsTab, /registerCardTeacher/);
+  assert.match(settingsTab, /teacher\?\.role === 'ADMIN'/);
+});
+
+test('S9: remaining public tables (including events) are locked to Tier 1, security headers and translate rate-limit are active', () => {
+  const hardeningMigration = readFileSync(
+    'supabase/migrations/20261209220000_harden_remaining_public_tables_and_cleanup_policies.sql',
+    'utf8'
+  );
+  const nextConfig = readFileSync('next.config.ts', 'utf8');
+  const translateApi = readFileSync('src/app/api/translate/route.ts', 'utf8');
+  const adminEventsApi = readFileSync('src/app/api/admin/events/route.ts', 'utf8');
+  const eventAnalyticsTab = readFileSync('src/components/admin/EventAnalyticsTab.tsx', 'utf8');
+  const studyCamp = readFileSync('src/components/StudyCamp.tsx', 'utf8');
+  const eventsPage = readFileSync('src/app/events/page.tsx', 'utf8');
+
+  assert.match(hardeningMigration, /REVOKE ALL ON public\.%I FROM PUBLIC, anon, authenticated;/);
+  assert.match(hardeningMigration, /DROP INDEX IF EXISTS public\.idx_ssp_stage_map;/);
+  assert.match(hardeningMigration, /DROP INDEX IF EXISTS public\.review_words_due_idx;/);
+
+  assert.match(nextConfig, /X-Content-Type-Options/);
+  assert.match(nextConfig, /X-Frame-Options/);
+  assert.match(nextConfig, /Strict-Transport-Security/);
+
+  assert.match(translateApi, /checkRateLimit/);
+  assert.match(adminEventsApi, /requireInternalTeacherRole\(\['ADMIN', 'TEACHER'\]\)/);
+  assert.match(adminEventsApi, /assertSameOrigin\(request\)/);
+
+  assert.doesNotMatch(eventAnalyticsTab, /\.from\(['"](events|event_attempts)['"]\)/);
+  assert.doesNotMatch(studyCamp, /\.from\(['"]student_buffs['"]\)/);
+  assert.doesNotMatch(eventsPage, /\.from\(['"]events['"]\)/);
 });
