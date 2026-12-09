@@ -64,6 +64,7 @@ export async function GET(request: Request) {
 
     return NextResponse.json({
       success: true,
+      studentId: session.subjectId,
       records: Array.from(bestByKey.values()),
     });
   } catch (err: any) {
@@ -94,6 +95,7 @@ export async function POST(request: Request) {
 
     const { skill, itemId, cefrBand, scorePercent } = parsed.data;
     const referenceId = `cefr_${skill}_${itemId}_${Date.now()}_${randomUUID().slice(0, 8)}`;
+    const isSelfAssessed = skill === 'writing' || skill === 'speaking';
 
     const { error } = await supabaseAdmin.from('economy_transactions').insert({
       student_id: session.subjectId,
@@ -108,6 +110,8 @@ export async function POST(request: Request) {
         itemId,
         cefrBand,
         scorePercent,
+        isSelfAssessed,
+        verificationStatus: isSelfAssessed ? 'self_practice' : 'auto_checked',
       },
     });
 

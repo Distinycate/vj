@@ -18,7 +18,8 @@ import { cancelAudio, speakWithOptions, type EnglishAccent } from '@/utils/audio
 import {
   CEFR_BAND_ORDER,
   loadSkillRecords,
-  saveSkillCompletion,
+  saveSkillCompletionAsync,
+  syncSkillRecordsFromServer,
 } from '@/lib/skills/cefrProgress';
 
 interface BrowserSpeechRecognitionAlternative {
@@ -117,6 +118,18 @@ export default function SpeakingLabPage() {
   const [checkedRubric, setCheckedRubric] = useState<Record<number, boolean>>({});
   const [savedNotice, setSavedNotice] = useState<string | null>(null);
   const [sessionScores, setSessionScores] = useState<Record<string, number>>({});
+
+  useEffect(() => {
+    syncSkillRecordsFromServer().then((recs) => {
+      const map: Record<string, number> = {};
+      for (const r of recs) {
+        if (r.skill === 'speaking') {
+          map[r.itemId] = Math.max(map[r.itemId] ?? 0, r.scorePercent);
+        }
+      }
+      setSessionScores((prev) => ({ ...map, ...prev }));
+    });
+  }, []);
 
   const completedIds = useMemo(() => {
     const persisted = isClient ? readPersistedSpeakingMap() : {};
@@ -353,7 +366,7 @@ export default function SpeakingLabPage() {
   const canSaveCompletion =
     rubricCheckedCount > 0 || spokenTranscript.trim().length > 0 || recordedAudioUrl !== null;
 
-  const handleSaveProgress = () => {
+  const handleSaveProgress = async () => {
     const computedScore =
       keywordScorePercent !== null && rubricCheckedCount > 0
         ? Math.round(keywordScorePercent * 0.5 + rubricScorePercent * 0.5)
@@ -361,18 +374,22 @@ export default function SpeakingLabPage() {
           ? keywordScorePercent
           : rubricScorePercent;
 
-    saveSkillCompletion({
+    const saveRes = await saveSkillCompletionAsync({
       skill: 'speaking',
       itemId: currentMission.id,
       cefrBand: currentMission.cefrBand,
       scorePercent: computedScore,
     });
 
-    setSessionScores((prev) => ({
-      ...prev,
-      [currentMission.id]: Math.max(prev[currentMission.id] ?? 0, computedScore),
-    }));
-    setSavedNotice(`บันทึกผลการฝึกพูดแล้ว (${computedScore}%)`);
+    if (saveRes.ok) {
+      setSessionScores((prev) => ({
+        ...prev,
+        [currentMission.id]: Math.max(prev[currentMission.id] ?? 0, computedScore),
+      }));
+      setSavedNotice(`บันทึกผลฝึกพูด (ประเมินตนเอง) แล้ว (${computedScore}%)`);
+    } else {
+      setSavedNotice(`⚠️ ${saveRes.error || 'บันทึกผลฝึกพูดไม่สำเร็จ กรุณาลองใหม่อีกครั้ง'}`);
+    }
   };
 
   return (

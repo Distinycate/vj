@@ -15,7 +15,7 @@ import {
   Trophy,
   Users,
 } from 'lucide-react';
-import { ONET_YEARS_SUMMARY, NATIONAL_BENCHMARKS } from '@/data/onet/onetData';
+import { ONET_YEARS_SUMMARY, NATIONAL_BENCHMARKS } from '@/data/onet/onetPublicMeta';
 
 interface YearAccessInfo {
   isOpen: boolean;

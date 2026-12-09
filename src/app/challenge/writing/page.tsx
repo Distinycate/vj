@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo, useState, useSyncExternalStore } from 'react';
+import React, { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import {
   AlertTriangle,
@@ -22,7 +22,8 @@ import {
 import {
   CEFR_BAND_ORDER,
   loadSkillRecords,
-  saveSkillCompletion,
+  saveSkillCompletionAsync,
+  syncSkillRecordsFromServer,
 } from '@/lib/skills/cefrProgress';
 
 const BAND_COLORS: Record<CefrBand, string> = {
@@ -44,6 +45,32 @@ function readCompletedWritingMap(): Record<string, number> {
   return map;
 }
 
+function getWritingDraftKey(): string | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = window.localStorage.getItem('vocab_journey_student');
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    return typeof parsed?.id === 'string' && parsed.id.trim()
+      ? `vj_writing_drafts_v1:${parsed.id.trim()}`
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+function loadWritingDrafts(): Record<string, string> {
+  const key = getWritingDraftKey();
+  if (!key) return {};
+  try {
+    const raw = window.localStorage.getItem(key);
+    const parsed = raw ? JSON.parse(raw) : {};
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
 export default function WritingStudioPage() {
   const isClient = useSyncExternalStore(
     emptySubscribe,
@@ -53,11 +80,26 @@ export default function WritingStudioPage() {
 
   const [bandFilter, setBandFilter] = useState<'ALL' | CefrBand>('ALL');
   const [selectedId, setSelectedId] = useState<string>(WRITING_TASKS[0].id);
-  const [draft, setDraft] = useState<string>('');
+  const [draftsByTask, setDraftsByTask] = useState<Record<string, string>>({});
   const [evaluation, setEvaluation] = useState<WritingEvaluationResult | null>(null);
   const [showModel, setShowModel] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
   const [savedNotice, setSavedNotice] = useState<string | null>(null);
+  const [saveError, setSaveError] = useState<string | null>(null);
   const [sessionScores, setSessionScores] = useState<Record<string, number>>({});
+
+  useEffect(() => {
+    setDraftsByTask(loadWritingDrafts());
+    syncSkillRecordsFromServer().then((recs) => {
+      const map: Record<string, number> = {};
+      for (const r of recs) {
+        if (r.skill === 'writing') {
+          map[r.itemId] = Math.max(map[r.itemId] ?? 0, r.scorePercent);
+        }
+      }
+      setSessionScores((prev) => ({ ...map, ...prev }));
+    });
+  }, []);
 
   const completedIds = useMemo(() => {
     const persisted = isClient ? readCompletedWritingMap() : {};
@@ -84,17 +126,37 @@ export default function WritingStudioPage() {
     [filteredTasks, selectedId],
   );
 
+  const draft = draftsByTask[currentTask.id] ?? '';
+
+  const setDraft = (updater: string | ((prev: string) => string)) => {
+    setDraftsByTask((prevMap) => {
+      const prevVal = prevMap[currentTask.id] ?? '';
+      const nextVal = typeof updater === 'function' ? updater(prevVal) : updater;
+      const nextMap = { ...prevMap, [currentTask.id]: nextVal };
+      const key = getWritingDraftKey();
+      if (key) {
+        try {
+          window.localStorage.setItem(key, JSON.stringify(nextMap));
+        } catch {
+          // Ignore quota errors
+        }
+      }
+      return nextMap;
+    });
+  };
+
   const liveWordCount = useMemo(() => {
     const trimmed = draft.trim();
     return trimmed ? trimmed.split(/\s+/).filter(Boolean).length : 0;
   }, [draft]);
 
   const selectTask = (id: string) => {
+    if (id === selectedId) return;
     setSelectedId(id);
-    setDraft('');
     setEvaluation(null);
     setShowModel(false);
     setSavedNotice(null);
+    setSaveError(null);
   };
 
   const handleInsertStarter = (starter: string) => {
@@ -105,28 +167,40 @@ export default function WritingStudioPage() {
     });
     setEvaluation(null);
     setSavedNotice(null);
+    setSaveError(null);
   };
 
-  const handleCheckWriting = () => {
+  const handleCheckWriting = async () => {
     const result = analyzeThaiLearnerWriting(draft, {
       minWords: currentTask.minWords,
       expectedConnectors: currentTask.expectedConnectors,
       checkHedging: currentTask.checkHedging,
     });
     setEvaluation(result);
+    setSavedNotice(null);
+    setSaveError(null);
 
     if (result.wordCount > 0) {
-      saveSkillCompletion({
+      setIsSaving(true);
+      const saveRes = await saveSkillCompletionAsync({
         skill: 'writing',
         itemId: currentTask.id,
         cefrBand: currentTask.cefrBand,
         scorePercent: result.estimatedScorePercent,
       });
-      setSessionScores((prev) => ({
-        ...prev,
-        [currentTask.id]: Math.max(prev[currentTask.id] ?? 0, result.estimatedScorePercent),
-      }));
-      setSavedNotice(`บันทึกผลการเขียนแล้ว (${result.estimatedScorePercent}%)`);
+      setIsSaving(false);
+
+      if (saveRes.ok) {
+        setSessionScores((prev) => ({
+          ...prev,
+          [currentTask.id]: Math.max(prev[currentTask.id] ?? 0, result.estimatedScorePercent),
+        }));
+        setSavedNotice(
+          `บันทึกผลฝึกการเขียน (ประเมินตนเอง) แล้ว (${result.estimatedScorePercent}%)`
+        );
+      } else {
+        setSaveError(saveRes.error || 'บันทึกผลฝึกไม่สำเร็จ กรุณาลองใหม่อีกครั้ง (ร่างงานเขียนยังอยู่ครบ)');
+      }
     }
   };
 
@@ -341,12 +415,12 @@ export default function WritingStudioPage() {
                 <div className="flex flex-wrap items-center gap-2">
                   <button
                     type="button"
-                    disabled={liveWordCount === 0}
+                    disabled={liveWordCount === 0 || isSaving}
                     onClick={handleCheckWriting}
                     className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 disabled:bg-slate-300 text-white text-sm font-extrabold transition"
                   >
                     <CheckCircle2 className="w-4 h-4" />
-                    ตรวจด้วย Thai L1 Checker & บันทึก
+                    {isSaving ? 'กำลังบันทึก...' : 'ตรวจด้วย Thai L1 Checker & บันทึกผลฝึก'}
                   </button>
                   <button
                     type="button"
@@ -376,6 +450,20 @@ export default function WritingStudioPage() {
                 <p className="text-xs font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl px-3.5 py-2">
                   ✓ {savedNotice}
                 </p>
+              )}
+
+              {saveError && (
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-extrabold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3.5 py-2">
+                  <span>⚠️ {saveError}</span>
+                  <button
+                    type="button"
+                    onClick={handleCheckWriting}
+                    disabled={isSaving}
+                    className="px-3 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-bold"
+                  >
+                    ลองบันทึกใหม่
+                  </button>
+                </div>
               )}
 
               {/* Checker Report */}

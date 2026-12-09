@@ -86,27 +86,7 @@ export async function POST(request: Request) {
 
     const nowIso = new Date().toISOString();
 
-    // 3. Update live_progress in events table
-    const { data: eventRow } = await supabaseAdmin
-      .from('events')
-      .select('settings')
-      .eq('slug', 'onet-challenge')
-      .maybeSingle();
-
-    const currentSettings = eventRow?.settings || {};
-    const liveProgress = currentSettings.live_progress || {};
-    const yearProgress = liveProgress[String(year)] || {};
-
-    const existing = yearProgress[session.subjectId];
-    if (existing && existing.status === 'submitted') {
-      return NextResponse.json({
-        success: true,
-        alreadySubmitted: true,
-        message: 'Exam already submitted',
-      });
-    }
-
-    yearProgress[session.subjectId] = {
+    const liveEntry = {
       studentId: session.subjectId,
       studentCode: student.student_id,
       studentName: student.student_name,
@@ -121,17 +101,57 @@ export async function POST(request: Request) {
       updatedAt: nowIso,
     };
 
-    liveProgress[String(year)] = yearProgress;
+    // 3. Atomically update live_progress via RPC (prevents concurrent student overwrite)
+    const { data: rpcResult, error: rpcErr } = await supabaseAdmin.rpc('upsert_onet_live_progress', {
+      p_year: String(year),
+      p_student_id: session.subjectId,
+      p_entry: liveEntry,
+      p_allow_overwrite_submitted: false,
+    });
 
-    await supabaseAdmin
-      .from('events')
-      .update({
-        settings: {
-          ...currentSettings,
-          live_progress: liveProgress,
-        },
-      })
-      .eq('slug', 'onet-challenge');
+    if (rpcErr && rpcErr.code === 'PGRST202') {
+      // Fallback when migration not yet applied on DB
+      const { data: eventRow } = await supabaseAdmin
+        .from('events')
+        .select('settings')
+        .eq('slug', 'onet-challenge')
+        .maybeSingle();
+
+      const currentSettings = eventRow?.settings || {};
+      const liveProgress = currentSettings.live_progress || {};
+      const yearProgress = liveProgress[String(year)] || {};
+
+      const existing = yearProgress[session.subjectId];
+      if (existing && existing.status === 'submitted') {
+        return NextResponse.json({
+          success: true,
+          alreadySubmitted: true,
+          message: 'Exam already submitted',
+        });
+      }
+
+      const updatedYearProgress = { ...yearProgress, [session.subjectId]: liveEntry };
+      const { error: updErr } = await supabaseAdmin
+        .from('events')
+        .update({
+          settings: {
+            ...currentSettings,
+            live_progress: { ...liveProgress, [String(year)]: updatedYearProgress },
+          },
+        })
+        .eq('slug', 'onet-challenge');
+      if (updErr) {
+        return NextResponse.json({ error: 'Live sync failed' }, { status: 500 });
+      }
+    } else if (rpcErr) {
+      return NextResponse.json({ error: 'Live sync failed' }, { status: 500 });
+    } else if (rpcResult?.already_submitted) {
+      return NextResponse.json({
+        success: true,
+        alreadySubmitted: true,
+        message: 'Exam already submitted',
+      });
+    }
 
     return NextResponse.json({
       success: true,
