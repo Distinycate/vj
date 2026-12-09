@@ -69,6 +69,50 @@ describe('O-NET Challenge & Assessment System Verification', () => {
     assert.equal(item32.correctAnswer, 'D');
   });
 
+  it('2c. All 10 years (2559 - 2568) have complete exam configs, valid official keys, and sum to 100 points', () => {
+    const expectedCounts: Record<number, number> = {
+      2568: 32,
+      2567: 32,
+      2566: 32,
+      2565: 32,
+      2564: 32,
+      2563: 40,
+      2562: 50,
+      2561: 50,
+      2560: 50,
+      2559: 50,
+    };
+
+    for (let y = 2559; y <= 2568; y++) {
+      const config = getOnetYearConfig(y);
+      assert.ok(config, `Missing O-NET exam config for year ${y}`);
+      assert.equal(config.year, y);
+      assert.equal(config.available, true);
+      assert.equal(config.totalQuestions, expectedCounts[y]);
+      assert.equal(config.questions.length, expectedCounts[y], `Question count mismatch for year ${y}`);
+      assert.equal(config.pdfCleanUrl, `/pdf/onet/onet-m3-${y}-clean.pdf`);
+
+      const totalPoints = config.questions.reduce((sum, q) => sum + q.points, 0);
+      assert.equal(Math.round(totalPoints), 100, `Points do not sum to 100 for year ${y}`);
+
+      config.questions.forEach((q, idx) => {
+        assert.equal(q.number, idx + 1, `Non-sequential question number in year ${y}`);
+        if (q.type === 'single') {
+          assert.ok(
+            ['A', 'B', 'C', 'D'].includes(String(q.correctAnswer)),
+            `Invalid answer '${q.correctAnswer}' for year ${y} Q${q.number}`
+          );
+        } else {
+          assert.ok(Array.isArray(q.correctAnswer) && q.correctAnswer.length === 6);
+        }
+      });
+    }
+
+    ONET_YEARS_SUMMARY.forEach((item) => {
+      assert.equal(item.available, true, `Summary should mark year ${item.year} available`);
+    });
+  });
+
   it('3. Grading engine evaluates answers accurately', () => {
     const config = ONET_2568;
 

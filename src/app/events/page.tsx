@@ -224,7 +224,16 @@ export default function EventsPage() {
                 </div>
               </div>
             </div>
-            {legacyEvents.map(event => (
+            {legacyEvents
+              .filter((event) => event.slug !== 'onet-challenge')
+              .map(event => {
+                const eventHref =
+                  event.slug === 'christmas-word-hunt'
+                    ? '/events/christmas'
+                    : event.slug === 'a2-oxford-worksheets'
+                    ? '/challenge/worksheets'
+                    : `/events/${event.slug}`;
+                return (
               <div key={event.slug} className="bg-slate-900/60 rounded-2xl overflow-hidden border border-slate-800 shadow-xl transition-transform hover:-translate-y-1">
                 <div className="h-28 bg-gradient-to-r from-indigo-950 to-purple-950 flex items-center justify-between p-5 relative border-b border-slate-800">
                   <div>
@@ -238,7 +247,7 @@ export default function EventsPage() {
                   
                   <div className="flex justify-end">
                     <Link 
-                      href={`/events/${event.slug === 'christmas-word-hunt' ? 'christmas' : event.slug}`}
+                      href={eventHref}
                       className={`px-5 py-2 rounded-xl text-xs font-black transition-colors ${
                         event.status === 'upcoming' 
                           ? 'bg-slate-800 text-slate-500 cursor-not-allowed pointer-events-none'
@@ -252,7 +261,8 @@ export default function EventsPage() {
                   </div>
                 </div>
               </div>
-            ))}
+                );
+              })}
           </div>
         </section>
 

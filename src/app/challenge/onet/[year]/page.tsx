@@ -42,6 +42,8 @@ export default function OnetExamRoomPage({ params }: PageProps) {
   const [examResult, setExamResult] = useState<any | null>(null);
   const [reviewFilter, setReviewFilter] = useState<'all' | 'wrong'>('all');
   const [isAllowed, setIsAllowed] = useState<boolean | null>(null);
+  const [authRequired, setAuthRequired] = useState(false);
+  const [isTeacherPreview, setIsTeacherPreview] = useState(false);
   const [studentClassroom, setStudentClassroom] = useState<string>('');
   const [mobileQNumber, setMobileQNumber] = useState<number>(1);
   const [orderingStep, setOrderingStep] = useState<number>(0);
@@ -65,9 +67,16 @@ export default function OnetExamRoomPage({ params }: PageProps) {
   useEffect(() => {
     async function checkAccess() {
       try {
-        const res = await fetch('/api/student/onet');
-        const data = await res.json();
+        const res = await fetch('/api/student/onet', { credentials: 'include' });
+        const data = await res.json().catch(() => ({}));
+        if (res.status === 401 || res.status === 403) {
+          setAuthRequired(true);
+          setIsAllowed(false);
+          return;
+        }
         if (res.ok && data.success) {
+          setAuthRequired(false);
+          setIsTeacherPreview(Boolean(data.isTeacherPreview));
           setStudentClassroom(data.studentClassroom || '');
           const access = data.yearAccess?.[String(yearNum)];
           if (access && access.isAllowed === false) {
@@ -76,7 +85,7 @@ export default function OnetExamRoomPage({ params }: PageProps) {
             setIsAllowed(true);
           }
         } else {
-          setIsAllowed(true);
+          setIsAllowed(false);
         }
       } catch {
         setIsAllowed(true);
@@ -119,10 +128,11 @@ export default function OnetExamRoomPage({ params }: PageProps) {
 
   // Initial ping to server so student immediately shows as active in live arena
   useEffect(() => {
-    if (examResult) return;
+    if (examResult || !config || isAllowed !== true || isTeacherPreview) return;
     const sendInitialPing = () => {
       fetch('/api/student/onet/live', {
         method: 'POST',
+        credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           year: yearNum,
@@ -132,15 +142,16 @@ export default function OnetExamRoomPage({ params }: PageProps) {
       }).catch(() => {});
     };
     sendInitialPing();
-  }, [yearNum]);
+  }, [yearNum, isAllowed, isTeacherPreview]);
 
   // Debounced live sync to server so teacher can see realtime progress without clock clearing timeout
   useEffect(() => {
-    if (examResult) return;
+    if (examResult || !config || isAllowed !== true || isTeacherPreview) return;
 
     const timer = setTimeout(() => {
       fetch('/api/student/onet/live', {
         method: 'POST',
+        credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           year: yearNum,
@@ -151,7 +162,7 @@ export default function OnetExamRoomPage({ params }: PageProps) {
     }, 400);
 
     return () => clearTimeout(timer);
-  }, [answers, yearNum, examResult]);
+  }, [answers, yearNum, examResult, isAllowed, isTeacherPreview]);
 
   const updateOrderingAnswer = (questionNumber: number, stepIndex: number, letter: string) => {
     const current = Array.isArray(answers[String(questionNumber)])
@@ -207,10 +218,15 @@ export default function OnetExamRoomPage({ params }: PageProps) {
 
   const handleSubmit = async () => {
     setShowConfirmModal(false);
+    if (isTeacherPreview) {
+      alert('ขณะนี้อยู่ในโหมดดูตัวอย่างสำหรับครู (Preview) ระบบจะไม่บันทึกคะแนนลงบัญชีนักเรียน');
+      return;
+    }
     setIsSubmitting(true);
     try {
       const res = await fetch('/api/student/onet', {
         method: 'POST',
+        credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           year: yearNum,
@@ -248,6 +264,30 @@ export default function OnetExamRoomPage({ params }: PageProps) {
       setIsSubmitting(false);
     }
   };
+
+  if (authRequired) {
+    return (
+      <div className="min-h-screen bg-slate-950 flex items-center justify-center p-4 font-sans text-slate-100">
+        <div className="max-w-md w-full bg-slate-900 border border-cyan-500/30 rounded-3xl p-6 sm:p-8 text-center space-y-4 shadow-2xl">
+          <div className="w-16 h-16 rounded-2xl bg-cyan-500/20 text-cyan-300 flex items-center justify-center text-3xl mx-auto border border-cyan-500/30">
+            🔑
+          </div>
+          <h2 className="text-xl font-black text-white">กรุณาเข้าสู่ระบบนักเรียนก่อนเข้าสอบ</h2>
+          <p className="text-sm text-slate-300">
+            เข้าสู่ระบบด้วยเลขประจำตัวประชาชนและรหัสนักเรียนก่อน ระบบจะพากลับมาทำข้อสอบ O-NET ปี {yearNum} ให้อัตโนมัติ
+          </p>
+          <div className="pt-2">
+            <Link
+              href={`/?next=/challenge/onet/${yearNum}`}
+              className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-cyan-400 to-blue-500 hover:from-cyan-300 hover:to-blue-400 text-slate-950 font-black text-xs shadow-lg shadow-cyan-500/20 transition-all cursor-pointer hover:scale-105 active:scale-95"
+            >
+              เข้าสู่ระบบนักเรียนเพื่อเริ่มสอบ
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   if (isAllowed === false) {
     return (
@@ -293,6 +333,11 @@ export default function OnetExamRoomPage({ params }: PageProps) {
               <span className="text-xs font-black px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
                 ปี {yearNum}
               </span>
+              {isTeacherPreview && (
+                <span className="text-[10px] font-black px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                  โหมดครูดูตัวอย่าง
+                </span>
+              )}
               <h1 className="text-xs sm:text-sm font-black text-white hidden sm:inline">
                 {config.title}
               </h1>

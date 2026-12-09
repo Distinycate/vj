@@ -90,6 +90,15 @@ export default function Home() {
   const [isRegistrationOpen, setIsRegistrationOpen] = useState(true);
   const [showAboutModal, setShowAboutModal] = useState(false);
 
+  const getSafeNextPath = (): string | null => {
+    if (typeof window === 'undefined') return null;
+    const rawNext = new URLSearchParams(window.location.search).get('next');
+    if (rawNext && rawNext.startsWith('/') && !rawNext.startsWith('//')) {
+      return rawNext;
+    }
+    return null;
+  };
+
   useEffect(() => {
     async function checkRegistration() {
       const isOpen = await fetchRegistrationOpen();
@@ -108,6 +117,10 @@ export default function Home() {
           setStudent(user);
           saveStudentSession(user);
           if (data.progress) setProgress(data.progress);
+          const nextPath = getSafeNextPath();
+          if (nextPath) {
+            window.location.href = nextPath;
+          }
         }
       })
       .catch(() => {});
@@ -180,6 +193,12 @@ export default function Home() {
         setStudent(data.user);
         saveStudentSession(data.user);
         setProgress(data.progress);
+
+        const nextPath = getSafeNextPath();
+        if (nextPath) {
+          window.location.href = nextPath;
+          return;
+        }
 
         if (data.has_remedial_access) {
           window.location.href = '/events';

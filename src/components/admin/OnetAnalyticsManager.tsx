@@ -520,21 +520,21 @@ export default function OnetAnalyticsManager() {
             <div className="flex flex-wrap items-center gap-2">
               <span className="flex items-center gap-1.5 text-xs font-black px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 shadow-sm">
                 <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                สถานะระบบ: เปิดให้นักเรียนทุกคนเข้าสอบได้ทันที (Online 24 ชม.)
+                สถานะระบบ: พร้อมสอบครบทั้ง 10 ปี (2559 – 2568)
               </span>
               <span className="text-xs font-bold text-amber-300">
                 🎁 รางวัล: สอบได้ &ge; 50% รับทันที 5 ตั๋วสุ่มการ์ดฟรี! 🎟️
               </span>
             </div>
             <h3 className="text-lg font-black text-white flex items-center gap-2">
-              🎯 วิธีเปิดให้นักเรียนเข้าทำข้อสอบ O-NET (ครูไม่ต้องกดเปิดระบบเพิ่ม)
+              🎯 วิธีเปิดให้นักเรียนเข้าทำข้อสอบ O-NET
             </h3>
             <div className="text-xs text-slate-300 space-y-1 leading-relaxed bg-slate-950/50 p-3 rounded-2xl border border-slate-800/80">
               <p>
-                <strong>วิธีที่ 1 (แนะนำ)</strong>: ให้นักเรียนล็อกอินเข้าเว็บ จะเห็นกล่องสีฟ้า <em>"🎯 O-NET English Challenge"</em> บนหน้าแรกทันที
+                <strong>ขั้นตอนที่ 1</strong>: เลือกปีการศึกษาและติ๊กห้องเรียนด้านล่าง แล้วกด <em>"บันทึกการตั้งค่า"</em> เพื่อเปิดให้ห้องนั้นเข้าสอบได้
               </p>
               <p>
-                <strong>วิธีที่ 2 (ส่งลิงก์ตรง)</strong>: คลิกปุ่ม <span className="text-cyan-300 font-bold">"📋 คัดลอกลิงก์ส่งให้นักเรียน"</span> ด้านขวา แล้ววางใน LINE กลุ่ม หรือมอบหมายใน Google Classroom ได้เลย
+                <strong>ขั้นตอนที่ 2</strong>: ให้นักเรียนล็อกอินเข้าเว็บ (หรือกดลิงก์จากปุ่ม <span className="text-cyan-300 font-bold">"📋 คัดลอกลิงก์ส่งให้นักเรียน"</span> ด้านขวา แล้วล็อกอินก่อนเข้าสอบ)
               </p>
               <p>
                 <strong>การตรวจและประเมินผล</strong>: เมื่อเด็กกดส่งข้อสอบ คะแนนจะตรวจอัตโนมัติและวิ่งมาอัปเดตบนตารางด้านล่างนี้ทันที ครูสามารถติ๊กเลือกนักเรียนเพื่อดูค่าเฉลี่ยเทียบระดับประเทศได้ตลอดเวลา
