@@ -4,7 +4,7 @@ import bcrypt from 'bcryptjs';
 import { z } from 'zod';
 import { supabaseAdmin } from '@/lib/server/supabaseAdmin';
 import { createSession, UserRole, SubjectType } from '@/lib/server/session';
-import { assertSameOrigin, checkRateLimit } from '@/lib/server/security';
+import { assertSameOrigin, checkRateLimitPersistent } from '@/lib/server/security';
 
 const loginSchema = z.object({
   username: z.string().min(1).max(100),
@@ -22,7 +22,7 @@ export async function POST(request: Request) {
 
     // Rate limiting: 10 attempts per minute per IP / client
     const ip = request.headers.get('x-forwarded-for')?.split(',')[0].trim() || 'unknown-ip';
-    if (!checkRateLimit(`login:${ip}`, 15, 60000)) {
+    if (!(await checkRateLimitPersistent(`login:${ip}`, 15, 60000))) {
       return NextResponse.json(
         { error: 'Too many login attempts. Please try again later.' },
         { status: 429 }

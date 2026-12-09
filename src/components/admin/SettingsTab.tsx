@@ -10,6 +10,7 @@ import {
   Check,
   Sparkles,
   Power,
+  KeyRound,
 } from 'lucide-react';
 import { registerCardTeacher } from '@/utils/cardBattle';
 
@@ -60,9 +61,11 @@ export default function SettingsTab({ teacher }: { teacher: any }) {
     name: string;
     username: string;
     password: string;
+    mode: 'created' | 'reset';
   } | null>(null);
   const [copiedCreds, setCopiedCreds] = useState(false);
   const [togglingId, setTogglingId] = useState<string | null>(null);
+  const [resettingId, setResettingId] = useState<string | null>(null);
 
   const loadCardTeachers = useCallback(async () => {
     if (!isAdmin) return;
@@ -160,6 +163,7 @@ export default function SettingsTab({ teacher }: { teacher: any }) {
         name: created.name || trimmedName,
         username: created.username || trimmedUsername.toLowerCase(),
         password: rawPassword,
+        mode: 'created',
       });
       setCtName('');
       setCtUsername('');
@@ -187,6 +191,42 @@ export default function SettingsTab({ teacher }: { teacher: any }) {
       setTimeout(() => setCopiedCreds(false), 2500);
     } catch {
       setCtError('คัดลอกอัตโนมัติไม่สำเร็จ กรุณาคัดลอกจากกล่องด้านบน');
+    }
+  };
+
+  const handleResetCardTeacherPassword = async (account: CardTeacherAccount) => {
+    const ok = window.confirm(
+      `ต้องการรีเซ็ตรหัสผ่านใหม่ให้ "${account.name}" (@${account.username}) ใช่ไหม?\n(เซสชันเดิมของครูจะถูกออกจากระบบทันที)`
+    );
+    if (!ok) return;
+
+    setResettingId(account.id);
+    setCtError('');
+    setCopiedCreds(false);
+    try {
+      const res = await fetch('/api/auth/register-card-teacher', {
+        method: 'PATCH',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'reset_password',
+          teacherId: account.id,
+        }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || !json.success || !json.temporaryPassword) {
+        throw new Error(json.error || 'รีเซ็ตรหัสผ่านไม่สำเร็จ');
+      }
+      setCreatedCredentials({
+        name: json.teacher?.name || account.name,
+        username: json.teacher?.username || account.username,
+        password: json.temporaryPassword,
+        mode: 'reset',
+      });
+    } catch (err: any) {
+      setCtError(err?.message || 'รีเซ็ตรหัสผ่านไม่สำเร็จ');
+    } finally {
+      setResettingId(null);
     }
   };
 
@@ -350,7 +390,10 @@ export default function SettingsTab({ teacher }: { teacher: any }) {
             <div className="bg-emerald-500/10 border border-emerald-500/30 rounded-2xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
               <div className="space-y-1 text-sm">
                 <p className="font-bold text-emerald-300 flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4" /> สร้างบัญชีครูระบบการ์ดสำเร็จแล้ว ({createdCredentials.name})
+                  <CheckCircle2 className="w-4 h-4" />
+                  {createdCredentials.mode === 'reset'
+                    ? `รีเซ็ตรหัสผ่านใหม่สำเร็จแล้ว (${createdCredentials.name})`
+                    : `สร้างบัญชีครูระบบการ์ดสำเร็จแล้ว (${createdCredentials.name})`}
                 </p>
                 <p className="text-slate-200">
                   Username: <code className="bg-slate-950 px-2 py-0.5 rounded text-emerald-300">{createdCredentials.username}</code> · Password: <code className="bg-slate-950 px-2 py-0.5 rounded text-amber-300">{createdCredentials.password}</code>
@@ -397,19 +440,30 @@ export default function SettingsTab({ teacher }: { teacher: any }) {
                       </div>
                       <p className="text-xs text-slate-400 mt-0.5">@{acc.username}</p>
                     </div>
-                    <button
-                      type="button"
-                      disabled={togglingId === acc.id}
-                      onClick={() => handleToggleCardTeacherActive(acc)}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 border transition-colors disabled:opacity-50 ${
-                        acc.is_active
-                          ? 'bg-rose-500/10 text-rose-300 border-rose-500/30 hover:bg-rose-500/20'
-                          : 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30 hover:bg-emerald-500/20'
-                      }`}
-                    >
-                      <Power className="w-3.5 h-3.5" />
-                      {togglingId === acc.id ? 'กำลังบันทึก...' : acc.is_active ? 'ปิดบัญชี' : 'เปิดบัญชี'}
-                    </button>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <button
+                        type="button"
+                        disabled={resettingId === acc.id}
+                        onClick={() => handleResetCardTeacherPassword(acc)}
+                        className="px-3 py-1.5 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 border bg-amber-500/10 text-amber-300 border-amber-500/30 hover:bg-amber-500/20 transition-colors disabled:opacity-50"
+                      >
+                        <KeyRound className="w-3.5 h-3.5" />
+                        {resettingId === acc.id ? 'กำลังรีเซ็ต...' : 'รีเซ็ตรหัส'}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={togglingId === acc.id}
+                        onClick={() => handleToggleCardTeacherActive(acc)}
+                        className={`px-3 py-1.5 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 border transition-colors disabled:opacity-50 ${
+                          acc.is_active
+                            ? 'bg-rose-500/10 text-rose-300 border-rose-500/30 hover:bg-rose-500/20'
+                            : 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30 hover:bg-emerald-500/20'
+                        }`}
+                      >
+                        <Power className="w-3.5 h-3.5" />
+                        {togglingId === acc.id ? 'กำลังบันทึก...' : acc.is_active ? 'ปิดบัญชี' : 'เปิดบัญชี'}
+                      </button>
+                    </div>
                   </div>
                 ))}
               </div>

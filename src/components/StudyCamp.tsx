@@ -6,6 +6,7 @@ import { useAppStore } from '@/store/useAppStore';
 import { supabase } from '@/utils/supabase/client';
 import { playWordAudio, speakWithWebSpeech } from '@/utils/audio';
 import { getWorldForStage } from '@/utils/adaptiveConfig';
+import { cacheStudyCampWords, loadCachedStudyCampWords } from '@/lib/offline/syncQueue';
 
 interface StudyCampProps {
   onStartGame?: () => void;
@@ -22,6 +23,7 @@ function getThaiMeaningLabel(w: any): string {
 export default function StudyCamp({ onStartGame, onExit }: StudyCampProps = {}) {
   const { setScreen, progress, setStudiedCurrentStage, selectedStageNumber } = useAppStore();
   const [words, setWords] = useState<any[]>([]);
+  const [usingOfflineCache, setUsingOfflineCache] = useState(false);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [loading, setLoading] = useState(true);
   const [buffGranted, setBuffGranted] = useState(false);
@@ -57,24 +59,42 @@ export default function StudyCamp({ onStartGame, onExit }: StudyCampProps = {}) 
 
   useEffect(() => {
     async function fetchWords() {
-      let wordsQuery = supabase.from('vocabulary').select('*').eq('is_active', true);
+      const cacheKey = isBoss ? `boss:${stage}` : `stage:${stage}`;
+      try {
+        let wordsQuery = supabase.from('vocabulary').select('*').eq('is_active', true);
 
-      if (isBoss) {
-        // Boss stages combine words from stages in the current world range
-        const world = getWorldForStage(stage);
-        wordsQuery = wordsQuery
-          .gte('stage_number', world.stageRange[0])
-          .lte('stage_number', world.stageRange[1]);
-      } else {
-        wordsQuery = wordsQuery.eq('stage_number', stage);
+        if (isBoss) {
+          // Boss stages combine words from stages in the current world range
+          const world = getWorldForStage(stage);
+          wordsQuery = wordsQuery
+            .gte('stage_number', world.stageRange[0])
+            .lte('stage_number', world.stageRange[1]);
+        } else {
+          wordsQuery = wordsQuery.eq('stage_number', stage);
+        }
+
+        const { data, error } = await wordsQuery;
+
+        if (!error && data && data.length > 0) {
+          setWords(data);
+          setUsingOfflineCache(false);
+          cacheStudyCampWords(cacheKey, data);
+        } else {
+          const cached = loadCachedStudyCampWords(cacheKey);
+          if (cached.length > 0) {
+            setWords(cached);
+            setUsingOfflineCache(true);
+          }
+        }
+      } catch {
+        const cached = loadCachedStudyCampWords(cacheKey);
+        if (cached.length > 0) {
+          setWords(cached);
+          setUsingOfflineCache(true);
+        }
+      } finally {
+        setLoading(false);
       }
-
-      const { data } = await wordsQuery;
-
-      if (data && data.length > 0) {
-        setWords(data);
-      }
-      setLoading(false);
     }
     fetchWords();
   }, [progress, selectedStageNumber, stage, isBoss]);
@@ -308,6 +328,11 @@ export default function StudyCamp({ onStartGame, onExit }: StudyCampProps = {}) 
               >
                 ✨ +5% EXP BUFF
               </motion.span>
+            )}
+            {usingOfflineCache && (
+              <span className="bg-sky-500/20 text-sky-300 border border-sky-500/30 px-2 py-1 rounded-md text-[10px] font-bold">
+                โหมดออฟไลน์
+              </span>
             )}
           </div>
           <p className="text-slate-500 text-sm mt-0.5">

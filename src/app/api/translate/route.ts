@@ -1,10 +1,10 @@
 import { NextResponse } from 'next/server';
-import { checkRateLimit } from '@/lib/server/security';
+import { checkRateLimitPersistent } from '@/lib/server/security';
 
 export async function GET(request: Request) {
   try {
     const ip = request.headers.get('x-forwarded-for')?.split(',')[0].trim() || 'unknown-ip';
-    if (!checkRateLimit(`translate:${ip}`, 60, 60000)) {
+    if (!(await checkRateLimitPersistent(`translate:${ip}`, 60, 60000))) {
       return NextResponse.json({ error: 'Too many requests' }, { status: 429 });
     }
 

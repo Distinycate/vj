@@ -1,4 +1,5 @@
 import 'server-only';
+import { supabaseAdmin } from './supabaseAdmin';
 
 export function assertSameOrigin(request: Request): void {
   const method = request.method.toUpperCase();
@@ -34,7 +35,7 @@ export function assertSameOrigin(request: Request): void {
   }
 }
 
-// Persistent rate limiting helper using database or memory window
+// Fast in-memory fallback rate limiter (used if DB RPC is temporarily unavailable)
 const rateLimitWindow = new Map<string, { count: number; resetAt: number }>();
 
 export function checkRateLimit(key: string, maxRequests: number = 20, windowMs: number = 60000): boolean {
@@ -52,4 +53,28 @@ export function checkRateLimit(key: string, maxRequests: number = 20, windowMs: 
 
   record.count += 1;
   return true;
+}
+
+/**
+ * Persistent cross-instance rate limiter backed by Postgres atomic RPC (`public.check_rate_limit`).
+ * Falls back gracefully to in-memory `checkRateLimit` if the database call fails.
+ */
+export async function checkRateLimitPersistent(
+  key: string,
+  maxRequests: number = 20,
+  windowMs: number = 60000
+): Promise<boolean> {
+  try {
+    const { data, error } = await supabaseAdmin.rpc('check_rate_limit', {
+      p_key: key.slice(0, 180),
+      p_max_requests: maxRequests,
+      p_window_ms: windowMs,
+    });
+    if (error || typeof data !== 'boolean') {
+      return checkRateLimit(key, maxRequests, windowMs);
+    }
+    return data;
+  } catch {
+    return checkRateLimit(key, maxRequests, windowMs);
+  }
 }

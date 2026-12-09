@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, use, useMemo, useEffect, useRef } from 'react';
+import { enqueueOfflineSubmission } from '@/lib/offline/syncQueue';
 import Link from 'next/link';
 import {
   ArrowLeft,
@@ -191,7 +192,20 @@ export default function WorksheetRoomPage({ params }: PageProps) {
       }
     } catch (e) {
       console.error('Worksheet submit failed:', e);
-      alert('เชื่อมต่อเซิร์ฟเวอร์ไม่สำเร็จ');
+      const durationSeconds = startedAtRef.current
+        ? Math.max(1, Math.round((Date.now() - startedAtRef.current) / 1000))
+        : 0;
+      enqueueOfflineSubmission({
+        kind: 'worksheet_submit',
+        dedupeKey: unit.unitId,
+        endpoint: '/api/worksheets/submit',
+        payload: {
+          unitId: unit.unitId,
+          answers,
+          durationSeconds,
+        },
+      });
+      alert('อินเทอร์เน็ตขัดข้อง — ระบบบันทึกคำตอบใบงานไว้ในคิวออฟไลน์แล้ว และจะส่งซิงก์ให้อัตโนมัติเมื่อเน็ตกลับมาครับ');
     } finally {
       setIsSubmitting(false);
     }

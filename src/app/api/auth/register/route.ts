@@ -4,7 +4,7 @@ import { z } from 'zod';
 import crypto from 'crypto';
 import { supabaseAdmin } from '@/lib/server/supabaseAdmin';
 import { createSession } from '@/lib/server/session';
-import { assertSameOrigin, checkRateLimit } from '@/lib/server/security';
+import { assertSameOrigin, checkRateLimitPersistent } from '@/lib/server/security';
 
 const registerSchema = z.object({
   firstName: z.string().min(1).max(100),
@@ -26,7 +26,7 @@ export async function POST(request: Request) {
     assertSameOrigin(request);
 
     const ip = request.headers.get('x-forwarded-for')?.split(',')[0].trim() || 'unknown-ip';
-    if (!checkRateLimit(`register:${ip}`, 10, 60000)) {
+    if (!(await checkRateLimitPersistent(`register:${ip}`, 10, 60000))) {
       return NextResponse.json(
         { error: 'Too many registration attempts. Please wait a minute.' },
         { status: 429 }

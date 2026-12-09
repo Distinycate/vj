@@ -1,9 +1,10 @@
 import { NextResponse } from 'next/server';
+import crypto from 'crypto';
 import bcrypt from 'bcryptjs';
 import { z } from 'zod';
 import { supabaseAdmin } from '@/lib/server/supabaseAdmin';
 import { requireInternalTeacherRole, revokeAllUserSessions } from '@/lib/server/session';
-import { assertSameOrigin, checkRateLimit } from '@/lib/server/security';
+import { assertSameOrigin, checkRateLimitPersistent } from '@/lib/server/security';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -14,10 +15,28 @@ const registerCardTeacherSchema = z.object({
   password: z.string().min(6, 'INVALID_PASSWORD').max(200),
 });
 
-const toggleCardTeacherSchema = z.object({
-  teacherId: z.uuid(),
-  isActive: z.boolean(),
-});
+const patchCardTeacherSchema = z.union([
+  z.object({
+    action: z.literal('reset_password'),
+    teacherId: z.uuid(),
+    password: z.string().min(6).max(200).optional(),
+  }),
+  z.object({
+    action: z.literal('toggle_active').optional(),
+    teacherId: z.uuid(),
+    isActive: z.boolean(),
+  }),
+]);
+
+function generateTemporaryPassword(): string {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';
+  const bytes = crypto.randomBytes(8);
+  let out = '';
+  for (let i = 0; i < bytes.length; i += 1) {
+    out += chars[bytes[i] % chars.length];
+  }
+  return out;
+}
 
 export async function GET() {
   try {
@@ -50,7 +69,7 @@ export async function POST(request: Request) {
     assertSameOrigin(request);
     const session = await requireInternalTeacherRole(['ADMIN']);
 
-    if (!checkRateLimit(`register-card-teacher:${session.subjectId}`, 20, 60000)) {
+    if (!(await checkRateLimitPersistent(`register-card-teacher:${session.subjectId}`, 20, 60000))) {
       return NextResponse.json(
         { error: 'ทำรายการบ่อยเกินไป กรุณารอสักครู่แล้วลองใหม่' },
         { status: 429 }
@@ -94,11 +113,43 @@ export async function POST(request: Request) {
 export async function PATCH(request: Request) {
   try {
     assertSameOrigin(request);
-    await requireInternalTeacherRole(['ADMIN']);
+    const session = await requireInternalTeacherRole(['ADMIN']);
 
-    const parsed = toggleCardTeacherSchema.safeParse(await request.json().catch(() => null));
+    if (!(await checkRateLimitPersistent(`patch-card-teacher:${session.subjectId}`, 30, 60000))) {
+      return NextResponse.json(
+        { error: 'ทำรายการบ่อยเกินไป กรุณารอสักครู่แล้วลองใหม่' },
+        { status: 429 }
+      );
+    }
+
+    const parsed = patchCardTeacherSchema.safeParse(await request.json().catch(() => null));
     if (!parsed.success) {
       return NextResponse.json({ error: 'ข้อมูลไม่ถูกต้อง' }, { status: 400 });
+    }
+
+    if ('action' in parsed.data && parsed.data.action === 'reset_password') {
+      const { teacherId } = parsed.data;
+      const newPassword = parsed.data.password?.trim() || generateTemporaryPassword();
+      const hashedPassword = await bcrypt.hash(newPassword, 10);
+
+      const { data, error } = await supabaseAdmin
+        .from('teachers')
+        .update({ password: hashedPassword })
+        .eq('id', teacherId)
+        .eq('role', 'CARD_TEACHER')
+        .select('id, name, username, is_active')
+        .maybeSingle();
+
+      if (error || !data) {
+        return NextResponse.json({ error: 'ไม่พบบัญชีครูระบบการ์ดที่ต้องการรีเซ็ตรหัสผ่าน' }, { status: 404 });
+      }
+
+      await revokeAllUserSessions(teacherId);
+
+      return NextResponse.json(
+        { success: true, teacher: data, temporaryPassword: newPassword },
+        { headers: { 'Cache-Control': 'no-store, max-age=0' } }
+      );
     }
 
     const { teacherId, isActive } = parsed.data;

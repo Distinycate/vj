@@ -1,5 +1,6 @@
 import type { CefrBand, LanguageSkill } from '../../data/grammar/types.ts';
 import type { SkillCompletionRecord } from '../../data/skills/types.ts';
+import { enqueueOfflineSubmission } from '../offline/syncQueue.ts';
 
 export const CEFR_BAND_ORDER: CefrBand[] = ['Pre-A1', 'A1', 'A2', 'B1', 'B2'];
 
@@ -136,12 +137,19 @@ export function mergeRecordLocally(
 export async function saveSkillCompletionAsync(
   record: Omit<SkillCompletionRecord, 'completedAt'>,
   accountId?: string | null
-): Promise<{ ok: boolean; records: SkillCompletionRecord[]; error?: string }> {
+): Promise<{ ok: boolean; queuedOffline?: boolean; records: SkillCompletionRecord[]; error?: string }> {
   const existing = loadSkillRecords(accountId);
   if (typeof window === 'undefined' || typeof fetch !== 'function') {
     const updated = mergeRecordLocally(existing, record);
     return { ok: true, records: updated };
   }
+
+  const payload = {
+    skill: record.skill,
+    itemId: record.itemId,
+    cefrBand: record.cefrBand,
+    scorePercent: record.scorePercent,
+  };
 
   try {
     // Send this student's own current attempt score (never another student's cached score)
@@ -149,12 +157,7 @@ export async function saveSkillCompletionAsync(
       method: 'POST',
       credentials: 'include',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        skill: record.skill,
-        itemId: record.itemId,
-        cefrBand: record.cefrBand,
-        scorePercent: record.scorePercent,
-      }),
+      body: JSON.stringify(payload),
     });
 
     if (!res.ok) {
@@ -170,10 +173,20 @@ export async function saveSkillCompletionAsync(
     writeAccountRecords(updated, accountId);
     return { ok: true, records: updated };
   } catch {
+    enqueueOfflineSubmission(
+      {
+        kind: 'skill_progress',
+        dedupeKey: `${record.skill}:${record.itemId}`,
+        endpoint: '/api/skills/progress',
+        payload,
+      },
+      accountId
+    );
     return {
       ok: false,
+      queuedOffline: true,
       records: existing,
-      error: 'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ยังไม่ได้บันทึกผลฝึก กรุณาลองใหม่อีกครั้ง',
+      error: 'ขณะนี้ออฟไลน์ — เก็บคะแนนไว้ในคิวแล้ว ระบบจะซิงก์อัตโนมัติเมื่ออินเทอร์เน็ตกลับมา',
     };
   }
 }

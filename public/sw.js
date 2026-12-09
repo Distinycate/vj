@@ -5,10 +5,15 @@ const ASSETS_TO_CACHE = [
   '/favicon.ico'
 ];
 
+// Static assets & public read-only learning shells (zero user PII, never caches /api/*)
 const STATIC_CACHE_ALLOWLIST = [
   '/manifest.json',
   '/globe.svg',
   '/favicon.ico',
+  '/challenge/grammar-bible',
+  '/challenge/grammar',
+  '/challenge/worksheets',
+  '/challenge/speaking',
 ];
 
 const STATIC_PREFIX_ALLOWLIST = [

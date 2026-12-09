@@ -3,7 +3,7 @@ import bcrypt from 'bcryptjs';
 import { z } from 'zod';
 import { supabaseAdmin } from '@/lib/server/supabaseAdmin';
 import { createSession } from '@/lib/server/session';
-import { assertSameOrigin, checkRateLimit } from '@/lib/server/security';
+import { assertSameOrigin, checkRateLimitPersistent } from '@/lib/server/security';
 
 const teacherRegisterSchema = z.object({
   name: z.string().min(1, 'กรุณากรอกชื่อ-นามสกุล').max(100),
@@ -17,7 +17,7 @@ export async function POST(request: Request) {
     assertSameOrigin(request);
 
     const ip = request.headers.get('x-forwarded-for')?.split(',')[0].trim() || 'unknown-ip';
-    if (!checkRateLimit(`teacher-register:${ip}`, 10, 60000)) {
+    if (!(await checkRateLimitPersistent(`teacher-register:${ip}`, 10, 60000))) {
       return NextResponse.json(
         { error: 'Too many registration attempts. Please wait a minute.' },
         { status: 429 }

@@ -3,7 +3,7 @@ import bcrypt from 'bcryptjs';
 import { z } from 'zod';
 import { supabaseAdmin } from '@/lib/server/supabaseAdmin';
 import { createSession } from '@/lib/server/session';
-import { assertSameOrigin, checkRateLimit } from '@/lib/server/security';
+import { assertSameOrigin, checkRateLimitPersistent } from '@/lib/server/security';
 
 const networkLoginSchema = z.object({
   username: z.string().min(1, 'กรุณากรอกชื่อผู้ใช้').max(50),
@@ -15,7 +15,7 @@ export async function POST(request: Request) {
     assertSameOrigin(request);
 
     const ip = request.headers.get('x-forwarded-for')?.split(',')[0].trim() || 'unknown-ip';
-    if (!checkRateLimit(`network-login:${ip}`, 15, 60000)) {
+    if (!(await checkRateLimitPersistent(`network-login:${ip}`, 15, 60000))) {
       return NextResponse.json(
         { error: 'เข้าสู่ระบบบ่อยเกินไป กรุณารอ 1 นาที' },
         { status: 429 }

@@ -21,6 +21,10 @@ import {
   saveSkillCompletionAsync,
   syncSkillRecordsFromServer,
 } from '@/lib/skills/cefrProgress';
+import {
+  evaluatePronunciation,
+  type PronunciationEvaluation,
+} from '@/lib/skills/speakingPronunciation';
 
 interface BrowserSpeechRecognitionAlternative {
   transcript: string;
@@ -118,6 +122,10 @@ export default function SpeakingLabPage() {
   const [checkedRubric, setCheckedRubric] = useState<Record<number, boolean>>({});
   const [savedNotice, setSavedNotice] = useState<string | null>(null);
   const [sessionScores, setSessionScores] = useState<Record<string, number>>({});
+  const [practicePhraseText, setPracticePhraseText] = useState<string | null>(null);
+  const [aiCoachNote, setAiCoachNote] = useState<string | null>(null);
+  const [aiFeedbackBusy, setAiFeedbackBusy] = useState(false);
+  const [serverEvaluation, setServerEvaluation] = useState<PronunciationEvaluation | null>(null);
 
   useEffect(() => {
     syncSkillRecordsFromServer().then((recs) => {
@@ -230,6 +238,9 @@ export default function SpeakingLabPage() {
     setCheckedRubric({});
     setSavedNotice(null);
     setShowModel(false);
+    setPracticePhraseText(null);
+    setAiCoachNote(null);
+    setServerEvaluation(null);
   };
 
   const selectMission = (id: string) => {
@@ -366,12 +377,60 @@ export default function SpeakingLabPage() {
   const canSaveCompletion =
     rubricCheckedCount > 0 || spokenTranscript.trim().length > 0 || recordedAudioUrl !== null;
 
+  const activeReferenceText = practicePhraseText || currentMission.modelResponse;
+
+  const livePronunciation = useMemo(() => {
+    if (!spokenTranscript.trim()) return null;
+    return evaluatePronunciation({
+      referenceText: activeReferenceText,
+      spokenTranscript,
+      expectedKeywords: practicePhraseText ? undefined : currentMission.expectedKeywords,
+    });
+  }, [activeReferenceText, spokenTranscript, practicePhraseText, currentMission.expectedKeywords]);
+
+  const activePronunciation = serverEvaluation ?? livePronunciation;
+
+  const handleRequestAiFeedback = async () => {
+    if (!spokenTranscript.trim() || aiFeedbackBusy) return;
+    setAiFeedbackBusy(true);
+    setAiCoachNote(null);
+    try {
+      const res = await fetch('/api/skills/speaking-feedback', {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          missionId: currentMission.id,
+          referenceText: activeReferenceText,
+          spokenTranscript,
+          expectedKeywords: practicePhraseText ? undefined : currentMission.expectedKeywords,
+          l1TipTh: currentMission.l1PronunciationTipTh,
+        }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (res.ok && json.success && json.evaluation) {
+        setServerEvaluation(json.evaluation);
+        setAiCoachNote(
+          json.aiCoachNoteTh ||
+            json.evaluation.summaryTh
+        );
+      } else {
+        setAiCoachNote(livePronunciation?.summaryTh || 'วิเคราะห์จากระบบในเครื่องเรียบร้อยแล้ว');
+      }
+    } catch {
+      setAiCoachNote(livePronunciation?.summaryTh || 'ออฟไลน์ — แสดงผลวิเคราะห์การออกเสียงจากระบบในเครื่อง');
+    } finally {
+      setAiFeedbackBusy(false);
+    }
+  };
+
   const handleSaveProgress = async () => {
+    const pronScore = activePronunciation ? activePronunciation.overallScore : keywordScorePercent;
     const computedScore =
-      keywordScorePercent !== null && rubricCheckedCount > 0
-        ? Math.round(keywordScorePercent * 0.5 + rubricScorePercent * 0.5)
-        : keywordScorePercent !== null
-          ? keywordScorePercent
+      pronScore !== null && rubricCheckedCount > 0
+        ? Math.round(pronScore * 0.65 + rubricScorePercent * 0.35)
+        : pronScore !== null
+          ? pronScore
           : rubricScorePercent;
 
     const saveRes = await saveSkillCompletionAsync({
@@ -386,7 +445,9 @@ export default function SpeakingLabPage() {
         ...prev,
         [currentMission.id]: Math.max(prev[currentMission.id] ?? 0, computedScore),
       }));
-      setSavedNotice(`บันทึกผลฝึกพูด (ประเมินตนเอง) แล้ว (${computedScore}%)`);
+      setSavedNotice(`บันทึกผลฝึกพูดแล้ว (${computedScore}%)`);
+    } else if (saveRes.queuedOffline) {
+      setSavedNotice(`⏳ ${saveRes.error}`);
     } else {
       setSavedNotice(`⚠️ ${saveRes.error || 'บันทึกผลฝึกพูดไม่สำเร็จ กรุณาลองใหม่อีกครั้ง'}`);
     }
@@ -575,14 +636,33 @@ export default function SpeakingLabPage() {
                       )}
                       <p className="text-xs text-slate-500">{phrase.meaningTh}</p>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => speakWithOptions(phrase.text, { accent, rate })}
-                      className="shrink-0 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition"
-                    >
-                      <Volume2 className="w-4 h-4" />
-                      ฟังต้นแบบ
-                    </button>
+                    <div className="shrink-0 flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => speakWithOptions(phrase.text, { accent, rate })}
+                        className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition"
+                      >
+                        <Volume2 className="w-4 h-4" />
+                        ฟังต้นแบบ
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setPracticePhraseText(phrase.text);
+                          setSpokenTranscript('');
+                          setServerEvaluation(null);
+                          setAiCoachNote(null);
+                        }}
+                        className={`inline-flex items-center justify-center gap-1 px-3 py-2 rounded-xl text-xs font-bold border transition ${
+                          practicePhraseText === phrase.text
+                            ? 'bg-rose-600 text-white border-rose-600'
+                            : 'bg-white text-rose-700 border-rose-200 hover:bg-rose-50'
+                        }`}
+                      >
+                        <Mic className="w-3.5 h-3.5" />
+                        {practicePhraseText === phrase.text ? 'กำลังฝึกประโยคนี้' : 'ฝึกประโยคนี้'}
+                      </button>
+                    </div>
                   </div>
                 ))}
               </div>
@@ -701,17 +781,152 @@ export default function SpeakingLabPage() {
                 </p>
               )}
 
+              {practicePhraseText && (
+                <div className="rounded-2xl bg-rose-50 border border-rose-200 p-3.5 flex flex-wrap items-center justify-between gap-2">
+                  <div className="text-xs sm:text-sm">
+                    <span className="font-black text-rose-700">เป้าหมายการตรวจออกเสียงตอนนี้: </span>
+                    <span className="font-bold text-slate-900">&ldquo;{practicePhraseText}&rdquo;</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPracticePhraseText(null);
+                      setServerEvaluation(null);
+                      setAiCoachNote(null);
+                    }}
+                    className="text-xs font-bold text-rose-700 hover:underline"
+                  >
+                    กลับไปฝึกภารกิจเต็ม
+                  </button>
+                </div>
+              )}
+
               {spokenTranscript && (
-                <div className="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-2">
-                  <div className="flex items-center justify-between text-xs font-bold text-slate-600">
+                <div className="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-slate-600">
                     <span>ข้อความที่ระบบได้ยิน (Live Transcript):</span>
-                    {keywordScorePercent !== null && (
-                      <span className="text-emerald-700 font-black">
-                        คำสำคัญตรง {keywordScorePercent}%
-                      </span>
-                    )}
+                    <div className="flex items-center gap-2">
+                      {keywordScorePercent !== null && (
+                        <span className="text-emerald-700 font-black">
+                          คำสำคัญตรง {keywordScorePercent}%
+                        </span>
+                      )}
+                      <button
+                        type="button"
+                        disabled={aiFeedbackBusy}
+                        onClick={handleRequestAiFeedback}
+                        className="inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-xs font-bold transition"
+                      >
+                        <Sparkles className="w-3.5 h-3.5" />
+                        {aiFeedbackBusy ? 'กำลังวิเคราะห์...' : 'วิเคราะห์รายคำด้วย AI'}
+                      </button>
+                    </div>
                   </div>
                   <p className="text-sm text-slate-900 font-medium">{spokenTranscript}</p>
+
+                  {activePronunciation && (
+                    <div className="pt-3 border-t border-slate-200 space-y-3">
+                      {/* Pronunciation Scorecard */}
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                        <div className="bg-white rounded-xl border border-slate-200 p-3 text-center">
+                          <div className="text-[11px] font-bold text-slate-500">คะแนนออกเสียงรวม</div>
+                          <div className="text-2xl font-black text-rose-600">
+                            {activePronunciation.overallScore}%
+                          </div>
+                          <div className="text-[10px] font-bold text-slate-500">
+                            {activePronunciation.gradeLabelTh}
+                          </div>
+                        </div>
+                        <div className="bg-white rounded-xl border border-slate-200 p-3 text-center">
+                          <div className="text-[11px] font-bold text-slate-500">ความชัดรายคำ</div>
+                          <div className="text-xl font-black text-emerald-600">
+                            {activePronunciation.wordAccuracyScore}%
+                          </div>
+                        </div>
+                        <div className="bg-white rounded-xl border border-slate-200 p-3 text-center">
+                          <div className="text-[11px] font-bold text-slate-500">คำสำคัญ</div>
+                          <div className="text-xl font-black text-indigo-600">
+                            {activePronunciation.keywordScore}%
+                          </div>
+                        </div>
+                        <div className="bg-white rounded-xl border border-slate-200 p-3 text-center">
+                          <div className="text-[11px] font-bold text-slate-500">ความครบถ้วน</div>
+                          <div className="text-xl font-black text-amber-600">
+                            {activePronunciation.fluencyScore}%
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Word-by-word clickable pronunciation map */}
+                      <div className="space-y-1.5">
+                        <p className="text-xs font-extrabold text-slate-700">
+                          ผลตรวจรายคำ (คลิกที่คำเพื่อฟังเสียงช้า 0.75x):
+                        </p>
+                        <div className="flex flex-wrap gap-1.5">
+                          {activePronunciation.wordResults.map((item, idx) => (
+                            <button
+                              key={`${item.targetWord}-${idx}`}
+                              type="button"
+                              onClick={() => speakWithOptions(item.targetWord, { accent, rate: 0.75 })}
+                              title={
+                                item.status === 'correct'
+                                  ? 'ออกเสียงชัดเจน (คลิกเพื่อฟังซ้ำ)'
+                                  : item.tipTh || 'คลิกเพื่อฟังเสียงช้า'
+                              }
+                              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold border transition hover:scale-105 ${
+                                item.status === 'correct'
+                                  ? 'bg-emerald-50 text-emerald-800 border-emerald-300'
+                                  : item.status === 'close'
+                                    ? 'bg-amber-50 text-amber-900 border-amber-300'
+                                    : 'bg-rose-50 text-rose-800 border-rose-300'
+                              }`}
+                            >
+                              <span>{item.targetWord}</span>
+                              <span className="text-[10px] opacity-75">{item.score}%</span>
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      {/* AI / L1 Coaching Summary */}
+                      <div className="rounded-xl bg-indigo-50 border border-indigo-200 p-3 text-xs text-indigo-950 font-semibold">
+                        🤖 {aiCoachNote || activePronunciation.summaryTh}
+                      </div>
+
+                      {/* Recommended words to retry */}
+                      {activePronunciation.retryWords.length > 0 && (
+                        <div className="rounded-xl bg-amber-50/80 border border-amber-200 p-3.5 space-y-2">
+                          <p className="text-xs font-black text-amber-900">
+                            คำที่แนะนำให้ฝึกออกเสียงใหม่ ({activePronunciation.retryWords.length} คำ):
+                          </p>
+                          <div className="space-y-1.5">
+                            {activePronunciation.retryWords.slice(0, 5).map((rw) => (
+                              <div
+                                key={rw.word}
+                                className="flex items-start justify-between gap-3 bg-white rounded-lg border border-amber-200/80 p-2.5"
+                              >
+                                <div className="text-xs space-y-0.5">
+                                  <span className="font-black text-rose-700">{rw.word}</span>
+                                  {rw.heardWord && (
+                                    <span className="text-slate-500"> (ได้ยินเป็น &ldquo;{rw.heardWord}&rdquo;)</span>
+                                  )}
+                                  <p className="text-slate-700">{rw.tipTh}</p>
+                                </div>
+                                <button
+                                  type="button"
+                                  onClick={() => speakWithOptions(rw.word, { accent, rate: 0.75 })}
+                                  className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-bold"
+                                >
+                                  <Volume2 className="w-3.5 h-3.5" />
+                                  ฟังช้าๆ
+                                </button>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </div>
               )}
 
