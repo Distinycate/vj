@@ -130,13 +130,13 @@ export const ONET_YEARS_SUMMARY = [
   { year: 2568, title: 'O-NET ภาษาอังกฤษ ม.3 ปีการศึกษา 2568', totalQuestions: 32, available: true, pdfUrl: '/pdf/onet/onet-m3-2568-clean.pdf' },
   { year: 2567, title: 'O-NET ภาษาอังกฤษ ม.3 ปีการศึกษา 2567', totalQuestions: 32, available: true, pdfUrl: '/pdf/onet/onet-m3-2567-clean.pdf' },
   { year: 2566, title: 'O-NET ภาษาอังกฤษ ม.3 ปีการศึกษา 2566', totalQuestions: 32, available: true, pdfUrl: '/pdf/onet/onet-m3-2566-clean.pdf' },
-  { year: 2565, title: 'O-NET ภาษาอังกฤษ ม.3 ปีการศึกษา 2565', totalQuestions: 32, available: false, pdfUrl: '/pdf/onet/onet-m3-2565-clean.pdf' },
-  { year: 2564, title: 'O-NET ภาษาอังกฤษ ม.3 ปีการศึกษา 2564', totalQuestions: 32, available: false, pdfUrl: '/pdf/onet/onet-m3-2564-clean.pdf' },
-  { year: 2563, title: 'O-NET ภาษาอังกฤษ ม.3 ปีการศึกษา 2563', totalQuestions: 40, available: false, pdfUrl: '/pdf/onet/onet-m3-2563-clean.pdf' },
-  { year: 2562, title: 'O-NET ภาษาอังกฤษ ม.3 ปีการศึกษา 2562', totalQuestions: 50, available: false, pdfUrl: '/pdf/onet/onet-m3-2562-clean.pdf' },
-  { year: 2561, title: 'O-NET ภาษาอังกฤษ ม.3 ปีการศึกษา 2561', totalQuestions: 50, available: false, pdfUrl: '/pdf/onet/onet-m3-2561-clean.pdf' },
-  { year: 2560, title: 'O-NET ภาษาอังกฤษ ม.3 ปีการศึกษา 2560', totalQuestions: 50, available: false, pdfUrl: '/pdf/onet/onet-m3-2560-clean.pdf' },
-  { year: 2559, title: 'O-NET ภาษาอังกฤษ ม.3 ปีการศึกษา 2559', totalQuestions: 50, available: false, pdfUrl: '/pdf/onet/onet-m3-2559-clean.pdf' },
+  { year: 2565, title: 'O-NET ภาษาอังกฤษ ม.3 ปีการศึกษา 2565', totalQuestions: 32, available: true, pdfUrl: '/pdf/onet/onet-m3-2565-clean.pdf' },
+  { year: 2564, title: 'O-NET ภาษาอังกฤษ ม.3 ปีการศึกษา 2564', totalQuestions: 32, available: true, pdfUrl: '/pdf/onet/onet-m3-2564-clean.pdf' },
+  { year: 2563, title: 'O-NET ภาษาอังกฤษ ม.3 ปีการศึกษา 2563', totalQuestions: 40, available: true, pdfUrl: '/pdf/onet/onet-m3-2563-clean.pdf' },
+  { year: 2562, title: 'O-NET ภาษาอังกฤษ ม.3 ปีการศึกษา 2562', totalQuestions: 50, available: true, pdfUrl: '/pdf/onet/onet-m3-2562-clean.pdf' },
+  { year: 2561, title: 'O-NET ภาษาอังกฤษ ม.3 ปีการศึกษา 2561', totalQuestions: 50, available: true, pdfUrl: '/pdf/onet/onet-m3-2561-clean.pdf' },
+  { year: 2560, title: 'O-NET ภาษาอังกฤษ ม.3 ปีการศึกษา 2560', totalQuestions: 50, available: true, pdfUrl: '/pdf/onet/onet-m3-2560-clean.pdf' },
+  { year: 2559, title: 'O-NET ภาษาอังกฤษ ม.3 ปีการศึกษา 2559', totalQuestions: 50, available: true, pdfUrl: '/pdf/onet/onet-m3-2559-clean.pdf' },
 ];
 
 export const ONET_2568: OnetYearConfig = {
@@ -244,10 +244,158 @@ export const ONET_2567: OnetYearConfig = {
   ],
 };
 
+function buildSingleChoiceQuestions(answerKey: string, points: number): OnetQuestion[] {
+  return answerKey.split('').map((letter, idx) => ({
+    number: idx + 1,
+    type: 'single',
+    correctAnswer: letter,
+    points,
+  }));
+}
+
+// Official NIETS (สทศ.) M.3 English O-NET Answer Keys (Subject 93, Set 100)
+export const ONET_2566: OnetYearConfig = {
+  year: 2566,
+  yearAD: 2023,
+  title: 'O-NET ภาษาอังกฤษ ม.3 (ปีการศึกษา 2566)',
+  totalQuestions: 32,
+  totalScore: 100,
+  pdfCleanUrl: '/pdf/onet/onet-m3-2566-clean.pdf',
+  available: true,
+  parts: [
+    { name: 'Part 1: Listening & Speaking', itemsRange: 'ข้อ 1 - 9' },
+    { name: 'Part 2: Reading', itemsRange: 'ข้อ 10 - 23' },
+    { name: 'Part 3: Writing & Language Use', itemsRange: 'ข้อ 24 - 32' },
+  ],
+  questions: buildSingleChoiceQuestions('BCDBCBDBDBCBABDACBDBDDCDCBABCCDD', 3.125),
+};
+
+export const ONET_2565: OnetYearConfig = {
+  year: 2565,
+  yearAD: 2022,
+  title: 'O-NET ภาษาอังกฤษ ม.3 (ปีการศึกษา 2565)',
+  totalQuestions: 32,
+  totalScore: 100,
+  pdfCleanUrl: '/pdf/onet/onet-m3-2565-clean.pdf',
+  available: true,
+  parts: [
+    { name: 'Part 1: Listening & Speaking', itemsRange: 'ข้อ 1 - 9' },
+    { name: 'Part 2: Reading', itemsRange: 'ข้อ 10 - 23' },
+    { name: 'Part 3: Writing & Language Use', itemsRange: 'ข้อ 24 - 32' },
+  ],
+  questions: buildSingleChoiceQuestions('CABCBCDCAADCCDDCBAACDADACBDDBCDA', 3.125),
+};
+
+export const ONET_2564: OnetYearConfig = {
+  year: 2564,
+  yearAD: 2021,
+  title: 'O-NET ภาษาอังกฤษ ม.3 (ปีการศึกษา 2564)',
+  totalQuestions: 32,
+  totalScore: 100,
+  pdfCleanUrl: '/pdf/onet/onet-m3-2564-clean.pdf',
+  available: true,
+  parts: [
+    { name: 'Part 1: Listening & Speaking', itemsRange: 'ข้อ 1 - 9' },
+    { name: 'Part 2: Reading', itemsRange: 'ข้อ 10 - 23' },
+    { name: 'Part 3: Writing & Language Use', itemsRange: 'ข้อ 24 - 32' },
+  ],
+  questions: buildSingleChoiceQuestions('BDCBADBACABDACDBCCADDCACADCCADBA', 3.125),
+};
+
+export const ONET_2563: OnetYearConfig = {
+  year: 2563,
+  yearAD: 2020,
+  title: 'O-NET ภาษาอังกฤษ ม.3 (ปีการศึกษา 2563)',
+  totalQuestions: 40,
+  totalScore: 100,
+  pdfCleanUrl: '/pdf/onet/onet-m3-2563-clean.pdf',
+  available: true,
+  parts: [
+    { name: 'Part 1: Listening & Speaking', itemsRange: 'ข้อ 1 - 12' },
+    { name: 'Part 2: Reading', itemsRange: 'ข้อ 13 - 28' },
+    { name: 'Part 3: Writing & Language Use', itemsRange: 'ข้อ 29 - 40' },
+  ],
+  questions: buildSingleChoiceQuestions('CDCACDDBABACCDCCABDBABDAADDCCCBDBABCDACB', 2.5),
+};
+
+export const ONET_2562: OnetYearConfig = {
+  year: 2562,
+  yearAD: 2019,
+  title: 'O-NET ภาษาอังกฤษ ม.3 (ปีการศึกษา 2562)',
+  totalQuestions: 50,
+  totalScore: 100,
+  pdfCleanUrl: '/pdf/onet/onet-m3-2562-clean.pdf',
+  available: true,
+  parts: [
+    { name: 'Part 1: Listening & Speaking', itemsRange: 'ข้อ 1 - 15' },
+    { name: 'Part 2: Reading', itemsRange: 'ข้อ 16 - 35' },
+    { name: 'Part 3: Writing & Language Use', itemsRange: 'ข้อ 36 - 50' },
+  ],
+  questions: buildSingleChoiceQuestions('CABABBBDCDDCCDACBBBDBAACCCCCDACCBCCBACBADBBBDCCAAD', 2),
+};
+
+export const ONET_2561: OnetYearConfig = {
+  year: 2561,
+  yearAD: 2018,
+  title: 'O-NET ภาษาอังกฤษ ม.3 (ปีการศึกษา 2561)',
+  totalQuestions: 50,
+  totalScore: 100,
+  pdfCleanUrl: '/pdf/onet/onet-m3-2561-clean.pdf',
+  available: true,
+  parts: [
+    { name: 'Part 1: Listening & Speaking', itemsRange: 'ข้อ 1 - 15' },
+    { name: 'Part 2: Reading', itemsRange: 'ข้อ 16 - 35' },
+    { name: 'Part 3: Writing & Language Use', itemsRange: 'ข้อ 36 - 50' },
+  ],
+  questions: buildSingleChoiceQuestions('BDACCBBDDDACCBACCDBAAADDACCBCBBBADDBCDABDBCDACABCD', 2),
+};
+
+export const ONET_2560: OnetYearConfig = {
+  year: 2560,
+  yearAD: 2017,
+  title: 'O-NET ภาษาอังกฤษ ม.3 (ปีการศึกษา 2560)',
+  totalQuestions: 50,
+  totalScore: 100,
+  pdfCleanUrl: '/pdf/onet/onet-m3-2560-clean.pdf',
+  available: true,
+  parts: [
+    { name: 'Part 1: Listening & Speaking', itemsRange: 'ข้อ 1 - 18' },
+    { name: 'Part 2: Reading', itemsRange: 'ข้อ 19 - 36' },
+    { name: 'Part 3: Writing & Language Use', itemsRange: 'ข้อ 37 - 50' },
+  ],
+  questions: buildSingleChoiceQuestions('CADACBDBCABDABCCCAACABDBCADABBCCDDBBADCCCACBDCABDC', 2),
+};
+
+export const ONET_2559: OnetYearConfig = {
+  year: 2559,
+  yearAD: 2016,
+  title: 'O-NET ภาษาอังกฤษ ม.3 (ปีการศึกษา 2559)',
+  totalQuestions: 50,
+  totalScore: 100,
+  pdfCleanUrl: '/pdf/onet/onet-m3-2559-clean.pdf',
+  available: true,
+  parts: [
+    { name: 'Part 1: Listening & Speaking', itemsRange: 'ข้อ 1 - 15' },
+    { name: 'Part 2: Writing & Language Use', itemsRange: 'ข้อ 16 - 30' },
+    { name: 'Part 3: Reading', itemsRange: 'ข้อ 31 - 50' },
+  ],
+  questions: buildSingleChoiceQuestions('DAADCBCDABCAACCDCCBBCAACDCCADACACCDCACDDBADCBDADBB', 2),
+};
+
+const ONET_YEAR_CONFIGS: Record<number, OnetYearConfig> = {
+  2568: ONET_2568,
+  2567: ONET_2567,
+  2566: ONET_2566,
+  2565: ONET_2565,
+  2564: ONET_2564,
+  2563: ONET_2563,
+  2562: ONET_2562,
+  2561: ONET_2561,
+  2560: ONET_2560,
+  2559: ONET_2559,
+};
+
 export function getOnetYearConfig(year: number | string): OnetYearConfig | null {
-  const y = Number(year);
-  if (y === 2568) return ONET_2568;
-  if (y === 2567) return ONET_2567;
-  return null;
+  return ONET_YEAR_CONFIGS[Number(year)] ?? null;
 }
 

@@ -28,19 +28,32 @@ export default function OnetLobbyPage() {
   const [yearAccess, setYearAccess] = useState<Record<string, YearAccessInfo>>({});
   const [submissions, setSubmissions] = useState<Record<string, any>>({});
   const [loading, setLoading] = useState(true);
+  const [authStatus, setAuthStatus] = useState<'ok' | 'unauthenticated' | 'error'>('ok');
+  const [isTeacherPreview, setIsTeacherPreview] = useState(false);
 
   const fetchStudentData = async () => {
     try {
       setLoading(true);
-      const res = await fetch('/api/student/onet');
-      const data = await res.json();
+      const res = await fetch('/api/student/onet', { credentials: 'include' });
+      const data = await res.json().catch(() => ({}));
+      if (res.status === 401 || res.status === 403) {
+        setAuthStatus('unauthenticated');
+        setYearAccess({});
+        setSubmissions({});
+        return;
+      }
       if (res.ok && data.success) {
+        setAuthStatus('ok');
+        setIsTeacherPreview(Boolean(data.isTeacherPreview));
         setStudentClassroom(data.studentClassroom || '');
         setYearAccess(data.yearAccess || {});
         setSubmissions(data.submissions || {});
+      } else {
+        setAuthStatus('error');
       }
     } catch (e) {
       console.warn('Failed to load student ONET status:', e);
+      setAuthStatus('error');
     } finally {
       setLoading(false);
     }
@@ -65,7 +78,12 @@ export default function OnetLobbyPage() {
           </Link>
 
           <div className="flex items-center gap-2">
-            {studentClassroom && (
+            {isTeacherPreview && (
+              <span className="flex items-center gap-1.5 text-xs font-black px-3 py-1.5 rounded-full bg-indigo-500/20 text-indigo-200 border border-indigo-400/40">
+                👁️ โหมดดูตัวอย่างสำหรับครู
+              </span>
+            )}
+            {studentClassroom && !isTeacherPreview && (
               <span className="flex items-center gap-1.5 text-xs font-black px-3 py-1.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
                 <Users className="w-3.5 h-3.5" /> ห้องของน้อง: {studentClassroom}
               </span>
@@ -117,8 +135,46 @@ export default function OnetLobbyPage() {
           </div>
         </header>
 
-        {/* Access Status Announcement */}
-        {!loading && openCount === 0 && (
+        {/* Auth Required / Error / Access Status Announcement */}
+        {!loading && authStatus === 'unauthenticated' && (
+          <div className="bg-cyan-500/10 border border-cyan-500/40 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex items-center gap-4">
+              <div className="w-12 h-12 rounded-xl bg-cyan-500/20 text-cyan-300 flex items-center justify-center text-2xl shrink-0">
+                🔑
+              </div>
+              <div>
+                <h3 className="text-sm sm:text-base font-black text-cyan-200">
+                  กรุณาเข้าสู่ระบบนักเรียนก่อนเข้าทำข้อสอบ O-NET
+                </h3>
+                <p className="text-xs text-slate-300 mt-0.5">
+                  หากเปิดลิงก์นี้โดยตรงจาก LINE หรือเซสชันหมดอายุ ให้เข้าสู่ระบบด้วยเลขประจำตัวประชาชนและรหัสนักเรียนก่อน ระบบจะพากลับมาหน้าสอบให้อัตโนมัติครับ
+                </p>
+              </div>
+            </div>
+            <Link
+              href="/?next=/challenge/onet"
+              className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-400 to-blue-500 hover:from-cyan-300 hover:to-blue-400 text-slate-950 font-black text-xs text-center shadow-lg shrink-0"
+            >
+              เข้าสู่ระบบนักเรียน
+            </Link>
+          </div>
+        )}
+
+        {!loading && authStatus === 'error' && (
+          <div className="bg-rose-500/10 border border-rose-500/30 rounded-2xl p-4 sm:p-5 flex items-center justify-between gap-4">
+            <p className="text-xs sm:text-sm font-bold text-rose-200">
+              ไม่สามารถโหลดสถานะห้องสอบ O-NET ได้ชั่วคราว กรุณากดรีเฟรชเพื่อลองใหม่อีกครั้ง
+            </p>
+            <button
+              onClick={fetchStudentData}
+              className="px-4 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 font-bold text-xs shrink-0"
+            >
+              ลองใหม่
+            </button>
+          </div>
+        )}
+
+        {!loading && authStatus === 'ok' && openCount === 0 && (
           <div className="bg-amber-500/10 border border-amber-500/30 rounded-2xl p-4 sm:p-5 flex items-center gap-4">
             <div className="w-12 h-12 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-2xl shrink-0">
               🔒

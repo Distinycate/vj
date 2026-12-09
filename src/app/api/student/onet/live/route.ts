@@ -13,7 +13,12 @@ const liveProgressSchema = z.object({
 
 function cleanClassroomLabel(gradeLevel?: string | null, roomNumber?: string | null): string {
   if (!gradeLevel && !roomNumber) return 'ม.3/1';
-  const cleanGrade = String(gradeLevel || '3').replace(/^ม\.?/, '').trim();
+  const rawGrade = String(gradeLevel || '3').trim();
+  if (rawGrade.includes('/')) {
+    const cleanFull = rawGrade.replace(/^ม\.?\s*/, '').replace(/\s+/g, '');
+    return `ม.${cleanFull}`;
+  }
+  const cleanGrade = rawGrade.replace(/^ม\.?\s*/, '').trim();
   const cleanRoom = String(roomNumber || '1').trim();
   return `ม.${cleanGrade}/${cleanRoom}`;
 }

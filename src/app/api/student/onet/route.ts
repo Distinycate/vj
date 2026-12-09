@@ -13,17 +13,73 @@ const onetSubmitSchema = z.object({
 
 function cleanClassroomLabel(gradeLevel?: string | null, roomNumber?: string | null): string {
   if (!gradeLevel && !roomNumber) return 'ม.3/1';
-  const cleanGrade = String(gradeLevel || '3').replace(/^ม\.?/, '').trim();
+  const rawGrade = String(gradeLevel || '3').trim();
+  if (rawGrade.includes('/')) {
+    const cleanFull = rawGrade.replace(/^ม\.?\s*/, '').replace(/\s+/g, '');
+    return `ม.${cleanFull}`;
+  }
+  const cleanGrade = rawGrade.replace(/^ม\.?\s*/, '').trim();
   const cleanRoom = String(roomNumber || '1').trim();
   return `ม.${cleanGrade}/${cleanRoom}`;
+}
+
+function normalizeRoomList(rawRooms: unknown): string[] {
+  if (!Array.isArray(rawRooms)) return [];
+  return rawRooms
+    .map((room) => String(room ?? '').trim())
+    .filter(Boolean);
+}
+
+function isRoomAllowed(allowedRooms: string[], studentClassroom: string): boolean {
+  const normalizedTarget = studentClassroom.replace(/\s+/g, '');
+  return allowedRooms.some((room) => {
+    const clean = room.replace(/\s+/g, '');
+    return clean === 'ALL' || clean === normalizedTarget || `ม.${clean}` === normalizedTarget;
+  });
 }
 
 export async function GET(request: Request) {
   try {
     assertSameOrigin(request);
-    const session = await requireRole(['STUDENT']);
+    const session = await requireRole(['STUDENT', 'TEACHER', 'ADMIN']);
 
-    // 1. Get student classroom info
+    // 1. Fetch O-NET challenge settings
+    const { data: eventRow } = await supabaseAdmin
+      .from('events')
+      .select('settings')
+      .eq('slug', 'onet-challenge')
+      .maybeSingle();
+
+    const openYears = eventRow?.settings?.open_years || {
+      '2568': { isOpen: true, allowedClassrooms: ['ม.3/1'] },
+    };
+
+    const allYears = [2568, 2567, 2566, 2565, 2564, 2563, 2562, 2561, 2560, 2559];
+
+    // Teacher / Admin preview mode: allow inspecting the lobby & every configured exam without writing student progress
+    if (session.role !== 'STUDENT') {
+      const yearAccess: Record<string, { isOpen: boolean; isAllowed: boolean; allowedClassrooms: string[] }> = {};
+      allYears.forEach((y) => {
+        const cfg = openYears[String(y)];
+        const isOpen = Boolean(cfg?.isOpen ?? cfg?.is_open);
+        const allowedClassrooms = normalizeRoomList(cfg?.allowedClassrooms ?? cfg?.allowed_classrooms);
+        yearAccess[String(y)] = {
+          isOpen,
+          isAllowed: Boolean(getOnetYearConfig(y)),
+          allowedClassrooms,
+        };
+      });
+
+      return NextResponse.json({
+        success: true,
+        isTeacherPreview: true,
+        studentClassroom: 'โหมดครูผู้สอน (ดูตัวอย่าง)',
+        yearAccess,
+        submissions: {},
+      });
+    }
+
+    // 2. Get student classroom info
     const { data: student, error: sErr } = await supabaseAdmin
       .from('students')
       .select('id, grade_level, room_number, academic_year')
@@ -35,17 +91,6 @@ export async function GET(request: Request) {
     }
 
     const studentClassroom = cleanClassroomLabel(student.grade_level, student.room_number);
-
-    // 2. Fetch O-NET challenge settings
-    const { data: eventRow } = await supabaseAdmin
-      .from('events')
-      .select('settings')
-      .eq('slug', 'onet-challenge')
-      .maybeSingle();
-
-    const openYears = eventRow?.settings?.open_years || {
-      '2568': { isOpen: true, allowedClassrooms: ['ม.3/1'] },
-    };
 
     // 3. Fetch student past submissions from economy_transactions
     const { data: txs } = await supabaseAdmin
@@ -72,20 +117,14 @@ export async function GET(request: Request) {
     });
 
     // 4. Compute access status per year (2559 - 2568)
-    const allYears = [2568, 2567, 2566, 2565, 2564, 2563, 2562, 2561, 2560, 2559];
     const yearAccess: Record<string, { isOpen: boolean; isAllowed: boolean; allowedClassrooms: string[] }> = {};
 
     allYears.forEach((y) => {
       const cfg = openYears[String(y)];
       const isOpen = Boolean(cfg?.isOpen ?? cfg?.is_open);
-      const allowedClassrooms = Array.isArray(cfg?.allowedClassrooms)
-        ? cfg.allowedClassrooms
-        : Array.isArray(cfg?.allowed_classrooms)
-        ? cfg.allowed_classrooms
-        : [];
-      const isAllowed =
-        isOpen &&
-        (allowedClassrooms.includes('ALL') || allowedClassrooms.includes(studentClassroom));
+      const allowedClassrooms = normalizeRoomList(cfg?.allowedClassrooms ?? cfg?.allowed_classrooms);
+      const hasExamConfig = Boolean(getOnetYearConfig(y));
+      const isAllowed = hasExamConfig && isOpen && isRoomAllowed(allowedClassrooms, studentClassroom);
 
       yearAccess[String(y)] = {
         isOpen,
@@ -96,6 +135,7 @@ export async function GET(request: Request) {
 
     return NextResponse.json({
       success: true,
+      isTeacherPreview: false,
       studentClassroom,
       yearAccess,
       submissions: submissionsMap,
@@ -149,13 +189,8 @@ export async function POST(request: Request) {
 
     const yearConfig = openYears[String(year)];
     const isYearOpen = Boolean(yearConfig?.isOpen ?? yearConfig?.is_open);
-    const allowedRooms = Array.isArray(yearConfig?.allowedClassrooms)
-      ? yearConfig.allowedClassrooms
-      : Array.isArray(yearConfig?.allowed_classrooms)
-      ? yearConfig.allowed_classrooms
-      : [];
-    const hasAccess =
-      isYearOpen && (allowedRooms.includes('ALL') || allowedRooms.includes(studentClassroom));
+    const allowedRooms = normalizeRoomList(yearConfig?.allowedClassrooms ?? yearConfig?.allowed_classrooms);
+    const hasAccess = isYearOpen && isRoomAllowed(allowedRooms, studentClassroom);
 
     if (!hasAccess) {
       return NextResponse.json(
