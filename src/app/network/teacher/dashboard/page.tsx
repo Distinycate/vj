@@ -181,8 +181,15 @@ export default function NetworkTeacherDashboard() {
   // Handle Logout
   const handleLogout = async () => {
     try {
-      await fetch('/api/auth/logout', { method: 'POST' });
-    } catch {}
+      const res = await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' });
+      if (!res.ok) {
+        alert('ออกจากระบบไม่สำเร็จ กรุณาลองใหม่อีกครั้ง');
+        return;
+      }
+    } catch {
+      alert('ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์เพื่อออกจากระบบได้ กรุณาลองใหม่อีกครั้ง');
+      return;
+    }
     localStorage.removeItem('vocab_journey_teacher');
     router.push('/network/teacher');
   };

@@ -1,5 +1,5 @@
 import 'server-only';
-import { cookies } from 'next/headers';
+import { cookies, headers } from 'next/headers';
 import crypto from 'crypto';
 import { supabaseAdmin } from './supabaseAdmin';
 
@@ -56,10 +56,15 @@ export async function createSession(
     throw new Error('SESSION_CREATION_FAILED');
   }
 
+  const headerStore = await headers();
+  const forwardedProto = headerStore.get('x-forwarded-proto')?.split(',')[0]?.trim().toLowerCase();
+  const origin = headerStore.get('origin') || headerStore.get('referer') || '';
+  const isHttps = forwardedProto === 'https' || origin.startsWith('https://');
+
   const cookieStore = await cookies();
   cookieStore.set(SESSION_COOKIE_NAME, token, {
     httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
+    secure: isHttps,
     sameSite: 'lax',
     path: '/',
     maxAge: SESSION_LIFETIME_SEC,
@@ -150,12 +155,22 @@ export async function getSession(): Promise<ActiveSession | null> {
   }
 }
 
-export async function requireSession(): Promise<ActiveSession> {
+export async function requireSession(options?: {
+  allowPendingPasswordChange?: boolean;
+}): Promise<ActiveSession> {
   const session = await getSession();
   if (!session) {
     const error: any = new Error('UNAUTHORIZED');
     error.status = 401;
     throw error;
+  }
+  if (!options?.allowPendingPasswordChange) {
+    const cookieStore = await cookies();
+    if (cookieStore.get('vj_must_change_password')?.value === 'true') {
+      const error: any = new Error('PASSWORD_CHANGE_REQUIRED');
+      error.status = 403;
+      throw error;
+    }
   }
   return session;
 }

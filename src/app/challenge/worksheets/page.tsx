@@ -19,13 +19,19 @@ export default function WorksheetsHubPage() {
   const [studentClassroom, setStudentClassroom] = useState<string>('');
   const [unitAccess, setUnitAccess] = useState<Record<string, { isOpen: boolean; isAllowed: boolean }>>({});
   const [submissions, setSubmissions] = useState<Record<string, any>>({});
+  const [authRequired, setAuthRequired] = useState<boolean>(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   useEffect(() => {
     async function loadData() {
       try {
         const res = await fetch('/api/worksheets');
+        if (res.status === 401) {
+          setAuthRequired(true);
+          return;
+        }
         const json = await res.json();
-        if (json.success) {
+        if (res.ok && json.success) {
           setStudentClassroom(json.studentClassroom || '');
           setUnitAccess(json.unitAccess || {});
           setSubmissions(json.submissions || {});
@@ -33,9 +39,12 @@ export default function WorksheetsHubPage() {
           // If student is M.2 or M.3, default to their grade
           if (json.studentClassroom?.includes('ม.2')) setSelectedGrade('M2');
           else if (json.studentClassroom?.includes('ม.3')) setSelectedGrade('M3');
+        } else {
+          setLoadError(json.error || 'ไม่สามารถโหลดสถานะใบงานได้');
         }
       } catch (e) {
         console.error('Failed to load worksheets hub:', e);
+        setLoadError('เชื่อมต่อเซิร์ฟเวอร์ไม่สำเร็จ กรุณารีเฟรชหน้านี้');
       } finally {
         setLoading(false);
       }
@@ -93,6 +102,26 @@ export default function WorksheetsHubPage() {
             </p>
           </div>
         </div>
+
+        {/* Auth / Load Error Banners */}
+        {authRequired && (
+          <div className="mb-5 p-4 rounded-2xl bg-amber-500/15 border border-amber-400/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="text-xs sm:text-sm text-amber-100 font-bold">
+              🔐 กรุณาเข้าสู่ระบบนักเรียนก่อนทำใบงาน เพื่อบันทึกคะแนน ดาว และเหรียญลงระบบจริง
+            </div>
+            <Link
+              href="/"
+              className="shrink-0 px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs text-center"
+            >
+              ไปหน้าเข้าสู่ระบบ →
+            </Link>
+          </div>
+        )}
+        {loadError && !authRequired && (
+          <div className="mb-5 p-4 rounded-2xl bg-rose-500/15 border border-rose-400/40 text-xs sm:text-sm text-rose-200 font-bold">
+            ⚠️ {loadError}
+          </div>
+        )}
 
         {/* Grade Tabs */}
         <div className="grid grid-cols-3 gap-2 mb-6">
@@ -178,7 +207,14 @@ export default function WorksheetsHubPage() {
                       </div>
                     )}
 
-                    {!isAllowed ? (
+                    {authRequired ? (
+                      <Link
+                        href="/"
+                        className="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs"
+                      >
+                        เข้าสู่ระบบก่อนทำ
+                      </Link>
+                    ) : !isAllowed ? (
                       <span className="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-500 font-bold text-xs flex items-center gap-1.5">
                         <Lock className="w-3.5 h-3.5" />
                         คุณครูยังไม่เปิดบทนี้

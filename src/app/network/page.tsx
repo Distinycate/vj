@@ -12,9 +12,6 @@ import {
   Sparkles, 
   BookOpen, 
   UserPlus, 
-  Award, 
-  GraduationCap, 
-  BrainCircuit, 
   ArrowLeft
 } from 'lucide-react';
 
@@ -421,75 +418,6 @@ export default function NetworkHomePage() {
               </div>
             </div>
           )}
-        </section>
-
-        {/* INNOVATOR PROFILE (ล้อมาจาก VJ หลัก) */}
-        <section className="bg-gradient-to-br from-indigo-950/40 via-slate-900/60 to-slate-950 border border-indigo-500/25 rounded-3xl p-6 sm:p-8 space-y-6 shadow-xl">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-300 text-xs font-black tracking-widest uppercase">
-            👨‍🏫 ประวัติและข้อมูลผู้จัดทำนวัตกรรม
-          </div>
-
-          <div className="bg-slate-950/80 border border-slate-800 rounded-2xl p-5 sm:p-6">
-            <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
-              <div>
-                <p className="text-xs font-black text-indigo-400 uppercase tracking-widest">Innovator Profile</p>
-                <h3 className="text-2xl sm:text-3xl font-black text-white mt-1">นายณัฐภัทร พรมปรุ</h3>
-                <p className="text-slate-400 text-sm mt-0.5 font-medium">Mr. Nattapat Prompru</p>
-              </div>
-              <div className="rounded-2xl bg-emerald-500/10 border border-emerald-500/20 px-4 py-2.5 text-xs sm:text-sm text-emerald-200 font-bold self-start">
-                ตำแหน่ง: ครู
-              </div>
-            </div>
-            <div className="mt-4 pt-4 border-t border-slate-800/80 text-sm text-slate-300 leading-relaxed">
-              <span className="font-bold text-white">สถานที่ทำงาน:</span> โรงเรียนบ้านโคกยาง สังกัดสำนักงานเขตพื้นที่การศึกษาประถมศึกษาบุรีรัมย์ เขต 3
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            <div className="bg-slate-950/80 border border-slate-800 rounded-2xl p-5 space-y-3">
-              <div className="flex items-center gap-2 text-indigo-300 font-black text-sm">
-                <GraduationCap className="w-4 h-4 text-indigo-400" />
-                <span>🎓 ประวัติการศึกษา (Education)</span>
-              </div>
-              <div className="space-y-2.5 text-xs sm:text-sm text-slate-300 leading-relaxed">
-                <p><span className="font-bold text-indigo-300">ปริญญาโท:</span> ศึกษาศาสตรมหาบัณฑิต สาขาวิชาการบริหารการศึกษา มหาวิทยาลัยวงษ์ชวลิตกุล</p>
-                <p><span className="font-bold text-indigo-300">ปริญญาโท:</span> ศิลปศาสตรมหาบัณฑิต สาขาวิชาภาษาอังกฤษ มหาวิทยาลัยราชภัฏบุรีรัมย์</p>
-                <p><span className="font-bold text-indigo-300">ปริญญาตรี:</span> ครุศาสตรบัณฑิต สาขาวิชาภาษาอังกฤษ มหาวิทยาลัยราชภัฏบุรีรัมย์</p>
-              </div>
-            </div>
-
-            <div className="bg-slate-950/80 border border-slate-800 rounded-2xl p-5 space-y-3">
-              <div className="flex items-center gap-2 text-emerald-300 font-black text-sm">
-                <Award className="w-4 h-4 text-emerald-400" />
-                <span>📌 บทบาทและหน้าที่รับผิดชอบ</span>
-              </div>
-              <div className="space-y-2.5 text-xs sm:text-sm text-slate-300 leading-relaxed">
-                <p><span className="font-bold text-emerald-300">ด้านการจัดการเรียนรู้:</span> ผู้สอนกลุ่มสาระการเรียนรู้ภาษาต่างประเทศ (ภาษาอังกฤษ) และผู้รับผิดชอบการออกแบบแผนขับเคลื่อนเพื่อยกระดับผลสัมฤทธิ์ทางการทดสอบระดับชาติ (O-NET) สำหรับนักเรียนระดับชั้นมัธยมศึกษาตอนต้น</p>
-                <p><span className="font-bold text-emerald-300">ด้านการบริหารจัดการ:</span> ปฏิบัติหน้าที่หัวหน้างานบริหารงานบุคคล (Head of Personnel Administration) โรงเรียนบ้านโคกยาง</p>
-              </div>
-            </div>
-          </div>
-
-          <div className="bg-slate-950/80 border border-slate-800 rounded-2xl p-5 space-y-3">
-            <h4 className="font-black text-white text-sm flex items-center gap-2">
-              <BrainCircuit className="w-4 h-4 text-sky-400" />
-              <span>💡 ความสนใจทางวิชาการและแนวคิดต่อยอดสู่ VJ Lite</span>
-            </h4>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs text-slate-300">
-              <div className="rounded-xl bg-slate-900/80 border border-slate-800/80 p-3.5 leading-relaxed">
-                <strong className="text-white block mb-1">Active Learning:</strong>
-                การออกแบบการจัดการเรียนรู้เชิงรุก และการจัดการเรียนรู้โดยใช้โครงงานเป็นฐาน (Project-Based Learning - PBL)
-              </div>
-              <div className="rounded-xl bg-slate-900/80 border border-slate-800/80 p-3.5 leading-relaxed">
-                <strong className="text-white block mb-1">Gamification & EdTech:</strong>
-                การประยุกต์ใช้จิตวิทยาการศึกษาและเทคโนโลยีเกมมิฟิเคชันเพื่อกระตุ้นแรงจูงใจภายในและผลสัมฤทธิ์
-              </div>
-              <div className="rounded-xl bg-slate-900/80 border border-slate-800/80 p-3.5 leading-relaxed">
-                <strong className="text-white block mb-1">PDCA & Equity:</strong>
-                การบริหารการศึกษาด้วยวงจรคุณภาพ และการขยายโอกาสทางการศึกษาอย่างเท่าเทียมสู่โรงเรียนเครือข่าย
-              </div>
-            </div>
-          </div>
         </section>
 
         {/* FOOTER */}

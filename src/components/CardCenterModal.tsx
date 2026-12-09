@@ -5,7 +5,6 @@ import { motion } from 'framer-motion';
 import { Coins, Gift, History, RefreshCw, Shield, Sparkles, Sword, Ticket, X } from 'lucide-react';
 import { supabase } from '@/utils/supabase/client';
 import { useAppStore } from '@/store/useAppStore';
-import { useDemoStore } from '@/store/useDemoStore';
 import { Button } from '@/components/ui/Button';
 import {
   BattleCard,
@@ -67,61 +66,6 @@ export default function CardCenterModal({ onClose }: CardCenterModalProps) {
     if (!student) return;
     setLoading(true);
     setMessage('');
-
-    if (student.is_demo_account || useDemoStore.getState().isDemoMode) {
-      setInventory([
-        {
-          id: 'demo-card-shield',
-          quantity: 1,
-          reserved_quantity: 0,
-          cards: {
-            id: 'demo-shield-card',
-            card_code: 'SHIELD',
-            name: 'การ์ดกันแบน',
-            description: 'ใช้ป้องกันการลงโทษหรือการ์ดโจมตี โดยครูเป็นผู้ตัดสินผลสุดท้าย',
-            rarity: 'SR',
-            effect_type: 'DEFENSE',
-            image_url: '🛡️',
-          },
-        },
-        {
-          id: 'demo-card-reflect',
-          quantity: 1,
-          reserved_quantity: 0,
-          cards: {
-            id: 'demo-reflect-card',
-            card_code: 'REFLECT',
-            name: 'การ์ดย้อนกลับ',
-            description: 'ใช้เมื่อถูกโจมตีเพื่อสะท้อนผลกลับไปยังผู้เริ่มใช้การ์ด',
-            rarity: 'SSR',
-            effect_type: 'REFLECT',
-            image_url: '↩️',
-          },
-        },
-        {
-          id: 'demo-card-meditate',
-          quantity: 2,
-          reserved_quantity: 0,
-          cards: {
-            id: 'demo-meditate-card',
-            card_code: 'MEDITATE',
-            name: 'สั่งเพื่อน 1 คน นั่งสมาธิ 10 นาที',
-            description: 'เลือกเพื่อน 1 คนเพื่อส่งคำขอให้ครูประกาศและอนุมัติ',
-            rarity: 'R',
-            effect_type: 'ATTACK',
-            image_url: '🧘',
-          },
-        },
-      ]);
-      setSchoolmates([
-        { id: 'demo-classmate-1', student_name: 'นักเรียนตัวอย่าง A', classrooms: { class_name: 'ม.1/1' } },
-        { id: 'demo-classmate-2', student_name: 'นักเรียนตัวอย่าง B', classrooms: { class_name: 'ม.2/1' } },
-        { id: 'demo-classmate-3', student_name: 'นักเรียนตัวอย่าง C', classrooms: { class_name: 'ม.3/1' } },
-      ]);
-      setIncoming([]);
-      setLoading(false);
-      return;
-    }
 
     try {
       // /api/student/cards queries schoolmates: select('id, student_name, classroom_id, classrooms(class_name)')
@@ -210,22 +154,6 @@ export default function CardCenterModal({ onClose }: CardCenterModalProps) {
     setBusy(true);
     setMessage('');
     try {
-      if (student.is_demo_account || useDemoStore.getState().isDemoMode) {
-        const demoCard: BattleCard = {
-          id: 'demo-pull-ur',
-          card_code: 'EARLY_HOME',
-          name: 'กลับบ้านก่อน',
-          description: 'การ์ดตัวอย่างระดับ UR สำหรับแสดงผลการสุ่มในโหมดสาธิต',
-          rarity: 'UR',
-          effect_type: 'BUFF',
-          image_url: '🏠',
-        };
-        setLatestPull(demoCard);
-        setLatestPullWasPity(false);
-        setMessage('โหมดสาธิต: สุ่มการ์ดตัวอย่างสำเร็จ ข้อมูลจริงไม่ถูกเปลี่ยน');
-        return;
-      }
-
       const result = await pullGachaCard(student.id);
       setLatestPull(result.card);
       setLatestPullWasPity(Boolean(result.is_pity));
@@ -294,17 +222,6 @@ export default function CardCenterModal({ onClose }: CardCenterModalProps) {
 
     setBusy(true);
     try {
-      if (student.is_demo_account || useDemoStore.getState().isDemoMode) {
-        setMessage('โหมดสาธิต: ส่งคำขอใช้การ์ดตัวอย่างแล้ว ข้อมูลจริงไม่ถูกบันทึก');
-        setSelectedCard(null);
-        setSelectedTarget('');
-        setSelectedTarget2('');
-        setSelectedTarget3('');
-        setSelectedTargetCardId('');
-        setSelectedTargetCard2Id('');
-        return;
-      }
-
       const metadata: any = {};
       if (isCleanRoom) {
          const t2 = schoolmates.find(c => c.id === selectedTarget2);
@@ -353,11 +270,6 @@ export default function CardCenterModal({ onClose }: CardCenterModalProps) {
     if (!student || busy) return;
     setBusy(true);
     try {
-      if (student.is_demo_account || useDemoStore.getState().isDemoMode) {
-        setMessage('โหมดสาธิต: ส่งการ์ดสวนกลับตัวอย่างแล้ว');
-        return;
-      }
-
       await counterCardAction(logId, student.id, cardId);
       setMessage('ส่งการ์ดสวนกลับแล้ว รอครูยืนยันผล');
       await loadData();

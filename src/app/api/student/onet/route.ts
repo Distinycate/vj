@@ -9,6 +9,7 @@ const onetSubmitSchema = z.object({
   year: z.number().int().min(2550).max(2580),
   answers: z.record(z.string(), z.any()),
   durationSeconds: z.number().int().min(0).default(0),
+  submissionId: z.string().min(6).max(80).optional(),
 });
 
 function cleanClassroomLabel(gradeLevel?: string | null, roomNumber?: string | null): string {
@@ -42,6 +43,12 @@ export async function GET(request: Request) {
   try {
     assertSameOrigin(request);
     const session = await requireRole(['STUDENT', 'TEACHER', 'ADMIN']);
+    if (
+      (session.subjectType === 'TEACHER' && session.teacherType === 'NETWORK') ||
+      (session.subjectType === 'STUDENT' && session.user.userType === 'EXTERNAL')
+    ) {
+      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+    }
 
     // 1. Fetch O-NET challenge settings
     const { data: eventRow } = await supabaseAdmin
@@ -136,6 +143,7 @@ export async function GET(request: Request) {
     return NextResponse.json({
       success: true,
       isTeacherPreview: false,
+      studentId: session.subjectId,
       studentClassroom,
       yearAccess,
       submissions: submissionsMap,
@@ -162,7 +170,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const { year, answers, durationSeconds } = parsed.data;
+    const { year, answers, durationSeconds, submissionId } = parsed.data;
     const config = getOnetYearConfig(year);
     if (!config) {
       return NextResponse.json({ error: 'ไม่พบชุดข้อสอบปีที่ระบุ' }, { status: 404 });
@@ -249,7 +257,7 @@ export async function POST(request: Request) {
     const expReward = isPassed ? 100 + (stars * 25) : 25;
     const ticketsReward = isPassed ? 5 : 0;
 
-    // Grant reward via server RPC
+    // Grant reward & persist submission atomically via server RPC (idempotent by submissionId)
     let rewardResult: any = null;
     const compactQuestionResults: Record<string, { isCorrect: boolean; studentAnswer: any; correctAnswer: any }> = {};
     detailedResults.forEach((r) => {
@@ -260,11 +268,25 @@ export async function POST(request: Request) {
       };
     });
 
-    try {
+    const sanitizedSubmissionId = submissionId
+      ? submissionId.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 64)
+      : String(Date.now());
+    const referenceId = `onet_${year}_${session.subjectId}_${sanitizedSubmissionId}`;
+
+    // Idempotency guard: if this exact submissionId was already persisted, return confirmed result without re-granting rewards
+    const { data: existingTx } = await supabaseAdmin
+      .from('economy_transactions')
+      .select('id, metadata')
+      .eq('student_id', session.subjectId)
+      .eq('source', 'onet_challenge')
+      .eq('reference_id', referenceId)
+      .maybeSingle();
+
+    if (!existingTx) {
       const { data, error } = await supabaseAdmin.rpc('grant_student_reward', {
         p_student_id: session.subjectId,
         p_source: 'onet_challenge',
-        p_reference_id: `onet_${year}_${session.subjectId}_${Date.now()}`,
+        p_reference_id: referenceId,
         p_coins_delta: coinsReward,
         p_exp_delta: expReward,
         p_tickets_delta: ticketsReward,
@@ -278,59 +300,73 @@ export async function POST(request: Request) {
           durationSeconds,
           answers,
           questionResults: compactQuestionResults,
+          submissionId: sanitizedSubmissionId,
         },
       });
-      if (!error && data) {
-        rewardResult = data;
+      if (error) {
+        console.error('O-NET persistence via grant_student_reward failed:', error);
+        return NextResponse.json(
+          {
+            success: false,
+            error: 'บันทึกผลสอบไม่สำเร็จ กรุณากดส่งคำตอบใหม่อีกครั้ง (คำตอบของคุณยังถูกเก็บไว้ในเครื่อง)',
+          },
+          { status: 500 }
+        );
       }
-    } catch (e) {
-      console.warn('Could not grant reward via RPC:', e);
+      rewardResult = data;
     }
 
-    // Mark submitted in events table live_progress
+    // Mark submitted in events table live_progress using atomic RPC (fallback if migration not yet applied)
+    const liveEntry = {
+      studentId: session.subjectId,
+      studentCode: student?.student_id || 'STUDENT',
+      studentName: student?.student_name || 'นักเรียน',
+      classroom: studentClassroom,
+      answers,
+      questionResults: compactQuestionResults,
+      answeredCount: totalQuestions,
+      correctCount,
+      totalQuestions,
+      score100,
+      durationSeconds,
+      status: 'submitted',
+      updatedAt: new Date().toISOString(),
+    };
+
     try {
-      const { data: eventRow } = await supabaseAdmin
-        .from('events')
-        .select('settings')
-        .eq('slug', 'onet-challenge')
-        .maybeSingle();
-
-      const currentSettings = eventRow?.settings || {};
-      const liveProgress = currentSettings.live_progress || {};
-      const yearProgress = liveProgress[String(year)] || {};
-
-      yearProgress[session.subjectId] = {
-        studentId: session.subjectId,
-        studentCode: student?.student_id || 'STUDENT',
-        studentName: student?.student_name || 'นักเรียน',
-        classroom: studentClassroom,
-        answers,
-        questionResults: compactQuestionResults,
-        answeredCount: totalQuestions,
-        correctCount,
-        totalQuestions,
-        score100,
-        durationSeconds,
-        status: 'submitted',
-        updatedAt: new Date().toISOString(),
-      };
-
-      liveProgress[String(year)] = yearProgress;
-      await supabaseAdmin
-        .from('events')
-        .update({
-          settings: {
-            ...currentSettings,
-            live_progress: liveProgress,
-          },
-        })
-        .eq('slug', 'onet-challenge');
+      const { error: rpcErr } = await supabaseAdmin.rpc('upsert_onet_live_progress', {
+        p_year: String(year),
+        p_student_id: session.subjectId,
+        p_entry: liveEntry,
+        p_allow_overwrite_submitted: true,
+      });
+      if (rpcErr && rpcErr.code === 'PGRST202') {
+        const { data: freshEvent } = await supabaseAdmin
+          .from('events')
+          .select('settings')
+          .eq('slug', 'onet-challenge')
+          .maybeSingle();
+        const currentSettings = freshEvent?.settings || {};
+        const liveProgress = currentSettings.live_progress || {};
+        const yearProgress = { ...(liveProgress[String(year)] || {}), [session.subjectId]: liveEntry };
+        await supabaseAdmin
+          .from('events')
+          .update({
+            settings: {
+              ...currentSettings,
+              live_progress: { ...liveProgress, [String(year)]: yearProgress },
+            },
+          })
+          .eq('slug', 'onet-challenge');
+      }
     } catch (err) {
       console.warn('Failed to update live_progress on submit:', err);
     }
 
     return NextResponse.json({
       success: true,
+      alreadyRecorded: Boolean(existingTx),
+      referenceId,
       year,
       correctCount,
       totalQuestions,
@@ -339,9 +375,9 @@ export async function POST(request: Request) {
       stars,
       isPassed,
       rewards: {
-        coins: coinsReward,
-        exp: expReward,
-        tickets: ticketsReward,
+        coins: existingTx ? 0 : coinsReward,
+        exp: existingTx ? 0 : expReward,
+        tickets: existingTx ? 0 : ticketsReward,
         currentCoins: rewardResult?.coins ?? null,
         currentExp: rewardResult?.total_exp ?? null,
       },

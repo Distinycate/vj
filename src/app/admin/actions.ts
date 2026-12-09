@@ -1,15 +1,34 @@
 'use server';
 
 import { supabaseAdmin } from '@/lib/server/supabaseAdmin';
-import { requireSession } from '@/lib/server/session';
+import { requireInternalTeacherRole } from '@/lib/server/session';
 
-export async function getAdminClassroomStats(studentIds: string[]) {
-  const session = await requireSession();
-  if (!['ADMIN', 'TEACHER'].includes(session.role)) {
+async function filterInternalStudentIds(studentIds: string[]): Promise<string[]> {
+  if (!studentIds.length) return [];
+  const { data } = await supabaseAdmin
+    .from('students')
+    .select('id')
+    .in('id', studentIds)
+    .eq('user_type', 'INTERNAL');
+  return (data || []).map((row) => row.id);
+}
+
+async function assertInternalStudent(studentId: string): Promise<void> {
+  const { data } = await supabaseAdmin
+    .from('students')
+    .select('id, user_type')
+    .eq('id', studentId)
+    .maybeSingle();
+  if (!data || data.user_type !== 'INTERNAL') {
     throw new Error('Forbidden');
   }
+}
 
-  if (!studentIds.length) {
+export async function getAdminClassroomStats(studentIds: string[]) {
+  await requireInternalTeacherRole(['ADMIN', 'TEACHER']);
+
+  const scopedStudentIds = await filterInternalStudentIds(studentIds);
+  if (!scopedStudentIds.length) {
     return { wrongWords: [], totalStars: 0, totalThefts: 0 };
   }
 
@@ -20,18 +39,18 @@ export async function getAdminClassroomStats(studentIds: string[]) {
     { data: sspData },
     { data: tData },
   ] = await Promise.all([
-    supabaseAdmin.from('wrong_words').select('*, vocabulary(*)').in('student_id', studentIds),
+    supabaseAdmin.from('wrong_words').select('*, vocabulary(*)').in('student_id', scopedStudentIds),
     supabaseAdmin
       .from('user_review_words')
       .select('id, user_id, word_id, wrong_count, last_wrong_at, vocabulary(*)')
-      .in('user_id', studentIds)
+      .in('user_id', scopedStudentIds)
       .gt('wrong_count', 0),
-    supabaseAdmin.from('stage_results').select('id, user_id, stage_number, stars').in('user_id', studentIds),
-    supabaseAdmin.from('student_stage_progress').select('student_id, stage_number, best_stars').in('student_id', studentIds),
+    supabaseAdmin.from('stage_results').select('id, user_id, stage_number, stars').in('user_id', scopedStudentIds),
+    supabaseAdmin.from('student_stage_progress').select('student_id, stage_number, best_stars').in('student_id', scopedStudentIds),
     supabaseAdmin
       .from('card_transactions')
       .select('id')
-      .in('actor_user_id', studentIds)
+      .in('actor_user_id', scopedStudentIds)
       .in('action_type', ['random_card_stolen', 'selected_card_stolen']),
   ]);
 
@@ -101,10 +120,8 @@ export async function getAdminClassroomStats(studentIds: string[]) {
 }
 
 export async function getAdminStudentAttempts(studentId: string) {
-  const session = await requireSession();
-  if (!['ADMIN', 'TEACHER', 'CARD_TEACHER'].includes(session.role)) {
-    throw new Error('Forbidden');
-  }
+  await requireInternalTeacherRole(['ADMIN', 'TEACHER', 'CARD_TEACHER']);
+  await assertInternalStudent(studentId);
 
   const [{ data: legacyAttempts }, { data: v3Attempts }] = await Promise.all([
     supabaseAdmin
@@ -150,22 +167,20 @@ export async function getAdminStudentAttempts(studentId: string) {
 }
 
 export async function getAdminClassAttempts(classStudentIds: string[]) {
-  const session = await requireSession();
-  if (!['ADMIN', 'TEACHER', 'CARD_TEACHER'].includes(session.role)) {
-    throw new Error('Forbidden');
-  }
+  await requireInternalTeacherRole(['ADMIN', 'TEACHER', 'CARD_TEACHER']);
 
-  if (!classStudentIds.length) return [];
+  const scopedIds = await filterInternalStudentIds(classStudentIds);
+  if (!scopedIds.length) return [];
 
   const [{ data: legacyAttempts }, { data: v3Attempts }] = await Promise.all([
     supabaseAdmin
       .from('attempts')
       .select('student_id, score, total_questions')
-      .in('student_id', classStudentIds),
+      .in('student_id', scopedIds),
     supabaseAdmin
       .from('stage_attempts')
       .select('student_id, score, question_ids, status')
-      .in('student_id', classStudentIds)
+      .in('student_id', scopedIds)
       .eq('status', 'COMPLETED'),
   ]);
 
@@ -182,10 +197,8 @@ export async function getAdminClassAttempts(classStudentIds: string[]) {
 }
 
 export async function getAdminStudentWrongWords(studentId: string) {
-  const session = await requireSession();
-  if (!['ADMIN', 'TEACHER', 'CARD_TEACHER'].includes(session.role)) {
-    throw new Error('Forbidden');
-  }
+  await requireInternalTeacherRole(['ADMIN', 'TEACHER', 'CARD_TEACHER']);
+  await assertInternalStudent(studentId);
 
   const [{ data: wrongWords }, { data: reviewWords }] = await Promise.all([
     supabaseAdmin
@@ -247,22 +260,20 @@ export async function getAdminStudentWrongWords(studentId: string) {
 }
 
 export async function getAdminClassWrongWords(classStudentIds: string[]) {
-  const session = await requireSession();
-  if (!['ADMIN', 'TEACHER', 'CARD_TEACHER'].includes(session.role)) {
-    throw new Error('Forbidden');
-  }
+  await requireInternalTeacherRole(['ADMIN', 'TEACHER', 'CARD_TEACHER']);
 
-  if (!classStudentIds.length) return [];
+  const scopedIds = await filterInternalStudentIds(classStudentIds);
+  if (!scopedIds.length) return [];
 
   const [{ data: wrongWords }, { data: reviewWords }] = await Promise.all([
     supabaseAdmin
       .from('wrong_words')
       .select('student_id, word_id, error_count, vocabulary(part_of_speech)')
-      .in('student_id', classStudentIds),
+      .in('student_id', scopedIds),
     supabaseAdmin
       .from('user_review_words')
       .select('user_id, word_id, wrong_count, vocabulary(part_of_speech)')
-      .in('user_id', classStudentIds)
+      .in('user_id', scopedIds)
       .gt('wrong_count', 0),
   ]);
 
@@ -294,10 +305,8 @@ export async function getAdminClassWrongWords(classStudentIds: string[]) {
 }
 
 export async function getAdminStudentTests(studentId: string) {
-  const session = await requireSession();
-  if (!['ADMIN', 'TEACHER', 'CARD_TEACHER'].includes(session.role)) {
-    throw new Error('Forbidden');
-  }
+  await requireInternalTeacherRole(['ADMIN', 'TEACHER', 'CARD_TEACHER']);
+  await assertInternalStudent(studentId);
 
   const [{ data: preTests }, { data: postTests }] = await Promise.all([
     supabaseAdmin.from('pre_tests').select('id').eq('student_id', studentId),
@@ -310,26 +319,20 @@ export async function getAdminStudentTests(studentId: string) {
   };
 }
 
-export async function getAdminInitialData(teacherId: string, role: string) {
-  const session = await requireSession();
-  if (!['ADMIN', 'TEACHER'].includes(session.role)) {
-    throw new Error('Forbidden');
+export async function getAdminInitialData() {
+  const session = await requireInternalTeacherRole(['ADMIN', 'TEACHER']);
+
+  let classQuery = supabaseAdmin
+    .from('classrooms')
+    .select('id, class_name, teacher_id, school_id, academic_year')
+    .order('class_name', { ascending: true });
+
+  if (session.role === 'TEACHER') {
+    classQuery = classQuery.eq('teacher_id', session.subjectId);
   }
 
-  let classQuery = supabaseAdmin.from('classrooms').select('*').order('class_name', { ascending: true });
-  if (role === 'TEACHER') {
-    classQuery = classQuery.eq('teacher_id', teacherId);
-  }
-  let { data: classData } = await classQuery;
-
-  // Fallback for prototype
-  if (role === 'TEACHER' && (!classData || classData.length === 0)) {
-    const { data: allClassData } = await supabaseAdmin
-      .from('classrooms')
-      .select('*')
-      .order('class_name', { ascending: true });
-    classData = allClassData;
-  }
+  const { data: classData, error } = await classQuery;
+  if (error) throw error;
 
   const validClasses = (classData || []).filter(
     (c) =>
@@ -345,10 +348,7 @@ export async function getAdminInitialData(teacherId: string, role: string) {
 }
 
 export async function getAdminAnalyticsDatasets() {
-  const session = await requireSession();
-  if (!['ADMIN', 'TEACHER', 'CARD_TEACHER', 'EXECUTIVE'].includes(session.role)) {
-    throw new Error('Forbidden');
-  }
+  await requireInternalTeacherRole(['ADMIN', 'TEACHER', 'CARD_TEACHER', 'EXECUTIVE']);
 
   const [vocabRes, itemRes] = await Promise.all([
     supabaseAdmin.from('vocabulary').select('*'),

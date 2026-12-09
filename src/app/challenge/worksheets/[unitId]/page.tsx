@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, use, useMemo, useEffect } from 'react';
+import { useState, use, useMemo, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import {
   ArrowLeft,
@@ -54,6 +54,46 @@ export default function WorksheetRoomPage({ params }: PageProps) {
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [submitResult, setSubmitResult] = useState<any | null>(null);
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
+  const [accessState, setAccessState] = useState<'checking' | 'ok' | 'unauthenticated' | 'locked'>('checking');
+  const [accessError, setAccessError] = useState<string | null>(null);
+  const startedAtRef = useRef<number>(0);
+
+  useEffect(() => {
+    startedAtRef.current = Date.now();
+  }, [unitId]);
+
+  useEffect(() => {
+    let active = true;
+    async function verifyAccess() {
+      try {
+        const res = await fetch('/api/worksheets');
+        if (!active) return;
+        if (res.status === 401) {
+          setAccessState('unauthenticated');
+          return;
+        }
+        const json = await res.json();
+        if (!active) return;
+        if (res.ok && json.success) {
+          const cfg = json.unitAccess?.[unitId];
+          if (cfg && cfg.isAllowed === false) {
+            setAccessState('locked');
+            setAccessError(`คุณครูยังไม่เปิดใบงาน ${unitId} สำหรับห้อง ${json.studentClassroom || ''}`);
+          } else {
+            setAccessState('ok');
+          }
+        } else {
+          setAccessState('ok');
+        }
+      } catch {
+        if (active) setAccessState('ok');
+      }
+    }
+    verifyAccess();
+    return () => {
+      active = false;
+    };
+  }, [unitId]);
 
   // Set initial focus (or keep focused question valid when order refreshes)
   useEffect(() => {
@@ -125,16 +165,20 @@ export default function WorksheetRoomPage({ params }: PageProps) {
   const handleSubmit = async () => {
     setIsSubmitting(true);
     try {
+      const durationSeconds = startedAtRef.current
+        ? Math.max(1, Math.round((Date.now() - startedAtRef.current) / 1000))
+        : 0;
       const res = await fetch('/api/worksheets/submit', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           unitId: unit.unitId,
           answers,
+          durationSeconds,
         }),
       });
-      const data = await res.json();
-      if (data.success) {
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.success) {
         setSubmitResult(data);
         setIsModalOpen(true);
         if (data.stars >= 2) {
@@ -160,6 +204,7 @@ export default function WorksheetRoomPage({ params }: PageProps) {
     setAnswers({});
     setFocusedQuestionId('');
     setAttemptSeed(nextSeed);
+    startedAtRef.current = Date.now();
   };
 
   const answeredCount = Object.values(answers).filter(Boolean).length;
@@ -195,6 +240,24 @@ export default function WorksheetRoomPage({ params }: PageProps) {
 
       {/* Main Questions List */}
       <div className="max-w-2xl mx-auto w-full px-4 pt-4 flex-1 space-y-4">
+        {accessState === 'unauthenticated' && (
+          <div className="p-4 rounded-2xl bg-amber-500/15 border border-amber-400/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <p className="text-xs sm:text-sm font-bold text-amber-100">
+              🔐 คุณยังไม่ได้เข้าสู่ระบบ — กรุณาเข้าสู่ระบบก่อนจึงจะส่งใบงานและบันทึกคะแนนได้
+            </p>
+            <Link
+              href="/"
+              className="shrink-0 px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs text-center"
+            >
+              เข้าสู่ระบบ →
+            </Link>
+          </div>
+        )}
+        {accessState === 'locked' && (
+          <div className="p-4 rounded-2xl bg-rose-500/15 border border-rose-400/40 text-xs sm:text-sm font-bold text-rose-100">
+            🔒 {accessError || 'คุณครูยังไม่เปิดใบงานชุดนี้สำหรับห้องเรียนของคุณ'}
+          </div>
+        )}
         {/* Instructions & Global Hint Toggle Card */}
         <div className="p-3.5 rounded-2xl bg-slate-900/60 border border-slate-800 text-xs text-slate-300 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
           <div>
@@ -280,7 +343,7 @@ export default function WorksheetRoomPage({ params }: PageProps) {
 
               <button
                 type="button"
-                disabled={isSubmitting || answeredCount === 0}
+                disabled={isSubmitting || answeredCount === 0 || accessState === 'unauthenticated' || accessState === 'locked'}
                 onClick={handleSubmit}
                 className={`px-6 py-3 rounded-2xl font-black text-sm flex items-center gap-2 transition-all cursor-pointer ${
                   answeredCount === totalCount
@@ -347,10 +410,16 @@ export default function WorksheetRoomPage({ params }: PageProps) {
             </div>
 
             {/* Coins / EXP Rewards */}
-            <div className="flex items-center justify-center gap-4 mb-5 text-xs font-black text-amber-300">
-              <span>🪙 +{submitResult.earnedCoins} Coins</span>
-              <span>⚡ +{submitResult.earnedExp} EXP</span>
-            </div>
+            {submitResult.previewOnly ? (
+              <div className="mb-5 text-xs font-bold text-sky-300 bg-sky-500/10 border border-sky-400/30 rounded-xl px-3 py-2">
+                👩‍🏫 โหมดทดสอบของครูผู้สอน (ตรวจคำตอบจริง ไม่บันทึกคะแนนลงบัญชีนักเรียน)
+              </div>
+            ) : (
+              <div className="flex items-center justify-center gap-4 mb-5 text-xs font-black text-amber-300">
+                <span>🪙 +{submitResult.earnedCoins} Coins</span>
+                <span>⚡ +{submitResult.earnedExp} EXP</span>
+              </div>
+            )}
 
             {/* Review of Results (ordered to match student's displayed questions) */}
             <div className="text-left max-h-56 overflow-y-auto space-y-2 mb-5 p-2 rounded-2xl bg-slate-950/60 border border-slate-800">

@@ -6,12 +6,25 @@ import type { NextRequest } from 'next/server';
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  // Allow presenter / teach deck mode directly for convenient screen recording
-  if (pathname.startsWith('/admin/teach')) {
+  // Redirect retired /demo paths safely back to login
+  if (pathname === '/demo' || pathname.startsWith('/demo/')) {
+    const url = request.nextUrl.clone();
+    url.pathname = '/';
+    url.search = '';
+    return NextResponse.redirect(url);
+  }
+
+  // Allow presenter / teach deck mode and pages that render their own dedicated login UI
+  if (
+    pathname === '/admin' ||
+    pathname.startsWith('/admin/teach') ||
+    pathname === '/executive' ||
+    pathname === '/card-teacher/dashboard'
+  ) {
     return NextResponse.next();
   }
 
-  const protectedPrefixes = ['/admin', '/executive', '/card-teacher/dashboard'];
+  const protectedPrefixes = ['/admin/', '/executive/', '/card-teacher/dashboard/'];
 
   const isProtected = protectedPrefixes.some((prefix) => pathname.startsWith(prefix));
 
@@ -19,7 +32,7 @@ export function proxy(request: NextRequest) {
     const sessionCookie = request.cookies.get('vj_session');
     if (!sessionCookie || !sessionCookie.value) {
       const url = request.nextUrl.clone();
-      url.pathname = '/';
+      url.pathname = pathname.startsWith('/admin/') ? '/admin' : '/';
       return NextResponse.redirect(url);
     }
   }
@@ -28,5 +41,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/admin/:path*', '/executive/:path*', '/card-teacher/dashboard/:path*'],
+  matcher: ['/demo', '/demo/:path*', '/admin/:path*', '/executive/:path*', '/card-teacher/dashboard/:path*'],
 };

@@ -10,9 +10,8 @@ import {
   playBossAttackSound,
   playBossVictorySound,
 } from '@/utils/soundEffects';
-import { useDemoStore } from '@/store/useDemoStore';
 import { generateStageQuestions, getAdaptiveDifficulty, generateWeaknessBossQuestions } from '@/utils/adaptiveEngine';
-import { normalizeAnswer, parseAcceptableAnswers, QuizChoice } from '@/lib/quizUtils';
+import { isConfiguredAnswerCorrect, normalizeAnswer, parseAcceptableAnswers, QuizChoice } from '@/lib/quizUtils';
 import { useAntiCheat } from '@/hooks/useAntiCheat';
 import { incrementMockQuestProgress } from '@/utils/questUtils';
 
@@ -46,6 +45,15 @@ export type UseGameEngineReturn = {
   fillAnswer: string;
   setFillAnswer: (val: string) => void;
   showHint: boolean;
+  hintDetails: { initial: string; length: number } | null;
+  correctFeedback: { choiceId: string | null; text: string | null } | null;
+  checkingAnswer: boolean;
+  answerError: string;
+  retryAnswer: () => Promise<void>;
+  powerupBusy: boolean;
+  powerupError: string;
+  audioError: string;
+  playListeningAudio: () => Promise<void>;
   inventory: any[];
   usedItemsThisStage: string[];
   refWordsLearned: string;
@@ -75,6 +83,16 @@ export function useGameEngine(): UseGameEngineReturn {
   const [gameState, setGameState] = useState<GameStep>('play');
   const isAnsweringRef = useRef(false);
   const answerLockRef = useRef(false);
+  const pendingAnswer = useRef<{ answer: QuizChoice | string; elapsed: number } | null>(null);
+  const powerupLock = useRef(false);
+  const [checkingAnswer, setCheckingAnswer] = useState(false);
+  const [answerError, setAnswerError] = useState('');
+  const [powerupBusy, setPowerupBusy] = useState(false);
+  const [powerupError, setPowerupError] = useState('');
+  const [correctFeedback, setCorrectFeedback] = useState<{ choiceId: string | null; text: string | null } | null>(null);
+  const [hintDetails, setHintDetails] = useState<{ initial: string; length: number } | null>(null);
+  const [audioError, setAudioError] = useState('');
+  const audioRef = useRef<HTMLAudioElement | null>(null);
   const answersRecordRef = useRef<Array<{ wordId: string; answer: string; responseTime: number }>>([]);
   const [stageAttemptId, setStageAttemptId] = useState<string | null>(null);
   const stageAttemptIdRef = useRef<string | null>(null);
@@ -147,48 +165,6 @@ export function useGameEngine(): UseGameEngineReturn {
 
     async function initStage() {
       const stageNum = selectedStageNumber || progress?.current_stage || 1;
-      const isDemoMode = useDemoStore.getState().isDemoMode;
-
-      if (isDemoMode) {
-        setCurrentStageId('demo-stage-id');
-        setDifficultyConfig({ timeLimit: 15, passScore: 75, hintMode: 'limited' });
-        setTimeLeft(15);
-
-        const demoVocab = [
-          { id: 'dv1', word: 'Advocate', meaning_th: 'สนับสนุน / ผู้สนับสนุน', part_of_speech: 'v./n.', stage_number: stageNum, difficulty_level: 'normal', example_sentence: null },
-          { id: 'dv2', word: 'Elaborate', meaning_th: 'อธิบายอย่างละเอียด', part_of_speech: 'v.', stage_number: stageNum, difficulty_level: 'hard', example_sentence: null },
-          { id: 'dv3', word: 'Persevere', meaning_th: 'อดทน / มุ่งมั่น', part_of_speech: 'v.', stage_number: stageNum, difficulty_level: 'normal', example_sentence: null },
-          { id: 'dv4', word: 'Accomplish', meaning_th: 'ทำสำเร็จ', part_of_speech: 'v.', stage_number: stageNum, difficulty_level: 'normal', example_sentence: null },
-        ];
-
-        const shuffleArr = (a: any[]) => [...a].sort(() => Math.random() - 0.5);
-        const candidates = shuffleArr(demoVocab);
-        const demoQuestions = demoVocab.map(word => {
-          const distractors = candidates.filter(c => c.id !== word.id).slice(0, 3);
-          const choices = shuffleArr([
-            { word_id: word.id, text: word.meaning_th, is_correct: true },
-            ...distractors.map(d => ({ word_id: d.id, text: d.meaning_th, is_correct: false }))
-          ]);
-          return {
-            id: word.id,
-            word: word.word,
-            correct_answer: word.meaning_th,
-            qType: 'MEANING_MC',
-            choices,
-            part_of_speech: word.part_of_speech,
-          };
-        });
-
-        setWords(demoQuestions);
-        setInventory([
-          { id: 'mock-item-1', item_id: 'item-1', quantity: 3, items: { item_code: 'TIME_FREEZE', item_name: 'Time Freeze', item_type: 'powerup', description: 'เพิ่มเวลา 10 วินาที', icon_url: '⏳' } },
-          { id: 'mock-item-2', item_id: 'item-2', quantity: 2, items: { item_code: 'FIFTY_FIFTY', item_name: '50/50', item_type: 'powerup', description: 'ตัดตัวเลือกผิด 2 ข้อ', icon_url: '✨' } },
-          { id: 'mock-item-3', item_id: 'item-3', quantity: 5, items: { item_code: 'EXTRA_LIFE', item_name: 'Extra Life', item_type: 'powerup', description: 'เพิ่มพลังชีวิต 1 ดวง', icon_url: '❤️' } },
-        ]);
-        setLoading(false);
-        return;
-      }
-
       const isLite = student?.user_type === 'EXTERNAL' || student?.userType === 'EXTERNAL';
 
       // Weakness Boss / Spaced Repetition Review session:
@@ -220,7 +196,7 @@ export function useGameEngine(): UseGameEngineReturn {
         const [startRes, stageDataRes, diffConfig, inventoryRes] = await Promise.all([
           fetch('/api/game/start', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'application/json', 'x-vj-game-protocol': 'private-v1' },
             body: JSON.stringify({
               stageNumber: stageNum,
               missionLevel,
@@ -234,7 +210,10 @@ export function useGameEngine(): UseGameEngineReturn {
             ? getAdaptiveDifficulty(student.id, stageNum)
             : Promise.resolve({ timeLimit: 20, passScore: 75, hintMode: 'limited' }),
           !isLite && student?.id
-            ? supabase.from('student_inventory').select('*, items(*)').eq('student_id', student.id)
+            ? fetch('/api/student/inventory', { credentials: 'include' })
+                .then((res) => (res.ok ? res.json() : { inventory: [] }))
+                .then((json) => ({ data: Array.isArray(json.inventory) ? json.inventory : null }))
+                .catch(() => ({ data: null }))
             : Promise.resolve({ data: null }),
         ]);
 
@@ -281,11 +260,9 @@ export function useGameEngine(): UseGameEngineReturn {
         }
       } catch (e) {
         console.warn('Server attempt initiation error:', e);
-        if (!useDemoStore.getState().isDemoMode) {
-          setLoadError('เกิดข้อผิดพลาดในการเชื่อมต่อเซิร์ฟเวอร์ กรุณาลองใหม่อีกครั้ง');
-          setLoading(false);
-          return;
-        }
+        setLoadError('เกิดข้อผิดพลาดในการเชื่อมต่อเซิร์ฟเวอร์ กรุณาลองใหม่อีกครั้ง');
+        setLoading(false);
+        return;
       }
 
       let generatedQuestions: any[] = [];
@@ -301,24 +278,17 @@ export function useGameEngine(): UseGameEngineReturn {
         setLoadError('ไม่พบชุดคำถามที่ผ่านการตรวจสอบสำหรับด่านนี้ กรุณาแจ้งคุณครูเพื่อตรวจคลังคำศัพท์');
       }
 
-      if (useDemoStore.getState().isDemoMode) {
-        setInventory([
-          { id: 'mock-item-1', student_id: student.id, item_id: 'item-1', quantity: 3, items: { item_code: 'TIME_FREEZE', item_name: 'Time Freeze', item_type: 'powerup', description: 'เพิ่มเวลา 10 วินาที', icon_url: '⏳' } },
-          { id: 'mock-item-2', student_id: student.id, item_id: 'item-2', quantity: 2, items: { item_code: 'FIFTY_FIFTY', item_name: '50/50', item_type: 'powerup', description: 'ตัดตัวเลือกผิด 2 ข้อ', icon_url: '✨' } },
-          { id: 'mock-item-3', student_id: student.id, item_id: 'item-3', quantity: 5, items: { item_code: 'EXTRA_LIFE', item_name: 'Extra Life', item_type: 'powerup', description: 'เพิ่มพลังชีวิต 1 ดวง', icon_url: '❤️' } },
-          { id: 'mock-item-4', student_id: student.id, item_id: 'item-4', quantity: 10, items: { item_code: 'HINT', item_name: 'Hint', item_type: 'powerup', description: 'แสดงคำใบ้', icon_url: '💡' } }
-        ]);
-      } else {
-        const { data: userInventory } = await supabase
-          .from('student_inventory')
-          .select('*, items(*)')
-          .eq('student_id', student.id);
-        
-        if (userInventory) {
+      try {
+        const invRes = await fetch('/api/student/inventory', { credentials: 'include' });
+        if (invRes.ok) {
+          const invJson = await invRes.json();
+          const userInventory = Array.isArray(invJson.inventory) ? invJson.inventory : [];
           setInventory(
-            userInventory.filter((item) => item.items && Number(item.quantity || 0) > 0)
+            userInventory.filter((item: any) => item.items && Number(item.quantity || 0) > 0)
           );
         }
+      } catch (invErr) {
+        console.warn('Failed to fetch inventory:', invErr);
       }
 
       setLoading(false);
@@ -343,9 +313,16 @@ export function useGameEngine(): UseGameEngineReturn {
 
     setChoices(word.choices || []);
     setShowHint(false);
+    setHintDetails(null);
+    setCorrectFeedback(null);
+    setAnswerError('');
+    setPowerupError('');
+    setAudioError('');
+    pendingAnswer.current = null;
+    audioRef.current?.pause();
 
     if (word.question_type === 'listening_mc' || word.qType === 'LISTENING_MC') {
-      setTimeout(() => playWordAudio(word.word), 300);
+      void playListeningAudio(word, true);
     }
 
     setFillAnswer('');
@@ -357,39 +334,95 @@ export function useGameEngine(): UseGameEngineReturn {
     setQuestionStartTime(Date.now());
   }
 
+  async function playListeningAudio(word = words[currentIndex], autoplay = false) {
+    if (!word) return;
+    if (!word.serverGraded) { playWordAudio(word.word, word.audio_url); return; }
+    const attempt = stageAttemptIdRef.current;
+    if (!attempt) return;
+    audioRef.current?.pause();
+    const params = new URLSearchParams({ attemptId: attempt, questionId: word.id });
+    const audio = new Audio('/api/game/audio?' + params.toString());
+    audioRef.current = audio;
+    setAudioError('');
+    try { await audio.play(); }
+    catch (error) {
+      if (audioRef.current === audio && !(autoplay && error instanceof DOMException && error.name === 'NotAllowedError'))
+        setAudioError('เล่นเสียงไม่ได้ ลองกดปุ่มฟังอีกครั้ง');
+    }
+  }
+
+  useEffect(() => () => { audioRef.current?.pause(); audioRef.current = null; }, []);
+
+  async function runLiveAction(payload: Record<string, unknown>) {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 12000);
+    try {
+      const response = await fetch('/api/game/answer', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload), signal: controller.signal,
+      });
+      const data = await response.json();
+      if (!response.ok || !data.success) throw new Error(data.error || 'เชื่อมต่อไม่สำเร็จ');
+      return data;
+    } finally { clearTimeout(timeout); }
+  }
+
   useEffect(() => {
-    if (gameState !== 'play' || loading || isAnswered || currentIndex >= words.length || lives <= 0) return;
+    if (gameState !== 'play' || loading || isAnswered || checkingAnswer || answerError || powerupBusy || currentIndex >= words.length || lives <= 0) return;
 
     const timer = setInterval(() => {
       setTimeLeft(t => Math.max(0, t - 1));
     }, 1000);
 
     return () => clearInterval(timer);
-  }, [gameState, loading, isAnswered, currentIndex, words.length, lives]);
+  }, [gameState, loading, isAnswered, checkingAnswer, answerError, powerupBusy, currentIndex, words.length, lives]);
 
   useEffect(() => {
-    if (gameState === 'play' && !isAnswered && timeLeft === 0 && !answerLockRef.current) {
+    if (gameState === 'play' && !isAnswered && !answerError && !powerupBusy && timeLeft === 0 && !answerLockRef.current) {
       submitAnswer('');
     }
-  }, [timeLeft, gameState, isAnswered]);
+  }, [timeLeft, gameState, isAnswered, answerError, powerupBusy]);
 
-  async function submitAnswer(answer: QuizChoice | string) {
-    if (isAnswered || isAnsweringRef.current || answerLockRef.current) return;
+  async function submitAnswer(answer: QuizChoice | string, retry = false) {
+    if (isAnswered || isAnsweringRef.current || answerLockRef.current || powerupLock.current || (pendingAnswer.current && !retry)) return;
     
     answerLockRef.current = true;
     isAnsweringRef.current = true;
-    setTimeout(() => { isAnsweringRef.current = false; }, 500);
+    const wordObj = words[currentIndex] || {};
+    const elapsed = pendingAnswer.current?.elapsed ?? Math.round((Date.now() - questionStartTime) / 1000);
+    let serverCorrect: boolean | undefined;
+    if (wordObj.serverGraded) {
+      pendingAnswer.current = { answer, elapsed };
+      setCheckingAnswer(true);
+      setAnswerError('');
+      try {
+        const result = await runLiveAction({
+          action: 'answer', attemptId: stageAttemptIdRef.current, questionId: wordObj.id,
+          answer: typeof answer === 'string' ? answer : answer.word_id,
+          responseTimeMs: Math.min(60000, Math.max(0, elapsed * 1000)),
+        });
+        serverCorrect = result.correct === true;
+        setCorrectFeedback({ choiceId: result.correctChoiceId, text: result.correctText });
+      } catch (error) {
+        setAnswerError(error instanceof Error ? error.message : 'ตรวจคำตอบไม่สำเร็จ กรุณาลองใหม่');
+        answerLockRef.current = false;
+        return;
+      } finally {
+        isAnsweringRef.current = false;
+        setCheckingAnswer(false);
+      }
+    } else {
+      setTimeout(() => { isAnsweringRef.current = false; }, 500);
+    }
 
     setIsAnswered(true);
     setSelectedAnswer(answer);
 
-    const elapsed = Math.round((Date.now() - questionStartTime) / 1000);
     const finalResponseTimes = [...responseTimes, elapsed];
     setResponseTimes(finalResponseTimes);
 
-    const wordObj = words[currentIndex] || {};
     const submittedAnswerText = typeof answer === 'string' ? answer : answer?.text || '';
-    answersRecordRef.current.push({
+    if (!wordObj.serverGraded) answersRecordRef.current.push({
       wordId: wordObj.id || wordObj.word_id,
       answer: submittedAnswerText,
       responseTime: elapsed,
@@ -397,7 +430,9 @@ export function useGameEngine(): UseGameEngineReturn {
 
     let isCorrect = false;
 
-    if (qType === 'FILL_BLANK' || typeof answer === 'string') {
+    if (serverCorrect !== undefined) {
+      isCorrect = serverCorrect;
+    } else if (qType === 'FILL_BLANK' || typeof answer === 'string') {
       const normInput = normalizeAnswer(answer as string);
       if (!normInput) {
         isCorrect = false;
@@ -436,6 +471,7 @@ export function useGameEngine(): UseGameEngineReturn {
       isCorrect = isFlagMatch || isIdMatch || isTextMatch;
     }
 
+    if (serverCorrect === undefined && wordObj.answer_language && wordObj.correct_word_id) isCorrect = isConfiguredAnswerCorrect(wordObj, answer);
     const finalScore = score + (isCorrect ? 1 : 0);
     const finalWrongWords = isCorrect ? wrongWords : [...wrongWords, wordObj.word_id || wordObj.id];
 
@@ -495,28 +531,52 @@ export function useGameEngine(): UseGameEngineReturn {
 
     const inventoryItem = inventory.find(i => i.items.item_code === itemCode);
     if (!inventoryItem || inventoryItem.quantity <= 0) return;
+    const question = words[currentIndex];
+    if (question?.serverGraded) {
+      if (answerLockRef.current || pendingAnswer.current || powerupLock.current) return;
+      powerupLock.current = true;
+      setPowerupBusy(true);
+      setPowerupError('');
+      try {
+        const result = await runLiveAction({ action: 'powerup', itemCode, attemptId: stageAttemptIdRef.current, questionId: question.id });
+        if (itemCode === 'TIME_FREEZE') setTimeLeft(t => t + 10);
+        if (itemCode === 'EXTRA_LIFE') setLives(l => Math.min(3, l + 1));
+        if (itemCode === 'FIFTY_FIFTY') {
+          setChoices(current => current.map(choice => result.hiddenChoiceIds.includes(choice.word_id) ? { ...choice, hidden: true } : choice));
+        }
+        if (itemCode === 'HINT') { setHintDetails(result.hint); setShowHint(true); }
+        if (itemCode === 'HINT' || itemCode === 'FIFTY_FIFTY') {
+          setUsedHintsCount(n => n + 1);
+          setAssistedWords(ids => [...new Set([...ids, question.id])]);
+        }
+        setUsedItemsThisStage(items => [...items, itemCode]);
+        setInventory(items => items.map(item => item.id === inventoryItem.id ? { ...item, quantity: result.remaining } : item).filter(item => item.quantity > 0));
+      } catch (error) { setPowerupError(error instanceof Error ? error.message : 'ยังใช้ไอเทมไม่ได้ กรุณาลองใหม่'); }
+      finally { powerupLock.current = false; setPowerupBusy(false); }
+      return;
+    }
 
     try {
-      if (!useDemoStore.getState().isDemoMode) {
-        if (inventoryItem.quantity > 1) {
-          await supabase
-            .from('student_inventory')
-            .update({ quantity: inventoryItem.quantity - 1 })
-            .eq('id', inventoryItem.id);
-        } else {
-          await supabase
-            .from('student_inventory')
-            .delete()
-            .eq('id', inventoryItem.id);
-        }
+      const consumeRes = await fetch('/api/student/inventory', {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          inventoryId: inventoryItem.id,
+          stageId: currentStageId || null,
+          questionWord: words[currentIndex]?.word || null,
+        }),
+      });
 
-        await supabase.from('item_usage_logs').insert([{
-          student_id: student.id,
-          item_id: inventoryItem.item_id,
-          stage_id: currentStageId,
-          question_word: words[currentIndex]?.word || null
-        }]);
+      const consumeData = await consumeRes.json().catch(() => ({}));
+      if (!consumeRes.ok || !consumeData.success) {
+        setPowerupError(consumeData.error || 'ยังใช้ไอเทมไม่ได้ กรุณาลองใหม่');
+        return;
       }
+
+      const remainingQty = typeof consumeData.remaining === 'number'
+        ? consumeData.remaining
+        : Math.max(0, inventoryItem.quantity - 1);
 
       if (itemCode === 'TIME_FREEZE') {
         setTimeLeft(t => t + 10);
@@ -534,10 +594,11 @@ export function useGameEngine(): UseGameEngineReturn {
       }
 
       setUsedItemsThisStage(u => [...u, itemCode]);
-      setInventory(inv => inv.map(i => i.id === inventoryItem.id ? { ...i, quantity: i.quantity - 1 } : i).filter(i => i.quantity > 0));
+      setInventory(inv => inv.map(i => i.id === inventoryItem.id ? { ...i, quantity: remainingQty } : i).filter(i => i.quantity > 0));
 
     } catch (err) {
       console.error('Error consuming item:', err);
+      setPowerupError('ยังใช้ไอเทมไม่ได้ กรุณาลองใหม่');
     }
   };
 
@@ -581,18 +642,12 @@ export function useGameEngine(): UseGameEngineReturn {
             .filter(Boolean);
           
           if (correctWordIds.length > 0) {
-            await supabase
-              .from('user_review_words')
-              .update({ 
-                mastery_level: 4, 
-                mastery_status: 'MASTERED',
-                wrong_count: 0,
-                consecutive_correct: 3,
-                last_correct_at: new Date().toISOString(),
-                next_review_at: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString() 
-              })
-              .eq('user_id', student.id)
-              .in('word_id', correctWordIds);
+            await fetch('/api/student/review-words', {
+              method: 'PATCH',
+              credentials: 'include',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ wordIds: correctWordIds }),
+            });
           }
         } catch (err) {
           console.warn('Failed to update review words mastery:', err);
@@ -627,32 +682,6 @@ export function useGameEngine(): UseGameEngineReturn {
         });
       }
 
-      setGameState('results');
-      return;
-    }
-
-    if (useDemoStore.getState().isDemoMode) {
-      const passed = accuracyVal >= 60 && finalScore > 0;
-      const earnedCoins = passed ? 25 : 5;
-      const earnedExp = passed ? 50 : 10;
-      setPassReport({
-        earnedCoins,
-        earnedExp,
-        passed,
-        score: finalScore,
-        accuracy: accuracyVal,
-        totalQuestions: words.length,
-        newCoins: (progress?.coins || 0) + earnedCoins,
-        newTotalExp: (progress?.total_exp || 0) + earnedExp,
-        currentStage: passed ? Math.min(100, stageNum + 1) : (progress?.current_stage || stageNum),
-        stars: accuracyVal >= 90 ? 3 : accuracyVal >= 80 ? 2 : passed ? 1 : 0,
-        primaryReason: passed ? 'FIRST_CLEAR' : null,
-        bonusFlags: [],
-        bossDefeated: isBossMode && passed,
-        bossDamage: accuracyVal,
-        bossRemainingHp: Math.max(0, 100 - accuracyVal),
-        campaignCompleted: false,
-      });
       setGameState('results');
       return;
     }
@@ -770,6 +799,9 @@ export function useGameEngine(): UseGameEngineReturn {
     score, showScorePopup, shakeScreen, lives, timeLeft, isAnswered, selectedAnswer, lastAnswerCorrect,
     comboCount, maxCombo, wrongWords, assistedWords, usedHintsCount,
     difficultyConfig, qType, choices, fillAnswer, setFillAnswer, showHint,
+    hintDetails, correctFeedback, checkingAnswer, answerError, powerupBusy, powerupError, audioError,
+    retryAnswer: async () => { if (pendingAnswer.current) await submitAnswer(pendingAnswer.current.answer, true); },
+    playListeningAudio: () => playListeningAudio(),
     inventory, usedItemsThisStage,
     refWordsLearned, setRefWordsLearned, refHardestWord, setRefHardestWord, refFeeling, setRefFeeling,
     previousAttempts, passReport, cheatWarning, cheatDetected,

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { requireSession } from '@/lib/server/session';
 import { supabaseAdmin } from '@/lib/server/supabaseAdmin';
+import { assertSameOrigin } from '@/lib/server/security';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -13,13 +14,32 @@ export async function GET(request: Request) {
 
     let targetStudentId = session.subjectId;
 
-    // BOLA Protection: Students can ONLY query their own profile
+    // BOLA & Cross-School Protection
     if (session.subjectType === 'STUDENT') {
       targetStudentId = session.subjectId;
     } else {
-      // Teachers/Admins can inspect student profiles
-      if (requestedStudentId) {
-        targetStudentId = requestedStudentId;
+      if (!requestedStudentId) {
+        return NextResponse.json({ error: 'Missing studentId' }, { status: 400 });
+      }
+      targetStudentId = requestedStudentId;
+
+      const { data: scopeRow } = await supabaseAdmin
+        .from('students')
+        .select('id, user_type, classroom_id, classrooms(teacher_id)')
+        .eq('id', targetStudentId)
+        .maybeSingle();
+
+      if (!scopeRow) {
+        return NextResponse.json({ error: 'Student not found' }, { status: 404 });
+      }
+
+      if (session.teacherType === 'NETWORK') {
+        const cls = Array.isArray(scopeRow.classrooms) ? scopeRow.classrooms[0] : scopeRow.classrooms;
+        if (scopeRow.user_type !== 'EXTERNAL' || cls?.teacher_id !== session.subjectId) {
+          return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+        }
+      } else if (session.role !== 'ADMIN' && scopeRow.user_type === 'EXTERNAL') {
+        return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
       }
     }
 
@@ -116,22 +136,19 @@ export async function GET(request: Request) {
 
 export async function PATCH(request: Request) {
   try {
+    assertSameOrigin(request);
     const session = await requireSession();
     if (session.subjectType !== 'STUDENT') {
       return NextResponse.json({ error: 'Only students can update profile attributes' }, { status: 403 });
     }
 
     const body = await request.json().catch(() => null);
-    const { avatarSeed, avatarStyle, currentRank, rankScore } = body || {};
+    const { avatarSeed, avatarStyle } = body || {};
 
-    const updates: Record<string, any> = {};
+    // Restrict student profile PATCH strictly to cosmetic avatar preferences (never rank/scores)
+    const updates: Record<string, string> = {};
     if (avatarSeed && typeof avatarSeed === 'string') updates.avatar_seed = avatarSeed.slice(0, 50);
     if (avatarStyle && typeof avatarStyle === 'string') updates.avatar_style = avatarStyle.slice(0, 50);
-    if (typeof currentRank === 'number') updates.current_rank = currentRank;
-    if (typeof rankScore === 'number') {
-      updates.rank_score = rankScore;
-      updates.rank_updated_at = new Date().toISOString();
-    }
 
     if (Object.keys(updates).length === 0) {
       return NextResponse.json({ error: 'No valid updates provided' }, { status: 400 });

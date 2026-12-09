@@ -4,8 +4,12 @@ const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 
-const url = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://ljgpljhszzlneawwpcwt.supabase.co';
-const key = process.env.SUPABASE_SERVICE_ROLE_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxqZ3BsamhzenpsbmVhd3dwY3d0Iiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc4MjY0NTExNiwiZXhwIjoyMDk4MjIxMTE2fQ.YNzWelst3ke-5f37uRusxbcb4w5lhYQmFAfXb6InqGM';
+const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+if (!url || !key) {
+  console.error("Missing required environment variables: NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY");
+  process.exit(1);
+}
 const supabase = createClient(url, key);
 
 const CLASSROOM_MAP = {
@@ -18,7 +22,7 @@ async function main() {
   console.log('=== VOCAB JOURNEY: SEPARATE TERM 1 & IMPORT TERM 2 ROSTER ===');
   
   // 1. Read exported roster
-  const rosterPath = path.join(__dirname, 'new_students_roster_2567.json');
+  const rosterPath = path.join(__dirname, '..', 'backups', 'private-rosters', 'new_students_roster_2567.json');
   if (!fs.existsSync(rosterPath)) {
     throw new Error('Roster JSON not found at ' + rosterPath);
   }
@@ -26,9 +30,10 @@ async function main() {
   console.log(`Loaded ${roster.length} students from roster JSON.`);
 
   // 2. Backup existing students if not already backed up
-  const backupPath = path.join(__dirname, 'backup_term1_pilot_snapshot.json');
+  const backupPath = path.join(__dirname, '..', 'backups', 'private-rosters', 'backup_term1_pilot_snapshot.json');
   if (!fs.existsSync(backupPath)) {
     console.log('Creating backup snapshot of existing students...');
+    fs.mkdirSync(path.dirname(backupPath), { recursive: true });
     const { data: existingStudents } = await supabase.from('students').select('*');
     fs.writeFileSync(backupPath, JSON.stringify({ timestamp: new Date().toISOString(), existingStudents }, null, 2));
     console.log(`Backup saved to ${backupPath}`);

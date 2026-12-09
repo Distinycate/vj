@@ -9,19 +9,11 @@ const adaptiveEngineSource = readFileSync('src/utils/adaptiveEngine.ts', 'utf8')
 const teamBattleSource = readFileSync('src/utils/teamBattleEngine.ts', 'utf8');
 const adminSource = readFileSync('src/app/admin/page.tsx', 'utf8');
 
-test('landing page explains Vocab Journey and presents the innovator profile', () => {
-  assert.match(homeSource, /ก้าวข้ามขีดจำกัดการท่องจำ/);
-  assert.match(homeSource, /นวัตกรรมการจัดการเรียนรู้เชิงรุก/);
-  assert.match(homeSource, /Adaptive Rank/);
-  assert.match(homeSource, /Ebbinghaus Forgetting Curve/);
-  assert.match(homeSource, /ประวัติและข้อมูลผู้จัดทำนวัตกรรม/);
-  assert.match(homeSource, /นายณัฐภัทร พรมปรุ/);
-  assert.match(homeSource, /Mr\. Nattapat Prompru/);
+test('landing page keeps focused login and real entry links without demo or judge showcase', () => {
+  assert.match(homeSource, /Vocab Journey/);
   assert.match(homeSource, /โรงเรียนบ้านโคกยาง/);
-  assert.match(homeSource, /สำนักงานเขตพื้นที่การศึกษาประถมศึกษาบุรีรัมย์ เขต 3/);
-  assert.match(homeSource, /Head of Personnel Administration/);
-  assert.match(homeSource, /Gamification & EdTech/);
-  assert.match(homeSource, /PDCA/);
+  assert.match(homeSource, /\/api\/auth\/login/);
+  assert.doesNotMatch(homeSource, /showAboutModal|useDemoStore|demo\.judge|โหมดทดลอง|Innovator Profile/);
 });
 
 test('pre-test completion uses authoritative saved tests, not a score-based rank', () => {
@@ -46,8 +38,9 @@ test('rank formula, stars, SRS, vocabulary collection, and intervention alerts a
 });
 
 test('team battle and teacher dashboard report views are implemented as live sections', () => {
-  assert.match(teamBattleSource, /team_battle_seasons/);
-  assert.match(teamBattleSource, /\.eq\('scope', 'school'\)/);
+  assert.match(teamBattleSource, /\/api\/team-battle\/leaderboard/);
+  const standings = readFileSync('supabase/migrations/20261124130000_team_season_standings.sql', 'utf8');
+  assert.match(standings, /scope = p_scope AND \(p_scope = 'school' OR classroom_id = p_classroom_id\)/);
   assert.match(dashboardSource, /TeamLeaderboard scope="class"/);
   assert.match(dashboardSource, /TeamLeaderboard scope="school"/);
 });

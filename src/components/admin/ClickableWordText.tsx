@@ -8,6 +8,7 @@ interface ClickableWordTextProps {
   onWordClick: (wordOrPhrase: string, e: React.MouseEvent) => void;
   className?: string;
   wordClassName?: string;
+  activeBlankNumber?: number;
 }
 
 export default function ClickableWordText({
@@ -15,9 +16,8 @@ export default function ClickableWordText({
   onWordClick,
   className = '',
   wordClassName = '',
+  activeBlankNumber,
 }: ClickableWordTextProps) {
-  if (!text) return null;
-
   // Build high-performance regex matching known multi-word phrases first, then blanks, then single words
   const tokenizerRegex = useMemo(() => {
     // Only phrases with 2+ words (contains space or hyphen)
@@ -36,8 +36,11 @@ export default function ClickableWordText({
   }, []);
 
   const tokens = useMemo(() => {
+    if (!text) return [];
     return text.split(tokenizerRegex);
   }, [text, tokenizerRegex]);
+
+  if (!text) return null;
 
   return (
     <span className={className}>
@@ -46,10 +49,17 @@ export default function ClickableWordText({
 
         // Blank target (e.g., ____(24)____ or _____)
         if (token.startsWith('_')) {
+          const blankMatch = token.match(/\d+/);
+          const blankNum = blankMatch ? Number(blankMatch[0]) : null;
+          const isActiveBlank = activeBlankNumber !== undefined && blankNum === activeBlankNumber;
           return (
             <span
               key={idx}
-              className="inline-block px-2 py-0.5 mx-1 font-mono font-bold text-amber-300 bg-amber-400/15 border border-amber-400/40 rounded-lg select-none"
+              className={`inline-block px-2.5 py-0.5 mx-1 font-mono font-black rounded-lg select-none transition-all ${
+                isActiveBlank
+                  ? 'bg-amber-400 text-slate-950 border-2 border-emerald-400 shadow-lg shadow-amber-400/30 ring-2 ring-amber-300/60 scale-105'
+                  : 'text-amber-300/80 bg-amber-400/10 border border-amber-400/30'
+              }`}
             >
               {token}
             </span>

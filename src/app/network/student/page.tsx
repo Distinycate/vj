@@ -236,7 +236,11 @@ export default function NetworkStudentDashboardPage() {
 
   // Logout
   const handleLogout = async () => {
-    logout();
+    const res = await logout();
+    if (res && res.ok === false) {
+      alert(res.error || 'ออกจากระบบไม่สำเร็จ กรุณาลองใหม่อีกครั้ง');
+      return;
+    }
     router.push('/network');
   };
 

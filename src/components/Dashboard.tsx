@@ -9,11 +9,10 @@ import {
 import { useAppStore } from '@/store/useAppStore';
 import { supabase } from '@/utils/supabase/client';
 import { playWordAudio } from '@/utils/audio';
-import { useDemoStore } from '@/store/useDemoStore';
 import { STORY_WORLDS, ADAPTIVE_RANK_CONFIG, getWorldForStage } from '@/utils/adaptiveConfig';
 import AvatarDisplay from '@/components/AvatarDisplay';
 import dynamic from 'next/dynamic';
-import { autoAssignTeamForStudent, calculateTeamScore } from '@/utils/teamBattleEngine';
+import { loadMyTeams, loadTeamLeaderboard } from '@/utils/teamBattleEngine';
 import { Users, Target, Zap, BrainCircuit } from 'lucide-react';
 import StudentHero from '@/components/StudentHero';
 import StudentTeamCard from '@/components/StudentTeamCard';
@@ -29,6 +28,7 @@ import QuestList from '@/components/dashboard/QuestList';
 import FeaturedEventBanners from '@/components/dashboard/FeaturedEventBanners';
 import SpacedRepetitionTab from '@/components/dashboard/SpacedRepetitionTab';
 import WordCollectionTab from '@/components/dashboard/WordCollectionTab';
+import CefrFourSkillsHubCard from '@/components/CefrFourSkillsHubCard';
 
 const CARD_RARITY_RANK: Record<string, number> = { N: 0, R: 1, SR: 2, SSR: 3, UR: 4 };
 
@@ -179,58 +179,14 @@ export default function Dashboard() {
       }));
     }
 
-    // Demo Mode Handler
-    if (student.is_demo_account || useDemoStore.getState().isDemoMode) {
-      const demoStore = useDemoStore.getState();
-      const demoExp = demoStore.demoProgress?.total_exp || 3400;
-      setReviewWords([
-        { id: 1, english_word: 'Demonstrate', thai_meaning: 'สาธิต', part_of_speech: 'v.' },
-        { id: 2, english_word: 'Evaluation', thai_meaning: 'การประเมิน', part_of_speech: 'n.' }
-      ]);
-      setWordCollection([
-        { mastery_level: 4, vocabulary: { english_word: 'Example', thai_meaning: 'ตัวอย่าง', part_of_speech: 'n.' } },
-        { mastery_level: 2, vocabulary: { english_word: 'Mock', thai_meaning: 'จำลอง', part_of_speech: 'adj.' } }
-      ]);
-      setStats({ xp: demoExp, level: Math.floor(demoExp / 100) + 1 });
-      setLeaderboard([
-        { 
-          id: student.id, 
-          name: student.student_name, 
-          avatar_seed: student.id, 
-          avatar_style: 'adventurer', 
-          coins: demoStore.demoProgress?.coins || 1250, 
-          exp: demoExp, 
-          stage: demoStore.demoProgress?.current_stage || 35, 
-          rareCardStatus: { rarity: 'SSR', icon: '✨', label: 'ผู้ครอบครอง SSR' }, 
-          isSelf: true 
-        },
-        { id: 'mock2', name: 'เด็กชาย ขยันเรียน', avatar_seed: 'mock2', avatar_style: 'avataaars', coins: 950, exp: 2800, stage: 28, rareCardStatus: { rarity: 'SR', icon: '🛡️', label: 'ผู้ครอบครอง SR' }, isSelf: false },
-        { id: 'mock3', name: 'เด็กหญิง ตั้งใจ', avatar_seed: 'mock3', avatar_style: 'bottts', coins: 450, exp: 1500, stage: 15, isSelf: false }
-      ]);
-      setClassroomStats({
-        totalCoins: (demoStore.demoProgress?.coins || 1250) + 950 + 450,
-        averageStage: Math.round(((demoStore.demoProgress?.current_stage || 35) + 28 + 15) / 3),
-        highestLevel: Math.floor(demoExp / 100) + 1,
-      });
-      setMyTeams([]);
-      setTeamScores({});
-      return;
-    }
-
-    // 1. Fetch Spaced Repetition Due Words (Preserves reviewWords and reviewWords.length)
+    // 1. Fetch Spaced Repetition Due Words via authenticated API (Preserves reviewWords and reviewWords.length)
     try {
-      const { data: repData } = await supabase
-        .from('user_review_words')
-        .select('*, vocabulary:word_id(*)')
-        .eq('user_id', student.id)
-        .gt('wrong_count', 0)
-        .lt('mastery_level', 4)
-        .lte('next_review_at', new Date().toISOString())
-        .order('wrong_count', { ascending: false })
-        .order('next_review_at', { ascending: true })
-        .limit(20);
-      
-      if (repData) {
+      const repRes = await fetch('/api/student/review-words?mode=due&limit=20', {
+        credentials: 'include',
+      });
+      if (repRes.ok) {
+        const repJson = await repRes.json();
+        const repData = Array.isArray(repJson.rows) ? repJson.rows : [];
         setReviewWords(
           repData
             .map((r: any) => {
@@ -274,20 +230,20 @@ export default function Dashboard() {
 
   // 2. On-Demand Tab Loaders with Invalidation Strategy
   const loadCollectionData = useCallback(async (force = false) => {
-    if (!student || student.is_demo_account || useDemoStore.getState().isDemoMode) return;
+    if (!student) return;
     const lastLoaded = tabLoadTimestamps.current['collection'] || 0;
     if (!force && lastLoaded > 0) return;
 
     setCollectionLoading(true);
     try {
-      const { data: collectionData } = await supabase
-        .from('user_review_words')
-        .select('*, vocabulary:word_id(*)')
-        .eq('user_id', student.id)
-        .order('mastery_level', { ascending: false });
+      const colRes = await fetch('/api/student/review-words?mode=collection', {
+        credentials: 'include',
+      });
 
-      if (collectionData) {
-        setWordCollection(collectionData.filter(c => c.vocabulary));
+      if (colRes.ok) {
+        const colJson = await colRes.json();
+        const collectionData = Array.isArray(colJson.rows) ? colJson.rows : [];
+        setWordCollection(collectionData.filter((c: any) => c.vocabulary));
         tabLoadTimestamps.current['collection'] = Date.now();
       }
     } catch (e) {
@@ -298,7 +254,7 @@ export default function Dashboard() {
   }, [student]);
 
   const loadLeaderboardData = useCallback(async (force = false) => {
-    if (!student || student.is_demo_account || useDemoStore.getState().isDemoMode) return;
+    if (!student) return;
     const lastLoaded = tabLoadTimestamps.current['stats'] || 0;
     if (!force && lastLoaded > 0 && Date.now() - lastLoaded < TAB_CACHE_TTL_MS) return;
 
@@ -359,7 +315,7 @@ export default function Dashboard() {
   }, [student]);
 
   const loadTeamsData = useCallback(async (force = false) => {
-    if (!student || student.user_type === 'EXTERNAL' || student.is_demo_account || useDemoStore.getState().isDemoMode) {
+    if (!student || student.user_type === 'EXTERNAL') {
       setMyTeams([]);
       setTeamScores({});
       setTeamError('');
@@ -371,29 +327,23 @@ export default function Dashboard() {
     setTeamsLoading(true);
     setTeamError('');
     try {
-      await autoAssignTeamForStudent(student.id);
-      const { data: teamsData, error: teamsError } = await supabase
-        .from('team_members')
-        .select('team_id, teams(*)')
-        .eq('user_id', student.id)
-        .eq('is_active', true);
-      if (teamsError) throw teamsError;
+      const teamsData = await loadMyTeams();
 
       if (teamsData) {
-        const tList = teamsData.map((d: any) => d.teams).filter(Boolean);
         const seenTeamIds = new Set<string>();
-        const uniqueTeams = tList.filter((team: any) => {
+        const uniqueTeams = teamsData.filter(team => {
           if (!team || seenTeamIds.has(team.id)) return false;
           seenTeamIds.add(team.id);
           return true;
         });
         setMyTeams(uniqueTeams);
 
-        const scoreEntries = await Promise.all(uniqueTeams.map(async (team: any) => [
-          team.id,
-          await calculateTeamScore(team.id),
-        ] as const));
-        setTeamScores(Object.fromEntries(scoreEntries));
+        const scoreboards = await Promise.all([
+          uniqueTeams.some(team => team.team_type === 'school') ? loadTeamLeaderboard('school') : null,
+          student.classroom_id && uniqueTeams.some(team => team.team_type === 'class')
+            ? loadTeamLeaderboard('classroom', student.classroom_id) : null,
+        ]);
+        setTeamScores(Object.fromEntries(scoreboards.flatMap(board => board?.teams ?? []).map(team => [team.id, team])));
         tabLoadTimestamps.current['teams'] = Date.now();
       }
     } catch (error) {
@@ -405,7 +355,7 @@ export default function Dashboard() {
   }, [student]);
 
   const loadMessagesData = useCallback(async (force = false) => {
-    if (!student || student.is_demo_account || useDemoStore.getState().isDemoMode) return;
+    if (!student) return;
     const lastLoaded = tabLoadTimestamps.current['inbox'] || 0;
     if (!force && lastLoaded > 0 && Date.now() - lastLoaded < TAB_CACHE_TTL_MS) return;
 
@@ -429,7 +379,7 @@ export default function Dashboard() {
   }, [student]);
 
   const loadQuestsData = useCallback(async (force = false) => {
-    if (!student || student.is_demo_account || useDemoStore.getState().isDemoMode) return;
+    if (!student) return;
     const lastLoaded = tabLoadTimestamps.current['quests'] || 0;
     if (!force && lastLoaded > 0 && Date.now() - lastLoaded < TAB_CACHE_TTL_MS) return;
 
@@ -541,7 +491,7 @@ export default function Dashboard() {
   const currentStage = progress?.current_stage || 1;
   const completedPosttestCheckpoint = v3Progression.authority === 'V3'
     ? Math.max(0, ...Array.from(v3Progression.completedStages.entries()).filter(([stage, details]) => stage % 10 === 0 && details.completed).map(([stage]) => stage))
-    : Math.floor((currentStage - 1) / 10) * 10;
+    : 0;
   const currentRank = progress?.current_rank || 1;
   const rankConfig = ADAPTIVE_RANK_CONFIG[currentRank] || ADAPTIVE_RANK_CONFIG[1];
   const currentWorld = getWorldForStage(currentStage);
@@ -672,7 +622,7 @@ export default function Dashboard() {
   }, [loadDashboardData, activeTab, loadCollectionData, loadLeaderboardData, loadTeamsData, loadMessagesData, loadQuestsData]);
 
   return (
-    <div data-demo-guide="student-dashboard" className="min-h-screen w-full overflow-x-hidden bg-slate-950 text-slate-100 font-sans p-3 sm:p-5 lg:p-8 safe-bottom">
+    <div data-testid="student-dashboard" className="min-h-screen w-full overflow-x-hidden bg-slate-950 text-slate-100 font-sans p-3 sm:p-5 lg:p-8 safe-bottom">
       <div className="max-w-7xl mx-auto w-full space-y-5">
         <StudentHero
           student={student}
@@ -863,38 +813,47 @@ export default function Dashboard() {
           <StudentTeamCard team={myTeams[0]} scoreData={teamScores[myTeams[0].id]} />
         )}
         {activeTab === 'stats' && !isExternalUser && (
-          <div data-demo-guide="leaderboard">
+          <div data-testid="leaderboard">
             <TeamLeaderboard scope="class" classroomId={student?.classroom_id} />
           </div>
         )}
 
         {/* Quick Study Links inside Roadmap only */}
         {activeTab === 'roadmap' && !isExternalUser && (
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-            <Link
-              href="/challenge/worksheets"
-              className="min-h-11 flex items-center justify-center gap-1.5 text-xs text-slate-200 hover:text-white bg-slate-900 hover:bg-slate-800 border border-slate-800 px-3 py-2 rounded-xl transition-colors font-bold"
-            >
-              <span>📖 ใบงานคำศัพท์</span>
-            </Link>
-            <Link
-              href="/challenge/grammar"
-              className="min-h-11 flex items-center justify-center gap-1.5 text-xs text-slate-200 hover:text-white bg-slate-900 hover:bg-slate-800 border border-slate-800 px-3 py-2 rounded-xl transition-colors font-bold"
-            >
-              <span>⚡ สูตรลัดไวยากรณ์</span>
-            </Link>
-            <Link
-              href="/challenge/onet"
-              className="min-h-11 flex items-center justify-center gap-1.5 text-xs text-slate-200 hover:text-white bg-slate-900 hover:bg-slate-800 border border-slate-800 px-3 py-2 rounded-xl transition-colors font-bold"
-            >
-              <span>🎯 O-NET Challenge</span>
-            </Link>
-            <Link
-              href="/events"
-              className="min-h-11 flex items-center justify-center gap-1.5 text-xs text-slate-200 hover:text-white bg-slate-900 hover:bg-slate-800 border border-slate-800 px-3 py-2 rounded-xl transition-colors font-bold"
-            >
-              <span>⭐ กิจกรรม / ซ่อมเสริม</span>
-            </Link>
+          <div className="space-y-3">
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+              <Link
+                href="/challenge/grammar-bible"
+                className="min-h-11 flex items-center justify-center gap-1.5 text-xs text-emerald-200 hover:text-white bg-emerald-950/40 hover:bg-emerald-900/50 border border-emerald-500/40 px-3 py-2 rounded-xl transition-colors font-black"
+              >
+                <span>📚 คัมภีร์แกรมม่า</span>
+              </Link>
+              <Link
+                href="/challenge/worksheets"
+                className="min-h-11 flex items-center justify-center gap-1.5 text-xs text-slate-200 hover:text-white bg-slate-900 hover:bg-slate-800 border border-slate-800 px-3 py-2 rounded-xl transition-colors font-bold"
+              >
+                <span>📖 ใบงานคำศัพท์</span>
+              </Link>
+              <Link
+                href="/challenge/grammar"
+                className="min-h-11 flex items-center justify-center gap-1.5 text-xs text-slate-200 hover:text-white bg-slate-900 hover:bg-slate-800 border border-slate-800 px-3 py-2 rounded-xl transition-colors font-bold"
+              >
+                <span>⚡ สูตรลัดไวยากรณ์</span>
+              </Link>
+              <Link
+                href="/challenge/onet"
+                className="min-h-11 flex items-center justify-center gap-1.5 text-xs text-slate-200 hover:text-white bg-slate-900 hover:bg-slate-800 border border-slate-800 px-3 py-2 rounded-xl transition-colors font-bold"
+              >
+                <span>🎯 O-NET Challenge</span>
+              </Link>
+              <Link
+                href="/events"
+                className="min-h-11 flex items-center justify-center gap-1.5 text-xs text-slate-200 hover:text-white bg-slate-900 hover:bg-slate-800 border border-slate-800 px-3 py-2 rounded-xl transition-colors font-bold"
+              >
+                <span>⭐ กิจกรรม / ซ่อมเสริม</span>
+              </Link>
+            </div>
+            <CefrFourSkillsHubCard />
           </div>
         )}
 
@@ -1017,7 +976,7 @@ export default function Dashboard() {
               <FeaturedEventBanners isExternalUser={isExternalUser} />
 
               {/* World roadmap navigation */}
-              <div data-demo-guide="stage-map" className="space-y-4">
+              <div data-testid="stage-map" className="space-y-4">
                 {STORY_WORLDS.map((world) => {
                   const worldFirstStage = world.stageRange[0];
                   const worldLastStage = world.stageRange[1];
@@ -1108,7 +1067,7 @@ export default function Dashboard() {
                                 <button
                                   type="button"
                                   key={stageNum}
-                                  data-demo-guide={isFinalBossStage ? 'final-boss' : (stageState === 'completed' && stageNum === currentStage - 1 ? 'replay-stage' : undefined)}
+                                  data-testid={isFinalBossStage ? 'final-boss' : (stageState === 'completed' && stageNum === currentStage - 1 ? 'replay-stage' : undefined)}
                                   disabled={!canPlayStage}
                                   onClick={handleStageClick}
                                   className={`w-full text-left p-3.5 rounded-2xl flex items-center justify-between border transition-all ${
@@ -1248,7 +1207,10 @@ export default function Dashboard() {
                     </p>
                   </div>
                   <button 
-                    onClick={() => setScreen('posttest')}
+                    onClick={() => {
+                      setProgress({ ...progress, assessment_checkpoint: completedPosttestCheckpoint });
+                      setScreen('posttest');
+                    }}
                     className="w-full md:w-auto px-8 py-4 font-black rounded-2xl flex items-center justify-center gap-2 transition-all text-sm bg-indigo-500 hover:bg-indigo-400 text-white shadow-lg shadow-indigo-500/20 hover:scale-[1.02]"
                   >
                     📝 เริ่มทำ Post-Test

@@ -19,50 +19,52 @@ import {
   Search,
 } from 'lucide-react';
 import {
-  GRAMMAR_TEACHING_UNITS,
-  ONET_WRITING_BOOSTER_UNITS,
   ALL_TEACHING_UNITS,
-  GRAMMAR_GRADE_TABS,
-  TEACHING_CATEGORY_TABS,
-  type GrammarGradeCategory,
-  type TeachingTopicCategory,
+  CLASSROOM_TEACHING_TRACKS,
+  getClassroomTrack,
+  getTrackStepNeighbors,
+  type ClassroomTrackId,
   type GrammarTeachingUnit,
   type TeachingQuestionSlide,
 } from '@/data/grammar/grammarPresentationData';
 import { speakWithWebSpeech } from '@/utils/audio';
 import { puzzleAudio } from '@/lib/puzzle/puzzleAudio';
+import SyntaxBreakdownPanel from '@/components/grammar/SyntaxBreakdownPanel';
 
 type StudyTab = 'summary' | 'practice' | 'onet';
 const CHOICE_LABELS = ['A', 'B', 'C', 'D'] as const;
 
 export default function StudentGrammarPocketGuidePage() {
-  const [programMode, setProgramMode] = useState<'booster' | 'curriculum'>('booster');
-  const [selectedGrade, setSelectedGrade] = useState<'ALL' | GrammarGradeCategory>('ALL');
-  const [selectedCategory, setSelectedCategory] = useState<'ALL' | TeachingTopicCategory>('ALL');
+  const [activeTrackId, setActiveTrackId] = useState<ClassroomTrackId>('M1');
   const [searchQuery, setSearchQuery] = useState<string>('');
-  const [selectedUnitNum, setSelectedUnitNum] = useState<number>(101);
+  const [selectedUnitNum, setSelectedUnitNum] = useState<number>(
+    CLASSROOM_TEACHING_TRACKS[0].lessons[0].unitNumber,
+  );
   const [activeTab, setActiveTab] = useState<StudyTab>('summary');
 
-  const activePool = useMemo(() => {
-    return programMode === 'booster' ? ONET_WRITING_BOOSTER_UNITS : GRAMMAR_TEACHING_UNITS;
-  }, [programMode]);
+  const activeTrack = useMemo(() => getClassroomTrack(activeTrackId), [activeTrackId]);
 
-  const filteredUnits = useMemo(() => {
+  const trackUnits = useMemo(() => {
+    const unitByNum = new Map(ALL_TEACHING_UNITS.map((u) => [u.unitNumber, u]));
+    return activeTrack.lessons
+      .map((lesson) => {
+        const unit = unitByNum.get(lesson.unitNumber);
+        return unit ? { lesson, unit } : null;
+      })
+      .filter((item): item is { lesson: (typeof activeTrack.lessons)[number]; unit: GrammarTeachingUnit } => Boolean(item));
+  }, [activeTrack]);
+
+  const filteredTrackItems = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return activePool.filter((unit) => {
-      if (programMode === 'curriculum') {
-        if (selectedGrade !== 'ALL' && unit.gradeLevel !== selectedGrade) return false;
-        if (selectedCategory !== 'ALL' && unit.category !== selectedCategory) return false;
-      }
-      if (!q) return true;
-      return (
+    if (!q) return trackUnits;
+    return trackUnits.filter(
+      ({ unit, lesson }) =>
         unit.title.toLowerCase().includes(q) ||
         unit.subtitle.toLowerCase().includes(q) ||
         unit.goldenTrick.toLowerCase().includes(q) ||
-        (unit.categoryLabel ?? '').toLowerCase().includes(q)
-      );
-    });
-  }, [activePool, programMode, selectedGrade, selectedCategory, searchQuery]);
+        lesson.phaseTitle.toLowerCase().includes(q),
+    );
+  }, [trackUnits, searchQuery]);
 
   // Interactive Question State (keyed by question id)
   const [selectedChoices, setSelectedChoices] = useState<Record<string, number>>({});
@@ -76,10 +78,15 @@ export default function StudentGrammarPocketGuidePage() {
   const currentUnit: GrammarTeachingUnit = useMemo(() => {
     return (
       ALL_TEACHING_UNITS.find((u) => u.unitNumber === selectedUnitNum) ??
-      activePool[0] ??
-      ONET_WRITING_BOOSTER_UNITS[0]
+      trackUnits[0]?.unit ??
+      ALL_TEACHING_UNITS[0]
     );
-  }, [selectedUnitNum, activePool]);
+  }, [selectedUnitNum, trackUnits]);
+
+  const trackNav = useMemo(
+    () => getTrackStepNeighbors(activeTrackId, currentUnit.unitNumber),
+    [activeTrackId, currentUnit.unitNumber],
+  );
 
   const handleSelectChoice = (q: TeachingQuestionSlide, choiceIdx: number) => {
     setSelectedChoices((prev) => ({ ...prev, [q.id]: choiceIdx }));
@@ -458,6 +465,11 @@ export default function StudentGrammarPocketGuidePage() {
                     )}
                   </div>
                   <p className="text-slate-200">{q.explanation}</p>
+                  {q.keyTakeaway && (
+                    <div className="mt-2 pt-2 border-t border-slate-700/60 text-amber-200 font-bold">
+                      ⭐ สรุปจำไว (Key Takeaway): {q.keyTakeaway}
+                    </div>
+                  )}
                 </div>
               )}
             </div>
@@ -481,6 +493,13 @@ export default function StudentGrammarPocketGuidePage() {
               ใบงานคำศัพท์
             </Link>
             <Link
+              href="/challenge/grammar-bible"
+              className="flex items-center gap-1.5 text-xs font-black text-emerald-200 hover:text-white px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-400/40"
+            >
+              <BookOpen className="w-3.5 h-3.5" />
+              📖 คัมภีร์แกรมม่า (19 บท)
+            </Link>
+            <Link
               href="/challenge/onet"
               className="flex items-center gap-1.5 text-xs font-bold text-cyan-300 hover:text-cyan-200 px-3 py-1.5 rounded-xl bg-cyan-500/10 border border-cyan-500/30"
             >
@@ -490,7 +509,7 @@ export default function StudentGrammarPocketGuidePage() {
 
           <span className="inline-flex items-center gap-1.5 text-xs font-black px-3 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">
             <Sparkles className="w-3.5 h-3.5" />
-            คลังเนื้อหาการสอน &amp; สูตรลัด {GRAMMAR_TEACHING_UNITS.length} เรื่อง (ม.1–ม.3)
+            เส้นทางเรียนตรงกับหน้าสอนครู (ม.1 → ม.ปลาย/B2)
           </span>
         </div>
       </div>
@@ -499,111 +518,83 @@ export default function StudentGrammarPocketGuidePage() {
         {/* Hero Banner */}
         <div className="rounded-3xl bg-gradient-to-br from-indigo-950/90 via-slate-900 to-amber-950/40 border border-indigo-500/30 p-5 sm:p-6 shadow-2xl">
           <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950">
-            STUDENT GRAMMAR, CONVERSATION &amp; VOCAB POCKET GUIDE (M.1 – M.3)
+            ORDERED GRAMMAR STUDY TRACKS (ตรงกับเส้นทางสอนครู 4 ระดับชั้น)
           </span>
           <h1 className="text-xl sm:text-3xl font-black text-white mt-2">
-            ⚡ คัมภีร์สูตรลัดไวยากรณ์ บทสนทนา &amp; พิชิตข้อสอบ O-NET ({GRAMMAR_TEACHING_UNITS.length} เรื่อง)
+            ⚡ ทบทวนแกรมม่า &amp; ฝึกทำข้อสอบตามลำดับชั้นเรียน
           </h1>
           <p className="text-xs sm:text-sm text-slate-300 mt-1.5 leading-relaxed">
-            เลือกเรียนหรือเลือกสอนเรื่องไหนก่อนก็ได้! สรุปสูตรจำไว ตารางคำบอกใบ้ (Signal Words) พร้อมเสียงอ่าน โจทย์ซ้อมมือ และใบงานคู่ขนาน แยกตามหมวดหมู่และระดับชั้น ม.1, ม.2, ม.3 ครบ {GRAMMAR_TEACHING_UNITS.length} เรื่อง
+            เลือกชั้นเรียนของตัวเอง แล้วทบทวนเรียงจากบทที่ 1 ไปจนจบ (ง่าย → ยาก) ตรงกับที่ครูสอนในห้องเรียนทุกบท พร้อมคัมภีร์แกรมม่าและโจทย์ฝึกซ้อม
           </p>
+          <div className="mt-3.5 flex flex-wrap gap-2">
+            <Link
+              href="/challenge/grammar-bible?topic=parts-of-speech"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-sky-200 text-xs font-black transition"
+            >
+              🧩 คัมภีร์ Parts of Speech 8 ชนิด
+            </Link>
+            <Link
+              href="/challenge/grammar-bible?topic=sentence-syntax"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 text-xs font-black transition"
+            >
+              🏗️ คัมภีร์ Sentence Syntax (ผ่าโครงสร้างประโยค)
+            </Link>
+            <Link
+              href="/challenge/grammar-bible?topic=tenses"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 text-xs font-black transition"
+            >
+              ⏱️ คัมภีร์ 12 Tenses + 6 คู่เทียบออกสอบ
+            </Link>
+          </div>
         </div>
 
-        {/* Program Mode Switcher & Filters */}
+        {/* 4 Ordered Classroom Track Switcher (Exact Match with Teacher /admin/teach) */}
         <div className="space-y-3 bg-slate-900/60 border border-slate-800 rounded-3xl p-4">
-          <div className="flex flex-wrap gap-2 pb-2 border-b border-slate-800/80">
-            <button
-              type="button"
-              onClick={() => {
-                setProgramMode('booster');
-                setSelectedUnitNum(ONET_WRITING_BOOSTER_UNITS[0].unitNumber);
-                setActiveTab('summary');
-              }}
-              className={`px-4 py-2.5 rounded-2xl border text-left transition-all cursor-pointer ${
-                programMode === 'booster'
-                  ? 'bg-gradient-to-r from-amber-400 to-orange-400 text-slate-950 border-amber-300 font-black shadow-lg shadow-amber-500/20'
-                  : 'bg-slate-900 border-slate-800 text-amber-300 hover:bg-slate-800 font-bold'
-              }`}
-            >
-              <div className="text-xs sm:text-sm">
-                🎯 คอร์สติวเข้ม O-NET ม.3 Writing Booster + ข้อสอบจริงปี 65–68 ({ONET_WRITING_BOOSTER_UNITS.length} บท)
-              </div>
-              <div className="text-[10px] opacity-85">
-                บรรยายปูพื้นฐาน • โจทย์ลองทำ • เจาะลึกข้อสอบจริง O-NET 4 มิติ
-              </div>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                setProgramMode('curriculum');
-                setSelectedUnitNum(GRAMMAR_TEACHING_UNITS[0].unitNumber);
-                setActiveTab('summary');
-              }}
-              className={`px-4 py-2.5 rounded-2xl border text-left transition-all cursor-pointer ${
-                programMode === 'curriculum'
-                  ? 'bg-sky-400 text-slate-950 border-sky-300 font-black shadow-lg shadow-sky-500/20'
-                  : 'bg-slate-900 border-slate-800 text-slate-300 hover:bg-slate-800 font-bold'
-              }`}
-            >
-              <div className="text-xs sm:text-sm">
-                📚 คลังหลักสูตรไวยากรณ์ &amp; บทสนทนา ม.1–ม.3 ({GRAMMAR_TEACHING_UNITS.length} เรื่อง)
-              </div>
-              <div className="text-[10px] opacity-85">
-                ปูพื้นฐาน A1–B1 ครบทุกสาระการเรียนรู้
-              </div>
-            </button>
-          </div>
-
-          {programMode === 'curriculum' && (
-            <div className="flex flex-wrap gap-2">
-              {GRAMMAR_GRADE_TABS.map((tab) => {
-                const isSelected = selectedGrade === tab.key;
-                return (
-                  <button
-                    key={tab.key}
-                    type="button"
-                    onClick={() => setSelectedGrade(tab.key)}
-                    className={`px-3.5 py-2 rounded-2xl border text-left transition-all cursor-pointer ${
-                      isSelected
-                        ? 'bg-emerald-500 text-slate-950 border-emerald-400 font-black shadow-lg shadow-emerald-500/20'
-                        : 'bg-slate-900 border-slate-800 text-slate-300 hover:bg-slate-800 font-bold'
-                    }`}
-                  >
-                    <div className="text-xs sm:text-sm">{tab.label}</div>
-                    <div className="text-[10px] opacity-80">{tab.shortDesc}</div>
-                  </button>
-                );
-              })}
-            </div>
-          )}
-
-          <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-            {programMode === 'curriculum' ? (
-              <div className="flex flex-wrap gap-1.5">
-                {TEACHING_CATEGORY_TABS.map((cat) => {
-                  const isSelected = selectedCategory === cat.key;
-                  return (
-                    <button
-                      key={cat.key}
-                      type="button"
-                      onClick={() => setSelectedCategory(cat.key)}
-                      className={`px-2.5 py-1 rounded-xl text-xs font-bold transition cursor-pointer ${
-                        isSelected
-                          ? 'bg-sky-400 text-slate-950 shadow'
-                          : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pb-2 border-b border-slate-800/80">
+            {CLASSROOM_TEACHING_TRACKS.map((track) => {
+              const isSelected = track.id === activeTrackId;
+              return (
+                <button
+                  key={track.id}
+                  type="button"
+                  onClick={() => {
+                    setActiveTrackId(track.id);
+                    setSearchQuery('');
+                    setSelectedUnitNum(track.lessons[0].unitNumber);
+                    setActiveTab(
+                      track.lessons[0].unitNumber >= 106 && track.lessons[0].unitNumber <= 109
+                        ? 'onet'
+                        : 'summary',
+                    );
+                  }}
+                  className={`px-3.5 py-2.5 rounded-2xl border text-left transition-all cursor-pointer ${
+                    isSelected
+                      ? 'bg-gradient-to-r from-amber-400 to-orange-400 text-slate-950 border-amber-300 font-black shadow-lg shadow-amber-500/20'
+                      : 'bg-slate-900 border-slate-800 text-slate-200 hover:bg-slate-800 font-bold'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-1 text-xs sm:text-sm">
+                    <span>{track.shortLabel}</span>
+                    <span
+                      className={`text-[10px] px-1.5 py-0.5 rounded-full ${
+                        isSelected ? 'bg-slate-950/15 text-slate-950' : 'bg-slate-800 text-slate-400'
                       }`}
                     >
-                      {cat.icon} {cat.label}
-                    </button>
-                  );
-                })}
-              </div>
-            ) : (
-              <div className="text-xs font-bold text-amber-300">
-                ✨ เลือกเรียน 5 หัวข้อหลัก Writing Booster หรือตะลุยข้อสอบจริง O-NET ปี 2565–2568 ด้านล่างได้เลย
-              </div>
-            )}
+                      {track.lessons.length} บท
+                    </span>
+                  </div>
+                  <div className={`text-[10px] mt-0.5 ${isSelected ? 'opacity-85' : 'text-slate-400'}`}>
+                    CEFR {track.cefrRange}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <div className="text-xs font-bold text-emerald-300">
+              📘 {activeTrack.label} — เรียงจากง่าย → ยาก ({activeTrack.lessons.length} บท)
+            </div>
 
             <div className="relative min-w-[210px]">
               <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -611,67 +602,118 @@ export default function StudentGrammarPocketGuidePage() {
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="ค้นหาเรื่องที่อยากเรียน..."
+                placeholder="ค้นหาบทในห้องนี้..."
                 className="w-full bg-slate-950 border border-slate-700 rounded-xl pl-8 pr-3 py-1.5 text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-amber-400"
               />
             </div>
           </div>
         </div>
 
-        {/* Unit Selector Pills */}
+        {/* Ordered Lesson Selector Pills (บทที่ 1 → N) */}
         <div className="space-y-2">
           <div className="text-xs font-black uppercase tracking-wider text-slate-400">
-            เลือกหัวข้อที่ต้องการเรียน/ทบทวน ({filteredUnits.length} เรื่อง — เรียนเรื่องไหนก่อนก็ได้)
+            เลือกบทเรียนตามลำดับของ {activeTrack.shortLabel} ({filteredTrackItems.length} บท)
           </div>
           <div className="flex gap-2 overflow-x-auto pb-2 select-none">
-            {(filteredUnits.length > 0 ? filteredUnits : activePool).map((u) => {
-              const isSelected = u.unitNumber === selectedUnitNum;
-              return (
-                <button
-                  key={u.id}
-                  type="button"
-                  onClick={() => {
-                    setSelectedUnitNum(u.unitNumber);
-                    setActiveTab('summary');
-                  }}
-                  className={`shrink-0 px-3.5 py-2.5 rounded-2xl border text-left transition-all cursor-pointer ${
-                    isSelected
-                      ? 'bg-gradient-to-r from-amber-400 to-orange-400 text-slate-950 border-amber-300 font-black shadow-lg shadow-amber-500/20'
-                      : 'bg-slate-900 border-slate-800 text-slate-300 hover:bg-slate-800 font-bold'
-                  }`}
-                >
-                  <div className="text-[10px] uppercase tracking-wider opacity-80">
-                    เรื่องที่ {u.unitNumber} • {u.gradeLevel || 'ALL'} • {u.categoryLabel || ''}
-                  </div>
-                  <div className="text-xs sm:text-sm truncate max-w-[200px]">
-                    {u.title.replace(/^Unit \d+:\s*/, '')}
-                  </div>
-                </button>
-              );
-            })}
+            {(filteredTrackItems.length > 0 ? filteredTrackItems : trackUnits).map(
+              ({ lesson, unit: u }) => {
+                const isSelected = u.unitNumber === currentUnit.unitNumber;
+                return (
+                  <button
+                    key={`${activeTrack.id}-${u.id}`}
+                    type="button"
+                    onClick={() => {
+                      setSelectedUnitNum(u.unitNumber);
+                      setActiveTab(u.unitNumber >= 106 && u.unitNumber <= 109 ? 'onet' : 'summary');
+                    }}
+                    className={`shrink-0 px-3.5 py-2.5 rounded-2xl border text-left transition-all cursor-pointer ${
+                      isSelected
+                        ? 'bg-gradient-to-r from-amber-400 to-orange-400 text-slate-950 border-amber-300 font-black shadow-lg shadow-amber-500/20'
+                        : 'bg-slate-900 border-slate-800 text-slate-300 hover:bg-slate-800 font-bold'
+                    }`}
+                  >
+                    <div className="text-[10px] uppercase tracking-wider opacity-85">
+                      บทที่ {lesson.order}/{activeTrack.lessons.length} • Phase {lesson.phaseNumber}
+                      {lesson.isSharedCore ? ' • ฐานร่วม' : ''}
+                    </div>
+                    <div className="text-xs sm:text-sm truncate max-w-[220px]">
+                      {u.title.replace(/^Unit \d+(?:\s*\[[^\]]+\])?:\s*/, '')}
+                    </div>
+                  </button>
+                );
+              },
+            )}
           </div>
         </div>
 
-        {/* Golden Trick Card for Selected Unit */}
+        {/* Golden Trick & Track Continuity Card for Selected Unit */}
         <div className="p-4 sm:p-5 rounded-3xl bg-gradient-to-r from-amber-500/15 via-slate-900 to-indigo-500/15 border border-amber-400/40 space-y-2.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-lg sm:text-xl font-black text-white">{currentUnit.title}</h2>
+            <h2 className="text-lg sm:text-xl font-black text-white">
+              {trackNav.current ? `บทที่ ${trackNav.current.order}: ` : ''}
+              {currentUnit.title}
+            </h2>
             <div className="flex items-center gap-1.5 flex-wrap">
-              {currentUnit.gradeLabel && (
-                <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-                  {currentUnit.gradeLabel}
-                </span>
-              )}
-              <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-500/30">
-                {currentUnit.onetPartFocus}
+              <span className="text-[11px] font-black px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                {activeTrack.shortLabel}
               </span>
+              {trackNav.current?.grammarBibleIds?.[0] && (
+                <Link
+                  href={`/challenge/grammar-bible?topic=${encodeURIComponent(trackNav.current.grammarBibleIds[0])}`}
+                  className="text-[11px] font-black px-2.5 py-0.5 rounded-full bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 border border-sky-400/40 transition"
+                >
+                  📖 อ่านคัมภีร์ประจำบทนี้
+                </Link>
+              )}
             </div>
           </div>
           <p className="text-xs text-slate-300">{currentUnit.subtitle}</p>
+          {trackNav.current && (
+            <div className="p-3 rounded-2xl bg-slate-950/60 border border-slate-800 text-xs text-slate-300 space-y-1">
+              <div>
+                <strong className="text-sky-400 mr-1">เชื่อมจากบทก่อน:</strong>
+                {trackNav.current.prerequisiteNote}
+              </div>
+              <div className="text-emerald-300">
+                <strong className="mr-1">ไปต่อบทถัดไป:</strong>
+                {trackNav.current.nextLinkNote}
+              </div>
+            </div>
+          )}
           <div className="p-3 rounded-2xl bg-slate-950/80 border border-amber-400/30 text-xs sm:text-sm text-amber-200 font-bold">
             💡 <span className="text-amber-400 font-black">GOLDEN TRICK:</span>{' '}
             {currentUnit.goldenTrick}
           </div>
+          {(trackNav.prev || trackNav.next) && (
+            <div className="flex items-center justify-between gap-2 pt-1">
+              {trackNav.prev ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedUnitNum(trackNav.prev!.unitNumber);
+                    setActiveTab('summary');
+                  }}
+                  className="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200 cursor-pointer"
+                >
+                  ← บทก่อนหน้า (บทที่ {trackNav.prev.order})
+                </button>
+              ) : (
+                <span />
+              )}
+              {trackNav.next && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedUnitNum(trackNav.next!.unitNumber);
+                    setActiveTab('summary');
+                  }}
+                  className="px-3 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-xs font-black text-emerald-200 cursor-pointer"
+                >
+                  บทถัดไป (บทที่ {trackNav.next.order}/{trackNav.total}) →
+                </button>
+              )}
+            </div>
+          )}
           {currentUnit.recommendedWorksheets &&
             currentUnit.recommendedWorksheets.length > 0 && (
               <div className="flex flex-wrap items-center gap-2 pt-1">
@@ -736,6 +778,72 @@ export default function StudentGrammarPocketGuidePage() {
         {/* TAB 1: CONCEPT SUMMARY */}
         {activeTab === 'summary' && (
           <div className="space-y-5">
+            {currentUnit.dualModePlan && (
+              <div className="p-4 sm:p-6 rounded-3xl bg-gradient-to-br from-indigo-950/60 via-slate-900 to-emerald-950/30 border border-indigo-400/30 space-y-4 shadow-xl">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="px-3 py-1 rounded-full bg-indigo-400/20 text-indigo-200 border border-indigo-400/30 text-xs font-black">
+                    🎯 ภารกิจลงมือปฏิบัติจริง ({currentUnit.dualModePlan.defaultMode === 'tbl' ? 'โหมด TBL' : 'โหมด 2W3P'})
+                  </span>
+                  <span className="text-xs text-slate-300 font-semibold">
+                    {currentUnit.dualModePlan.tbl.realWorldContext}
+                  </span>
+                </div>
+
+                <div className="text-sm sm:text-base font-bold text-white leading-relaxed">
+                  {currentUnit.dualModePlan.tbl.preTask.taskFraming}
+                </div>
+
+                {currentUnit.dualModePlan.tbl.preTask.usefulLanguage.length > 0 && (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {currentUnit.dualModePlan.tbl.preTask.usefulLanguage.map((item, idx) => (
+                      <div
+                        key={idx}
+                        className="px-3 py-2 rounded-xl bg-slate-950/80 border border-slate-800 text-xs flex flex-wrap justify-between gap-1.5"
+                      >
+                        <span className="font-bold text-sky-200">{item.phrase}</span>
+                        <span className="text-amber-300">{item.meaning}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs">
+                  <div className="p-3 rounded-2xl bg-slate-950/80 border border-sky-500/25 space-y-1">
+                    <div className="font-black text-sky-300">💻 ทำผ่านระบบ VJ</div>
+                    <div className="font-bold text-white">
+                      {currentUnit.dualModePlan.twoW3P.production.channels.system.title}
+                    </div>
+                    <div className="text-slate-300">
+                      {currentUnit.dualModePlan.twoW3P.production.channels.system.steps[0]}
+                    </div>
+                  </div>
+                  <div className="p-3 rounded-2xl bg-slate-950/80 border border-amber-500/25 space-y-1">
+                    <div className="font-black text-amber-300">📄 ทำในกระดาษ</div>
+                    <div className="font-bold text-white">
+                      {currentUnit.dualModePlan.tbl.taskCycle.channels.paper.title}
+                    </div>
+                    <div className="text-slate-300">
+                      {currentUnit.dualModePlan.tbl.taskCycle.channels.paper.steps[0]}
+                    </div>
+                  </div>
+                  <div className="p-3 rounded-2xl bg-slate-950/80 border border-emerald-500/25 space-y-1">
+                    <div className="font-black text-emerald-300">📓 ทำลงสมุด</div>
+                    <div className="font-bold text-white">
+                      {currentUnit.dualModePlan.twoW3P.production.channels.notebook.title}
+                    </div>
+                    <div className="text-slate-300">
+                      {currentUnit.dualModePlan.twoW3P.production.channels.notebook.steps[0]}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="p-3 rounded-2xl bg-slate-950/70 border border-slate-800 text-xs text-emerald-200">
+                  <strong className="text-emerald-300">🎫 เช็กความพร้อมก่อนจบคาบ:</strong>{' '}
+                  {currentUnit.dualModePlan.twoW3P.wrapUp.exitTicketPrompt}
+                </div>
+              </div>
+            )}
+
             {currentUnit.conceptSlides.map((slide, sIdx) => (
               <div
                 key={`${currentUnit.id}-slide-${sIdx}`}
@@ -759,6 +867,11 @@ export default function StudentGrammarPocketGuidePage() {
                     {slide.keyFormula}
                   </div>
                 </div>
+
+                {/* Color-Coded Syntax Dissector */}
+                {slide.syntaxBreakdowns && slide.syntaxBreakdowns.length > 0 && (
+                  <SyntaxBreakdownPanel examples={slide.syntaxBreakdowns} />
+                )}
 
                 {/* Bullet Points */}
                 <ul className="space-y-2">

@@ -18,14 +18,10 @@ export const gameService = {
   /**
    * Fetch items in inventory (for use in game)
    */
-  async getInventory(studentId: string) {
-    const { data, error } = await supabase
-      .from('student_inventory')
-      .select('*, items(*)')
-      .eq('student_id', studentId)
-      .gt('quantity', 0);
-      
-    if (error) throw error;
-    return data || [];
+  async getInventory() {
+    const res = await fetch('/api/student/inventory', { credentials: 'include' });
+    if (!res.ok) throw new Error('Failed to fetch inventory');
+    const json = await res.json();
+    return Array.isArray(json.inventory) ? json.inventory : [];
   }
 };

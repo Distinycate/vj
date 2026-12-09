@@ -1,7 +1,5 @@
 import { supabase } from '@/utils/supabase/client';
-import { createTeamScoreEvent } from '@/utils/teamBattleEngine';
 import { ADAPTIVE_RANK_CONFIG, RankConfig, getWorldForStage } from './adaptiveConfig';
-import { useDemoStore } from '@/store/useDemoStore';
 import {
   filterDistractors,
   getVocabularyField,
@@ -16,17 +14,13 @@ import { validateQuestion, logQuestionValidationError } from '@/utils/questionVa
 // 1. GET ADAPTIVE DIFFICULTY PARAMETERS
 export async function getAdaptiveDifficulty(studentId: string, stageNumber: number): Promise<RankConfig & { rank: number }> {
   let rank = 1;
-  if (useDemoStore.getState().isDemoMode) {
-    rank = useDemoStore.getState().demoProgress?.current_rank || 1;
-  } else {
-    try {
-      const profRes = await fetch(`/api/student/profile${studentId ? `?studentId=${studentId}` : ''}`);
-      if (profRes.ok) {
-        const profJson = await profRes.json();
-        rank = profJson?.learningPath?.current_rank || 1;
-      }
-    } catch {}
-  }
+  try {
+    const profRes = await fetch(`/api/student/profile${studentId ? `?studentId=${studentId}` : ''}`);
+    if (profRes.ok) {
+      const profJson = await profRes.json();
+      rank = profJson?.learningPath?.current_rank || 1;
+    }
+  } catch {}
   const config = ADAPTIVE_RANK_CONFIG[rank] || ADAPTIVE_RANK_CONFIG[1];
   
   return {
@@ -89,15 +83,17 @@ export async function generateStageQuestions(studentId: string, stageNumber: num
       return [];
     }
 
-    // 3. Spaced Repetition: Fetch wrong words due for review to insert them
-    const { data: reviewWordsData } = await supabase
-      .from('user_review_words')
-      .select('word_id, wrong_count, mastery_level')
-      .eq('user_id', studentId)
-      .lt('mastery_level', 4) // Not fully mastered
-      .lte('next_review_at', new Date().toISOString())
-      .order('wrong_count', { ascending: false })
-      .limit(3); // Fetch up to 3 wrong words
+    // 3. Spaced Repetition: Fetch wrong words due for review via authenticated API
+    let reviewWordsData: Array<{ word_id: string; wrong_count?: number; mastery_level?: number }> = [];
+    try {
+      const revRes = await fetch('/api/student/review-words?mode=stage-due&limit=3', {
+        credentials: 'include',
+      });
+      if (revRes.ok) {
+        const revJson = await revRes.json();
+        reviewWordsData = Array.isArray(revJson.rows) ? revJson.rows : [];
+      }
+    } catch {}
 
     let wrongVocab: any[] = [];
     if (reviewWordsData && reviewWordsData.length > 0) {
@@ -232,21 +228,16 @@ export async function generateStageQuestions(studentId: string, stageNumber: num
 
 export async function generateWeaknessBossQuestions(studentId: string, limit: number = 20) {
   try {
-    // Fetch user's weakest words (wrong_count > 0, ordered by error count descending)
-    const { data: weakWordsData, error } = await supabase
-      .from('user_review_words')
-      .select('*, vocabulary:word_id(*)')
-      .eq('user_id', studentId)
-      .gt('wrong_count', 0)
-      .lt('mastery_level', 4)
-      .order('wrong_count', { ascending: false })
-      .order('mastery_level', { ascending: true })
-      .limit(limit);
+    // Fetch user's weakest words via authenticated API
+    const weakRes = await fetch(`/api/student/review-words?mode=weak&limit=${encodeURIComponent(String(limit))}`, {
+      credentials: 'include',
+    });
+    if (!weakRes.ok) return [];
+    const weakJson = await weakRes.json();
+    const weakWordsData = Array.isArray(weakJson.rows) ? weakJson.rows : [];
+    if (weakWordsData.length === 0) return [];
 
-    if (error) throw error;
-    if (!weakWordsData || weakWordsData.length === 0) return [];
-
-    const targetWords = weakWordsData.map(w => w.vocabulary).filter(Boolean);
+    const targetWords = weakWordsData.map((w: any) => w.vocabulary).filter(Boolean);
 
     // Fetch all words for distractors
     const allVocabularyList = await supabase

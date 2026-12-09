@@ -3,7 +3,6 @@ import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { supabase } from '@/utils/supabase/client';
 import { useAppStore } from '@/store/useAppStore';
-import { useDemoStore } from '@/store/useDemoStore';
 import { Volume2 } from 'lucide-react';
 import { playWordAudio } from '@/utils/audio';
 import { useAssessmentSubmission } from '@/hooks/useAssessmentSubmission';
@@ -69,48 +68,6 @@ export default function PreTest({
     setLoading(true);
     setLoadError('');
     try {
-      const isDemo = useDemoStore.getState().isDemoMode;
-
-      if (isDemo) {
-        // --- DEMO MODE: Use mock vocabulary, skip all Supabase calls ---
-        setPretestCount(0);
-        setPreviousPretests([]);
-
-        const demoVocab = [
-          { id: 'pv1', word: 'Accomplish', meaning_th: 'บรรลุ / สำเร็จ', part_of_speech: 'v.' },
-          { id: 'pv2', word: 'Brilliant', meaning_th: 'เฉลียวฉลาด / ยอดเยี่ยม', part_of_speech: 'adj.' },
-          { id: 'pv3', word: 'Confident', meaning_th: 'มั่นใจ / มีความเชื่อมั่น', part_of_speech: 'adj.' },
-          { id: 'pv4', word: 'Demonstrate', meaning_th: 'สาธิต / แสดงให้เห็น', part_of_speech: 'v.' },
-          { id: 'pv5', word: 'Efficient', meaning_th: 'มีประสิทธิภาพ', part_of_speech: 'adj.' },
-          { id: 'pv6', word: 'Flexible', meaning_th: 'ยืดหยุ่น / ปรับตัวได้', part_of_speech: 'adj.' },
-          { id: 'pv7', word: 'Generate', meaning_th: 'สร้าง / ก่อให้เกิด', part_of_speech: 'v.' },
-          { id: 'pv8', word: 'Innovative', meaning_th: 'คิดสร้างสรรค์ / ริเริ่มใหม่', part_of_speech: 'adj.' },
-          { id: 'pv9', word: 'Justify', meaning_th: 'พิสูจน์ / อ้างเหตุผล', part_of_speech: 'v.' },
-          { id: 'pv10', word: 'Knowledge', meaning_th: 'ความรู้ / ความเข้าใจ', part_of_speech: 'n.' },
-          { id: 'pv11', word: 'Leadership', meaning_th: 'ภาวะผู้นำ', part_of_speech: 'n.' },
-          { id: 'pv12', word: 'Motivation', meaning_th: 'แรงจูงใจ / แรงบันดาลใจ', part_of_speech: 'n.' },
-          { id: 'pv13', word: 'Navigate', meaning_th: 'นำทาง / ค้นหาเส้นทาง', part_of_speech: 'v.' },
-          { id: 'pv14', word: 'Observe', meaning_th: 'สังเกต / ดู', part_of_speech: 'v.' },
-          { id: 'pv15', word: 'Persevere', meaning_th: 'อดทน / มุ่งมั่น', part_of_speech: 'v.' },
-          { id: 'pv16', word: 'Quality', meaning_th: 'คุณภาพ / ลักษณะ', part_of_speech: 'n.' },
-          { id: 'pv17', word: 'Reliable', meaning_th: 'เชื่อถือได้ / น่าไว้วางใจ', part_of_speech: 'adj.' },
-          { id: 'pv18', word: 'Strategy', meaning_th: 'กลยุทธ์ / แผนการ', part_of_speech: 'n.' },
-          { id: 'pv19', word: 'Transform', meaning_th: 'เปลี่ยนแปลง / แปลงร่าง', part_of_speech: 'v.' },
-          { id: 'pv20', word: 'Unique', meaning_th: 'เป็นเอกลักษณ์ / พิเศษ', part_of_speech: 'adj.' },
-          { id: 'pv21', word: 'Valuable', meaning_th: 'มีคุณค่า / มีประโยชน์', part_of_speech: 'adj.' },
-          { id: 'pv22', word: 'Wisdom', meaning_th: 'ความฉลาด / ปัญญา', part_of_speech: 'n.' },
-          { id: 'pv23', word: 'Expand', meaning_th: 'ขยาย / แพร่กระจาย', part_of_speech: 'v.' },
-          { id: 'pv24', word: 'Achieve', meaning_th: 'บรรลุ / ทำสำเร็จ', part_of_speech: 'v.' },
-          { id: 'pv25', word: 'Evaluate', meaning_th: 'ประเมิน / ตัดสิน', part_of_speech: 'v.' },
-        ];
-
-        const shuffled = [...demoVocab].sort(() => Math.random() - 0.5);
-        setQuestions(
-          shuffled.map(v => generateQuestion(v, demoVocab)).filter(q => q.choices.length === 4)
-        );
-        return;
-      }
-
       // History and vocabulary are independent and can load together.
       const [historyResult, vocabularyResult] = await Promise.all([
         fetch('/api/student/assessment', { cache: 'no-store' }).then(async response => {
@@ -173,43 +130,6 @@ export default function PreTest({
   const finishTest = async (finalScore: number) => {
     const duration = Math.round((Date.now() - startTime) / 1000);
 
-    const allScores = [
-      ...previousPretests.map((attempt) => Number(attempt.score || 0)),
-      finalScore,
-    ];
-    const averageScore = Math.round(
-      allScores.reduce((sum, attemptScore) => sum + attemptScore, 0) /
-      allScores.length
-    );
-
-    // Assessment scores measure the baseline; they do not determine rank.
-    const newRank = progress?.current_rank || 1;
-
-    const newStage = 1; // All students start at Stage 1 in Adaptive Difficulty model!
-
-    if (useDemoStore.getState().isDemoMode) {
-      setIsFinished(true);
-      const newCount = pretestCount + 1;
-      
-      // Update Demo state
-      useDemoStore.getState().updateDemoProgress({
-        pretest_score: averageScore,
-        pretest_date: newCount >= 5 ? new Date().toISOString() : null,
-        rank: newRank,
-        current_stage: newStage
-      });
-
-      setProgress({
-        ...progress,
-        initial_rank: newRank,
-        current_rank: newRank,
-        current_stage: newStage,
-        pretest_score: averageScore,
-        pretest_date: new Date().toISOString() // Let the app think it's done for UI sake
-      });
-      return;
-    }
-
     const result = await submission.submit({ type: 'PRE_TEST', score: finalScore,
       totalQuestions: questions.length, timeSpentSec: duration, epoch });
     if (result) acceptSavedResult(result);
@@ -234,15 +154,15 @@ export default function PreTest({
   };
 
   const handleExit = () => {
-    if (useDemoStore.getState().isDemoMode) {
-      onExit?.();
+    if (onExit) {
+      onExit();
       return;
     }
     logout();
   };
 
   const handleDashboard = () => {
-    if (useDemoStore.getState().isDemoMode && onDashboard) {
+    if (onDashboard) {
       onDashboard();
       return;
     }
@@ -266,7 +186,7 @@ export default function PreTest({
     const isAllCompleted = currentAttemptNum >= requiredRounds;
 
     return (
-      <div data-demo-guide="pretest-result" className="min-h-screen bg-slate-950 flex justify-center items-center p-4">
+      <div data-testid="pretest-result" className="min-h-screen bg-slate-950 flex justify-center items-center p-4">
         <motion.div 
           initial={{ scale: 0.9, opacity: 0 }} 
           animate={{ scale: 1, opacity: 1 }} 
@@ -352,7 +272,7 @@ export default function PreTest({
 
   return (
     <div 
-      data-demo-guide="pretest-start"
+      data-testid="pretest-start"
       className="min-h-screen bg-slate-950 p-6 flex flex-col justify-center items-center relative overflow-hidden select-none"
       onContextMenu={(e) => e.preventDefault()}
     >

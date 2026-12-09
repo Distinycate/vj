@@ -29,7 +29,7 @@ test('network registration forces external users without classroom or team assig
 
 test('external users do not see internal card, gacha, team, leaderboard, or event surfaces', () => {
   assert.match(dashboard, /student\.user_type === 'EXTERNAL'/);
-  assert.match(dashboard, /!isExternalUser && \(\s*<div data-demo-guide="leaderboard"/);
+  assert.match(dashboard, /!isExternalUser && \(\s*<div data-testid="leaderboard"/);
   assert.match(dashboard, /activeTab === 'teams' as any && !isExternalUser/);
   assert.match(studentHero, /Guest Network/);
   assert.match(studentHero, /!isExternalUser && \(/);
@@ -37,19 +37,24 @@ test('external users do not see internal card, gacha, team, leaderboard, or even
 });
 
 test('team and card utilities protect backend calls from external users', () => {
-  assert.match(teamBattleEngine, /select\('user_type'\)/);
-  assert.match(teamBattleEngine, /EXTERNAL_USER_NOT_ASSIGNED_TO_INTERNAL_TEAMS/);
-  assert.match(teamBattleEngine, /EXTERNAL_USER_NOT_RECORDED_IN_INTERNAL_TEAM_SCORE/);
-  assert.match(teamBattleEngine, /\.eq\('students\.user_type', 'INTERNAL'\)/);
-  assert.match(teamBattleEngine, /pre-migration/);
-  assert.match(teamBattleEngine, /legacyQuery/);
+  const teamMine = readFileSync('src/app/api/team-battle/mine/route.ts', 'utf8');
+  const teamBoard = readFileSync('src/app/api/team-battle/leaderboard/route.ts', 'utf8');
+  const standings = readFileSync('supabase/migrations/20261124130000_team_season_standings.sql', 'utf8');
+  assert.match(teamBattleEngine, /\/api\/team-battle\/mine/);
+  assert.doesNotMatch(teamBattleEngine, /\.rpc\(|\.from\(/);
+  assert.match(teamMine, /session\.user\.userType !== 'INTERNAL'/);
+  assert.match(teamMine, /\.eq\('user_id', session\.subjectId\)/);
+  assert.match(teamBoard, /session\.user\.userType !== 'INTERNAL'/);
+  assert.match(standings, /s\.user_type = 'INTERNAL'/);
+  assert.match(standings, /REVOKE ALL ON public\.team_score_events, public\.team_members/);
   assert.match(cardBattle, /assertInternalCardUser/);
   assert.match(cardBattle, /pre-migration databases have no user_type column/);
   assert.match(cardBattle, /ไม่สามารถใช้ระบบการ์ดหรือกาชา/);
 });
 
 test('external admin report lists only external users and supports exports', () => {
-  assert.match(admin, /\/admin\/external-network/);
+  assert.match(admin, /<AdminSidebar\b/);
+  assert.match(readFileSync('src/components/admin/AdminSidebar.tsx', 'utf8'), /\/admin\/external-network/);
   assert.match(externalAdmin, /\.eq\('user_type', 'EXTERNAL'\)/);
   assert.match(externalAdmin, /school_name/);
   assert.match(externalAdmin, /current_stage/);

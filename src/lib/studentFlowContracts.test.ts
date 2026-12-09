@@ -33,10 +33,3 @@ test('card center shows loading and query errors instead of failing silently', (
   assert.match(cardCenter, /Array\.isArray\(row\.cards\) \? row\.cards\[0\] : row\.cards/);
   assert.match(cardCenter, /กำลังโหลดคลังการ์ดของคุณ/);
 });
-
-test('card center demo mode uses mock data and does not write real card actions', () => {
-  assert.match(cardCenter, /student\.is_demo_account \|\| useDemoStore\.getState\(\)\.isDemoMode/);
-  assert.match(cardCenter, /demo-card-shield/);
-  assert.match(cardCenter, /โหมดสาธิต: สุ่มการ์ดตัวอย่างสำเร็จ/);
-  assert.match(cardCenter, /โหมดสาธิต: ส่งคำขอใช้การ์ดตัวอย่างแล้ว/);
-});

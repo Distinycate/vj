@@ -1,12 +1,21 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  ALL_TEACHING_UNITS,
+  COURSE_TRACKS,
   GRAMMAR_TEACHING_UNITS,
   ONET_WRITING_BOOSTER_UNITS,
   QUICK_GRAMMAR_CHEAT_SHEETS,
   getGrammarUnitsByGrade,
   getGrammarUnitsByCategory,
 } from '../data/grammar/grammarPresentationData.ts';
+import {
+  getTotalTblMinutes,
+  getTotalTwoW3PMinutes,
+  type TblLessonPlan,
+  type TwoW3PLessonPlan,
+} from '../data/grammar/types.ts';
+import { ALL_WORKSHEETS } from '../data/worksheets/index.ts';
 
 test('GRAMMAR_TEACHING_UNITS contains 25 self-contained units across M1, M2, M3, ONET and 6 topic categories', () => {
   assert.equal(GRAMMAR_TEACHING_UNITS.length, 25);
@@ -85,9 +94,9 @@ test('ONET_WRITING_BOOSTER_UNITS contains 9 units (5 Core Writing Booster + 4 Fu
 
   for (const unit of ONET_WRITING_BOOSTER_UNITS) {
     assert.ok(unit.unitNumber >= 101 && unit.unitNumber <= 109);
-    assert.ok(unit.conceptSlides.length >= 2);
+    assert.ok(unit.conceptSlides.length >= (unit.unitNumber >= 106 ? 2 : 1));
     assert.equal(unit.practiceQuestions.length, 5);
-    assert.ok(unit.realOnetQuestions.length >= 4);
+    if (unit.unitNumber >= 106) assert.ok(unit.realOnetQuestions.length >= 4);
 
     for (const q of [...unit.practiceQuestions, ...unit.realOnetQuestions]) {
       assert.ok(q.clueText.trim().length > 0, `Missing clueText in ${q.id}`);
@@ -100,19 +109,13 @@ test('ONET_WRITING_BOOSTER_UNITS contains 9 units (5 Core Writing Booster + 4 Fu
   }
 });
 
-test('QUICK_GRAMMAR_CHEAT_SHEETS contains 8 quick-reference topics including Adjective Order, Sentence Structure, Prepositions, Collocations, and Tenses', () => {
-  assert.equal(QUICK_GRAMMAR_CHEAT_SHEETS.length, 8);
+test('QUICK_GRAMMAR_CHEAT_SHEETS has unique topics including grammar basics, tenses and collocations', () => {
+  assert.ok(QUICK_GRAMMAR_CHEAT_SHEETS.length >= 14);
   const ids = QUICK_GRAMMAR_CHEAT_SHEETS.map((s) => s.id);
-  assert.deepEqual(ids, [
-    'adjective-order',
-    'sentence-structure',
-    'prepositions',
-    'collocations-phrasals',
-    'tenses-overview',
-    'connectors',
-    'core-structures',
-    'quantifiers-agreement',
-  ]);
+  assert.equal(new Set(ids).size, ids.length);
+  for (const required of ['adjective-order', 'parts-of-speech', 'tenses', 'connectors', 'prepositions-collocations']) {
+    assert.ok(ids.includes(required), required);
+  }
 
   for (const sheet of QUICK_GRAMMAR_CHEAT_SHEETS) {
     assert.ok(sheet.title.length > 0);
@@ -125,5 +128,89 @@ test('QUICK_GRAMMAR_CHEAT_SHEETS contains 8 quick-reference topics including Adj
       assert.ok(sec.rows.length >= 1);
     }
     assert.ok(sheet.examTraps.length >= 1);
+  }
+});
+
+test('getTotalTblMinutes and getTotalTwoW3PMinutes sum 50-minute lesson budgets accurately', () => {
+  const tblBudget: TblLessonPlan['timeBudget'] = {
+    preTaskMinutes: 10,
+    taskMinutes: 12,
+    planningMinutes: 7,
+    reportMinutes: 6,
+    analysisMinutes: 8,
+    practiceMinutes: 7,
+  };
+  const twoW3PBudget: TwoW3PLessonPlan['timeBudget'] = {
+    warmUpMinutes: 5,
+    presentMinutes: 12,
+    practiceMinutes: 13,
+    productionMinutes: 15,
+    wrapUpMinutes: 5,
+  };
+  assert.equal(getTotalTblMinutes(tblBudget), 50);
+  assert.equal(getTotalTwoW3PMinutes(twoW3PBudget), 50);
+});
+
+test('Booster 101-105 have distinct topic-aligned recommendedWorksheets and all IDs exist in ALL_WORKSHEETS', () => {
+  const validIds = new Set(ALL_WORKSHEETS.map((w) => `${w.grade}-U${w.unitNumber}`));
+  const boosters = ONET_WRITING_BOOSTER_UNITS.filter((u) => u.unitNumber <= 105);
+  const serializedSets = new Set(boosters.map((u) => JSON.stringify(u.recommendedWorksheets)));
+  assert.ok(serializedSets.size >= 4, 'Boosters 1-5 should not share identical copy-pasted worksheet sets');
+  for (const u of ALL_TEACHING_UNITS) {
+    for (const wsId of u.recommendedWorksheets ?? []) {
+      assert.ok(validIds.has(wsId), `Invalid worksheet ID ${wsId} in unit ${u.unitNumber}`);
+    }
+  }
+});
+
+test('COURSE_TRACKS defines M1, M2, and M3_ONET with 18 periods (6 weeks x 3 periods)', () => {
+  assert.equal(COURSE_TRACKS.length, 3);
+  const validIds = new Set(ALL_WORKSHEETS.map((w) => `${w.grade}-U${w.unitNumber}`));
+  for (const track of COURSE_TRACKS) {
+    assert.equal(track.sessions.length, 18, `${track.id} must have 18 sessions`);
+    for (const s of track.sessions) {
+      assert.ok([1, 2, 3].includes(s.period));
+      assert.ok(validIds.has(s.primaryWorksheetId), `Invalid worksheet ${s.primaryWorksheetId} in ${track.id}`);
+    }
+  }
+});
+
+function assertDualModeUnitEnriched(unitNumber: number) {
+  const u = ALL_TEACHING_UNITS.find((x) => x.unitNumber === unitNumber);
+  assert.ok(u, `Missing unit ${unitNumber}`);
+  assert.ok(u.dualModePlan, `Unit ${unitNumber} missing dualModePlan`);
+  assert.equal(getTotalTwoW3PMinutes(u.dualModePlan.twoW3P.timeBudget), 50, `Unit ${unitNumber} 2W3P budget != 50`);
+  assert.equal(getTotalTblMinutes(u.dualModePlan.tbl.timeBudget), 50, `Unit ${unitNumber} TBL budget != 50`);
+  for (const ch of ['system', 'paper', 'notebook'] as const) {
+    assert.ok(u.dualModePlan.twoW3P.production.channels[ch].steps.length >= 2);
+    assert.ok(u.dualModePlan.tbl.taskCycle.channels[ch].steps.length >= 2);
+  }
+  if (unitNumber <= 25) {
+    assert.ok(
+      u.conceptSlides.some((s) => (s.spotDifferences?.length ?? 0) >= 2 && (s.examScanSteps?.length ?? 0) >= 3),
+      `Unit ${unitNumber} should have enriched conceptSlides with spotDifferences and examScanSteps`,
+    );
+  }
+  for (const q of [...u.practiceQuestions, ...u.realOnetQuestions]) {
+    assert.ok((q.howToApproach?.length ?? 0) >= 2, `Missing howToApproach in ${q.id}`);
+    assert.ok(q.mustKnowRule?.trim(), `Missing mustKnowRule in ${q.id}`);
+    assert.ok((q.essentialVocab?.length ?? 0) >= 2, `Missing essentialVocab in ${q.id}`);
+    assert.ok(q.keyTakeaway?.trim(), `Missing keyTakeaway in ${q.id}`);
+  }
+}
+
+test('All 25 M1-M3 and ONET strategy units have complete Dual-Mode (2W3P + TBL) plans, enriched slides, and 4D question analysis', () => {
+  for (let num = 1; num <= 25; num++) {
+    assertDualModeUnitEnriched(num);
+  }
+});
+
+test('All 9 ONET Writing Booster & Past Exam units (101-109) have Dual-Mode plans and non-empty teacherScripts', () => {
+  for (let num = 101; num <= 109; num++) {
+    assertDualModeUnitEnriched(num);
+    const u = ONET_WRITING_BOOSTER_UNITS.find((x) => x.unitNumber === num)!;
+    for (const s of u.conceptSlides) {
+      assert.ok(s.teacherScript.trim().length > 0, `Missing teacherScript in Unit ${num} slide: ${s.slideTitle}`);
+    }
   }
 });

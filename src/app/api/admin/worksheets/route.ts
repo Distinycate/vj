@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { requireRole } from '@/lib/server/session';
+import { requireInternalTeacherRole } from '@/lib/server/session';
 import { supabaseAdmin } from '@/lib/server/supabaseAdmin';
 import { assertSameOrigin } from '@/lib/server/security';
 import { ALL_WORKSHEETS } from '@/data/worksheets/index';
@@ -14,7 +14,7 @@ function cleanClassroomLabel(gradeLevel?: string | null, roomNumber?: string | n
 export async function GET(request: Request) {
   try {
     assertSameOrigin(request);
-    await requireRole(['ADMIN', 'TEACHER']);
+    await requireInternalTeacherRole(['ADMIN', 'TEACHER']);
 
     // 1. Fetch internal students
     const { data: students, error: sErr } = await supabaseAdmin
@@ -38,12 +38,18 @@ export async function GET(request: Request) {
     const unlockedUnits: Record<string, { isOpen: boolean; allowedClassrooms: string[] }> =
       eventRow?.settings?.unlocked_units || {};
 
-    // 3. Fetch all worksheet submissions from economy_transactions
-    const { data: txs } = await supabaseAdmin
+    // 3. Fetch all worksheet submissions from economy_transactions (avoid default 1000-row cap)
+    const { data: txs, error: txErr } = await supabaseAdmin
       .from('economy_transactions')
       .select('student_id, metadata, created_at')
       .eq('source', 'worksheet_submission')
-      .order('created_at', { ascending: false });
+      .order('created_at', { ascending: false })
+      .range(0, 9999);
+
+    if (txErr) {
+      console.error('Failed to fetch worksheet transactions:', txErr);
+      return NextResponse.json({ error: 'Failed to fetch worksheet submissions' }, { status: 500 });
+    }
 
     // Map submissions by studentId -> unitId -> submission
     const studentSubmissions: Record<
@@ -107,7 +113,7 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   try {
     assertSameOrigin(request);
-    await requireRole(['ADMIN', 'TEACHER']);
+    await requireInternalTeacherRole(['ADMIN', 'TEACHER']);
 
     const body = await request.json().catch(() => null);
     if (!body || (!body.unitId && !body.unitIds)) {
@@ -142,15 +148,19 @@ export async function POST(request: Request) {
     };
 
     if (eventRow) {
-      await supabaseAdmin
+      const { error: updErr } = await supabaseAdmin
         .from('events')
         .update({
           settings: nextSettings,
           updated_at: new Date().toISOString(),
         })
         .eq('id', eventRow.id);
+      if (updErr) {
+        console.error('Failed to update worksheet unlock settings:', updErr);
+        return NextResponse.json({ error: 'บันทึกสถานะการเปิด-ปิดใบงานไม่สำเร็จ' }, { status: 500 });
+      }
     } else {
-      await supabaseAdmin.from('events').insert({
+      const { error: insErr } = await supabaseAdmin.from('events').insert({
         slug: 'a2-oxford-worksheets',
         title: 'แบบฝึกหัดคำศัพท์ (A2 Oxford 3000)',
         description: 'ใบงานแบบฝึกหัดคำศัพท์ ม.1 - ม.3 สำหรับฝึกทักษะและเก็บคะแนน',
@@ -158,6 +168,10 @@ export async function POST(request: Request) {
         status: 'active',
         settings: nextSettings,
       });
+      if (insErr) {
+        console.error('Failed to create worksheet event config:', insErr);
+        return NextResponse.json({ error: 'สร้างค่าตั้งต้นใบงานไม่สำเร็จ' }, { status: 500 });
+      }
     }
 
     return NextResponse.json({

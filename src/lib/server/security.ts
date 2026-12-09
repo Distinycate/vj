@@ -17,9 +17,12 @@ export function assertSameOrigin(request: Request): void {
 
   try {
     const originUrl = new URL(origin);
-    // Allow matching host (ignoring port in development if host matches)
     const originHost = originUrl.host;
-    if (originHost !== host && !originHost.startsWith('localhost') && !host.startsWith('localhost')) {
+    const isDevLocalhost =
+      process.env.NODE_ENV !== 'production' &&
+      (originHost === 'localhost' || originHost.startsWith('localhost:')) &&
+      (host === 'localhost' || host.startsWith('localhost:'));
+    if (originHost !== host && !isDevLocalhost) {
       const error: any = new Error('ORIGIN_MISMATCH');
       error.status = 403;
       throw error;

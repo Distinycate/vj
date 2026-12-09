@@ -20,7 +20,7 @@ import {
   Eye,
   Lock,
 } from 'lucide-react';
-import { getOnetYearConfig, OnetQuestion, NATIONAL_BENCHMARKS } from '@/data/onet/onetData';
+import { getOnetPublicYearConfig, NATIONAL_BENCHMARKS } from '@/data/onet/onetPublicMeta';
 
 interface PageProps {
   params: Promise<{ year: string }>;
@@ -30,20 +30,25 @@ export default function OnetExamRoomPage({ params }: PageProps) {
   const router = useRouter();
   const resolvedParams = use(params);
   const yearNum = Number(resolvedParams.year);
-  const config = getOnetYearConfig(yearNum);
+  const config = getOnetPublicYearConfig(yearNum);
 
   // States
   const [answers, setAnswers] = useState<Record<string, any>>({});
   const [activeTab, setActiveTab] = useState<'pdf' | 'sheet'>('pdf');
   const [secondsElapsed, setSecondsElapsed] = useState(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [showMobileSheetModal, setShowMobileSheetModal] = useState(false);
   const [examResult, setExamResult] = useState<any | null>(null);
   const [reviewFilter, setReviewFilter] = useState<'all' | 'wrong'>('all');
   const [isAllowed, setIsAllowed] = useState<boolean | null>(null);
   const [authRequired, setAuthRequired] = useState(false);
+  const [accessError, setAccessError] = useState<string | null>(null);
+  const [accessCheckNonce, setAccessCheckNonce] = useState(0);
   const [isTeacherPreview, setIsTeacherPreview] = useState(false);
+  const [studentId, setStudentId] = useState<string | null>(null);
+  const [submissionId, setSubmissionId] = useState<string>('');
   const [studentClassroom, setStudentClassroom] = useState<string>('');
   const [mobileQNumber, setMobileQNumber] = useState<number>(1);
   const [orderingStep, setOrderingStep] = useState<number>(0);
@@ -63,64 +68,103 @@ export default function OnetExamRoomPage({ params }: PageProps) {
     }
   }, [mobileQNumber]);
 
-  // Check access permission on mount
+  // Check access permission on mount (fail-closed on auth or connectivity errors)
   useEffect(() => {
+    let cancelled = false;
     async function checkAccess() {
+      setAccessError(null);
+      setIsAllowed(null);
       try {
         const res = await fetch('/api/student/onet', { credentials: 'include' });
         const data = await res.json().catch(() => ({}));
+        if (cancelled) return;
         if (res.status === 401 || res.status === 403) {
           setAuthRequired(true);
+          setAccessError(null);
           setIsAllowed(false);
           return;
         }
         if (res.ok && data.success) {
           setAuthRequired(false);
+          setAccessError(null);
           setIsTeacherPreview(Boolean(data.isTeacherPreview));
+          setStudentId(typeof data.studentId === 'string' ? data.studentId : null);
           setStudentClassroom(data.studentClassroom || '');
           const access = data.yearAccess?.[String(yearNum)];
-          if (access && access.isAllowed === false) {
-            setIsAllowed(false);
-          } else {
+          if (access?.isAllowed === true) {
             setIsAllowed(true);
+          } else {
+            setIsAllowed(false);
           }
         } else {
+          setAccessError(data.error || 'ไม่สามารถตรวจสอบสิทธิ์การเข้าสอบได้ในขณะนี้ กรุณาลองใหม่อีกครั้ง');
           setIsAllowed(false);
         }
       } catch {
-        setIsAllowed(true);
+        if (cancelled) return;
+        setAccessError('ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์เพื่อตรวจสอบสิทธิ์การเข้าสอบได้ กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองใหม่อีกครั้ง');
+        setIsAllowed(false);
       }
     }
     checkAccess();
-  }, [yearNum]);
+    return () => {
+      cancelled = true;
+    };
+  }, [yearNum, accessCheckNonce]);
 
   // Timer
   useEffect(() => {
-    if (examResult) return;
+    if (examResult || isAllowed !== true) return;
     const interval = setInterval(() => {
       setSecondsElapsed((prev) => prev + 1);
     }, 1000);
     return () => clearInterval(interval);
-  }, [examResult]);
+  }, [examResult, isAllowed]);
 
-  // Load draft answers from localStorage
+  // Helper for per-account draft key (prevents leakage across students on shared school computers)
+  const draftStorageKey = studentId ? `vj_onet_draft_v2_${studentId}_${yearNum}` : null;
+
+  const generateSubmissionId = () =>
+    typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+      ? crypto.randomUUID()
+      : `sub_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+
+  // Load account-scoped draft answers from localStorage once studentId is known
   useEffect(() => {
+    if (!draftStorageKey) {
+      setSubmissionId(generateSubmissionId());
+      return;
+    }
     try {
-      const draft = localStorage.getItem(`vj_onet_draft_${yearNum}`);
-      if (draft) {
-        setAnswers(JSON.parse(draft));
+      const raw = localStorage.getItem(draftStorageKey);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object' && parsed.answers && typeof parsed.answers === 'object') {
+          setAnswers(parsed.answers);
+          setSubmissionId(typeof parsed.submissionId === 'string' ? parsed.submissionId : generateSubmissionId());
+          return;
+        }
       }
     } catch (e) {
       console.warn('Failed to load draft:', e);
     }
-  }, [yearNum]);
+    setAnswers({});
+    setSubmissionId(generateSubmissionId());
+  }, [draftStorageKey]);
 
-  // Save draft answers to localStorage
+  // Save account-scoped draft answers to localStorage
   const updateAnswer = (questionNumber: number, value: any) => {
     const updated = { ...answers, [String(questionNumber)]: value };
     setAnswers(updated);
+    setSubmitError(null);
+    if (!draftStorageKey) return;
     try {
-      localStorage.setItem(`vj_onet_draft_${yearNum}`, JSON.stringify(updated));
+      const activeSubId = submissionId || generateSubmissionId();
+      if (!submissionId) setSubmissionId(activeSubId);
+      localStorage.setItem(
+        draftStorageKey,
+        JSON.stringify({ answers: updated, submissionId: activeSubId, updatedAt: new Date().toISOString() })
+      );
     } catch (e) {
       console.warn('Failed to save draft:', e);
     }
@@ -218,11 +262,14 @@ export default function OnetExamRoomPage({ params }: PageProps) {
 
   const handleSubmit = async () => {
     setShowConfirmModal(false);
+    setSubmitError(null);
     if (isTeacherPreview) {
       alert('ขณะนี้อยู่ในโหมดดูตัวอย่างสำหรับครู (Preview) ระบบจะไม่บันทึกคะแนนลงบัญชีนักเรียน');
       return;
     }
     setIsSubmitting(true);
+    const activeSubmissionId = submissionId || generateSubmissionId();
+    if (!submissionId) setSubmissionId(activeSubmissionId);
     try {
       const res = await fetch('/api/student/onet', {
         method: 'POST',
@@ -232,34 +279,31 @@ export default function OnetExamRoomPage({ params }: PageProps) {
           year: yearNum,
           answers,
           durationSeconds: secondsElapsed,
+          submissionId: activeSubmissionId,
         }),
       });
 
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (res.ok && data.success) {
         setExamResult(data);
-        // Save result record locally
+        setSubmitError(null);
+        // Clear account-scoped draft only AFTER server confirms persistence
         try {
-          const past = JSON.parse(localStorage.getItem('vj_onet_records') || '{}');
-          past[String(yearNum)] = {
-            score100: data.score100,
-            correctCount: data.correctCount,
-            totalQuestions: data.totalQuestions,
-            stars: data.stars,
-            updatedAt: new Date().toISOString(),
-          };
-          localStorage.setItem('vj_onet_records', JSON.stringify(past));
-          // Clear draft
-          localStorage.removeItem(`vj_onet_draft_${yearNum}`);
+          if (draftStorageKey) {
+            localStorage.removeItem(draftStorageKey);
+          }
+          setSubmissionId(generateSubmissionId());
         } catch (e) {
-          console.warn('Failed to update local onet record:', e);
+          console.warn('Failed to clear local onet draft:', e);
         }
       } else {
-        alert(data.error || 'ส่งคำตอบไม่สำเร็จ กรุณาลองใหม่อีกครั้ง');
+        setSubmitError(
+          data.error || 'บันทึกคำตอบไม่สำเร็จ กรุณากดลองส่งใหม่ (คำตอบของคุณยังถูกเก็บไว้อยู่ครบ)'
+        );
       }
     } catch (e) {
       console.error('Submit error:', e);
-      alert('เกิดข้อผิดพลาดในการเชื่อมต่อ กรุณาลองใหม่อีกครั้ง');
+      setSubmitError('เกิดข้อผิดพลาดในการเชื่อมต่อ กรุณากดลองส่งใหม่ (คำตอบของคุณยังถูกเก็บไว้อยู่ครบ)');
     } finally {
       setIsSubmitting(false);
     }
@@ -284,6 +328,49 @@ export default function OnetExamRoomPage({ params }: PageProps) {
               เข้าสู่ระบบนักเรียนเพื่อเริ่มสอบ
             </Link>
           </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (accessError) {
+    return (
+      <div className="min-h-screen bg-slate-950 flex items-center justify-center p-4 font-sans text-slate-100">
+        <div className="max-w-md w-full bg-slate-900 border border-rose-500/30 rounded-3xl p-6 sm:p-8 text-center space-y-4 shadow-2xl">
+          <div className="w-16 h-16 rounded-2xl bg-rose-500/20 text-rose-300 flex items-center justify-center text-3xl mx-auto border border-rose-500/30">
+            📡
+          </div>
+          <h2 className="text-xl font-black text-white">ตรวจสอบสิทธิ์การเข้าสอบไม่สำเร็จ</h2>
+          <p className="text-sm text-slate-300">{accessError}</p>
+          <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => setAccessCheckNonce((n) => n + 1)}
+              className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-cyan-400 to-blue-500 hover:from-cyan-300 hover:to-blue-400 text-slate-950 font-black text-xs shadow-lg shadow-cyan-500/20 transition-all cursor-pointer hover:scale-105 active:scale-95"
+            >
+              ลองตรวจสอบสิทธิ์ใหม่
+            </button>
+            <Link
+              href="/challenge/onet"
+              className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs transition-all"
+            >
+              <ArrowLeft className="w-4 h-4" /> กลับหน้า O-NET
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (isAllowed === null) {
+    return (
+      <div className="min-h-screen bg-slate-950 flex items-center justify-center p-4 font-sans text-slate-100">
+        <div className="max-w-sm w-full bg-slate-900 border border-slate-800 rounded-3xl p-6 text-center space-y-3 shadow-2xl">
+          <div className="w-12 h-12 rounded-2xl bg-indigo-500/20 text-indigo-300 flex items-center justify-center text-2xl mx-auto border border-indigo-500/30 animate-pulse">
+            <Lock className="w-6 h-6" />
+          </div>
+          <h2 className="text-base font-black text-white">กำลังตรวจสอบสิทธิ์เข้าห้องสอบ...</h2>
+          <p className="text-xs text-slate-400">กรุณารอสักครู่ ระบบกำลังยืนยันบัญชีและชุดข้อสอบปี {yearNum}</p>
         </div>
       </div>
     );
@@ -319,6 +406,28 @@ export default function OnetExamRoomPage({ params }: PageProps) {
   return (
     <div className="h-screen h-[100dvh] w-full max-w-full overflow-hidden bg-slate-950 text-slate-100 flex flex-col font-sans">
       {/* ── Top Header Bar ─────────────────────────────────────────── */}
+      {submitError && (
+        <div className="bg-rose-950/95 border-b border-rose-500/40 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-rose-100 z-40 shrink-0">
+          <span className="font-bold">⚠️ {submitError}</span>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={handleSubmit}
+              disabled={isSubmitting}
+              className="px-3 py-1 rounded-lg bg-rose-500 hover:bg-rose-400 text-slate-950 font-black cursor-pointer disabled:opacity-50"
+            >
+              {isSubmitting ? 'กำลังส่ง...' : 'ลองส่งคำตอบใหม่'}
+            </button>
+            <button
+              type="button"
+              onClick={() => setSubmitError(null)}
+              className="px-2 py-1 rounded-lg bg-slate-800 text-slate-300 hover:text-white cursor-pointer"
+            >
+              ปิด
+            </button>
+          </div>
+        </div>
+      )}
       <header className="h-14 sm:h-16 bg-slate-900/90 backdrop-blur-md border-b border-slate-800 px-4 sm:px-6 flex items-center justify-between z-30 shrink-0 sticky top-0 w-full max-w-full">
         <div className="flex items-center gap-3">
           <Link

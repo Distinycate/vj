@@ -1,4 +1,4 @@
-import type { GrammarTeachingUnit } from './types';
+import type { GrammarTeachingUnit } from './types.ts';
 
 export const GRAMMAR_UNITS_PART_5: GrammarTeachingUnit[] = [
   {

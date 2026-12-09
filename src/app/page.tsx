@@ -1,6 +1,6 @@
 'use client';
 import { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/utils/supabase/client';
 import { useAppStore } from '@/store/useAppStore';
@@ -11,9 +11,8 @@ const StudyCamp = dynamic(() => import('@/components/StudyCamp'));
 const Game = dynamic(() => import('@/components/Game'));
 const PreTest = dynamic(() => import('@/components/PreTest'));
 const PostTest = dynamic(() => import('@/components/PostTest'));
-import { Globe2, School, User, Lock, Sparkles, LogIn, UserPlus, ArrowRight, Info, X } from 'lucide-react';
+import { Globe2, School, User, Lock, Sparkles, LogIn, UserPlus, ArrowRight } from 'lucide-react';
 import { saveStudentSession } from '@/utils/studentSession';
-import { useDemoStore } from '@/store/useDemoStore';
 
 const generateUUID = () => {
   if (typeof window !== 'undefined' && window.crypto && window.crypto.randomUUID) {
@@ -88,7 +87,6 @@ export default function Home() {
   const [regYear, setRegYear] = useState(new Date().getFullYear().toString());
 
   const [isRegistrationOpen, setIsRegistrationOpen] = useState(true);
-  const [showAboutModal, setShowAboutModal] = useState(false);
 
   const getSafeNextPath = (): string | null => {
     if (typeof window === 'undefined') return null;
@@ -106,13 +104,25 @@ export default function Home() {
     }
     checkRegistration();
 
+    // Clean up retired demo client state so users never get stuck in a demo snapshot
+    try {
+      localStorage.removeItem('demo-guide-storage');
+      const cachedStudent = localStorage.getItem('vocab_journey_student');
+      if (cachedStudent && cachedStudent.includes('is_demo_account')) {
+        localStorage.removeItem('vocab_journey_student');
+      }
+    } catch {}
+
     // Rehydrate session from server on mount (F5 reload protection)
     fetch('/api/auth/me')
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (data && data.authenticated && data.role === 'STUDENT' && data.user) {
-          setStudent(data.user);
-          saveStudentSession(data.user);
+          const user = { ...data.user, user_type: data.user.user_type ?? data.user.userType,
+            classroom_id: data.user.classroom_id ?? data.user.classroomId ?? null,
+            school_name: data.user.school_name ?? data.user.schoolName ?? null };
+          setStudent(user);
+          saveStudentSession(user);
           if (data.progress) setProgress(data.progress);
           const nextPath = getSafeNextPath();
           if (nextPath) {
@@ -126,11 +136,20 @@ export default function Home() {
     if (savedUser) {
       try {
         const parsed = JSON.parse(savedUser);
-        if (parsed.username) setLoginUsername(parsed.username);
-        if (parsed.password) setLoginPassword(parsed.password);
-        if (parsed.role) setLoginRole(parsed.role);
-        setRememberMe(true);
-      } catch (e) {}
+        const username = typeof parsed?.username === 'string' ? parsed.username : '';
+        const role = ['student', 'teacher', 'executive'].includes(parsed?.role) ? parsed.role : 'student';
+        // Never persist student national IDs on shared school computers
+        if (role === 'student' || /^\d{10,13}$/.test(username.trim())) {
+          localStorage.removeItem('vj_saved_user');
+        } else {
+          localStorage.setItem('vj_saved_user', JSON.stringify({ username, role }));
+          setLoginUsername(username);
+          setLoginRole(role);
+          setRememberMe(Boolean(username));
+        }
+      } catch {
+        localStorage.removeItem('vj_saved_user');
+      }
     }
   }, []);
 
@@ -141,18 +160,6 @@ export default function Home() {
     setError('');
 
     try {
-      if (loginRole === 'student') {
-        // Intercept demo.judge
-        if (loginUsername.trim().toLowerCase() === 'demo.judge') {
-          useDemoStore.getState().startDemo();
-          const demoStore = useDemoStore.getState();
-          setStudent(demoStore.demoStudent);
-          saveStudentSession(demoStore.demoStudent);
-          setProgress(demoStore.demoProgress);
-          return;
-        }
-      }
-
       const res = await fetch('/api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -173,10 +180,10 @@ export default function Home() {
         return;
       }
 
-      if (rememberMe) {
+      if (rememberMe && loginRole !== 'student' && !/^\d{10,13}$/.test(loginUsername.trim())) {
         localStorage.setItem(
           'vj_saved_user',
-          JSON.stringify({ username: loginUsername.trim(), password: loginPassword.trim(), role: loginRole })
+          JSON.stringify({ username: loginUsername.trim(), role: loginRole })
         );
       } else {
         localStorage.removeItem('vj_saved_user');
@@ -320,70 +327,14 @@ export default function Home() {
               <span className="hidden min-[420px]:inline">โรงเรียนเครือข่าย</span>
               <span className="min-[420px]:hidden">VJ Lite</span>
             </button>
-            <button
-              type="button"
-              onClick={() => router.push('/demo')}
-              className="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-amber-300 hover:bg-white/[0.06] transition-colors"
-            >
-              โหมดทดลอง
-            </button>
-            <button
-              type="button"
-              onClick={() => setShowAboutModal(true)}
-              className="p-2 sm:px-3 sm:py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-emerald-300 hover:bg-white/[0.06] transition-colors inline-flex items-center gap-1.5"
-              title="เกี่ยวกับนวัตกรรมและผู้พัฒนา"
-            >
-              <Info className="w-4 h-4 sm:w-3.5 sm:h-3.5 shrink-0" />
-              <span className="hidden md:inline">เกี่ยวกับระบบ</span>
-            </button>
           </nav>
         </div>
       </header>
 
-      {/* Main Split Workspace */}
+      {/* Main Centered Auth Workspace */}
       <main className="flex-1 flex items-center justify-center w-full">
-        <div className="max-w-7xl mx-auto w-full px-4 sm:px-8 py-6 sm:py-10 lg:py-14 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-center">
-          {/* Left Editorial Showcase (PC/Desktop only) */}
-          <section className="hidden lg:flex lg:col-span-7 flex-col justify-center space-y-8 pr-4">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-300 text-xs font-semibold w-fit">
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>Active Learning Platform • O-NET English</span>
-            </div>
-
-            <div className="space-y-4">
-              <h1 className="text-4xl xl:text-5xl font-black text-white tracking-tight leading-[1.15]">
-                ฝึกคำศัพท์และไวยากรณ์
-                <span className="block text-emerald-400 mt-1.5">
-                  เพื่อความมั่นใจในสนามสอบ O-NET
-                </span>
-              </h1>
-              <p className="text-slate-400 text-base xl:text-lg max-w-xl leading-relaxed">
-                แพลตฟอร์มการเรียนภาษาอังกฤษที่ออกแบบมาเพื่อนักเรียนและครู ปรับระดับตามความสามารถอัตโนมัติ พร้อมระบบทบทวนและใบงานในที่เดียว
-              </p>
-            </div>
-
-            {/* 3 Minimalist Bento Highlights */}
-            <div className="grid grid-cols-3 gap-4 max-w-2xl pt-2">
-              <div className="bg-white/[0.02] border border-white/[0.08] rounded-2xl p-4">
-                <p className="text-2xl font-black text-white">100+</p>
-                <p className="text-xs font-semibold text-emerald-400 mt-1">ด่านผจญภัย</p>
-                <p className="text-[11px] text-slate-400 mt-0.5">ปรับระดับอัตโนมัติ</p>
-              </div>
-              <div className="bg-white/[0.02] border border-white/[0.08] rounded-2xl p-4">
-                <p className="text-2xl font-black text-white">25 บท</p>
-                <p className="text-xs font-semibold text-sky-400 mt-1">ไวยากรณ์ &amp; ทริค</p>
-                <p className="text-[11px] text-slate-400 mt-0.5">พร้อมข้อสอบจริง</p>
-              </div>
-              <div className="bg-white/[0.02] border border-white/[0.08] rounded-2xl p-4">
-                <p className="text-2xl font-black text-white">SRS</p>
-                <p className="text-xs font-semibold text-amber-400 mt-1">ทบทวนแม่นยำ</p>
-                <p className="text-[11px] text-slate-400 mt-0.5">จำระยะยาวรายบุคคล</p>
-              </div>
-            </div>
-          </section>
-
-          {/* Right Auth Card */}
-          <section className="lg:col-span-5 flex justify-center lg:justify-end w-full">
+        <div className="max-w-md mx-auto w-full px-4 py-8 sm:py-12">
+          <section className="flex justify-center w-full">
             <motion.div
               id="login-panel"
               initial={{ opacity: 0, y: 10 }}
@@ -512,7 +463,7 @@ export default function Home() {
             </div>
             <label className="flex items-center gap-2 cursor-pointer py-1">
               <input type="checkbox" checked={rememberMe} onChange={(e) => setRememberMe(e.target.checked)} className="w-4 h-4 rounded bg-slate-950 border-slate-700 text-emerald-500 focus:ring-emerald-500" />
-              <span className="text-slate-400 text-xs sm:text-sm hover:text-white transition-colors">จดจำรหัสผ่าน</span>
+              <span className="text-slate-400 text-xs sm:text-sm hover:text-white transition-colors">จดจำชื่อผู้ใช้</span>
             </label>
 
             {/* Primary Action Button */}
@@ -627,67 +578,6 @@ export default function Home() {
           </section>
         </div>
       </main>
-
-      {/* Progressive Disclosure Modal for Academic & Innovator Info */}
-      <AnimatePresence>
-        {showAboutModal && (
-          <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.97 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.97 }}
-              className="w-full max-w-3xl max-h-[85vh] overflow-y-auto bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl space-y-6"
-            >
-              <div className="flex items-start justify-between gap-4 border-b border-slate-800 pb-4">
-                <div>
-                  <p className="text-xs font-bold text-emerald-400 uppercase tracking-wider">Active Learning Innovation</p>
-                  <h2 className="text-xl sm:text-2xl font-black text-white mt-1">เกี่ยวกับ Vocab Journey &amp; ผู้พัฒนา</h2>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setShowAboutModal(false)}
-                  aria-label="ปิดหน้าต่าง"
-                  className="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300"
-                >
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
-                <div className="bg-slate-950 border border-slate-800 rounded-2xl p-4">
-                  <p className="text-xs font-bold text-emerald-400 mb-1">Vygotsky&apos;s ZPD • Flow Theory</p>
-                  <h3 className="font-bold text-white mb-1">เรียนรู้ในจังหวะของตัวเอง</h3>
-                  <p className="text-slate-400 leading-relaxed">ระบบ Adaptive Rank ปรับความยากให้พอดีกับผู้เรียน ไม่ยากจนท้อ และไม่ง่ายจนน่าเบื่อ</p>
-                </div>
-                <div className="bg-slate-950 border border-slate-800 rounded-2xl p-4">
-                  <p className="text-xs font-bold text-sky-400 mb-1">Ebbinghaus SRS Memory Curve</p>
-                  <h3 className="font-bold text-white mb-1">จำระยะยาวด้วย SRS</h3>
-                  <p className="text-slate-400 leading-relaxed">บันทึกคำที่ตอบผิดและดึงกลับมาทบทวนในจังหวะที่เหมาะสมตามหลักการทบทวนแบบเว้นระยะ</p>
-                </div>
-                <div className="bg-slate-950 border border-slate-800 rounded-2xl p-4">
-                  <p className="text-xs font-bold text-violet-400 mb-1">21st Century Skills • 4Cs</p>
-                  <h3 className="font-bold text-white mb-1">ทักษะแห่งศตวรรษที่ 21</h3>
-                  <p className="text-slate-400 leading-relaxed">ฝึกการคิดวิเคราะห์ผ่านบริบทประโยค การทำงานร่วมกันผ่าน Team Battle และกำกับตนเองผ่านสถิติ</p>
-                </div>
-                <div className="bg-slate-950 border border-slate-800 rounded-2xl p-4">
-                  <p className="text-xs font-bold text-amber-400 mb-1">Gamification • SDT</p>
-                  <h3 className="font-bold text-white mb-1">เปลี่ยนการท่องจำเป็นการผจญภัย</h3>
-                  <p className="text-slate-400 leading-relaxed">คลังคำศัพท์ มินิเกม ด่านบอส และระบบทีม เพื่อการเตรียมสอบ O-NET อย่างต่อเนื่อง</p>
-                </div>
-              </div>
-
-              <div className="bg-slate-950 border border-slate-800 rounded-2xl p-5 space-y-2 text-sm">
-                <h3 className="font-black text-white text-base">ผู้จัดทำนวัตกรรม: นายณัฐภัทร พรมปรุ (ครู)</h3>
-                <p className="text-slate-300">โรงเรียนบ้านโคกยาง สพป.บุรีรัมย์ เขต 3</p>
-                <div className="pt-2 text-xs text-slate-400 space-y-1">
-                  <p>• ปริญญาโท: ศษ.ม. การบริหารการศึกษา (ม.วงษ์ชวลิตกุล) / ศศ.ม. ภาษาอังกฤษ (มรภ.บุรีรัมย์)</p>
-                  <p>• ปริญญาตรี: ค.บ. ภาษาอังกฤษ (มรภ.บุรีรัมย์)</p>
-                </div>
-              </div>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
     </div>
   );
 }
