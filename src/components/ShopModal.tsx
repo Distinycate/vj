@@ -23,10 +23,17 @@ export default function ShopModal({ onClose }: ShopModalProps) {
     const { data: shopItems } = await supabase.from('items').select('*');
     if (shopItems) setItems(shopItems);
 
-    // Fetch inventory
-    const { data: inv } = await supabase.from('student_inventory').select('id, item_id, quantity').eq('student_id', student.id);
-    if (inv) {
-        setInventory(inv);
+    // Fetch inventory via authenticated student API
+    try {
+      const invRes = await fetch('/api/student/inventory', { credentials: 'include' });
+      if (invRes.ok) {
+        const invJson = await invRes.json();
+        if (Array.isArray(invJson.inventory)) {
+          setInventory(invJson.inventory);
+        }
+      }
+    } catch (err) {
+      console.warn('Failed to fetch student inventory:', err);
     }
     setLoading(false);
   };

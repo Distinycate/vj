@@ -4,20 +4,12 @@ export const studentService = {
   /**
    * Fetch words due for spaced repetition review
    */
-  async getReviewWords(studentId: string) {
-    const { data, error } = await supabase
-      .from('user_review_words')
-      .select('*, vocabulary:word_id(*)')
-      .eq('user_id', studentId)
-      .gt('wrong_count', 0)
-      .lt('mastery_level', 4)
-      .lte('next_review_at', new Date().toISOString())
-      .order('wrong_count', { ascending: false })
-      .order('next_review_at', { ascending: true })
-      .limit(30);
-
-    if (error) throw error;
-    return data?.map((r: any) => {
+  async getReviewWords() {
+    const res = await fetch('/api/student/review-words?mode=due&limit=30', { credentials: 'include' });
+    if (!res.ok) throw new Error('Failed to fetch review words');
+    const json = await res.json();
+    const data = Array.isArray(json.rows) ? json.rows : [];
+    return data.map((r: any) => {
       const vocab = Array.isArray(r.vocabulary) ? r.vocabulary[0] : r.vocabulary;
       if (!vocab) return null;
       return {
@@ -25,21 +17,18 @@ export const studentService = {
         wrong_count: r.wrong_count || 1,
         last_wrong_at: r.last_wrong_at,
       };
-    }).filter(Boolean) || [];
+    }).filter(Boolean);
   },
 
   /**
    * Fetch all words ever encountered (Word Collection)
    */
-  async getWordCollection(studentId: string) {
-    const { data, error } = await supabase
-      .from('user_review_words')
-      .select('*, vocabulary:word_id(*)')
-      .eq('user_id', studentId)
-      .order('mastery_level', { ascending: false });
-
-    if (error) throw error;
-    return data?.filter((c: any) => c.vocabulary) || [];
+  async getWordCollection() {
+    const res = await fetch('/api/student/review-words?mode=collection', { credentials: 'include' });
+    if (!res.ok) throw new Error('Failed to fetch word collection');
+    const json = await res.json();
+    const data = Array.isArray(json.rows) ? json.rows : [];
+    return data.filter((c: any) => c.vocabulary);
   },
 
   /**

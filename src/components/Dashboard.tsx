@@ -179,20 +179,14 @@ export default function Dashboard() {
       }));
     }
 
-    // 1. Fetch Spaced Repetition Due Words (Preserves reviewWords and reviewWords.length)
+    // 1. Fetch Spaced Repetition Due Words via authenticated API (Preserves reviewWords and reviewWords.length)
     try {
-      const { data: repData } = await supabase
-        .from('user_review_words')
-        .select('*, vocabulary:word_id(*)')
-        .eq('user_id', student.id)
-        .gt('wrong_count', 0)
-        .lt('mastery_level', 4)
-        .lte('next_review_at', new Date().toISOString())
-        .order('wrong_count', { ascending: false })
-        .order('next_review_at', { ascending: true })
-        .limit(20);
-      
-      if (repData) {
+      const repRes = await fetch('/api/student/review-words?mode=due&limit=20', {
+        credentials: 'include',
+      });
+      if (repRes.ok) {
+        const repJson = await repRes.json();
+        const repData = Array.isArray(repJson.rows) ? repJson.rows : [];
         setReviewWords(
           repData
             .map((r: any) => {
@@ -242,14 +236,14 @@ export default function Dashboard() {
 
     setCollectionLoading(true);
     try {
-      const { data: collectionData } = await supabase
-        .from('user_review_words')
-        .select('*, vocabulary:word_id(*)')
-        .eq('user_id', student.id)
-        .order('mastery_level', { ascending: false });
+      const colRes = await fetch('/api/student/review-words?mode=collection', {
+        credentials: 'include',
+      });
 
-      if (collectionData) {
-        setWordCollection(collectionData.filter(c => c.vocabulary));
+      if (colRes.ok) {
+        const colJson = await colRes.json();
+        const collectionData = Array.isArray(colJson.rows) ? colJson.rows : [];
+        setWordCollection(collectionData.filter((c: any) => c.vocabulary));
         tabLoadTimestamps.current['collection'] = Date.now();
       }
     } catch (e) {

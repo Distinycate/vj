@@ -8,17 +8,12 @@
 --     ENABLE RLS + REVOKE ALL FROM PUBLIC, anon, authenticated + GRANT ALL TO service_role
 --     Includes: assignment_progress, assignments, boss_stages, goals,
 --     intervention_alerts, reflections, spaced_repetition, vocabulary_categories,
---     wrong_words, Team Battle tables, and sensitive core tables.
+--     wrong_words, student_inventory, item_usage_logs, user_review_words,
+--     Team Battle tables, and sensitive core tables.
 --
 --   Tier 2 (Public read-only catalog / metadata tables):
 --     ENABLE RLS + SELECT-only policy for anon, authenticated (ZERO write/delete)
 --     Includes: vocabulary, items, classrooms, stages.
---
---   Tier 3 (Legacy browser-accessed gameplay tables with minimal privilege):
---     ENABLE RLS + strictly scoped operation grants until moved to /api/* routes:
---       - student_inventory: SELECT, UPDATE, DELETE only (NO INSERT — cannot mint items)
---       - item_usage_logs: INSERT only (NO SELECT, UPDATE, DELETE)
---       - user_review_words: SELECT, UPDATE only (NO INSERT, DELETE)
 --
 -- Preserves all existing student scores, progress, balances, and history.
 -- ==============================================================================
@@ -51,6 +46,10 @@ DECLARE
     'spaced_repetition',
     'vocabulary_categories',
     'wrong_words',
+    -- Gameplay inventory & SRS review tables (served via /api/student/inventory & /api/student/review-words)
+    'student_inventory',
+    'item_usage_logs',
+    'user_review_words',
     -- Team Battle (served via /api/team-battle/*)
     'teams',
     'team_members',
@@ -137,57 +136,25 @@ BEGIN
 END $$;
 
 -- ============================================================================
--- TIER 3: Legacy browser-accessed gameplay tables (least-privilege operations)
+-- CLEANUP: Drop any legacy permissive browser policies on newly locked Tier 1 tables
+-- (Idempotent in case an earlier draft of this migration was applied.)
 -- ============================================================================
-
--- 3a. student_inventory: browser reads & consumes in legacy review mode (NO INSERT)
 DO $$
 BEGIN
   IF EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = 'public' AND table_name = 'student_inventory' AND table_type = 'BASE TABLE') THEN
-    ALTER TABLE public.student_inventory ENABLE ROW LEVEL SECURITY;
-    REVOKE ALL ON public.student_inventory FROM PUBLIC, anon, authenticated;
-    GRANT SELECT, UPDATE, DELETE ON public.student_inventory TO anon, authenticated;
-    GRANT ALL ON public.student_inventory TO service_role;
-
     DROP POLICY IF EXISTS "Legacy browser read student_inventory" ON public.student_inventory;
     DROP POLICY IF EXISTS "Legacy browser consume student_inventory update" ON public.student_inventory;
     DROP POLICY IF EXISTS "Legacy browser consume student_inventory delete" ON public.student_inventory;
-
-    CREATE POLICY "Legacy browser read student_inventory" ON public.student_inventory FOR SELECT TO anon, authenticated USING (true);
-    CREATE POLICY "Legacy browser consume student_inventory update" ON public.student_inventory FOR UPDATE TO anon, authenticated USING (true) WITH CHECK (quantity >= 0);
-    CREATE POLICY "Legacy browser consume student_inventory delete" ON public.student_inventory FOR DELETE TO anon, authenticated USING (true);
   END IF;
-END $$;
 
--- 3b. item_usage_logs: browser appends usage log only (NO SELECT/UPDATE/DELETE)
-DO $$
-BEGIN
   IF EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = 'public' AND table_name = 'item_usage_logs' AND table_type = 'BASE TABLE') THEN
-    ALTER TABLE public.item_usage_logs ENABLE ROW LEVEL SECURITY;
-    REVOKE ALL ON public.item_usage_logs FROM PUBLIC, anon, authenticated;
-    GRANT INSERT ON public.item_usage_logs TO anon, authenticated;
-    GRANT ALL ON public.item_usage_logs TO service_role;
-
     DROP POLICY IF EXISTS "Legacy browser insert item_usage_logs" ON public.item_usage_logs;
-    CREATE POLICY "Legacy browser insert item_usage_logs" ON public.item_usage_logs FOR INSERT TO anon, authenticated WITH CHECK (student_id IS NOT NULL);
   END IF;
-END $$;
 
--- 3c. user_review_words: browser reads due words & updates review mastery (NO INSERT/DELETE)
-DO $$
-BEGIN
   IF EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = 'public' AND table_name = 'user_review_words' AND table_type = 'BASE TABLE') THEN
-    ALTER TABLE public.user_review_words ENABLE ROW LEVEL SECURITY;
-    REVOKE ALL ON public.user_review_words FROM PUBLIC, anon, authenticated;
-    GRANT SELECT, UPDATE ON public.user_review_words TO anon, authenticated;
-    GRANT ALL ON public.user_review_words TO service_role;
-
     DROP POLICY IF EXISTS "Allow public access for user_review_words" ON public.user_review_words;
     DROP POLICY IF EXISTS "Legacy browser read user_review_words" ON public.user_review_words;
     DROP POLICY IF EXISTS "Legacy browser update user_review_words" ON public.user_review_words;
-
-    CREATE POLICY "Legacy browser read user_review_words" ON public.user_review_words FOR SELECT TO anon, authenticated USING (true);
-    CREATE POLICY "Legacy browser update user_review_words" ON public.user_review_words FOR UPDATE TO anon, authenticated USING (true) WITH CHECK (user_id IS NOT NULL);
   END IF;
 END $$;
 

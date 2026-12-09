@@ -83,7 +83,7 @@ test('S5/R6: service worker uses static allowlist v4, origin validation is stric
   assert.match(loginPage, /loginRole !== 'student'/);
 });
 
-test('S6: RLS hardening migration enables RLS on Team Battle, all 15 live unprotected tables, and server-only tables', () => {
+test('S6: RLS hardening migration locks all server-only tables including gameplay inventory/review tables to Tier 1 and removes direct browser queries', () => {
   const rlsMigration = readFileSync(
     'supabase/migrations/20261209123000_enable_rls_public_tables.sql',
     'utf8'
@@ -101,7 +101,34 @@ test('S6: RLS hardening migration enables RLS on Team Battle, all 15 live unprot
   }
   assert.match(rlsMigration, /REVOKE ALL ON public\.%I FROM PUBLIC, anon, authenticated;/);
   assert.match(rlsMigration, /GRANT ALL ON public\.%I TO service_role;/);
-  assert.match(rlsMigration, /GRANT SELECT, UPDATE, DELETE ON public\.student_inventory/);
-  assert.match(rlsMigration, /GRANT INSERT ON public\.item_usage_logs/);
-  assert.match(rlsMigration, /GRANT SELECT, UPDATE ON public\.user_review_words/);
+
+  // Tier 3 permissive anon/authenticated grants must be completely removed
+  assert.doesNotMatch(rlsMigration, /GRANT\s+.*ON\s+public\.student_inventory\s+TO\s+anon/);
+  assert.doesNotMatch(rlsMigration, /GRANT\s+.*ON\s+public\.item_usage_logs\s+TO\s+anon/);
+  assert.doesNotMatch(rlsMigration, /GRANT\s+.*ON\s+public\.user_review_words\s+TO\s+anon/);
+  assert.doesNotMatch(rlsMigration, /CREATE POLICY.*student_inventory/);
+  assert.doesNotMatch(rlsMigration, /CREATE POLICY.*item_usage_logs/);
+  assert.doesNotMatch(rlsMigration, /CREATE POLICY.*user_review_words/);
+
+  // New student API routes enforce session auth and same-origin on writes
+  const inventoryApi = readFileSync('src/app/api/student/inventory/route.ts', 'utf8');
+  const reviewWordsApi = readFileSync('src/app/api/student/review-words/route.ts', 'utf8');
+  assert.match(inventoryApi, /requireRole\(\['STUDENT'\]\)/);
+  assert.match(inventoryApi, /assertSameOrigin\(request\)/);
+  assert.match(reviewWordsApi, /requireRole\(\['STUDENT'\]\)/);
+  assert.match(reviewWordsApi, /assertSameOrigin\(request\)/);
+
+  // Browser client files must not query student_inventory, item_usage_logs, or user_review_words directly
+  const browserFiles = [
+    'src/components/ShopModal.tsx',
+    'src/components/Dashboard.tsx',
+    'src/hooks/useGameEngine.ts',
+    'src/utils/adaptiveEngine.ts',
+    'src/services/gameService.ts',
+    'src/services/studentService.ts',
+  ];
+  for (const file of browserFiles) {
+    const src = readFileSync(file, 'utf8');
+    assert.doesNotMatch(src, /\.from\(['"](student_inventory|item_usage_logs|user_review_words)['"]\)/, `${file} must use authenticated /api/student/* instead of direct Supabase table queries`);
+  }
 });

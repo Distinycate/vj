@@ -44,6 +44,8 @@ export default function OnetExamRoomPage({ params }: PageProps) {
   const [reviewFilter, setReviewFilter] = useState<'all' | 'wrong'>('all');
   const [isAllowed, setIsAllowed] = useState<boolean | null>(null);
   const [authRequired, setAuthRequired] = useState(false);
+  const [accessError, setAccessError] = useState<string | null>(null);
+  const [accessCheckNonce, setAccessCheckNonce] = useState(0);
   const [isTeacherPreview, setIsTeacherPreview] = useState(false);
   const [studentId, setStudentId] = useState<string | null>(null);
   const [submissionId, setSubmissionId] = useState<string>('');
@@ -66,46 +68,58 @@ export default function OnetExamRoomPage({ params }: PageProps) {
     }
   }, [mobileQNumber]);
 
-  // Check access permission on mount
+  // Check access permission on mount (fail-closed on auth or connectivity errors)
   useEffect(() => {
+    let cancelled = false;
     async function checkAccess() {
+      setAccessError(null);
+      setIsAllowed(null);
       try {
         const res = await fetch('/api/student/onet', { credentials: 'include' });
         const data = await res.json().catch(() => ({}));
+        if (cancelled) return;
         if (res.status === 401 || res.status === 403) {
           setAuthRequired(true);
+          setAccessError(null);
           setIsAllowed(false);
           return;
         }
         if (res.ok && data.success) {
           setAuthRequired(false);
+          setAccessError(null);
           setIsTeacherPreview(Boolean(data.isTeacherPreview));
           setStudentId(typeof data.studentId === 'string' ? data.studentId : null);
           setStudentClassroom(data.studentClassroom || '');
           const access = data.yearAccess?.[String(yearNum)];
-          if (access && access.isAllowed === false) {
-            setIsAllowed(false);
-          } else {
+          if (access?.isAllowed === true) {
             setIsAllowed(true);
+          } else {
+            setIsAllowed(false);
           }
         } else {
+          setAccessError(data.error || 'ไม่สามารถตรวจสอบสิทธิ์การเข้าสอบได้ในขณะนี้ กรุณาลองใหม่อีกครั้ง');
           setIsAllowed(false);
         }
       } catch {
-        setIsAllowed(true);
+        if (cancelled) return;
+        setAccessError('ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์เพื่อตรวจสอบสิทธิ์การเข้าสอบได้ กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองใหม่อีกครั้ง');
+        setIsAllowed(false);
       }
     }
     checkAccess();
-  }, [yearNum]);
+    return () => {
+      cancelled = true;
+    };
+  }, [yearNum, accessCheckNonce]);
 
   // Timer
   useEffect(() => {
-    if (examResult) return;
+    if (examResult || isAllowed !== true) return;
     const interval = setInterval(() => {
       setSecondsElapsed((prev) => prev + 1);
     }, 1000);
     return () => clearInterval(interval);
-  }, [examResult]);
+  }, [examResult, isAllowed]);
 
   // Helper for per-account draft key (prevents leakage across students on shared school computers)
   const draftStorageKey = studentId ? `vj_onet_draft_v2_${studentId}_${yearNum}` : null;
@@ -314,6 +328,49 @@ export default function OnetExamRoomPage({ params }: PageProps) {
               เข้าสู่ระบบนักเรียนเพื่อเริ่มสอบ
             </Link>
           </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (accessError) {
+    return (
+      <div className="min-h-screen bg-slate-950 flex items-center justify-center p-4 font-sans text-slate-100">
+        <div className="max-w-md w-full bg-slate-900 border border-rose-500/30 rounded-3xl p-6 sm:p-8 text-center space-y-4 shadow-2xl">
+          <div className="w-16 h-16 rounded-2xl bg-rose-500/20 text-rose-300 flex items-center justify-center text-3xl mx-auto border border-rose-500/30">
+            📡
+          </div>
+          <h2 className="text-xl font-black text-white">ตรวจสอบสิทธิ์การเข้าสอบไม่สำเร็จ</h2>
+          <p className="text-sm text-slate-300">{accessError}</p>
+          <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => setAccessCheckNonce((n) => n + 1)}
+              className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-cyan-400 to-blue-500 hover:from-cyan-300 hover:to-blue-400 text-slate-950 font-black text-xs shadow-lg shadow-cyan-500/20 transition-all cursor-pointer hover:scale-105 active:scale-95"
+            >
+              ลองตรวจสอบสิทธิ์ใหม่
+            </button>
+            <Link
+              href="/challenge/onet"
+              className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs transition-all"
+            >
+              <ArrowLeft className="w-4 h-4" /> กลับหน้า O-NET
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (isAllowed === null) {
+    return (
+      <div className="min-h-screen bg-slate-950 flex items-center justify-center p-4 font-sans text-slate-100">
+        <div className="max-w-sm w-full bg-slate-900 border border-slate-800 rounded-3xl p-6 text-center space-y-3 shadow-2xl">
+          <div className="w-12 h-12 rounded-2xl bg-indigo-500/20 text-indigo-300 flex items-center justify-center text-2xl mx-auto border border-indigo-500/30 animate-pulse">
+            <Lock className="w-6 h-6" />
+          </div>
+          <h2 className="text-base font-black text-white">กำลังตรวจสอบสิทธิ์เข้าห้องสอบ...</h2>
+          <p className="text-xs text-slate-400">กรุณารอสักครู่ ระบบกำลังยืนยันบัญชีและชุดข้อสอบปี {yearNum}</p>
         </div>
       </div>
     );

@@ -210,7 +210,10 @@ export function useGameEngine(): UseGameEngineReturn {
             ? getAdaptiveDifficulty(student.id, stageNum)
             : Promise.resolve({ timeLimit: 20, passScore: 75, hintMode: 'limited' }),
           !isLite && student?.id
-            ? supabase.from('student_inventory').select('*, items(*)').eq('student_id', student.id)
+            ? fetch('/api/student/inventory', { credentials: 'include' })
+                .then((res) => (res.ok ? res.json() : { inventory: [] }))
+                .then((json) => ({ data: Array.isArray(json.inventory) ? json.inventory : null }))
+                .catch(() => ({ data: null }))
             : Promise.resolve({ data: null }),
         ]);
 
@@ -275,15 +278,17 @@ export function useGameEngine(): UseGameEngineReturn {
         setLoadError('ไม่พบชุดคำถามที่ผ่านการตรวจสอบสำหรับด่านนี้ กรุณาแจ้งคุณครูเพื่อตรวจคลังคำศัพท์');
       }
 
-      const { data: userInventory } = await supabase
-        .from('student_inventory')
-        .select('*, items(*)')
-        .eq('student_id', student.id);
-
-      if (userInventory) {
-        setInventory(
-          userInventory.filter((item) => item.items && Number(item.quantity || 0) > 0)
-        );
+      try {
+        const invRes = await fetch('/api/student/inventory', { credentials: 'include' });
+        if (invRes.ok) {
+          const invJson = await invRes.json();
+          const userInventory = Array.isArray(invJson.inventory) ? invJson.inventory : [];
+          setInventory(
+            userInventory.filter((item: any) => item.items && Number(item.quantity || 0) > 0)
+          );
+        }
+      } catch (invErr) {
+        console.warn('Failed to fetch inventory:', invErr);
       }
 
       setLoading(false);
@@ -552,24 +557,26 @@ export function useGameEngine(): UseGameEngineReturn {
     }
 
     try {
-      if (inventoryItem.quantity > 1) {
-        await supabase
-          .from('student_inventory')
-          .update({ quantity: inventoryItem.quantity - 1 })
-          .eq('id', inventoryItem.id);
-      } else {
-        await supabase
-          .from('student_inventory')
-          .delete()
-          .eq('id', inventoryItem.id);
+      const consumeRes = await fetch('/api/student/inventory', {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          inventoryId: inventoryItem.id,
+          stageId: currentStageId || null,
+          questionWord: words[currentIndex]?.word || null,
+        }),
+      });
+
+      const consumeData = await consumeRes.json().catch(() => ({}));
+      if (!consumeRes.ok || !consumeData.success) {
+        setPowerupError(consumeData.error || 'ยังใช้ไอเทมไม่ได้ กรุณาลองใหม่');
+        return;
       }
 
-      await supabase.from('item_usage_logs').insert([{
-        student_id: student.id,
-        item_id: inventoryItem.item_id,
-        stage_id: currentStageId,
-        question_word: words[currentIndex]?.word || null
-      }]);
+      const remainingQty = typeof consumeData.remaining === 'number'
+        ? consumeData.remaining
+        : Math.max(0, inventoryItem.quantity - 1);
 
       if (itemCode === 'TIME_FREEZE') {
         setTimeLeft(t => t + 10);
@@ -587,10 +594,11 @@ export function useGameEngine(): UseGameEngineReturn {
       }
 
       setUsedItemsThisStage(u => [...u, itemCode]);
-      setInventory(inv => inv.map(i => i.id === inventoryItem.id ? { ...i, quantity: i.quantity - 1 } : i).filter(i => i.quantity > 0));
+      setInventory(inv => inv.map(i => i.id === inventoryItem.id ? { ...i, quantity: remainingQty } : i).filter(i => i.quantity > 0));
 
     } catch (err) {
       console.error('Error consuming item:', err);
+      setPowerupError('ยังใช้ไอเทมไม่ได้ กรุณาลองใหม่');
     }
   };
 
@@ -634,18 +642,12 @@ export function useGameEngine(): UseGameEngineReturn {
             .filter(Boolean);
           
           if (correctWordIds.length > 0) {
-            await supabase
-              .from('user_review_words')
-              .update({ 
-                mastery_level: 4, 
-                mastery_status: 'MASTERED',
-                wrong_count: 0,
-                consecutive_correct: 3,
-                last_correct_at: new Date().toISOString(),
-                next_review_at: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString() 
-              })
-              .eq('user_id', student.id)
-              .in('word_id', correctWordIds);
+            await fetch('/api/student/review-words', {
+              method: 'PATCH',
+              credentials: 'include',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ wordIds: correctWordIds }),
+            });
           }
         } catch (err) {
           console.warn('Failed to update review words mastery:', err);

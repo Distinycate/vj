@@ -64,3 +64,11 @@ test('R3: O-NET drafts, CEFR progress, and Writing drafts are account-scoped and
   assert.equal(next.length, 1);
   assert.equal(next[0].scorePercent, 47);
 });
+
+test('R5: O-NET exam room fails closed on network/auth errors and blocks render while permission check is pending', () => {
+  assert.doesNotMatch(onetExamRoomPage, /catch\s*(?:\([^)]*\))?\s*\{[^}]*setIsAllowed\(true\)/);
+  assert.match(onetExamRoomPage, /access\?\.isAllowed === true/);
+  assert.match(onetExamRoomPage, /if \(accessError\)/);
+  assert.match(onetExamRoomPage, /if \(isAllowed === null\)/);
+  assert.match(onetExamRoomPage, /ลองตรวจสอบสิทธิ์ใหม่/);
+});
