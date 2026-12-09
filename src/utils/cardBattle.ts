@@ -1,5 +1,3 @@
-import { supabase } from './supabase/client';
-
 export const GACHA_COIN_COST = 200;
 
 export type CardEffectType = 'ATTACK' | 'DEFENSE' | 'REFLECT' | 'BUFF' | 'DUD';
@@ -74,14 +72,23 @@ async function assertInternalCardUser(studentId: string) {
   }
 }
 
+async function postCardApi(url: string, body: Record<string, unknown>) {
+  const res = await fetch(url, {
+    method: 'POST',
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok || !json.success) {
+    throw new Error(getRpcErrorMessage(json.error));
+  }
+  return json.data;
+}
+
 export async function pullGachaCard(studentId: string) {
   await assertInternalCardUser(studentId);
-  const { data, error } = await supabase.rpc('pull_gacha_card', {
-    p_student_id: studentId,
-    p_coin_cost: GACHA_COIN_COST,
-  });
-  if (error) throw new Error(getRpcErrorMessage(error.message));
-  return data;
+  return postCardApi('/api/student/card-actions', { action: 'pull_gacha' });
 }
 
 export async function createCardAction(
@@ -91,125 +98,114 @@ export async function createCardAction(
   metadata?: any
 ) {
   await assertInternalCardUser(attackerId);
-  const { data, error } = await supabase.rpc('create_card_action', {
-    p_attacker_id: attackerId,
-    p_card_id: cardId,
-    p_target_id: targetId || null,
-    p_metadata: metadata || {}
+  return postCardApi('/api/student/card-actions', {
+    action: 'create_action',
+    cardId,
+    targetId: targetId || null,
+    metadata: metadata || {},
   });
-  if (error) throw new Error(getRpcErrorMessage(error.message));
-  return data;
 }
 
-export async function counterCardAction(logId: string, targetId: string, cardId: string) {
-  const { data, error } = await supabase.rpc('counter_card_action', {
-    p_log_id: logId,
-    p_target_id: targetId,
-    p_counter_card_id: cardId,
+export async function counterCardAction(logId: string, _targetId: string, cardId: string) {
+  return postCardApi('/api/student/card-actions', {
+    action: 'counter_action',
+    logId,
+    cardId,
   });
-  if (error) throw new Error(getRpcErrorMessage(error.message));
-  return data;
 }
 
-export async function announceCardAction(logId: string, teacherId: string) {
-  const { data, error } = await supabase.rpc('announce_card_action', {
-    p_log_id: logId,
-    p_teacher_id: teacherId,
-    p_counter_seconds: 1800,
+export async function announceCardAction(logId: string, _teacherId: string) {
+  return postCardApi('/api/admin/card-actions', {
+    action: 'announce',
+    logId,
+    counterSeconds: 1800,
   });
-  if (error) throw new Error(getRpcErrorMessage(error.message));
-  return data;
 }
 
 export async function resolveCardAction(
   logId: string,
-  teacherId: string,
+  _teacherId: string,
   approve: boolean,
   resultText: string,
 ) {
-  const { data, error } = await supabase.rpc('resolve_card_action', {
-    p_log_id: logId,
-    p_teacher_id: teacherId,
-    p_approve: approve,
-    p_final_result_text: resultText || null,
+  return postCardApi('/api/admin/card-actions', {
+    action: 'resolve',
+    logId,
+    approve,
+    resultText: resultText || null,
   });
-  if (error) throw new Error(getRpcErrorMessage(error.message));
-  return data;
 }
 
 export async function adjustStudentTickets(
-  teacherId: string,
+  _teacherId: string,
   studentId: string,
   amount: number,
   reason: string,
   category: BehaviorCategory = amount > 0 ? 'POSITIVE_BEHAVIOR' : 'DISCIPLINE',
 ) {
-  const { data, error } = await supabase.rpc('teacher_adjust_student_tickets', {
-    p_teacher_id: teacherId,
-    p_student_id: studentId,
-    p_amount: amount,
-    p_reason: reason,
-    p_behavior_category: category,
+  return postCardApi('/api/admin/card-actions', {
+    action: 'adjust_tickets',
+    studentId,
+    amount,
+    reason,
+    category,
   });
-  if (error) throw new Error(getRpcErrorMessage(error.message));
-  return data;
 }
 
 export async function removeStudentCard(
-  teacherId: string,
+  _teacherId: string,
   studentId: string,
   cardId: string,
   amount = 1,
   reason = 'ครูริบการ์ดตามระเบียบ',
   category: BehaviorCategory = 'DISCIPLINE',
 ) {
-  const { data, error } = await supabase.rpc('teacher_remove_student_card_categorized', {
-    p_teacher_id: teacherId,
-    p_student_id: studentId,
-    p_card_id: cardId,
-    p_amount: amount,
-    p_reason: reason,
-    p_behavior_category: category,
+  return postCardApi('/api/admin/card-actions', {
+    action: 'remove_card',
+    studentId,
+    cardId,
+    amount,
+    reason,
+    category,
   });
-  if (error) throw new Error(getRpcErrorMessage(error.message));
-  return data;
 }
 
 export async function adjustStudentCoins(
-  teacherId: string,
+  _teacherId: string,
   studentId: string,
   amount: number,
   reason: string,
   category: BehaviorCategory,
 ) {
-  const { data, error } = await supabase.rpc('teacher_adjust_student_coins', {
-    p_teacher_id: teacherId,
-    p_student_id: studentId,
-    p_amount: amount,
-    p_reason: reason,
-    p_behavior_category: category,
+  return postCardApi('/api/admin/card-actions', {
+    action: 'adjust_coins',
+    studentId,
+    amount,
+    reason,
+    category,
   });
-  if (error) throw new Error(getRpcErrorMessage(error.message));
-  return data;
 }
 
 export async function registerCardTeacher(name: string, username: string, password: string) {
-  const { data, error } = await supabase.rpc('register_card_teacher', {
-    p_name: name,
-    p_username: username,
-    p_password: password,
+  const res = await fetch('/api/auth/register-card-teacher', {
+    method: 'POST',
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name, username, password }),
   });
-  if (error) throw new Error(getRpcErrorMessage(error.message));
-  return data;
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok || !json.success) {
+    throw new Error(getRpcErrorMessage(json.error));
+  }
+  return json.teacher;
 }
 
 export async function executeRandomThief(attackerId: string, thiefCardId: string) {
   await assertInternalCardUser(attackerId);
-  const { data, error } = await supabase.rpc('execute_random_thief', {
-    p_attacker_id: attackerId,
-    p_thief_card_id: thiefCardId,
+  const data = await postCardApi('/api/student/card-actions', {
+    action: 'execute_random_thief',
+    thiefCardId,
   });
-  if (error) throw new Error(getRpcErrorMessage(error.message));
   if (data?.success === false) {
     throw new Error(getRpcErrorMessage(data.reason) || 'ไม่สามารถขโมยได้');
   }
@@ -223,36 +219,32 @@ export async function executeMasterThief(
   targetCardId: string
 ) {
   await assertInternalCardUser(attackerId);
-  const { data, error } = await supabase.rpc('execute_master_thief', {
-    p_attacker_id: attackerId,
-    p_target_id: targetId,
-    p_thief_card_id: thiefCardId,
-    p_target_card_id: targetCardId,
+  const data = await postCardApi('/api/student/card-actions', {
+    action: 'execute_master_thief',
+    targetId,
+    thiefCardId,
+    targetCardId,
   });
-  if (error) throw new Error(getRpcErrorMessage(error.message));
   if (data?.success === false) {
     throw new Error(getRpcErrorMessage(data.reason) || 'ไม่สามารถขโมยได้');
   }
   return data;
 }
 
-export async function teacherMarkCardExecuted(teacherId: string, logId: string) {
-  const { data, error } = await supabase.rpc('teacher_mark_card_executed', {
-    p_teacher_id: teacherId,
-    p_log_id: logId,
+export async function teacherMarkCardExecuted(_teacherId: string, logId: string) {
+  return postCardApi('/api/admin/card-actions', {
+    action: 'mark_executed',
+    logId,
   });
-  if (error) throw new Error(getRpcErrorMessage(error.message));
-  return data;
 }
 
 export async function executeBombCard(attackerId: string, targetId: string, bombCardId: string) {
   await assertInternalCardUser(attackerId);
-  const { data, error } = await supabase.rpc('execute_bomb_card', {
-    p_attacker_id: attackerId,
-    p_target_id: targetId,
-    p_bomb_card_id: bombCardId,
+  const data = await postCardApi('/api/student/card-actions', {
+    action: 'execute_bomb_card',
+    targetId,
+    bombCardId,
   });
-  if (error) throw new Error(getRpcErrorMessage(error.message));
   if (data?.success === false) {
     throw new Error(getRpcErrorMessage(data.reason) || 'ไม่สามารถระเบิดได้');
   }
@@ -267,14 +259,13 @@ export async function executeNinjaCard(
   targetCard2Id: string | null
 ) {
   await assertInternalCardUser(attackerId);
-  const { data, error } = await supabase.rpc('execute_ninja_card', {
-    p_attacker_id: attackerId,
-    p_target_id: targetId,
-    p_ninja_card_id: ninjaCardId,
-    p_target_card_1_id: targetCard1Id,
-    p_target_card_2_id: targetCard2Id,
+  const data = await postCardApi('/api/student/card-actions', {
+    action: 'execute_ninja_card',
+    targetId,
+    ninjaCardId,
+    targetCard1Id,
+    targetCard2Id,
   });
-  if (error) throw new Error(getRpcErrorMessage(error.message));
   if (data?.success === false) {
     throw new Error(getRpcErrorMessage(data.reason) || 'ไม่สามารถลอบทำลายได้');
   }

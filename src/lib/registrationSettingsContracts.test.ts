@@ -3,16 +3,19 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
 const settingsSource = readFileSync('src/components/admin/SettingsTab.tsx', 'utf8');
+const adminSystemApi = readFileSync('src/app/api/admin/system/route.ts', 'utf8');
 const homeSource = readFileSync('src/app/page.tsx', 'utf8');
 const adminSource = readFileSync('src/app/admin/page.tsx', 'utf8');
 const migrationSource = readFileSync('MIGRATION_REGISTRATION_SETTINGS_FIX.sql', 'utf8');
 
-test('registration toggle uses the custom teacher RPC instead of relying on Supabase Auth uid', () => {
-  assert.match(settingsSource, /teacher_set_registration_open/);
-  assert.match(settingsSource, /p_teacher_id:\s*teacher\.id/);
+test('registration toggle routes through authenticated admin API and calls custom teacher RPC with session subjectId', () => {
+  assert.match(settingsSource, /\/api\/admin\/system/);
+  assert.doesNotMatch(settingsSource, /\.rpc\(/);
+  assert.match(adminSystemApi, /requireInternalTeacherRole\(\['ADMIN', 'TEACHER'\]\)/);
+  assert.match(adminSystemApi, /teacher_set_registration_open/);
+  assert.match(adminSystemApi, /p_teacher_id:\s*session\.subjectId/);
   assert.match(migrationSource, /SECURITY DEFINER/);
   assert.match(migrationSource, /role IN \('ADMIN', 'TEACHER'\)/);
-  assert.match(migrationSource, /GRANT EXECUTE ON FUNCTION public\.teacher_set_registration_open/);
 });
 
 test('student registration re-checks the latest database setting before insert', () => {

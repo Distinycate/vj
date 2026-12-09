@@ -2,7 +2,6 @@
 
 import { useState, useEffect, useMemo } from 'react';
 import { motion } from 'framer-motion';
-import { supabase } from '@/utils/supabase/client';
 import { 
   TrendingUp, Users, BookOpen, Sparkles, LogOut, Shield,
   Award, Ticket, CreditCard, Compass, CheckCircle2, FileText
@@ -30,8 +29,30 @@ export default function ExecutiveDashboard() {
   const [schoolRadarTraits, setSchoolRadarTraits] = useState<any[]>([]);
   
   useEffect(() => {
-    const saved = localStorage.getItem('vocab_journey_executive');
-    if (saved) setExecutiveUser(JSON.parse(saved));
+    let active = true;
+    async function restoreExecutiveSession() {
+      try {
+        const res = await fetch('/api/auth/me', { credentials: 'include' });
+        if (!active) return;
+        if (res.ok) {
+          const json = await res.json();
+          if (json?.authenticated && (json.role === 'EXECUTIVE' || json.role === 'ADMIN')) {
+            setExecutiveUser(json.user);
+            localStorage.setItem('vocab_journey_executive', JSON.stringify(json.user));
+            return;
+          }
+        }
+        localStorage.removeItem('vocab_journey_executive');
+        setExecutiveUser(null);
+      } catch {
+        const saved = localStorage.getItem('vocab_journey_executive');
+        if (active && saved) {
+          try { setExecutiveUser(JSON.parse(saved)); } catch {}
+        }
+      }
+    }
+    restoreExecutiveSession();
+    return () => { active = false; };
   }, []);
 
   const handleLogin = async (e: React.FormEvent) => {
@@ -39,16 +60,42 @@ export default function ExecutiveDashboard() {
     if (!username.trim() || !password.trim()) return setLoginError('กรุณากรอก Username และ Password');
     setIsLoading(true); setLoginError('');
     try {
-      const { data, error } = await supabase.rpc('login_teacher', { p_username: username.trim(), p_password: password.trim() });
-      if (error || !data) throw new Error('ชื่อผู้ใช้หรือรหัสผ่านผู้บริหารไม่ถูกต้อง');
-      if (data.role !== 'EXECUTIVE' && data.role !== 'ADMIN') throw new Error('บัญชีนี้ไม่มีสิทธิ์เข้าใช้ระบบผู้บริหาร');
-      setExecutiveUser(data);
-      localStorage.setItem('vocab_journey_executive', JSON.stringify(data));
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          username: username.trim(),
+          password: password.trim(),
+          role: 'EXECUTIVE',
+        }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || !json.success || !json.user) {
+        throw new Error(json.error || 'ชื่อผู้ใช้หรือรหัสผ่านผู้บริหารไม่ถูกต้อง');
+      }
+      if (json.requires_password_change) {
+        window.location.href = '/force-password-change';
+        return;
+      }
+      if (json.role !== 'EXECUTIVE' && json.role !== 'ADMIN') {
+        throw new Error('บัญชีนี้ไม่มีสิทธิ์เข้าใช้ระบบผู้บริหาร');
+      }
+      setExecutiveUser(json.user);
+      localStorage.setItem('vocab_journey_executive', JSON.stringify(json.user));
     } catch (err: any) {
       setLoginError(err.message);
     } finally {
       setIsLoading(false);
     }
+  };
+
+  const handleLogout = async () => {
+    try {
+      await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' });
+    } catch {}
+    localStorage.removeItem('vocab_journey_executive');
+    setExecutiveUser(null);
   };
 
   useEffect(() => {
@@ -203,7 +250,7 @@ export default function ExecutiveDashboard() {
             </div>
           </div>
           <div className="flex items-center gap-3">
-            <button onClick={() => { localStorage.removeItem('vocab_journey_executive'); setExecutiveUser(null); }} className="px-5 py-2.5 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 font-bold rounded-xl flex items-center gap-2 text-sm transition">
+            <button onClick={handleLogout} className="px-5 py-2.5 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 font-bold rounded-xl flex items-center gap-2 text-sm transition">
               <LogOut className="w-4 h-4" /> ออกจากระบบ
             </button>
           </div>

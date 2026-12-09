@@ -1,7 +1,6 @@
 'use client';
 import { useState } from 'react';
 import { AlertTriangle, CheckCircle } from 'lucide-react';
-import { supabase } from '@/utils/supabase/client';
 import { useAppStore } from '@/store/useAppStore';
 
 import { saveStudentSession } from '@/utils/studentSession';
@@ -16,17 +15,18 @@ export default function StudentVerificationModal() {
   const handleVerify = async () => {
     setLoading(true);
     try {
-      const { error: rpcErr } = await supabase.rpc('student_verify_account', {
-        p_student_id: student.id
+      const res = await fetch('/api/student/account-actions', {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'verify_account' }),
       });
-      
-      if (rpcErr) {
-        await supabase
-          .from('students')
-          .update({ is_verified: true })
-          .eq('id', student.id);
+
+      if (!res.ok) {
+        const errJson = await res.json().catch(() => ({}));
+        throw new Error(errJson.error || 'Failed to verify account');
       }
-      
+
       // Update local state and persistent session storage so the modal disappears permanently
       const updated = { ...student, is_verified: true };
       setStudent(updated);

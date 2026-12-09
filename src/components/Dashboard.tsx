@@ -537,38 +537,25 @@ export default function Dashboard() {
         let updatedTickets = currentProgress.free_pull_tickets || 0;
         let claimSuccess = false;
 
-        // Secure RPC call instead of client-side DB update
-        const { data: rpcData, error: rpcError } = await supabase.rpc('claim_mock_quest_reward', {
-          p_student_id: student.id,
-          p_quest_id: questId,
-          p_reward_coins: rewardCoins,
-          p_reward_tickets: rewardTickets
+        // Authenticated server API validates quest reward and prevents replay
+        const claimRes = await fetch('/api/student/account-actions', {
+          method: 'POST',
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'claim_daily_quest',
+            questId,
+          }),
         });
+        const claimJson = await claimRes.json().catch(() => ({}));
 
-        if (rpcError) {
-          console.error("Failed to claim quest via RPC:", rpcError);
-          const rewardRes = await fetch('/api/events/reward', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              source: 'DAILY_QUEST',
-              referenceId: `quest-${questId}-${new Date().toISOString().slice(0, 10)}`,
-              coinsDelta: rewardCoins,
-              ticketsDelta: rewardTickets,
-            }),
-          });
-          if (rewardRes.ok) {
-            updatedCoins += rewardCoins;
-            updatedTickets += rewardTickets;
-            claimSuccess = true;
-          } else {
-            alert("เกิดข้อผิดพลาดในการรับรางวัล กรุณาลองใหม่อีกครั้ง");
-            return;
-          }
-        } else {
-          updatedCoins = rpcData.new_coins;
-          updatedTickets = rpcData.new_tickets;
+        if (claimRes.ok && claimJson.success) {
+          updatedCoins = claimJson.newCoins;
+          updatedTickets = claimJson.newTickets;
           claimSuccess = true;
+        } else {
+          alert(claimJson.error || "เกิดข้อผิดพลาดในการรับรางวัล กรุณาลองใหม่อีกครั้ง");
+          return;
         }
 
         if (claimSuccess) {

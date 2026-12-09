@@ -1,6 +1,5 @@
 'use client';
 import { useState, useEffect } from 'react';
-import { supabase } from '@/utils/supabase/client';
 import { Settings, CheckCircle2, AlertTriangle } from 'lucide-react';
 
 const DEFAULT_SCHOOL_ID = '00000000-0000-0000-0000-000000000001';
@@ -14,25 +13,23 @@ export default function SettingsTab({ teacher }: { teacher: any }) {
 
   useEffect(() => {
     async function loadSettings() {
-      const { data, error } = await supabase
-        .from('schools')
-        .select('id, is_registration_open')
-        .order('created_at', { ascending: true })
-        .limit(1)
-        .maybeSingle();
-      setLoading(false);
+      try {
+        const res = await fetch('/api/admin/system', { credentials: 'include' });
+        const data = await res.json().catch(() => ({}));
+        setLoading(false);
 
-      if (error) {
+        if (!res.ok || !data.success) {
+          setMessage('เกิดข้อผิดพลาด: อ่านสถานะลงทะเบียนไม่ได้ กรุณาโหลดหน้าใหม่');
+          return;
+        }
+
+        setSchoolId(data.schoolId || DEFAULT_SCHOOL_ID);
+        setIsRegistrationOpen(
+          typeof data.isRegistrationOpen === 'boolean' ? data.isRegistrationOpen : null
+        );
+      } catch {
+        setLoading(false);
         setMessage('เกิดข้อผิดพลาด: อ่านสถานะลงทะเบียนไม่ได้ กรุณาโหลดหน้าใหม่');
-        return;
-      }
-      
-      if (data) {
-        setSchoolId(data.id);
-        setIsRegistrationOpen(typeof data.is_registration_open === 'boolean' ? data.is_registration_open : null);
-      } else {
-        setSchoolId(null);
-        setIsRegistrationOpen(null);
       }
     }
     loadSettings();
@@ -46,23 +43,22 @@ export default function SettingsTab({ teacher }: { teacher: any }) {
     try {
       const newValue = !isRegistrationOpen;
 
-      const { data: rpcData, error: rpcError } = await supabase.rpc('teacher_set_registration_open', {
-        p_teacher_id: teacher.id,
-        p_is_open: newValue
+      const res = await fetch('/api/admin/system', {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'set_registration_open',
+          isOpen: newValue,
+        }),
       });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || !json.success) {
+        throw new Error(json.error || 'ไม่สามารถเปลี่ยนสถานะการลงทะเบียนได้');
+      }
 
-      if (rpcError) {
-        const { data: updatedRows, error: updateError } = await supabase
-          .from('schools')
-          .update({ is_registration_open: newValue })
-          .eq('id', schoolId || DEFAULT_SCHOOL_ID)
-          .select('id, is_registration_open');
-
-        if (updateError) throw updateError;
-        if (!updatedRows || updatedRows.length === 0) throw rpcError;
-        setSchoolId(updatedRows[0].id);
-      } else if (rpcData && typeof rpcData === 'object' && 'school_id' in rpcData) {
-        setSchoolId(String(rpcData.school_id));
+      if (json.schoolId) {
+        setSchoolId(String(json.schoolId));
       }
         
       setIsRegistrationOpen(newValue);

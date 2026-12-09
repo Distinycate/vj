@@ -132,3 +132,87 @@ test('S6: RLS hardening migration locks all server-only tables including gamepla
     assert.doesNotMatch(src, /\.from\(['"](student_inventory|item_usage_logs|user_review_words)['"]\)/, `${file} must use authenticated /api/student/* instead of direct Supabase table queries`);
   }
 });
+
+test('S7: all 31 SECURITY DEFINER RPCs are locked to service_role and routed through authenticated APIs', () => {
+  const rpcMigration = readFileSync(
+    'supabase/migrations/20261209150000_revoke_anon_security_definer_rpcs.sql',
+    'utf8'
+  );
+  assert.match(rpcMigration, /REVOKE ALL ON FUNCTION %s FROM PUBLIC, anon, authenticated;/);
+  assert.match(rpcMigration, /GRANT EXECUTE ON FUNCTION %s TO service_role;/);
+  assert.match(rpcMigration, /SET search_path = public, pg_temp;/);
+
+  const lockedRpcs = [
+    'announce_card_action',
+    'award_free_pull_tickets',
+    'claim_mock_quest_reward',
+    'complete_stage_transaction',
+    'counter_card_action',
+    'create_card_action',
+    'execute_bomb_card',
+    'execute_master_thief',
+    'execute_ninja_card',
+    'execute_random_thief',
+    'grant_student_reward',
+    'pull_gacha_card',
+    'purchase_shop_item',
+    'record_word_attempts_batch_v2',
+    'register_card_teacher',
+    'resolve_card_action',
+    'student_verify_account',
+    'teacher_adjust_free_pull_tickets',
+    'teacher_adjust_student_coins',
+    'teacher_adjust_student_tickets',
+    'teacher_delete_student_account',
+    'teacher_mark_card_executed',
+    'teacher_purge_unverified',
+    'teacher_remove_student_card',
+    'teacher_remove_student_card_categorized',
+    'teacher_reset_all_students',
+    'teacher_reset_student',
+    'teacher_set_registration_open',
+    'trigger_card_decay',
+  ];
+  for (const fn of lockedRpcs) {
+    assert.match(rpcMigration, new RegExp(`public\\.${fn}\\(`), `Missing RPC lock for ${fn}`);
+  }
+
+  // Browser files must not call locked RPCs or login_teacher directly
+  const clientFiles = [
+    'src/utils/cardBattle.ts',
+    'src/components/Dashboard.tsx',
+    'src/components/StudentVerificationModal.tsx',
+    'src/app/admin/page.tsx',
+    'src/components/admin/SettingsTab.tsx',
+    'src/app/executive/page.tsx',
+  ];
+  for (const file of clientFiles) {
+    const src = readFileSync(file, 'utf8');
+    assert.doesNotMatch(src, /supabase\.rpc\(/, `${file} must not invoke Supabase RPCs directly from the browser`);
+  }
+
+  // New API routes enforce same-origin + role checks
+  const studentCardApi = readFileSync('src/app/api/student/card-actions/route.ts', 'utf8');
+  const adminCardApi = readFileSync('src/app/api/admin/card-actions/route.ts', 'utf8');
+  const studentAccountApi = readFileSync('src/app/api/student/account-actions/route.ts', 'utf8');
+  const adminSystemApi = readFileSync('src/app/api/admin/system/route.ts', 'utf8');
+  const registerCardTeacherApi = readFileSync('src/app/api/auth/register-card-teacher/route.ts', 'utf8');
+
+  assert.match(studentCardApi, /requireRole\(\['STUDENT'\]\)/);
+  assert.match(studentCardApi, /assertSameOrigin\(request\)/);
+  assert.match(studentCardApi, /userType === 'EXTERNAL'/);
+
+  assert.match(adminCardApi, /requireInternalTeacherRole\(\['TEACHER', 'ADMIN', 'CARD_TEACHER'\]\)/);
+  assert.match(adminCardApi, /assertSameOrigin\(request\)/);
+
+  assert.match(studentAccountApi, /requireRole\(\['STUDENT'\]\)/);
+  assert.match(studentAccountApi, /assertSameOrigin\(request\)/);
+  assert.match(studentAccountApi, /BUILTIN_QUEST_REWARDS/);
+
+  assert.match(adminSystemApi, /requireInternalTeacherRole\(\['ADMIN'\]\)/);
+  assert.match(adminSystemApi, /assertSameOrigin\(request\)/);
+
+  assert.match(registerCardTeacherApi, /bcrypt\.hash/);
+  assert.match(registerCardTeacherApi, /createSession/);
+  assert.match(registerCardTeacherApi, /assertSameOrigin\(request\)/);
+});

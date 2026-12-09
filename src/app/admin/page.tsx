@@ -168,12 +168,18 @@ export default function AdminPage() {
     
     setIsPurging(true);
     try {
-      const { data, error } = await supabase.rpc('teacher_purge_unverified', {
-        p_teacher_id: teacher.id,
-        p_classroom_id: selectedClassroom
+      const res = await fetch('/api/admin/system', {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'purge_unverified',
+          classroomId: selectedClassroom,
+        }),
       });
-      if (error) throw error;
-      alert(`ลบบัญชีที่ไม่ยืนยันตัวตนสำเร็จจำนวน ${data} บัญชี`);
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || !json.success) throw new Error(json.error || 'ไม่สามารถลบบัญชีได้');
+      alert(`ลบบัญชีที่ไม่ยืนยันตัวตนสำเร็จจำนวน ${json.deletedCount} บัญชี`);
       window.location.reload();
     } catch (err: any) {
       alert("เกิดข้อผิดพลาดในการลบข้อมูล: " + err.message);
@@ -229,10 +235,17 @@ export default function AdminPage() {
 
     setIsResettingAll(true);
     try {
-      const { error } = await supabase.rpc('teacher_reset_all_students', {
-        p_teacher_id: teacher.id
+      const res = await fetch('/api/admin/system', {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'reset_all_students',
+          confirmation: userInput,
+        }),
       });
-      if (error) throw error;
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || !json.success) throw new Error(json.error || 'ไม่สามารถรีเซ็ตข้อมูลได้');
       alert('รีเซ็ตข้อมูลนักเรียนทุกคนสำเร็จแล้ว');
       window.location.reload();
     } catch (err: any) {
