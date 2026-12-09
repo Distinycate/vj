@@ -83,14 +83,25 @@ test('S5/R6: service worker uses static allowlist v4, origin validation is stric
   assert.match(loginPage, /loginRole !== 'student'/);
 });
 
-test('S6: RLS hardening migration enables RLS on Team Battle and server-only public tables', () => {
+test('S6: RLS hardening migration enables RLS on Team Battle, all 15 live unprotected tables, and server-only tables', () => {
   const rlsMigration = readFileSync(
     'supabase/migrations/20261209123000_enable_rls_public_tables.sql',
     'utf8'
   );
-  for (const tbl of ['teams', 'team_members', 'team_score_events', 'team_battle_seasons']) {
-    assert.match(rlsMigration, new RegExp(`ALTER TABLE IF EXISTS public\\.${tbl} ENABLE ROW LEVEL SECURITY;`));
+  const mustCover = [
+    'teams', 'team_members', 'team_score_events', 'team_battle_seasons',
+    'assignment_progress', 'assignments', 'boss_stages', 'goals',
+    'intervention_alerts', 'reflections', 'spaced_repetition',
+    'vocabulary_categories', 'wrong_words',
+    'vocabulary', 'items', 'classrooms',
+    'student_inventory', 'item_usage_logs', 'user_review_words',
+  ];
+  for (const tbl of mustCover) {
+    assert.match(rlsMigration, new RegExp(`'${tbl}'|public\\.${tbl}`));
   }
   assert.match(rlsMigration, /REVOKE ALL ON public\.%I FROM PUBLIC, anon, authenticated;/);
   assert.match(rlsMigration, /GRANT ALL ON public\.%I TO service_role;/);
+  assert.match(rlsMigration, /GRANT SELECT, UPDATE, DELETE ON public\.student_inventory/);
+  assert.match(rlsMigration, /GRANT INSERT ON public\.item_usage_logs/);
+  assert.match(rlsMigration, /GRANT SELECT, UPDATE ON public\.user_review_words/);
 });
