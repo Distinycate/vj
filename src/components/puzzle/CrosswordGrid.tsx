@@ -95,7 +95,10 @@ export default function CrosswordGrid({
                   key={key}
                   type="button"
                   onClick={() => {
-                    const nextIdx = cell.wordIndices.find((idx) => idx === activeWordIndex) || cell.wordIndices[0];
+                    const nextIdx =
+                      cell.wordIndices.length > 1 && cell.wordIndices.includes(activeWordIndex)
+                        ? cell.wordIndices.find((idx) => idx !== activeWordIndex) || cell.wordIndices[0]
+                        : cell.wordIndices[0];
                     onSelectWord(nextIdx);
                   }}
                   className={`w-7 h-7 sm:w-8 sm:h-8 rounded-lg flex items-center justify-center font-black text-xs sm:text-sm font-mono transition-all transform active:scale-95 ${

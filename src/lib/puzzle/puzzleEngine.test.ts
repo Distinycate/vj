@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import {
   calculatePuzzleStars,
   scrambleWordLetters,
@@ -46,4 +47,15 @@ test('3. scrambleWordLetters produces valid uppercase multiset of letters', () =
   const letters = scrambleWordLetters('heart');
   assert.equal(letters.length, 5);
   assert.deepEqual([...letters].sort(), ['A', 'E', 'H', 'R', 'T']);
+});
+
+test('4. LetterWheel uses tap-to-select buttons with backspace, clear, submit, and keyboard input instead of drag-only', () => {
+  const wheelSrc = readFileSync('src/components/puzzle/LetterWheel.tsx', 'utf8');
+  assert.doesNotMatch(wheelSrc, /onPointerMove|isDragging|ลากนิ้วเชื่อม/);
+  assert.match(wheelSrc, /handleLetterTap/);
+  assert.match(wheelSrc, /handleBackspace/);
+  assert.match(wheelSrc, /handleClear/);
+  assert.match(wheelSrc, /handleSubmit/);
+  assert.match(wheelSrc, /ตรวจคำตอบ/);
+  assert.match(wheelSrc, /addEventListener\('keydown'/);
 });

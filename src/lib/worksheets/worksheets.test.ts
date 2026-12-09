@@ -6,6 +6,7 @@ import {
   getWorksheetUnit,
   calculateWorksheetStars,
 } from '../../data/worksheets/index.ts';
+import { buildShuffledWorksheetSession, hashSeed } from './shuffle.ts';
 import {
   calculateStudentReading,
   calculateStudentTrait,
@@ -153,5 +154,51 @@ test('5. P.P.5 authentic assessment integration with worksheet metrics', () => {
   assert.equal(getStudentOverallReading(diligentWorksheetStudent), 3);
   assert.equal(calculateStudentTrait(diligentWorksheetStudent, 't4'), 3);
   assert.ok(getStudentRationale(diligentWorksheetStudent).includes('ส่งใบงานคำศัพท์ครบ 5 บท'));
+});
+
+test('6. Anti-pattern shuffle breaks 1-to-1 wordBank ordering across all 57 units and varies by seed', () => {
+  for (const unit of ALL_WORKSHEETS) {
+    const s1 = buildShuffledWorksheetSession(unit, hashSeed(unit.unitId));
+    const s2 = buildShuffledWorksheetSession(unit, hashSeed(unit.unitId) + 123456);
+
+    assert.equal(s1.questions.length, unit.questions.length);
+    assert.deepEqual(
+      s1.questions.map((q) => q.id).sort(),
+      unit.questions.map((q) => q.id).sort()
+    );
+
+    if (unit.wordBank && unit.wordBank.length >= 4) {
+      assert.equal(s1.wordBank.length, unit.wordBank.length);
+      let exactPosMatches = 0;
+      for (let i = 0; i < Math.min(s1.wordBank.length, s1.questions.length); i++) {
+        if (s1.wordBank[i].trim().toLowerCase() === s1.questions[i].answer.trim().toLowerCase()) {
+          exactPosMatches++;
+        }
+      }
+      assert.equal(
+        exactPosMatches,
+        0,
+        `Unit ${unit.unitId} shuffled wordBank must have 0 positional matches with displayed answers`
+      );
+      assert.notDeepEqual(
+        s1.wordBank.map((w) => w.toLowerCase()),
+        unit.wordBank.map((w) => w.toLowerCase()),
+        `Unit ${unit.unitId} wordBank must not keep static source order`
+      );
+      assert.notDeepEqual(
+        s1.wordBank,
+        s2.wordBank,
+        `Unit ${unit.unitId} wordBank order should change across retries`
+      );
+    }
+
+    // Multiple-choice questions retain exact choice set
+    for (const q of s1.questions) {
+      if (q.choices && q.choices.length > 0) {
+        const orig = unit.questions.find((oq) => oq.id === q.id);
+        assert.deepEqual([...q.choices].sort(), [...(orig?.choices || [])].sort());
+      }
+    }
+  }
 });
 

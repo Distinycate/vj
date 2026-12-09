@@ -14,6 +14,7 @@ import {
   Eye,
 } from 'lucide-react';
 import { getWorksheetUnit } from '@/data/worksheets/index';
+import { buildShuffledWorksheetSession, hashSeed } from '@/lib/worksheets/shuffle';
 import WordBankChips from '@/components/worksheets/WordBankChips';
 import WorksheetQuestionCard, {
   type QuestionReviewResult,
@@ -29,6 +30,22 @@ export default function WorksheetRoomPage({ params }: PageProps) {
   const unitId = resolvedParams.unitId;
 
   const unit = useMemo(() => getWorksheetUnit(unitId), [unitId]);
+
+  // Anti-pattern randomization seed: deterministic on SSR (no hydration mismatch),
+  // randomized on client mount and on every retry ("ทำใหม่อีกครั้ง").
+  const [attemptSeed, setAttemptSeed] = useState<number>(() => hashSeed(unitId));
+
+  useEffect(() => {
+    setAttemptSeed(Math.floor(Math.random() * 2147483647));
+  }, [unitId]);
+
+  const shuffledSession = useMemo(() => {
+    if (!unit) return { questions: [], wordBank: [] };
+    return buildShuffledWorksheetSession(unit, attemptSeed);
+  }, [unit, attemptSeed]);
+
+  const displayedQuestions = shuffledSession.questions;
+  const displayedWordBank = shuffledSession.wordBank;
 
   // States
   const [answers, setAnswers] = useState<Record<string, string>>({});
@@ -78,12 +95,12 @@ export default function WorksheetRoomPage({ params }: PageProps) {
     };
   }, [unitId]);
 
-  // Set initial focus
+  // Set initial focus (or keep focused question valid when order refreshes)
   useEffect(() => {
-    if (unit && unit.questions.length > 0 && !focusedQuestionId) {
-      setFocusedQuestionId(unit.questions[0].id);
+    if (displayedQuestions.length > 0 && !displayedQuestions.some((q) => q.id === focusedQuestionId)) {
+      setFocusedQuestionId(displayedQuestions[0].id);
     }
-  }, [unit, focusedQuestionId]);
+  }, [displayedQuestions, focusedQuestionId]);
 
   const reviewByQuestionId = useMemo(() => {
     const map: Record<string, QuestionReviewResult> = {};
@@ -125,11 +142,11 @@ export default function WorksheetRoomPage({ params }: PageProps) {
     setAnswers(nextAnswers);
     puzzleAudio.playSelect();
 
-    // Automatically advance to the next unfilled question
-    const currIdx = unit.questions.findIndex((q) => q.id === focusedQuestionId);
-    for (let i = 1; i <= unit.questions.length; i++) {
-      const nextIdx = (currIdx + i) % unit.questions.length;
-      const nextQ = unit.questions[nextIdx];
+    // Automatically advance to the next unfilled question in displayed order
+    const currIdx = displayedQuestions.findIndex((q) => q.id === focusedQuestionId);
+    for (let i = 1; i <= displayedQuestions.length; i++) {
+      const nextIdx = (currIdx + i) % displayedQuestions.length;
+      const nextQ = displayedQuestions[nextIdx];
       if (!nextAnswers[nextQ.id]) {
         setFocusedQuestionId(nextQ.id);
         break;
@@ -180,8 +197,18 @@ export default function WorksheetRoomPage({ params }: PageProps) {
     }
   };
 
+  const handleRetryWorksheet = () => {
+    const nextSeed = Math.floor(Math.random() * 2147483647);
+    setSubmitResult(null);
+    setIsModalOpen(false);
+    setAnswers({});
+    setFocusedQuestionId('');
+    setAttemptSeed(nextSeed);
+    startedAtRef.current = Date.now();
+  };
+
   const answeredCount = Object.values(answers).filter(Boolean).length;
-  const totalCount = unit.questions.length;
+  const totalCount = displayedQuestions.length;
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col justify-between pb-36">
@@ -250,8 +277,8 @@ export default function WorksheetRoomPage({ params }: PageProps) {
           </button>
         </div>
 
-        {/* Questions Cards */}
-        {unit.questions.map((q, idx) => (
+        {/* Questions Cards (shuffled per attempt) */}
+        {displayedQuestions.map((q, idx) => (
           <WorksheetQuestionCard
             key={q.id}
             question={q}
@@ -274,10 +301,10 @@ export default function WorksheetRoomPage({ params }: PageProps) {
       {/* Sticky Bottom Dock: Word Bank & Submit Bar */}
       <div className="fixed bottom-0 inset-x-0 z-40 bg-slate-950/95 backdrop-blur-md border-t border-slate-800/80 p-3 sm:p-4">
         <div className="max-w-2xl mx-auto flex flex-col gap-2.5">
-          {/* Word Bank Chips (if applicable) */}
-          {unit.wordBank && unit.wordBank.length > 0 && !submitResult && (
+          {/* Word Bank Chips (shuffled per attempt) */}
+          {displayedWordBank.length > 0 && !submitResult && (
             <WordBankChips
-              words={unit.wordBank}
+              words={displayedWordBank}
               usedWords={usedWords}
               onSelectWord={handleWordSelect}
             />
@@ -300,13 +327,7 @@ export default function WorksheetRoomPage({ params }: PageProps) {
                 </button>
                 <button
                   type="button"
-                  onClick={() => {
-                    setSubmitResult(null);
-                    setIsModalOpen(false);
-                    setAnswers({});
-                    setFocusedQuestionId(unit.questions[0]?.id || '');
-                    startedAtRef.current = Date.now();
-                  }}
+                  onClick={handleRetryWorksheet}
                   className="px-4 py-2.5 rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-500 text-slate-950 font-black text-xs flex items-center gap-1.5 cursor-pointer"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
@@ -400,32 +421,36 @@ export default function WorksheetRoomPage({ params }: PageProps) {
               </div>
             )}
 
-            {/* Review of Results */}
+            {/* Review of Results (ordered to match student's displayed questions) */}
             <div className="text-left max-h-56 overflow-y-auto space-y-2 mb-5 p-2 rounded-2xl bg-slate-950/60 border border-slate-800">
-              {submitResult.results.map((r: any, idx: number) => (
-                <div key={idx} className="text-xs p-2.5 rounded-xl bg-slate-900 border border-slate-800">
-                  <div className="flex items-center justify-between">
-                    <span className="font-bold text-slate-300">ข้อที่ {idx + 1}</span>
-                    {r.isCorrect ? (
-                      <span className="text-emerald-400 font-bold flex items-center gap-1">
-                        <CheckCircle2 className="w-3.5 h-3.5" /> ถูกต้อง ({r.expected})
-                      </span>
-                    ) : (
-                      <span className="text-rose-400 font-bold flex items-center gap-1">
-                        <XCircle className="w-3.5 h-3.5" /> ตอบ: {r.submitted} (เฉลย: {r.expected})
-                      </span>
+              {displayedQuestions.map((q, idx) => {
+                const r = reviewByQuestionId[q.id];
+                if (!r) return null;
+                return (
+                  <div key={q.id} className="text-xs p-2.5 rounded-xl bg-slate-900 border border-slate-800">
+                    <div className="flex items-center justify-between">
+                      <span className="font-bold text-slate-300">ข้อที่ {idx + 1}</span>
+                      {r.isCorrect ? (
+                        <span className="text-emerald-400 font-bold flex items-center gap-1">
+                          <CheckCircle2 className="w-3.5 h-3.5" /> ถูกต้อง ({r.expected})
+                        </span>
+                      ) : (
+                        <span className="text-rose-400 font-bold flex items-center gap-1">
+                          <XCircle className="w-3.5 h-3.5" /> ตอบ: {r.submitted} (เฉลย: {r.expected})
+                        </span>
+                      )}
+                    </div>
+                    {r.thaiMeaning && (
+                      <div className="text-[11px] text-amber-300/90 mt-1">💡 {r.thaiMeaning}</div>
+                    )}
+                    {r.explanationTh && (
+                      <div className="text-[11px] text-slate-300 mt-1 leading-relaxed">
+                        📌 {r.explanationTh}
+                      </div>
                     )}
                   </div>
-                  {r.thaiMeaning && (
-                    <div className="text-[11px] text-amber-300/90 mt-1">💡 {r.thaiMeaning}</div>
-                  )}
-                  {r.explanationTh && (
-                    <div className="text-[11px] text-slate-300 mt-1 leading-relaxed">
-                      📌 {r.explanationTh}
-                    </div>
-                  )}
-                </div>
-              ))}
+                );
+              })}
             </div>
 
             {/* Actions */}
@@ -441,11 +466,7 @@ export default function WorksheetRoomPage({ params }: PageProps) {
 
               <button
                 type="button"
-                onClick={() => {
-                  setSubmitResult(null);
-                  setIsModalOpen(false);
-                  setAnswers({});
-                }}
+                onClick={handleRetryWorksheet}
                 className="w-full py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
