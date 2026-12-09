@@ -3,7 +3,6 @@ import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { supabase } from '@/utils/supabase/client';
 import { useAppStore } from '@/store/useAppStore';
-import { useDemoStore } from '@/store/useDemoStore';
 import { Volume2, ArrowLeft, ArrowRight, Home } from 'lucide-react';
 import { playWordAudio } from '@/utils/audio';
 import {
@@ -70,50 +69,6 @@ export default function PostTest({ onExit, onDashboard }: PostTestProps = {}) {
     setLoading(true);
     setLoadError('');
     try {
-      const isDemo = useDemoStore.getState().isDemoMode;
-
-      if (isDemo) {
-        // --- DEMO MODE: Use mock vocabulary ---
-        setPosttestCount(0);
-        setPreviousPosttests([]);
-
-        const demoVocab = [
-          { id: 'pt1', word: 'Accomplish', meaning_th: 'บรรลุ / สำเร็จ', part_of_speech: 'v.' },
-          { id: 'pt2', word: 'Brilliant', meaning_th: 'เฉลียวฉลาด / ยอดเยี่ยม', part_of_speech: 'adj.' },
-          { id: 'pt3', word: 'Confident', meaning_th: 'มั่นใจ / มีความเชื่อมั่น', part_of_speech: 'adj.' },
-          { id: 'pt4', word: 'Demonstrate', meaning_th: 'สาธิต / แสดงให้เห็น', part_of_speech: 'v.' },
-          { id: 'pt5', word: 'Efficient', meaning_th: 'มีประสิทธิภาพ', part_of_speech: 'adj.' },
-          { id: 'pt6', word: 'Flexible', meaning_th: 'ยืดหยุ่น / ปรับตัวได้', part_of_speech: 'adj.' },
-          { id: 'pt7', word: 'Generate', meaning_th: 'สร้าง / ก่อให้เกิด', part_of_speech: 'v.' },
-          { id: 'pt8', word: 'Innovative', meaning_th: 'คิดสร้างสรรค์ / ริเริ่มใหม่', part_of_speech: 'adj.' },
-          { id: 'pt9', word: 'Justify', meaning_th: 'พิสูจน์ / อ้างเหตุผล', part_of_speech: 'v.' },
-          { id: 'pt10', word: 'Knowledge', meaning_th: 'ความรู้ / ความเข้าใจ', part_of_speech: 'n.' },
-          { id: 'pt11', word: 'Leadership', meaning_th: 'ภาวะผู้นำ', part_of_speech: 'n.' },
-          { id: 'pt12', word: 'Motivation', meaning_th: 'แรงจูงใจ / แรงบันดาลใจ', part_of_speech: 'n.' },
-          { id: 'pt13', word: 'Navigate', meaning_th: 'นำทาง / ค้นหาเส้นทาง', part_of_speech: 'v.' },
-          { id: 'pt14', word: 'Observe', meaning_th: 'สังเกต / ดู', part_of_speech: 'v.' },
-          { id: 'pt15', word: 'Persevere', meaning_th: 'อดทน / มุ่งมั่น', part_of_speech: 'v.' },
-          { id: 'pt16', word: 'Quality', meaning_th: 'คุณภาพ / ลักษณะ', part_of_speech: 'n.' },
-          { id: 'pt17', word: 'Reliable', meaning_th: 'เชื่อถือได้ / น่าไว้วางใจ', part_of_speech: 'adj.' },
-          { id: 'pt18', word: 'Strategy', meaning_th: 'กลยุทธ์ / แผนการ', part_of_speech: 'n.' },
-          { id: 'pt19', word: 'Transform', meaning_th: 'เปลี่ยนแปลง / แปลงร่าง', part_of_speech: 'v.' },
-          { id: 'pt20', word: 'Unique', meaning_th: 'เป็นเอกลักษณ์ / พิเศษ', part_of_speech: 'adj.' },
-          { id: 'pt21', word: 'Valuable', meaning_th: 'มีคุณค่า / มีประโยชน์', part_of_speech: 'adj.' },
-          { id: 'pt22', word: 'Wisdom', meaning_th: 'ความฉลาด / ปัญญา', part_of_speech: 'n.' },
-          { id: 'pt23', word: 'Expand', meaning_th: 'ขยาย / แพร่กระจาย', part_of_speech: 'v.' },
-          { id: 'pt24', word: 'Achieve', meaning_th: 'บรรลุ / ทำสำเร็จ', part_of_speech: 'v.' },
-          { id: 'pt25', word: 'Evaluate', meaning_th: 'ประเมิน / ตัดสิน', part_of_speech: 'v.' },
-        ];
-
-        const shuffled = [...demoVocab].sort(() => Math.random() - 0.5);
-        setQuestions(
-          shuffled.map(v => generateQuestion(v, demoVocab)).filter(q => q.choices.length === 4)
-        );
-        return;
-      }
-
-      // --- REAL MODE: Use actual Supabase data ---
-
       // 1. Fetch completed post-test count
       const response = await fetch('/api/student/assessment', { cache: 'no-store' });
       const state = await response.json();
@@ -177,26 +132,6 @@ export default function PostTest({ onExit, onDashboard }: PostTestProps = {}) {
 
   const finishTest = async (finalScore: number) => {
     const duration = Math.round((Date.now() - startTime) / 1000);
-
-    const allScores = [
-      ...previousPosttests.map((attempt) => Number(attempt.score || 0)),
-      finalScore,
-    ];
-    const averageScore = Math.round(
-      allScores.reduce((sum, attemptScore) => sum + attemptScore, 0) /
-      allScores.length
-    );
-
-    if (useDemoStore.getState().isDemoMode) {
-      setIsFinished(true);
-      // Demo mode: just update local state
-      setProgress({
-        ...progress,
-        posttest_score: averageScore,
-        posttest_date: new Date().toISOString(),
-      });
-      return;
-    }
 
     const result = await submission.submit({ type: 'POST_TEST', score: finalScore,
       totalQuestions: questions.length, timeSpentSec: duration, epoch,

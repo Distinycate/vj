@@ -1,6 +1,5 @@
 import { supabase } from '@/utils/supabase/client';
 import { ADAPTIVE_RANK_CONFIG, RankConfig, getWorldForStage } from './adaptiveConfig';
-import { useDemoStore } from '@/store/useDemoStore';
 import {
   filterDistractors,
   getVocabularyField,
@@ -15,17 +14,13 @@ import { validateQuestion, logQuestionValidationError } from '@/utils/questionVa
 // 1. GET ADAPTIVE DIFFICULTY PARAMETERS
 export async function getAdaptiveDifficulty(studentId: string, stageNumber: number): Promise<RankConfig & { rank: number }> {
   let rank = 1;
-  if (useDemoStore.getState().isDemoMode) {
-    rank = useDemoStore.getState().demoProgress?.current_rank || 1;
-  } else {
-    try {
-      const profRes = await fetch(`/api/student/profile${studentId ? `?studentId=${studentId}` : ''}`);
-      if (profRes.ok) {
-        const profJson = await profRes.json();
-        rank = profJson?.learningPath?.current_rank || 1;
-      }
-    } catch {}
-  }
+  try {
+    const profRes = await fetch(`/api/student/profile${studentId ? `?studentId=${studentId}` : ''}`);
+    if (profRes.ok) {
+      const profJson = await profRes.json();
+      rank = profJson?.learningPath?.current_rank || 1;
+    }
+  } catch {}
   const config = ADAPTIVE_RANK_CONFIG[rank] || ADAPTIVE_RANK_CONFIG[1];
   
   return {

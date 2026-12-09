@@ -8,7 +8,7 @@ const networkStudentLoginPage = readFileSync(new URL('../app/network/login/page.
 const networkTeacherAuthPage = readFileSync(new URL('../app/network/teacher/page.tsx', import.meta.url), 'utf8');
 const teacherDashboardPage = readFileSync(new URL('../app/network/teacher/dashboard/page.tsx', import.meta.url), 'utf8');
 
-test('Part 2: Landing exposes the network, teacher cards and demo destinations', () => {
+test('Part 2: Landing exposes the network and teacher card destinations without demo entry', () => {
   assert.match(landingPage, /โรงเรียนเครือข่าย/);
   assert.match(landingPage, />VJ Lite</);
   
@@ -19,8 +19,8 @@ test('Part 2: Landing exposes the network, teacher cards and demo destinations',
 
   // Check Card Teacher button is prominent under login
   assert.match(landingPage, /ระบบการ์ดคำศัพท์สำหรับคุณครู/);
-  assert.match(landingPage, /router\.push\('\/demo'\)/);
-  assert.match(landingPage, /โหมดทดลอง/);
+  assert.doesNotMatch(landingPage, /router\.push\('\/demo'\)/);
+  assert.doesNotMatch(landingPage, /โหมดทดลอง/);
 });
 
 test('Part 3 & 5: VJ Lite Homepage and Standalone Student Login page should contain self-service guidance and clear steps', () => {
@@ -44,11 +44,10 @@ test('Part 3 & 5: VJ Lite Homepage and Standalone Student Login page should cont
   assert.match(networkHomePage, /mode=login/);
   assert.match(networkHomePage, /mode=register/);
 
-  // Innovator profile mirrored from main VJ
-  assert.match(networkHomePage, /นายณัฐภัทร พรมปรุ/);
-  assert.match(networkHomePage, /Mr\. Nattapat Prompru/);
-  assert.match(networkHomePage, /โรงเรียนบ้านโคกยาง/);
+  // School footer attribution (innovator bio showcase removed from runtime)
+  assert.match(networkHomePage, /รร\.บ้านโคกยาง/);
   assert.match(networkHomePage, /สพป\.บุรีรัมย์ เขต 3/);
+  assert.doesNotMatch(networkHomePage, /Innovator Profile|ประวัติและข้อมูลผู้จัดทำนวัตกรรม/);
 
   // Standalone Student Login page verification
   assert.match(networkStudentLoginPage, /เข้าสู่ระบบนักเรียน/);

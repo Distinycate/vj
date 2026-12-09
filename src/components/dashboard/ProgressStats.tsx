@@ -10,7 +10,7 @@ interface ProgressStatsProps {
 
 export default function ProgressStats({ realAccuracy, level, xp, reviewWordsCount }: ProgressStatsProps) {
   return (
-    <div data-demo-guide="coin-exp" className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+    <div data-testid="coin-exp" className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
       <Card className="p-4 flex flex-col items-center justify-center text-center hover:scale-105 transition-transform">
         <Target className="w-6 h-6 text-emerald-400 mb-2" />
         <span className="text-xs text-slate-400 font-bold mb-1">ความแม่นยำ</span>

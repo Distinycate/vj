@@ -92,7 +92,7 @@ export default function StudentHero({ student, progress, stats, rankConfig, setS
             
             {/* Rank Score Progress Bar */}
             <div 
-              data-demo-guide="rank-score" 
+              data-testid="rank-score"
               className="mt-3.5 w-full max-w-sm mx-auto sm:mx-0 group cursor-pointer bg-slate-950/50 p-2 rounded-2xl border border-slate-800/80 hover:border-emerald-500/40 transition-all"
               onClick={() => setShowRankInfo(true)}
             >
@@ -176,7 +176,7 @@ export default function StudentHero({ student, progress, stats, rankConfig, setS
             </div>
           </div>
 
-          <div data-demo-guide="card-system" className={`${isExternalUser ? 'grid grid-cols-1' : 'grid grid-cols-[1fr_1fr_auto]'} md:flex gap-2 w-full md:w-auto`}>
+          <div data-testid="card-system" className={`${isExternalUser ? 'grid grid-cols-1' : 'grid grid-cols-[1fr_1fr_auto]'} md:flex gap-2 w-full md:w-auto`}>
             {!isExternalUser && (
               <>
                 <Link

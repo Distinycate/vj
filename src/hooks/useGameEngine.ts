@@ -10,7 +10,6 @@ import {
   playBossAttackSound,
   playBossVictorySound,
 } from '@/utils/soundEffects';
-import { useDemoStore } from '@/store/useDemoStore';
 import { generateStageQuestions, getAdaptiveDifficulty, generateWeaknessBossQuestions } from '@/utils/adaptiveEngine';
 import { isConfiguredAnswerCorrect, normalizeAnswer, parseAcceptableAnswers, QuizChoice } from '@/lib/quizUtils';
 import { useAntiCheat } from '@/hooks/useAntiCheat';
@@ -166,48 +165,6 @@ export function useGameEngine(): UseGameEngineReturn {
 
     async function initStage() {
       const stageNum = selectedStageNumber || progress?.current_stage || 1;
-      const isDemoMode = useDemoStore.getState().isDemoMode;
-
-      if (isDemoMode) {
-        setCurrentStageId('demo-stage-id');
-        setDifficultyConfig({ timeLimit: 15, passScore: 75, hintMode: 'limited' });
-        setTimeLeft(15);
-
-        const demoVocab = [
-          { id: 'dv1', word: 'Advocate', meaning_th: 'สนับสนุน / ผู้สนับสนุน', part_of_speech: 'v./n.', stage_number: stageNum, difficulty_level: 'normal', example_sentence: null },
-          { id: 'dv2', word: 'Elaborate', meaning_th: 'อธิบายอย่างละเอียด', part_of_speech: 'v.', stage_number: stageNum, difficulty_level: 'hard', example_sentence: null },
-          { id: 'dv3', word: 'Persevere', meaning_th: 'อดทน / มุ่งมั่น', part_of_speech: 'v.', stage_number: stageNum, difficulty_level: 'normal', example_sentence: null },
-          { id: 'dv4', word: 'Accomplish', meaning_th: 'ทำสำเร็จ', part_of_speech: 'v.', stage_number: stageNum, difficulty_level: 'normal', example_sentence: null },
-        ];
-
-        const shuffleArr = (a: any[]) => [...a].sort(() => Math.random() - 0.5);
-        const candidates = shuffleArr(demoVocab);
-        const demoQuestions = demoVocab.map(word => {
-          const distractors = candidates.filter(c => c.id !== word.id).slice(0, 3);
-          const choices = shuffleArr([
-            { word_id: word.id, text: word.meaning_th, is_correct: true },
-            ...distractors.map(d => ({ word_id: d.id, text: d.meaning_th, is_correct: false }))
-          ]);
-          return {
-            id: word.id,
-            word: word.word,
-            correct_answer: word.meaning_th,
-            qType: 'MEANING_MC',
-            choices,
-            part_of_speech: word.part_of_speech,
-          };
-        });
-
-        setWords(demoQuestions);
-        setInventory([
-          { id: 'mock-item-1', item_id: 'item-1', quantity: 3, items: { item_code: 'TIME_FREEZE', item_name: 'Time Freeze', item_type: 'powerup', description: 'เพิ่มเวลา 10 วินาที', icon_url: '⏳' } },
-          { id: 'mock-item-2', item_id: 'item-2', quantity: 2, items: { item_code: 'FIFTY_FIFTY', item_name: '50/50', item_type: 'powerup', description: 'ตัดตัวเลือกผิด 2 ข้อ', icon_url: '✨' } },
-          { id: 'mock-item-3', item_id: 'item-3', quantity: 5, items: { item_code: 'EXTRA_LIFE', item_name: 'Extra Life', item_type: 'powerup', description: 'เพิ่มพลังชีวิต 1 ดวง', icon_url: '❤️' } },
-        ]);
-        setLoading(false);
-        return;
-      }
-
       const isLite = student?.user_type === 'EXTERNAL' || student?.userType === 'EXTERNAL';
 
       // Weakness Boss / Spaced Repetition Review session:
@@ -300,11 +257,9 @@ export function useGameEngine(): UseGameEngineReturn {
         }
       } catch (e) {
         console.warn('Server attempt initiation error:', e);
-        if (!useDemoStore.getState().isDemoMode) {
-          setLoadError('เกิดข้อผิดพลาดในการเชื่อมต่อเซิร์ฟเวอร์ กรุณาลองใหม่อีกครั้ง');
-          setLoading(false);
-          return;
-        }
+        setLoadError('เกิดข้อผิดพลาดในการเชื่อมต่อเซิร์ฟเวอร์ กรุณาลองใหม่อีกครั้ง');
+        setLoading(false);
+        return;
       }
 
       let generatedQuestions: any[] = [];
@@ -320,24 +275,15 @@ export function useGameEngine(): UseGameEngineReturn {
         setLoadError('ไม่พบชุดคำถามที่ผ่านการตรวจสอบสำหรับด่านนี้ กรุณาแจ้งคุณครูเพื่อตรวจคลังคำศัพท์');
       }
 
-      if (useDemoStore.getState().isDemoMode) {
-        setInventory([
-          { id: 'mock-item-1', student_id: student.id, item_id: 'item-1', quantity: 3, items: { item_code: 'TIME_FREEZE', item_name: 'Time Freeze', item_type: 'powerup', description: 'เพิ่มเวลา 10 วินาที', icon_url: '⏳' } },
-          { id: 'mock-item-2', student_id: student.id, item_id: 'item-2', quantity: 2, items: { item_code: 'FIFTY_FIFTY', item_name: '50/50', item_type: 'powerup', description: 'ตัดตัวเลือกผิด 2 ข้อ', icon_url: '✨' } },
-          { id: 'mock-item-3', student_id: student.id, item_id: 'item-3', quantity: 5, items: { item_code: 'EXTRA_LIFE', item_name: 'Extra Life', item_type: 'powerup', description: 'เพิ่มพลังชีวิต 1 ดวง', icon_url: '❤️' } },
-          { id: 'mock-item-4', student_id: student.id, item_id: 'item-4', quantity: 10, items: { item_code: 'HINT', item_name: 'Hint', item_type: 'powerup', description: 'แสดงคำใบ้', icon_url: '💡' } }
-        ]);
-      } else {
-        const { data: userInventory } = await supabase
-          .from('student_inventory')
-          .select('*, items(*)')
-          .eq('student_id', student.id);
-        
-        if (userInventory) {
-          setInventory(
-            userInventory.filter((item) => item.items && Number(item.quantity || 0) > 0)
-          );
-        }
+      const { data: userInventory } = await supabase
+        .from('student_inventory')
+        .select('*, items(*)')
+        .eq('student_id', student.id);
+
+      if (userInventory) {
+        setInventory(
+          userInventory.filter((item) => item.items && Number(item.quantity || 0) > 0)
+        );
       }
 
       setLoading(false);
@@ -606,26 +552,24 @@ export function useGameEngine(): UseGameEngineReturn {
     }
 
     try {
-      if (!useDemoStore.getState().isDemoMode) {
-        if (inventoryItem.quantity > 1) {
-          await supabase
-            .from('student_inventory')
-            .update({ quantity: inventoryItem.quantity - 1 })
-            .eq('id', inventoryItem.id);
-        } else {
-          await supabase
-            .from('student_inventory')
-            .delete()
-            .eq('id', inventoryItem.id);
-        }
-
-        await supabase.from('item_usage_logs').insert([{
-          student_id: student.id,
-          item_id: inventoryItem.item_id,
-          stage_id: currentStageId,
-          question_word: words[currentIndex]?.word || null
-        }]);
+      if (inventoryItem.quantity > 1) {
+        await supabase
+          .from('student_inventory')
+          .update({ quantity: inventoryItem.quantity - 1 })
+          .eq('id', inventoryItem.id);
+      } else {
+        await supabase
+          .from('student_inventory')
+          .delete()
+          .eq('id', inventoryItem.id);
       }
+
+      await supabase.from('item_usage_logs').insert([{
+        student_id: student.id,
+        item_id: inventoryItem.item_id,
+        stage_id: currentStageId,
+        question_word: words[currentIndex]?.word || null
+      }]);
 
       if (itemCode === 'TIME_FREEZE') {
         setTimeLeft(t => t + 10);
@@ -736,32 +680,6 @@ export function useGameEngine(): UseGameEngineReturn {
         });
       }
 
-      setGameState('results');
-      return;
-    }
-
-    if (useDemoStore.getState().isDemoMode) {
-      const passed = accuracyVal >= 60 && finalScore > 0;
-      const earnedCoins = passed ? 25 : 5;
-      const earnedExp = passed ? 50 : 10;
-      setPassReport({
-        earnedCoins,
-        earnedExp,
-        passed,
-        score: finalScore,
-        accuracy: accuracyVal,
-        totalQuestions: words.length,
-        newCoins: (progress?.coins || 0) + earnedCoins,
-        newTotalExp: (progress?.total_exp || 0) + earnedExp,
-        currentStage: passed ? Math.min(100, stageNum + 1) : (progress?.current_stage || stageNum),
-        stars: accuracyVal >= 90 ? 3 : accuracyVal >= 80 ? 2 : passed ? 1 : 0,
-        primaryReason: passed ? 'FIRST_CLEAR' : null,
-        bonusFlags: [],
-        bossDefeated: isBossMode && passed,
-        bossDamage: accuracyVal,
-        bossRemainingHp: Math.max(0, 100 - accuracyVal),
-        campaignCompleted: false,
-      });
       setGameState('results');
       return;
     }

@@ -6,6 +6,14 @@ import type { NextRequest } from 'next/server';
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
+  // Redirect retired /demo paths safely back to login
+  if (pathname === '/demo' || pathname.startsWith('/demo/')) {
+    const url = request.nextUrl.clone();
+    url.pathname = '/';
+    url.search = '';
+    return NextResponse.redirect(url);
+  }
+
   // Allow presenter / teach deck mode and pages that render their own dedicated login UI
   if (
     pathname === '/admin' ||
@@ -33,5 +41,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/admin/:path*', '/executive/:path*', '/card-teacher/dashboard/:path*'],
+  matcher: ['/demo', '/demo/:path*', '/admin/:path*', '/executive/:path*', '/card-teacher/dashboard/:path*'],
 };

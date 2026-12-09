@@ -370,8 +370,7 @@ export default function Game({ onFinish }: { onFinish?: () => void } = {}) {
 
   return (
     <div 
-      className={`min-h-[calc(100vh-var(--demo-bottom-nav-space,0px))] ${isBossMode ? 'bg-gradient-to-b from-rose-950/40 to-transparent' : 'bg-transparent'} text-slate-100 p-4 md:p-8 flex flex-col items-center relative overflow-hidden select-none transition-transform duration-100 ${shakeScreen ? 'animate-shake' : ''}`}
-      onContextMenu={(e) => e.preventDefault()}
+      className={`min-h-screen ${isBossMode ? 'bg-gradient-to-b from-rose-950/40 to-transparent' : 'bg-transparent'} text-slate-100 p-4 md:p-8 flex flex-col items-center relative overflow-hidden select-none transition-transform duration-100 ${shakeScreen ? 'animate-shake' : ''}`}
     >
       <style dangerouslySetInnerHTML={{__html: `
         @keyframes shake {
@@ -476,7 +475,7 @@ export default function Game({ onFinish }: { onFinish?: () => void } = {}) {
               key={invItem.id} 
               onClick={() => applyPowerup(itemCode)} 
               disabled={isUsed || incompatible || isAnswered || checkingAnswer || !!answerError || powerupBusy}
-              data-demo-guide={itemCode === 'HINT' ? 'hint-button' : undefined}
+              data-testid={itemCode === 'HINT' ? 'hint-button' : undefined}
               className={`flex items-center gap-1.5 px-3 py-2 rounded-xl font-bold text-xs transition-all ${
                 isUsed 
                   ? 'opacity-40 glass-input text-slate-600 border-none' 
@@ -635,7 +634,7 @@ export default function Game({ onFinish }: { onFinish?: () => void } = {}) {
 
         {/* Options grid for multiple choices quiz types */}
         {qType.includes('_MC') && (
-          <div data-demo-guide="feedback-result" className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div data-testid="feedback-result" className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {choices.map((choice, idx) => {
               if (!choice || choice.hidden) return <div key={`hidden-${idx}`} className="opacity-0 pointer-events-none"></div>;
 
@@ -691,7 +690,7 @@ export default function Game({ onFinish }: { onFinish?: () => void } = {}) {
 
         {/* Feedback block for spelling input mode */}
         {isAnswered && (qType === 'FILL_BLANK' || (!currentWord.serverGraded && typeof selectedAnswer === 'string')) && (
-          <div data-demo-guide="feedback-result" className="text-center mt-6">
+          <div data-testid="feedback-result" className="text-center mt-6">
             {(currentWord.serverGraded ? lastAnswerCorrect : typeof selectedAnswer === 'string' && Boolean(normalizeAnswer(selectedAnswer)) && (
               (Boolean(currentWord.correct_answer) && normalizeAnswer(selectedAnswer) === normalizeAnswer(currentWord.correct_answer)) ||
               (Boolean(currentWord.word) && normalizeAnswer(selectedAnswer) === normalizeAnswer(currentWord.word)) ||

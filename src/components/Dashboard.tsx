@@ -9,7 +9,6 @@ import {
 import { useAppStore } from '@/store/useAppStore';
 import { supabase } from '@/utils/supabase/client';
 import { playWordAudio } from '@/utils/audio';
-import { useDemoStore } from '@/store/useDemoStore';
 import { STORY_WORLDS, ADAPTIVE_RANK_CONFIG, getWorldForStage } from '@/utils/adaptiveConfig';
 import AvatarDisplay from '@/components/AvatarDisplay';
 import dynamic from 'next/dynamic';
@@ -180,44 +179,6 @@ export default function Dashboard() {
       }));
     }
 
-    // Demo Mode Handler
-    if (student.is_demo_account || useDemoStore.getState().isDemoMode) {
-      const demoStore = useDemoStore.getState();
-      const demoExp = demoStore.demoProgress?.total_exp || 3400;
-      setReviewWords([
-        { id: 1, english_word: 'Demonstrate', thai_meaning: 'สาธิต', part_of_speech: 'v.' },
-        { id: 2, english_word: 'Evaluation', thai_meaning: 'การประเมิน', part_of_speech: 'n.' }
-      ]);
-      setWordCollection([
-        { mastery_level: 4, vocabulary: { english_word: 'Example', thai_meaning: 'ตัวอย่าง', part_of_speech: 'n.' } },
-        { mastery_level: 2, vocabulary: { english_word: 'Mock', thai_meaning: 'จำลอง', part_of_speech: 'adj.' } }
-      ]);
-      setStats({ xp: demoExp, level: Math.floor(demoExp / 100) + 1 });
-      setLeaderboard([
-        { 
-          id: student.id, 
-          name: student.student_name, 
-          avatar_seed: student.id, 
-          avatar_style: 'adventurer', 
-          coins: demoStore.demoProgress?.coins || 1250, 
-          exp: demoExp, 
-          stage: demoStore.demoProgress?.current_stage || 35, 
-          rareCardStatus: { rarity: 'SSR', icon: '✨', label: 'ผู้ครอบครอง SSR' }, 
-          isSelf: true 
-        },
-        { id: 'mock2', name: 'เด็กชาย ขยันเรียน', avatar_seed: 'mock2', avatar_style: 'avataaars', coins: 950, exp: 2800, stage: 28, rareCardStatus: { rarity: 'SR', icon: '🛡️', label: 'ผู้ครอบครอง SR' }, isSelf: false },
-        { id: 'mock3', name: 'เด็กหญิง ตั้งใจ', avatar_seed: 'mock3', avatar_style: 'bottts', coins: 450, exp: 1500, stage: 15, isSelf: false }
-      ]);
-      setClassroomStats({
-        totalCoins: (demoStore.demoProgress?.coins || 1250) + 950 + 450,
-        averageStage: Math.round(((demoStore.demoProgress?.current_stage || 35) + 28 + 15) / 3),
-        highestLevel: Math.floor(demoExp / 100) + 1,
-      });
-      setMyTeams([]);
-      setTeamScores({});
-      return;
-    }
-
     // 1. Fetch Spaced Repetition Due Words (Preserves reviewWords and reviewWords.length)
     try {
       const { data: repData } = await supabase
@@ -275,7 +236,7 @@ export default function Dashboard() {
 
   // 2. On-Demand Tab Loaders with Invalidation Strategy
   const loadCollectionData = useCallback(async (force = false) => {
-    if (!student || student.is_demo_account || useDemoStore.getState().isDemoMode) return;
+    if (!student) return;
     const lastLoaded = tabLoadTimestamps.current['collection'] || 0;
     if (!force && lastLoaded > 0) return;
 
@@ -299,7 +260,7 @@ export default function Dashboard() {
   }, [student]);
 
   const loadLeaderboardData = useCallback(async (force = false) => {
-    if (!student || student.is_demo_account || useDemoStore.getState().isDemoMode) return;
+    if (!student) return;
     const lastLoaded = tabLoadTimestamps.current['stats'] || 0;
     if (!force && lastLoaded > 0 && Date.now() - lastLoaded < TAB_CACHE_TTL_MS) return;
 
@@ -360,7 +321,7 @@ export default function Dashboard() {
   }, [student]);
 
   const loadTeamsData = useCallback(async (force = false) => {
-    if (!student || student.user_type === 'EXTERNAL' || student.is_demo_account || useDemoStore.getState().isDemoMode) {
+    if (!student || student.user_type === 'EXTERNAL') {
       setMyTeams([]);
       setTeamScores({});
       setTeamError('');
@@ -400,7 +361,7 @@ export default function Dashboard() {
   }, [student]);
 
   const loadMessagesData = useCallback(async (force = false) => {
-    if (!student || student.is_demo_account || useDemoStore.getState().isDemoMode) return;
+    if (!student) return;
     const lastLoaded = tabLoadTimestamps.current['inbox'] || 0;
     if (!force && lastLoaded > 0 && Date.now() - lastLoaded < TAB_CACHE_TTL_MS) return;
 
@@ -424,7 +385,7 @@ export default function Dashboard() {
   }, [student]);
 
   const loadQuestsData = useCallback(async (force = false) => {
-    if (!student || student.is_demo_account || useDemoStore.getState().isDemoMode) return;
+    if (!student) return;
     const lastLoaded = tabLoadTimestamps.current['quests'] || 0;
     if (!force && lastLoaded > 0 && Date.now() - lastLoaded < TAB_CACHE_TTL_MS) return;
 
@@ -667,7 +628,7 @@ export default function Dashboard() {
   }, [loadDashboardData, activeTab, loadCollectionData, loadLeaderboardData, loadTeamsData, loadMessagesData, loadQuestsData]);
 
   return (
-    <div data-demo-guide="student-dashboard" className="min-h-screen w-full overflow-x-hidden bg-slate-950 text-slate-100 font-sans p-3 sm:p-5 lg:p-8 safe-bottom">
+    <div data-testid="student-dashboard" className="min-h-screen w-full overflow-x-hidden bg-slate-950 text-slate-100 font-sans p-3 sm:p-5 lg:p-8 safe-bottom">
       <div className="max-w-7xl mx-auto w-full space-y-5">
         <StudentHero
           student={student}
@@ -858,7 +819,7 @@ export default function Dashboard() {
           <StudentTeamCard team={myTeams[0]} scoreData={teamScores[myTeams[0].id]} />
         )}
         {activeTab === 'stats' && !isExternalUser && (
-          <div data-demo-guide="leaderboard">
+          <div data-testid="leaderboard">
             <TeamLeaderboard scope="class" classroomId={student?.classroom_id} />
           </div>
         )}
@@ -1021,7 +982,7 @@ export default function Dashboard() {
               <FeaturedEventBanners isExternalUser={isExternalUser} />
 
               {/* World roadmap navigation */}
-              <div data-demo-guide="stage-map" className="space-y-4">
+              <div data-testid="stage-map" className="space-y-4">
                 {STORY_WORLDS.map((world) => {
                   const worldFirstStage = world.stageRange[0];
                   const worldLastStage = world.stageRange[1];
@@ -1112,7 +1073,7 @@ export default function Dashboard() {
                                 <button
                                   type="button"
                                   key={stageNum}
-                                  data-demo-guide={isFinalBossStage ? 'final-boss' : (stageState === 'completed' && stageNum === currentStage - 1 ? 'replay-stage' : undefined)}
+                                  data-testid={isFinalBossStage ? 'final-boss' : (stageState === 'completed' && stageNum === currentStage - 1 ? 'replay-stage' : undefined)}
                                   disabled={!canPlayStage}
                                   onClick={handleStageClick}
                                   className={`w-full text-left p-3.5 rounded-2xl flex items-center justify-between border transition-all ${

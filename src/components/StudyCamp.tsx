@@ -3,7 +3,6 @@ import { useState, useEffect, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Volume2, ArrowRight, ArrowLeft, CheckCircle, AlertTriangle, Sparkles } from 'lucide-react';
 import { useAppStore } from '@/store/useAppStore';
-import { useDemoStore } from '@/store/useDemoStore';
 import { supabase } from '@/utils/supabase/client';
 import { playWordAudio, speakWithWebSpeech } from '@/utils/audio';
 import { getWorldForStage } from '@/utils/adaptiveConfig';
@@ -22,7 +21,6 @@ function getThaiMeaningLabel(w: any): string {
 
 export default function StudyCamp({ onStartGame, onExit }: StudyCampProps = {}) {
   const { setScreen, progress, setStudiedCurrentStage, selectedStageNumber } = useAppStore();
-  const isDemoMode = useDemoStore((state) => state.isDemoMode);
   const [words, setWords] = useState<any[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -161,7 +159,7 @@ export default function StudyCamp({ onStartGame, onExit }: StudyCampProps = {}) 
 
   if (loading) {
     return (
-      <div className="min-h-[calc(100vh-var(--demo-bottom-nav-space,0px))] bg-slate-950 flex items-center justify-center text-white">
+      <div className="min-h-screen bg-slate-950 flex items-center justify-center text-white">
         <div className="w-10 h-10 border-4 border-emerald-500/20 border-t-emerald-500 rounded-full animate-spin mb-4"></div>
         <div className="text-slate-400">กำลังเตรียมคำศัพท์ค่าย...</div>
       </div>
@@ -170,7 +168,7 @@ export default function StudyCamp({ onStartGame, onExit }: StudyCampProps = {}) 
 
   if (words.length === 0) {
     return (
-      <div className="min-h-[calc(100vh-var(--demo-bottom-nav-space,0px))] bg-slate-950 text-white flex items-center justify-center p-6">
+      <div className="min-h-screen bg-slate-950 text-white flex items-center justify-center p-6">
         <div className="glass-card border-amber-500/20 p-8 max-w-md text-center">
           <AlertTriangle className="w-14 h-14 text-amber-400 mx-auto mb-4" />
           <h2 className="text-2xl font-black mb-2">ยังไม่มีคำศัพท์ในด่านนี้</h2>
@@ -191,7 +189,7 @@ export default function StudyCamp({ onStartGame, onExit }: StudyCampProps = {}) 
 
   if (isFinished) {
     return (
-      <div className="min-h-[calc(100vh-var(--demo-bottom-nav-space,0px))] bg-slate-950 text-white flex flex-col items-center justify-center p-6">
+      <div className="min-h-screen bg-slate-950 text-white flex flex-col items-center justify-center p-6">
         <motion.div
           initial={{ scale: 0.9, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
@@ -294,9 +292,8 @@ export default function StudyCamp({ onStartGame, onExit }: StudyCampProps = {}) 
 
   return (
     <div
-      data-demo-guide="study-camp"
-      className="min-h-[calc(100vh-var(--demo-bottom-nav-space,0px))] bg-slate-950 text-white p-4 md:p-8 flex flex-col items-center select-none relative overflow-hidden"
-      onContextMenu={(e) => e.preventDefault()}
+      data-testid="study-camp"
+      className="min-h-screen bg-slate-950 text-white p-4 md:p-8 flex flex-col items-center select-none relative overflow-hidden"
     >
       {/* Background glow */}
       <div className="absolute top-[-10%] left-[-10%] w-[400px] h-[400px] glow-orb bg-primary/10 pointer-events-none"></div>
@@ -415,22 +412,16 @@ export default function StudyCamp({ onStartGame, onExit }: StudyCampProps = {}) 
             <button
               onClick={() => playWordAudio(word.word)}
               title="ฟังเสียงอ่านคำศัพท์"
-              className={`${
-                isDemoMode ? 'absolute top-4 right-4 w-12 h-12' : 'w-16 h-16'
-              } premium-btn bg-slate-950 border-slate-850 text-primary hover:text-emerald-300 rounded-full flex items-center justify-center shadow-lg`}
+              className="w-16 h-16 premium-btn bg-slate-950 border-slate-850 text-primary hover:text-emerald-300 rounded-full flex items-center justify-center shadow-lg"
             >
-              <Volume2 className={isDemoMode ? 'w-5 h-5' : 'w-7 h-7'} />
+              <Volume2 className="w-7 h-7" />
             </button>
           </motion.div>
         </AnimatePresence>
 
         {/* Navigation Buttons */}
         <div
-          className={`${
-            isDemoMode
-              ? 'fixed left-1/2 bottom-[calc(0.75rem+var(--demo-bottom-nav-space,0px))] z-[10000] w-[calc(100%-2rem)] max-w-2xl -translate-x-1/2'
-              : 'relative mt-6 w-full'
-          } flex justify-between items-center gap-4 glass-card p-2 shadow-2xl border-none`}
+          className="relative mt-6 w-full flex justify-between items-center gap-4 glass-card p-2 shadow-2xl border-none"
         >
           <button
             onClick={() => setCurrentIndex(Math.max(0, currentIndex - 1))}

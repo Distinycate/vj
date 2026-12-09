@@ -29,7 +29,7 @@ test('network registration forces external users without classroom or team assig
 
 test('external users do not see internal card, gacha, team, leaderboard, or event surfaces', () => {
   assert.match(dashboard, /student\.user_type === 'EXTERNAL'/);
-  assert.match(dashboard, /!isExternalUser && \(\s*<div data-demo-guide="leaderboard"/);
+  assert.match(dashboard, /!isExternalUser && \(\s*<div data-testid="leaderboard"/);
   assert.match(dashboard, /activeTab === 'teams' as any && !isExternalUser/);
   assert.match(studentHero, /Guest Network/);
   assert.match(studentHero, /!isExternalUser && \(/);

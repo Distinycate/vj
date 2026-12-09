@@ -40,7 +40,7 @@ export default function SpacedRepetitionTab({
         </div>
       </div>
 
-      <div data-demo-guide="review-stage" className="glass-card p-6 sm:p-8 rounded-3xl">
+      <div data-testid="review-stage" className="glass-card p-6 sm:p-8 rounded-3xl">
         <div className="flex items-center gap-3 mb-6">
           <Bookmark className="w-8 h-8 text-emerald-400" />
           <div>

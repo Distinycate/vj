@@ -9,17 +9,11 @@ const adaptiveEngineSource = readFileSync('src/utils/adaptiveEngine.ts', 'utf8')
 const teamBattleSource = readFileSync('src/utils/teamBattleEngine.ts', 'utf8');
 const adminSource = readFileSync('src/app/admin/page.tsx', 'utf8');
 
-test('landing page explains Vocab Journey and presents the innovator profile', () => {
-  assert.match(homeSource, /เกี่ยวกับ Vocab Journey/);
-  assert.match(homeSource, /Active Learning Innovation/);
-  assert.match(homeSource, /Adaptive Rank/);
-  assert.match(homeSource, /Ebbinghaus SRS Memory Curve/);
-  assert.match(homeSource, /ผู้จัดทำนวัตกรรม/);
-  assert.match(homeSource, /นายณัฐภัทร พรมปรุ/);
-  assert.match(homeSource, /Mr\. Nattapat Prompru/);
+test('landing page keeps focused login and real entry links without demo or judge showcase', () => {
+  assert.match(homeSource, /Vocab Journey/);
   assert.match(homeSource, /โรงเรียนบ้านโคกยาง/);
-  assert.match(homeSource, /สพป\.บุรีรัมย์ เขต 3/);
-  assert.match(homeSource, /Gamification/);
+  assert.match(homeSource, /\/api\/auth\/login/);
+  assert.doesNotMatch(homeSource, /showAboutModal|useDemoStore|demo\.judge|โหมดทดลอง|Innovator Profile/);
 });
 
 test('pre-test completion uses authoritative saved tests, not a score-based rank', () => {
