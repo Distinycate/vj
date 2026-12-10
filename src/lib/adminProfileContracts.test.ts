@@ -10,6 +10,10 @@ const adminSource = readFileSync(
   new URL('../app/admin/page.tsx', import.meta.url),
   'utf8',
 );
+const adminActionsSource = readFileSync(
+  new URL('../app/admin/actions.ts', import.meta.url),
+  'utf8',
+);
 
 test('individual profile reads real gameplay and wrong-word tables', () => {
   assert.match(profileSource, /getAdminStudentAttempts/);
@@ -27,4 +31,14 @@ test('individual charts do not fabricate retention or fixed start dates', () => 
 test('admin team tab includes selected-classroom and school leaderboards', () => {
   assert.match(adminSource, /TeamLeaderboard scope="class" classroomId=\{selectedClassroom\}/);
   assert.match(adminSource, /TeamLeaderboard scope="school"/);
+});
+
+test('getAdminInitialData selects only existing classrooms columns', () => {
+  const initialDataBlock = adminActionsSource.slice(
+    adminActionsSource.indexOf('export async function getAdminInitialData'),
+  );
+  assert.match(initialDataBlock, /\.from\('classrooms'\)/);
+  assert.doesNotMatch(initialDataBlock, /\bacademic_year\b/);
+  assert.match(initialDataBlock, /\bgrade_level\b/);
+  assert.match(initialDataBlock, /\broom_number\b/);
 });

@@ -324,7 +324,7 @@ export async function getAdminInitialData() {
 
   let classQuery = supabaseAdmin
     .from('classrooms')
-    .select('id, class_name, teacher_id, school_id, academic_year')
+    .select('id, class_name, teacher_id, school_id, grade_level, room_number')
     .order('class_name', { ascending: true });
 
   if (session.role === 'TEACHER') {
