@@ -1424,6 +1424,60 @@ export default function GrammarPresentationDeck({
                     </div>
                   </div>
 
+                  {/* Plain-Thai Intro & Thai-vs-English Contrast Card (Contrastive Analysis) */}
+                  {(currentConcept.thaiContrastIntro ||
+                    (currentConcept.thaiVsEnglishPairs && currentConcept.thaiVsEnglishPairs.length > 0)) && (
+                    <div className="p-5 sm:p-6 rounded-3xl bg-gradient-to-br from-emerald-950/45 via-slate-900 to-slate-900 border border-emerald-500/35 space-y-4 shadow-lg">
+                      <div className="text-xs sm:text-sm font-black uppercase tracking-wider text-emerald-300 flex items-center gap-1.5">
+                        <Lightbulb className="w-4 h-4" />
+                        เข้าใจที่มาแบบคนไทย (เทียบวิธีคิดไทย vs โครงสร้างอังกฤษ)
+                      </div>
+                      {currentConcept.thaiContrastIntro && (
+                        <p className="text-base sm:text-lg text-slate-100 leading-relaxed font-medium">
+                          {currentConcept.thaiContrastIntro}
+                        </p>
+                      )}
+                      {currentConcept.thaiVsEnglishPairs && currentConcept.thaiVsEnglishPairs.length > 0 && (
+                        <div className="grid grid-cols-1 gap-3 pt-1">
+                          {currentConcept.thaiVsEnglishPairs.map((pair, pIdx) => (
+                            <div
+                              key={pIdx}
+                              className="rounded-2xl bg-slate-950/80 border border-slate-800 p-4 space-y-2.5"
+                            >
+                              <div className="text-xs sm:text-sm font-black text-amber-300">
+                                จุดต่างที่ {pIdx + 1}: {pair.thaiHabit}
+                              </div>
+                              <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                                <div className="p-3 rounded-xl bg-rose-950/35 border border-rose-500/30 text-sm sm:text-base text-rose-200">
+                                  <span className="font-black text-rose-400 mr-1.5">✗ มักแปลผิดเป็น:</span>
+                                  <span className="line-through decoration-rose-400/70">{pair.wrongLiteral}</span>
+                                </div>
+                                <div className="p-3 rounded-xl bg-emerald-950/35 border border-emerald-500/35 text-sm sm:text-base text-emerald-100 font-bold flex items-start justify-between gap-2">
+                                  <span>
+                                    <span className="font-black text-emerald-400 mr-1.5">✓ ที่ถูกต้อง:</span>
+                                    <ClickableWordText text={pair.correctEnglish} onWordClick={handleWordClick} />
+                                  </span>
+                                  <button
+                                    type="button"
+                                    onClick={() => speakWithWebSpeech(pair.correctEnglish)}
+                                    className="p-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-200 border border-emerald-400/30 shrink-0 cursor-pointer"
+                                    title="ฟังเสียงอ่าน"
+                                  >
+                                    <Volume2 className="w-4 h-4" />
+                                  </button>
+                                </div>
+                              </div>
+                              <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                                <strong className="text-sky-300 mr-1">เหตุผล:</strong>
+                                {pair.explanation}
+                              </p>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  )}
+
                   {/* Interactive Color-Coded Visual Syntax Dissector (when slide has syntaxBreakdowns) */}
                   {currentConcept.syntaxBreakdowns && currentConcept.syntaxBreakdowns.length > 0 && (
                     <SyntaxBreakdownPanel
@@ -1536,30 +1590,176 @@ export default function GrammarPresentationDeck({
                               </div>
                             </div>
 
-                            <div className="pt-3.5 border-t border-slate-800/80 flex items-start justify-between gap-3">
-                              <div className="space-y-1.5">
-                                <div className="text-lg sm:text-xl font-black text-white leading-snug">
-                                  ตัวอย่าง:{' '}
-                                  <ClickableWordText text={row.example} onWordClick={handleWordClick} />
+                            <div className="pt-3.5 border-t border-slate-800/80 space-y-3">
+                              <div className="flex items-start justify-between gap-3">
+                                <div className="space-y-1.5">
+                                  <div className="text-lg sm:text-xl font-black text-white leading-snug">
+                                    ตัวอย่าง:{' '}
+                                    <ClickableWordText text={row.example} onWordClick={handleWordClick} />
+                                  </div>
+                                  <div className="text-sm sm:text-base text-amber-200/90 font-medium leading-relaxed">
+                                    แปลว่า: {row.exampleTranslation}
+                                  </div>
                                 </div>
-                                <div className="text-sm sm:text-base text-amber-200/90 font-medium leading-relaxed">
-                                  แปลว่า: {row.exampleTranslation}
-                                </div>
+                                <button
+                                  type="button"
+                                  onClick={() => speakWithWebSpeech(row.example)}
+                                  className={`p-2.5 rounded-xl border shrink-0 transition cursor-pointer ${themeStyles.btn}`}
+                                  title="ฟังเสียงอ่านตัวอย่าง"
+                                >
+                                  <Volume2 className="w-5 h-5" />
+                                </button>
                               </div>
-                              <button
-                                type="button"
-                                onClick={() => speakWithWebSpeech(row.example)}
-                                className={`p-2.5 rounded-xl border shrink-0 transition cursor-pointer ${themeStyles.btn}`}
-                                title="ฟังเสียงอ่านตัวอย่าง"
-                              >
-                                <Volume2 className="w-5 h-5" />
-                              </button>
+
+                              {row.extraExamples && row.extraExamples.length > 0 && (
+                                <div className="space-y-2 pt-2 border-t border-slate-800/60">
+                                  {row.extraExamples.map((ex, eIdx) => (
+                                    <div
+                                      key={eIdx}
+                                      className="p-3 rounded-xl bg-slate-950/70 border border-slate-800/80 flex items-start justify-between gap-2.5"
+                                    >
+                                      <div className="space-y-1">
+                                        <div className="text-sm sm:text-base font-bold text-slate-100 leading-snug">
+                                          ตัวอย่างเพิ่ม {eIdx + 2}:{' '}
+                                          <ClickableWordText text={ex.sentence} onWordClick={handleWordClick} />
+                                        </div>
+                                        <div className="text-xs sm:text-sm text-amber-200/85">
+                                          แปลว่า: {ex.translation}
+                                        </div>
+                                        {ex.note && (
+                                          <div className="text-xs text-sky-300/95 font-medium">
+                                            💡 {ex.note}
+                                          </div>
+                                        )}
+                                      </div>
+                                      <button
+                                        type="button"
+                                        onClick={() => speakWithWebSpeech(ex.sentence)}
+                                        className={`p-2 rounded-lg border shrink-0 transition cursor-pointer ${themeStyles.btn}`}
+                                        title="ฟังเสียงอ่านตัวอย่างเพิ่ม"
+                                      >
+                                        <Volume2 className="w-4 h-4" />
+                                      </button>
+                                    </div>
+                                  ))}
+                                </div>
+                              )}
                             </div>
                           </div>
                         );
                       })}
                     </div>
                   </div>
+                  )}
+
+                  {/* Graded Real-Life Thai Context Examples (3 Tiers: Basic → Intermediate → Applied) */}
+                  {currentConcept.gradedExamples && currentConcept.gradedExamples.length > 0 && (
+                    <div className="bg-slate-900/95 border border-sky-500/35 rounded-3xl overflow-hidden shadow-lg">
+                      <div className="px-6 py-4 bg-sky-950/40 border-b border-sky-500/25 flex flex-wrap items-center justify-between gap-2">
+                        <span className="text-base sm:text-lg font-black text-sky-200">
+                          🌟 คลังตัวอย่างประโยคจากชีวิตจริง ไล่ระดับง่าย → กลาง → ประยุกต์ ({currentConcept.gradedExamples.length} ประโยค)
+                        </span>
+                      </div>
+                      <div className="p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-2 gap-4">
+                        {currentConcept.gradedExamples.map((ex, gIdx) => {
+                          const badgeStyle =
+                            ex.level === 'basic'
+                              ? { label: '🟢 ระดับพื้นฐาน', cls: 'bg-emerald-500/20 text-emerald-300 border-emerald-400/35' }
+                              : ex.level === 'intermediate'
+                                ? { label: '🟡 ระดับกลาง', cls: 'bg-amber-500/20 text-amber-300 border-amber-400/35' }
+                                : { label: '🔵 ระดับประยุกต์', cls: 'bg-sky-500/20 text-sky-300 border-sky-400/35' };
+                          return (
+                            <div
+                              key={gIdx}
+                              className="p-4 sm:p-5 rounded-2xl bg-slate-950/80 border border-slate-800 space-y-2.5 flex flex-col justify-between"
+                            >
+                              <div className="space-y-2">
+                                <div className="flex items-center justify-between gap-2">
+                                  <span className={`px-2.5 py-0.5 rounded-full text-xs font-black border ${badgeStyle.cls}`}>
+                                    {badgeStyle.label}
+                                  </span>
+                                  <button
+                                    type="button"
+                                    onClick={() => speakWithWebSpeech(ex.sentence)}
+                                    className="p-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/30 text-sky-200 border border-sky-400/30 cursor-pointer"
+                                    title="ฟังเสียงอ่านตัวอย่าง"
+                                  >
+                                    <Volume2 className="w-4 h-4" />
+                                  </button>
+                                </div>
+                                <div className="text-base sm:text-lg font-black text-white leading-snug">
+                                  <ClickableWordText text={ex.sentence} onWordClick={handleWordClick} />
+                                </div>
+                                <div className="text-sm text-amber-200/90 font-medium leading-relaxed">
+                                  แปลว่า: {ex.translation}
+                                </div>
+                              </div>
+                              <div className="pt-2 border-t border-slate-800/80 text-xs sm:text-sm text-sky-200/90 leading-relaxed">
+                                💡 {ex.note}
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Step-by-Step Worked Examples (Sweller Worked Example Effect) */}
+                  {currentConcept.workedExamples && currentConcept.workedExamples.length > 0 && (
+                    <div className="bg-slate-900/95 border border-violet-500/35 rounded-3xl overflow-hidden shadow-lg">
+                      <div className="px-6 py-4 bg-violet-950/45 border-b border-violet-500/25">
+                        <span className="text-base sm:text-lg font-black text-violet-200">
+                          🧭 ตัวอย่างวิธีคิดทีละก้าว (Worked Examples — ฝึกไล่ตามทีละขั้นก่อนทำโจทย์จริง)
+                        </span>
+                      </div>
+                      <div className="p-4 sm:p-6 space-y-4">
+                        {currentConcept.workedExamples.map((w, wIdx) => (
+                          <div
+                            key={wIdx}
+                            className="p-5 rounded-2xl bg-slate-950/85 border border-violet-500/25 space-y-3"
+                          >
+                            <div className="text-base sm:text-lg font-black text-violet-300">
+                              {w.title}
+                            </div>
+                            <div className="p-3 rounded-xl bg-slate-900 border border-slate-800 text-sm sm:text-base text-amber-200 font-bold">
+                              {w.thaiPrompt}
+                            </div>
+                            <ol className="space-y-2">
+                              {w.steps.map((step, sIdx) => (
+                                <li
+                                  key={sIdx}
+                                  className="flex items-start gap-2.5 text-sm sm:text-base text-slate-200 leading-relaxed"
+                                >
+                                  <span className="mt-0.5 w-6 h-6 rounded-lg bg-violet-500/25 text-violet-200 border border-violet-400/35 text-xs font-black flex items-center justify-center shrink-0">
+                                    {sIdx + 1}
+                                  </span>
+                                  <span>{step}</span>
+                                </li>
+                              ))}
+                            </ol>
+                            <div className="p-3.5 rounded-xl bg-emerald-950/40 border border-emerald-500/35 flex items-start justify-between gap-3">
+                              <div>
+                                <div className="text-xs font-black text-emerald-400 uppercase">คำตอบที่สมบูรณ์</div>
+                                <div className="text-base sm:text-lg font-black text-white mt-0.5">
+                                  <ClickableWordText text={w.finalAnswer} onWordClick={handleWordClick} />
+                                </div>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => speakWithWebSpeech(w.finalAnswer)}
+                                className="p-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-200 border border-emerald-400/30 shrink-0 cursor-pointer"
+                                title="ฟังเสียงคำตอบ"
+                              >
+                                <Volume2 className="w-4 h-4" />
+                              </button>
+                            </div>
+                            <div className="text-xs sm:text-sm text-sky-300 font-semibold">
+                              🎯 สรุปจำให้แม่น: {w.takeaway}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
                   )}
 
                   {/* Spot the Difference (เปรียบเทียบถูก vs ผิด อย่างชัดเจน) */}

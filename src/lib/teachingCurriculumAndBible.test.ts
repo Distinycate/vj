@@ -2,7 +2,14 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { ALL_TEACHING_UNITS, QUICK_GRAMMAR_CHEAT_SHEETS } from '../data/grammar/grammarPresentationData.ts';
+import {
+  ALL_TEACHING_UNITS,
+  COMPLETE_TEXTBOOK_CHAPTERS,
+  GRAMMAR_GLOSSARY_ITEMS,
+  QUICK_GRAMMAR_CHEAT_SHEETS,
+  THAI_MASTERY_LADDER,
+  getMasteryNeighbors,
+} from '../data/grammar/grammarPresentationData.ts';
 import {
   CLASSROOM_TEACHING_TRACKS,
   getClassroomTrack,
@@ -205,8 +212,8 @@ describe('Comprehensive 12 Tenses Master Grammar Bible (Task 3)', () => {
 });
 
 describe('Deepened Grammar Bible Chapters & Full-Page Portal (Task 4)', () => {
-  it('provides 20 comprehensive Grammar Bible chapters including sentence-syntax, reported-speech and enriched core chapters', () => {
-    assert.equal(QUICK_GRAMMAR_CHEAT_SHEETS.length, 20);
+  it('provides 25 comprehensive Grammar Bible chapters from A-Z Alphabet/Phonics through CEFR C2 Proficiency', () => {
+    assert.equal(QUICK_GRAMMAR_CHEAT_SHEETS.length, 25);
 
     const syntaxSheet = QUICK_GRAMMAR_CHEAT_SHEETS.find((s) => s.id === 'sentence-syntax');
     assert.ok(syntaxSheet, 'sentence-syntax chapter must exist');
@@ -327,6 +334,133 @@ describe('Per-Classroom Pacing Tracker & Supplemental Unit Coverage', () => {
       }
       assert.equal(unit.practiceQuestions.length, 10, `Unit ${num} must have 10 practice questions`);
       assert.equal(unit.realOnetQuestions.length, 5, `Unit ${num} must have 5 exam application questions`);
+    }
+  });
+});
+
+describe('Complete 7-Part English Textbook (A–Z to CEFR C2), C1/C2 Units & Zero-Abbreviation Policy', () => {
+  const validUnitNumbers = new Set(ALL_TEACHING_UNITS.map((u) => u.unitNumber));
+  const validBibleIds = new Set(QUICK_GRAMMAR_CHEAT_SHEETS.map((s) => s.id));
+
+  it('defines a complete 7-part sequential textbook from A-Z (Pre-A1) to CEFR C2 (51 chapters) with valid units and Bible links', () => {
+    assert.equal(THAI_MASTERY_LADDER.length, 7);
+    assert.deepEqual(
+      THAI_MASTERY_LADDER.map((s) => s.cefrBand),
+      ['Pre-A1', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2'],
+    );
+    assert.equal(COMPLETE_TEXTBOOK_CHAPTERS.length, 51);
+    assert.equal(COMPLETE_TEXTBOOK_CHAPTERS[0].chapterNumber, 1);
+    assert.equal(COMPLETE_TEXTBOOK_CHAPTERS[0].lesson.unitNumber, 501);
+    assert.equal(COMPLETE_TEXTBOOK_CHAPTERS[50].chapterNumber, 51);
+    assert.equal(COMPLETE_TEXTBOOK_CHAPTERS[50].lesson.unitNumber, 603);
+
+    const seenUnitNums = new Set<number>();
+    for (const stage of THAI_MASTERY_LADDER) {
+      assert.ok(stage.lessons.length >= 3, `Stage ${stage.stage} must have >= 3 lessons`);
+      assert.ok(stage.researchRationale.length >= 20);
+      assert.ok(stage.canDoGoal.length >= 20);
+      stage.lessons.forEach((lesson, idx) => {
+        assert.equal(lesson.code, `${stage.stage}.${idx + 1}`);
+        assert.ok(validUnitNumbers.has(lesson.unitNumber), `Stage ${stage.stage} invalid unit ${lesson.unitNumber}`);
+        assert.ok(!seenUnitNums.has(lesson.unitNumber), `Duplicate unit ${lesson.unitNumber} in 7-part textbook`);
+        seenUnitNums.add(lesson.unitNumber);
+        assert.ok(lesson.thaiL1Focus.trim().length >= 10);
+        for (const bId of lesson.grammarBibleIds) {
+          assert.ok(validBibleIds.has(bId), `Lesson ${lesson.code} references invalid Bible ID ${bId}`);
+        }
+      });
+    }
+
+    const navStart = getMasteryNeighbors(501);
+    assert.equal(navStart.prev, null);
+    assert.equal(navStart.current?.lesson.code, '1.1');
+    assert.equal(navStart.next?.lesson.code, '1.2');
+
+    const navEnd = getMasteryNeighbors(603);
+    assert.equal(navEnd.current?.lesson.code, '7.3');
+    assert.equal(navEnd.next, null);
+
+    // Textbook Reader component & standalone route exist
+    assert.ok(fs.existsSync(path.join(process.cwd(), 'src/components/grammar/TextbookReaderView.tsx')));
+    assert.ok(fs.existsSync(path.join(process.cwd(), 'src/app/challenge/textbook/page.tsx')));
+  });
+
+  it('provides Book Beginning A-Z/Phonics/Word units (501-503), Stage 6 C1 (401-403), and Stage 7 C2 Proficiency (601-603)', () => {
+    for (const num of [501, 502, 503]) {
+      const unit = ALL_TEACHING_UNITS.find((u) => u.unitNumber === num);
+      assert.ok(unit, `Starter unit ${num} must exist`);
+      assert.equal(unit.cefrBand, 'Pre-A1');
+      assert.equal(unit.practiceQuestions.length, 5);
+      assert.equal(unit.realOnetQuestions.length, 3);
+      assert.ok(unit.conceptSlides.some((s) => (s.thaiVsEnglishPairs?.length ?? 0) >= 2));
+      assert.ok(unit.conceptSlides.some((s) => (s.workedExamples?.length ?? 0) >= 2));
+    }
+
+    for (const num of [401, 402, 403]) {
+      const unit = ALL_TEACHING_UNITS.find((u) => u.unitNumber === num);
+      assert.ok(unit, `C1 Mastery unit ${num} must exist`);
+      assert.equal(unit.cefrBand, 'C1');
+      assert.equal(unit.conceptSlides.length, 5, `Unit ${num} must have 5 concept slides`);
+      assert.equal(unit.practiceQuestions.length, 5);
+      assert.equal(unit.realOnetQuestions.length, 3);
+      assert.ok(unit.conceptSlides.some((s) => (s.thaiVsEnglishPairs?.length ?? 0) >= 3));
+      assert.ok(unit.conceptSlides.some((s) => (s.gradedExamples?.length ?? 0) >= 5));
+      assert.ok(unit.conceptSlides.some((s) => (s.workedExamples?.length ?? 0) >= 3));
+    }
+
+    for (const num of [601, 602, 603]) {
+      const unit = ALL_TEACHING_UNITS.find((u) => u.unitNumber === num);
+      assert.ok(unit, `C2 Proficiency unit ${num} must exist`);
+      assert.equal(unit.cefrBand, 'C2');
+      assert.equal(unit.practiceQuestions.length, 5);
+      assert.equal(unit.realOnetQuestions.length, 3);
+      assert.ok(unit.conceptSlides.some((s) => (s.thaiVsEnglishPairs?.length ?? 0) >= 2));
+      assert.ok(unit.conceptSlides.some((s) => (s.gradedExamples?.length ?? 0) >= 3));
+      assert.ok(unit.conceptSlides.some((s) => (s.workedExamples?.length ?? 0) >= 2));
+    }
+  });
+
+  it('expands flagship core units across Stages 1-5 with Thai-English contrasts, graded examples, and worked examples', () => {
+    const flagshipUnits = [201, 301, 202, 11, 12, 304, 305, 1, 317, 306, 308, 309, 311, 312, 318, 313];
+    for (const num of flagshipUnits) {
+      const unit = ALL_TEACHING_UNITS.find((u) => u.unitNumber === num);
+      assert.ok(unit, `Flagship unit ${num} must exist`);
+      assert.ok(unit.conceptSlides.length >= 4, `Flagship unit ${num} should have >= 4 slides, got ${unit.conceptSlides.length}`);
+      assert.ok(unit.conceptSlides[0].thaiContrastIntro, `Unit ${num} Slide 1 must include thaiContrastIntro`);
+      assert.ok((unit.conceptSlides[0].thaiVsEnglishPairs?.length ?? 0) >= 2, `Unit ${num} Slide 1 must include thaiVsEnglishPairs`);
+      assert.ok(unit.conceptSlides.some((s) => (s.gradedExamples?.length ?? 0) >= 4), `Unit ${num} must include gradedExamples`);
+      assert.ok(unit.conceptSlides.some((s) => (s.workedExamples?.length ?? 0) >= 1), `Unit ${num} must include workedExamples`);
+    }
+  });
+
+  it('eliminates cryptic grammar abbreviations across all teaching units and Grammar Bible chapters and provides glossary', () => {
+    assert.ok(GRAMMAR_GLOSSARY_ITEMS.length >= 10);
+    const forbiddenCryptic = [/\bV\.inf\b/, /\bS\+LV\+C\b/, /\bPrep\+N\b/, /\bSVA\b/, /\bDet\b/];
+
+    for (const sheet of QUICK_GRAMMAR_CHEAT_SHEETS) {
+      assert.ok(sheet.masteryStage && sheet.masteryStage >= 1 && sheet.masteryStage <= 7, `Bible ${sheet.id} missing masteryStage`);
+      assert.ok(sheet.plainThaiIntro && sheet.plainThaiIntro.length >= 30, `Bible ${sheet.id} missing plainThaiIntro`);
+      assert.ok((sheet.thaiContrastBox?.length ?? 0) >= 1, `Bible ${sheet.id} missing thaiContrastBox`);
+      assert.ok((sheet.workedSteps?.length ?? 0) >= 1, `Bible ${sheet.id} missing workedSteps`);
+
+      const text = [
+        sheet.summaryFormula,
+        sheet.memoryTip,
+        ...sheet.sections.flatMap((s) => s.rows.map((r) => `${r.label}\n${r.rule}`)),
+      ].join('\n');
+      for (const rx of forbiddenCryptic) {
+        assert.ok(!rx.test(text), `Grammar Bible "${sheet.id}" still contains cryptic abbreviation matching ${rx}`);
+      }
+    }
+
+    for (const unit of ALL_TEACHING_UNITS) {
+      const text = [
+        unit.goldenTrick,
+        ...unit.conceptSlides.map((s) => `${s.keyFormula}\n${s.bulletPoints.join('\n')}`),
+      ].join('\n');
+      for (const rx of forbiddenCryptic) {
+        assert.ok(!rx.test(text), `Unit ${unit.unitNumber} still contains cryptic abbreviation matching ${rx}`);
+      }
     }
   });
 });

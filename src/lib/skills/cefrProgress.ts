@@ -33,7 +33,7 @@ export interface SkillBandSummary {
 }
 
 function emptyBandCounts(): Record<CefrBand, number> {
-  return { 'Pre-A1': 0, A1: 0, A2: 0, B1: 0, B2: 0 };
+  return { 'Pre-A1': 0, A1: 0, A2: 0, B1: 0, B2: 0, C1: 0, C2: 0 };
 }
 
 /**

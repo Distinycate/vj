@@ -22,7 +22,28 @@ import { SINGLE_TOPIC_FOUNDATION_UNITS } from './singleTopicUnitsFoundations.ts'
 import { SINGLE_TOPIC_ADVANCED_UNITS } from './singleTopicUnitsAdvanced.ts';
 import { SYNTAX_UNIT_317 } from './syntaxFoundationUnitsPart1.ts';
 import { SYNTAX_UNIT_318 } from './syntaxFoundationUnitsPart2.ts';
-import type { CefrBand, LanguageSkill, UnitEnrichmentEntry } from './types.ts';
+import { C1_MASTERY_UNITS } from './c1MasteryUnits.ts';
+import { ALPHABET_AND_WORD_UNITS } from './alphabetAndWordUnits.ts';
+import { C2_PROFICIENCY_UNITS } from './c2ProficiencyUnits.ts';
+import { applyRichUnitEnrichments } from './richUnitEnrichments.ts';
+import {
+  COMPLETE_TEXTBOOK_CHAPTERS,
+  THAI_MASTERY_LADDER,
+  getMasteryStage,
+  getTextbookChapter,
+  getTextbookChapterByUnit,
+  findMasteryLessonByUnit,
+  getMasteryNeighbors,
+  type MasteryLadderLesson,
+  type MasteryStageDefinition,
+  type TextbookChapterItem,
+} from './masteryLadder.ts';
+import {
+  GRAMMAR_GLOSSARY_ITEMS,
+  expandGrammarAbbreviations,
+  type GrammarGlossaryEntry,
+} from './plainThaiFormatter.ts';
+import type { CefrBand, LanguageSkill, MasteryStageNumber, UnitEnrichmentEntry } from './types.ts';
 import {
   QUICK_GRAMMAR_CHEAT_SHEETS,
   type QuickGrammarCheatSheet,
@@ -70,6 +91,18 @@ export {
   getClassroomTrack,
   getTrackStepNeighbors,
   findPrimaryTrackForUnit,
+  THAI_MASTERY_LADDER,
+  COMPLETE_TEXTBOOK_CHAPTERS,
+  getMasteryStage,
+  getTextbookChapter,
+  getTextbookChapterByUnit,
+  findMasteryLessonByUnit,
+  getMasteryNeighbors,
+  GRAMMAR_GLOSSARY_ITEMS,
+  expandGrammarAbbreviations,
+  ALPHABET_AND_WORD_UNITS,
+  C1_MASTERY_UNITS,
+  C2_PROFICIENCY_UNITS,
   type QuickGrammarCheatSheet,
   type CheatSheetSection,
   type CheatSheetRow,
@@ -77,6 +110,11 @@ export {
   type ClassroomTrackId,
   type OrderedTrackLesson,
   type ClassroomTeachingTrack,
+  type MasteryStageNumber,
+  type MasteryLadderLesson,
+  type MasteryStageDefinition,
+  type TextbookChapterItem,
+  type GrammarGlossaryEntry,
 };
 
 const UNIT_CURRICULUM_META: Record<
@@ -328,7 +366,7 @@ export const GRAMMAR_TEACHING_UNITS: GrammarTeachingUnit[] = RAW_UNITS.map((unit
         recommendedWorksheets: unit.recommendedWorksheets ?? meta.recommendedWorksheets,
       }
     : unit;
-  return applyUnitEnrichment(withMeta);
+  return applyRichUnitEnrichments(applyUnitEnrichment(withMeta));
 });
 
 export const GRAMMAR_GRADE_TABS: Array<{
@@ -358,15 +396,18 @@ export const TEACHING_CATEGORY_TABS: Array<{
 ];
 
 export const ONET_WRITING_BOOSTER_UNITS: GrammarTeachingUnit[] =
-  RAW_ONET_WRITING_BOOSTER_UNITS.map(applyUnitEnrichment);
+  RAW_ONET_WRITING_BOOSTER_UNITS.map((u) => applyRichUnitEnrichments(applyUnitEnrichment(u)));
 
 export const CEFR_EXTENDED_UNITS: GrammarTeachingUnit[] = RAW_CEFR_EXTENDED_UNITS.map((unit) => {
   const extraSlide = CEFR_EXTENDED_SLIDE_2[unit.unitNumber];
-  if (!extraSlide || unit.conceptSlides.length >= 2) return unit;
-  return {
-    ...unit,
-    conceptSlides: [...unit.conceptSlides, extraSlide],
-  };
+  const withSlide2 =
+    !extraSlide || unit.conceptSlides.length >= 2
+      ? unit
+      : {
+          ...unit,
+          conceptSlides: [...unit.conceptSlides, extraSlide],
+        };
+  return applyRichUnitEnrichments(withSlide2);
 });
 
 export const SINGLE_TOPIC_MASTERY_UNITS: GrammarTeachingUnit[] = [
@@ -374,22 +415,36 @@ export const SINGLE_TOPIC_MASTERY_UNITS: GrammarTeachingUnit[] = [
   ...SINGLE_TOPIC_ADVANCED_UNITS,
   SYNTAX_UNIT_317,
   SYNTAX_UNIT_318,
-];
+].map(applyRichUnitEnrichments);
+
+export const ENRICHED_ALPHABET_AND_WORD_UNITS: GrammarTeachingUnit[] =
+  ALPHABET_AND_WORD_UNITS.map(applyRichUnitEnrichments);
+
+export const ENRICHED_C1_MASTERY_UNITS: GrammarTeachingUnit[] =
+  C1_MASTERY_UNITS.map(applyRichUnitEnrichments);
+
+export const ENRICHED_C2_PROFICIENCY_UNITS: GrammarTeachingUnit[] =
+  C2_PROFICIENCY_UNITS.map(applyRichUnitEnrichments);
 
 export const ALL_TEACHING_UNITS: GrammarTeachingUnit[] = [
+  ...ENRICHED_ALPHABET_AND_WORD_UNITS,
   ...ONET_WRITING_BOOSTER_UNITS,
   ...GRAMMAR_TEACHING_UNITS,
   ...CEFR_EXTENDED_UNITS,
   ...SINGLE_TOPIC_MASTERY_UNITS,
+  ...ENRICHED_C1_MASTERY_UNITS,
+  ...ENRICHED_C2_PROFICIENCY_UNITS,
 ];
 
 export const CEFR_BAND_TABS: Array<{ key: 'ALL' | CefrBand; label: string; desc: string }> = [
-  { key: 'ALL', label: 'ทุก CEFR', desc: 'Pre-A1 ถึง B2 (60 หน่วย)' },
-  { key: 'Pre-A1', label: 'Pre-A1', desc: 'ปูพื้นเสียง/โฟนิกส์' },
-  { key: 'A1', label: 'A1', desc: 'ป.6 / พื้นฐาน ม.1' },
-  { key: 'A2', label: 'A2', desc: 'ม.1–ม.3 มาตรฐาน' },
-  { key: 'B1', label: 'B1', desc: 'ม.3 เข้มข้น / ม.ปลาย' },
-  { key: 'B2', label: 'B2', desc: 'ม.ปลายเข้มข้น / ป.ตรี' },
+  { key: 'ALL', label: 'ทุก CEFR', desc: 'Pre-A1 ถึง C2 (71 บท)' },
+  { key: 'Pre-A1', label: 'Pre-A1', desc: 'ภาค 1 ตัวอักษร A–Z & โฟนิกส์' },
+  { key: 'A1', label: 'A1', desc: 'ภาค 2 สร้างประโยคชีวิตประจำวัน' },
+  { key: 'A2', label: 'A2', desc: 'ภาค 3 สื่อสารคล่องสถานการณ์จริง' },
+  { key: 'B1', label: 'B1', desc: 'ภาค 4 ประโยคยาว & แสดงความเห็น' },
+  { key: 'B2', label: 'B2', desc: 'ภาค 5 วิชาการ & สอบระดับสูง' },
+  { key: 'C1', label: 'C1', desc: 'ภาค 6 เชี่ยวชาญ & เป็นธรรมชาติ' },
+  { key: 'C2', label: 'C2', desc: 'ภาค 7 เชี่ยวชาญสูงสุด (สอบ C2)' },
 ];
 
 export function getUnitsByCefr(band: 'ALL' | CefrBand): GrammarTeachingUnit[] {

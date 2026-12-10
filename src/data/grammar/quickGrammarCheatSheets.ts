@@ -1,36 +1,64 @@
 // QUICK GRAMMAR CHEAT SHEETS (คัมภีร์ข้างกาย — ภาษาไทยเป็นหลัก ยกตัวอย่างเต็มประโยค จัดเรียงแนวตั้งอ่านง่าย)
 
 import type {
+  BibleMasteryStage,
   CheatSheetCategory,
+  CheatSheetExtraExample,
   CheatSheetRow,
   CheatSheetSection,
+  CheatSheetThaiContrast,
   CheatSheetTrap,
+  CheatSheetWorkedStep,
   QuickGrammarCheatSheet,
 } from './cheatSheetTypes.ts';
 import { PARTS_OF_SPEECH_BIBLE_SHEET } from './grammarBiblePartsOfSpeech.ts';
 import { SENTENCE_SYNTAX_BIBLE_SHEET } from './grammarBibleSyntax.ts';
 import { TENSES_12_BIBLE_SHEET } from './grammarBibleTenses.ts';
+import { C1_MASTERY_BIBLE_SHEETS } from './grammarBibleC1Mastery.ts';
+import {
+  ALPHABET_PHONICS_BIBLE_SHEET,
+  C2_PROFICIENCY_BIBLE_SHEET,
+} from './grammarBibleBookEnds.ts';
+import { applyGrammarBibleEnrichment } from './grammarBibleEnrichments.ts';
+import { expandGrammarAbbreviations } from './plainThaiFormatter.ts';
 
 export type {
+  BibleMasteryStage,
   CheatSheetCategory,
+  CheatSheetExtraExample,
   CheatSheetRow,
   CheatSheetSection,
+  CheatSheetThaiContrast,
   CheatSheetTrap,
+  CheatSheetWorkedStep,
   QuickGrammarCheatSheet,
 };
 
 export const CHEAT_SHEET_CATEGORIES: { key: 'all' | CheatSheetCategory; label: string }[] = [
-  { key: 'all', label: 'ทั้งหมด (20)' },
-  { key: 'foundation', label: 'พื้นฐานคำ & Syntax (5)' },
-  { key: 'verbs_tenses', label: 'กริยา • 12 Tenses (5)' },
-  { key: 'onet_core', label: 'พิชิต O-NET (5)' },
-  { key: 'b2_advanced', label: 'ต่อยอด B1+ → B2 (5)' },
+  { key: 'all', label: 'ทั้งหมด (25 บท)' },
+  { key: 'foundation', label: 'A–Z • พื้นฐานคำ & โครงสร้าง (6)' },
+  { key: 'verbs_tenses', label: 'กริยา • 12 กาล (5)' },
+  { key: 'onet_core', label: 'แกนหลัก ม.ต้น & O-NET (5)' },
+  { key: 'b2_advanced', label: 'ต่อยอด ม.ปลาย / B2 (5)' },
+  { key: 'c1_mastery', label: 'ระดับเชี่ยวชาญ C1 (3)' },
+  { key: 'c2_proficiency', label: 'สูงสุด CEFR C2 (1)' },
 ];
 
-export const QUICK_GRAMMAR_CHEAT_SHEETS: QuickGrammarCheatSheet[] = [
+export const BIBLE_STAGE_FILTERS: Array<{ key: 'all' | BibleMasteryStage; label: string }> = [
+  { key: 'all', label: 'ทุกระดับ (A–Z → C2)' },
+  { key: 1, label: 'ภาค 1–2 พื้นฐาน (Pre-A1–A1)' },
+  { key: 3, label: 'ภาค 3 สื่อสารคล่อง (A2)' },
+  { key: 4, label: 'ภาค 4 ประโยคซับซ้อน (B1)' },
+  { key: 5, label: 'ภาค 5 วิชาการ (B2)' },
+  { key: 6, label: 'ภาค 6 เชี่ยวชาญ (C1)' },
+  { key: 7, label: 'ภาค 7 สูงสุด (C2)' },
+];
+
+const RAW_GRAMMAR_CHEAT_SHEETS: QuickGrammarCheatSheet[] = [
   // ═════════════════════════════════════════════════════════════════════════
-  // หมวดที่ 1: พื้นฐานคำ, โครงสร้างประโยค Syntax, คำนาม, พหูพจน์, สรรพนาม (FOUNDATION)
+  // หมวดที่ 1: ตัวอักษร A–Z, พื้นฐานคำ, โครงสร้างประโยค, คำนาม, พหูพจน์, สรรพนาม
   // ═════════════════════════════════════════════════════════════════════════
+  ALPHABET_PHONICS_BIBLE_SHEET,
   PARTS_OF_SPEECH_BIBLE_SHEET,
   SENTENCE_SYNTAX_BIBLE_SHEET,
 
@@ -1180,4 +1208,36 @@ export const QUICK_GRAMMAR_CHEAT_SHEETS: QuickGrammarCheatSheet[] = [
       },
     ],
   },
+  ...C1_MASTERY_BIBLE_SHEETS,
+  C2_PROFICIENCY_BIBLE_SHEET,
 ];
+
+function deabbreviateCheatSheet(sheet: QuickGrammarCheatSheet): QuickGrammarCheatSheet {
+  return {
+    ...sheet,
+    title: expandGrammarAbbreviations(sheet.title),
+    shortTitle: expandGrammarAbbreviations(sheet.shortTitle),
+    summaryFormula: expandGrammarAbbreviations(sheet.summaryFormula),
+    memoryTip: expandGrammarAbbreviations(sheet.memoryTip),
+    plainThaiIntro: sheet.plainThaiIntro ? expandGrammarAbbreviations(sheet.plainThaiIntro) : undefined,
+    sections: sheet.sections.map((sec) => ({
+      ...sec,
+      heading: expandGrammarAbbreviations(sec.heading),
+      description: sec.description ? expandGrammarAbbreviations(sec.description) : undefined,
+      rows: sec.rows.map((row) => ({
+        ...row,
+        label: expandGrammarAbbreviations(row.label),
+        rule: expandGrammarAbbreviations(row.rule),
+        translation: row.translation ? expandGrammarAbbreviations(row.translation) : undefined,
+      })),
+    })),
+    examTraps: sheet.examTraps.map((t) => ({
+      ...t,
+      why: expandGrammarAbbreviations(t.why),
+    })),
+  };
+}
+
+export const QUICK_GRAMMAR_CHEAT_SHEETS: QuickGrammarCheatSheet[] = RAW_GRAMMAR_CHEAT_SHEETS.map(
+  (sheet) => deabbreviateCheatSheet(applyGrammarBibleEnrichment(sheet)),
+);

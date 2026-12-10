@@ -22,13 +22,14 @@ import {
   summarizeFourSkillProgress,
 } from './skills/cefrProgress.ts';
 
-test('CEFR & Thai Curriculum metadata covers all 62 teaching units without regressing existing counts', () => {
+test('CEFR & Thai Curriculum metadata covers all 71 teaching units (A-Z Pre-A1 to C2 Proficiency) without regressing existing counts', () => {
   assert.equal(GRAMMAR_TEACHING_UNITS.length, 25);
   assert.equal(ONET_WRITING_BOOSTER_UNITS.length, 9);
   assert.equal(CEFR_EXTENDED_UNITS.length, 10);
   assert.equal(SINGLE_TOPIC_MASTERY_UNITS.length, 18);
-  assert.equal(ALL_TEACHING_UNITS.length, 62);
+  assert.equal(ALL_TEACHING_UNITS.length, 71);
 
+  const allowedTeachingBands = [...CEFR_BAND_ORDER, 'C1', 'C2'];
   const seenNumbers = new Set<number>();
   for (const unit of ALL_TEACHING_UNITS) {
     assert.ok(!seenNumbers.has(unit.unitNumber), `Duplicate unitNumber ${unit.unitNumber}`);
@@ -36,7 +37,7 @@ test('CEFR & Thai Curriculum metadata covers all 62 teaching units without regre
 
     assert.ok(unit.cefrBand, `Unit ${unit.unitNumber} missing cefrBand`);
     assert.ok(
-      CEFR_BAND_ORDER.includes(unit.cefrBand),
+      allowedTeachingBands.includes(unit.cefrBand),
       `Unit ${unit.unitNumber} has invalid cefrBand ${unit.cefrBand}`,
     );
     assert.ok(

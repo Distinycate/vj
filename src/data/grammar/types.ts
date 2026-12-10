@@ -1,6 +1,8 @@
-export type GrammarGradeCategory = 'M1' | 'M2' | 'M3' | 'ONET' | 'CEFR_BRIDGE' | 'CEFR_B2';
+export type GrammarGradeCategory = 'M1' | 'M2' | 'M3' | 'ONET' | 'CEFR_BRIDGE' | 'CEFR_B2' | 'CEFR_C1' | 'CEFR_C2';
 
-export type CefrBand = 'Pre-A1' | 'A1' | 'A2' | 'B1' | 'B2';
+export type CefrBand = 'Pre-A1' | 'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2';
+
+export type MasteryStageNumber = 1 | 2 | 3 | 4 | 5 | 6 | 7;
 
 export type ThaiStandardCode =
   | 'ต 1.1'
@@ -22,6 +24,12 @@ export type TeachingTopicCategory =
   | 'vocabulary'
   | 'reading_writing';
 
+export interface ExtraExampleItem {
+  sentence: string;
+  translation: string;
+  note?: string;
+}
+
 export interface SignalRow {
   categoryBadge?: string;
   colorTheme?: 'blue' | 'emerald' | 'amber' | 'purple' | 'rose';
@@ -29,6 +37,29 @@ export interface SignalRow {
   ruleOrMeaning: string;
   example: string;
   exampleTranslation: string;
+  extraExamples?: ExtraExampleItem[];
+}
+
+export interface ThaiEnglishContrastPair {
+  thaiHabit: string;
+  wrongLiteral: string;
+  correctEnglish: string;
+  explanation: string;
+}
+
+export interface WorkedExampleItem {
+  title: string;
+  thaiPrompt: string;
+  steps: string[];
+  finalAnswer: string;
+  takeaway: string;
+}
+
+export interface GradedExampleItem {
+  level: 'basic' | 'intermediate' | 'applied';
+  sentence: string;
+  translation: string;
+  note: string;
 }
 
 export interface SpotDifferenceRow {
@@ -68,8 +99,12 @@ export interface SyntaxBreakdownExample {
 export interface ConceptSlide {
   slideTitle: string;
   keyFormula: string;
+  thaiContrastIntro?: string;
+  thaiVsEnglishPairs?: ThaiEnglishContrastPair[];
   bulletPoints: string[];
   signalTable: SignalRow[];
+  gradedExamples?: GradedExampleItem[];
+  workedExamples?: WorkedExampleItem[];
   syntaxBreakdowns?: SyntaxBreakdownExample[];
   spotDifferences?: SpotDifferenceRow[];
   examScanSteps?: string[];

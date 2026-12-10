@@ -15,11 +15,14 @@ import {
   X,
 } from 'lucide-react';
 import {
+  BIBLE_STAGE_FILTERS,
   CHEAT_SHEET_CATEGORIES,
   QUICK_GRAMMAR_CHEAT_SHEETS,
+  type BibleMasteryStage,
   type CheatSheetCategory,
   type QuickGrammarCheatSheet,
 } from '@/data/grammar/quickGrammarCheatSheets';
+import { GRAMMAR_GLOSSARY_ITEMS } from '@/data/grammar/plainThaiFormatter';
 import { cancelAudio, speakWithOptions } from '@/utils/audio';
 
 interface GrammarBibleViewProps {
@@ -165,6 +168,8 @@ export default function GrammarBibleView({
   embedded = false,
 }: GrammarBibleViewProps) {
   const [selectedCategory, setSelectedCategory] = useState<'all' | CheatSheetCategory>('all');
+  const [selectedStage, setSelectedStage] = useState<'all' | BibleMasteryStage>('all');
+  const [showGlossary, setShowGlossary] = useState(false);
   const [searchText, setSearchText] = useState('');
   const [activeSheetId, setActiveSheetId] = useState<string>(() => {
     const exists = QUICK_GRAMMAR_CHEAT_SHEETS.some((s) => s.id === initialSheetId);
@@ -185,12 +190,21 @@ export default function GrammarBibleView({
       if (!q && selectedCategory !== 'all' && sheet.category !== selectedCategory) {
         return false;
       }
+      if (!q && selectedStage !== 'all') {
+        const s = sheet.masteryStage ?? 3;
+        if (selectedStage === 1) {
+          if (s !== 1 && s !== 2) return false;
+        } else if (s !== selectedStage) {
+          return false;
+        }
+      }
       if (!q) return true;
       if (
         sheet.title.toLowerCase().includes(q) ||
         sheet.shortTitle.toLowerCase().includes(q) ||
         sheet.summaryFormula.toLowerCase().includes(q) ||
-        sheet.memoryTip.toLowerCase().includes(q)
+        sheet.memoryTip.toLowerCase().includes(q) ||
+        (sheet.plainThaiIntro ?? '').toLowerCase().includes(q)
       ) {
         return true;
       }
@@ -207,7 +221,7 @@ export default function GrammarBibleView({
           )
       );
     });
-  }, [searchText, selectedCategory]);
+  }, [searchText, selectedCategory, selectedStage]);
 
   const currentSheet: QuickGrammarCheatSheet = useMemo(() => {
     return (
@@ -324,55 +338,123 @@ export default function GrammarBibleView({
         </button>
       </div>
 
-      {/* Filter & Search Bar */}
-      <div className="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 flex flex-col lg:flex-row gap-3 lg:items-center lg:justify-between">
-        <div className="flex flex-wrap gap-1.5">
-          {CHEAT_SHEET_CATEGORIES.map((cat) => {
-            const active = selectedCategory === cat.key && !searchText;
+      {/* Filter & Search Bar + Mastery Stage Filter + Glossary Toggle */}
+      <div className="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 space-y-3">
+        <div className="flex flex-col lg:flex-row gap-3 lg:items-center lg:justify-between">
+          <div className="flex flex-wrap gap-1.5">
+            {CHEAT_SHEET_CATEGORIES.map((cat) => {
+              const active = selectedCategory === cat.key && !searchText;
+              return (
+                <button
+                  key={cat.key}
+                  type="button"
+                  onClick={() => {
+                    setSelectedCategory(cat.key);
+                    setSelectedStage('all');
+                    setSearchText('');
+                    const first = QUICK_GRAMMAR_CHEAT_SHEETS.find(
+                      (s) => cat.key === 'all' || s.category === cat.key
+                    );
+                    if (first) handleSelectSheet(first.id);
+                  }}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-extrabold border transition cursor-pointer ${
+                    active
+                      ? 'bg-emerald-400 text-slate-950 border-emerald-300 shadow'
+                      : 'bg-slate-950 text-slate-300 border-slate-800 hover:border-slate-600'
+                  }`}
+                >
+                  {cat.label}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="flex items-center gap-2 w-full lg:w-auto">
+            <button
+              type="button"
+              onClick={() => setShowGlossary((v) => !v)}
+              className={`px-3 py-2 rounded-xl text-xs font-black border shrink-0 transition cursor-pointer ${
+                showGlossary
+                  ? 'bg-amber-400 text-slate-950 border-amber-300'
+                  : 'bg-amber-500/15 text-amber-200 border-amber-400/35 hover:bg-amber-500/25'
+              }`}
+            >
+              📘 พจนานุกรมคำไวยากรณ์
+            </button>
+            <div className="relative flex-1 lg:w-64">
+              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                type="text"
+                value={searchText}
+                onChange={(e) => setSearchText(e.target.value)}
+                placeholder="ค้นหาเรื่อง, กฎ, ตัวอย่าง..."
+                className="w-full bg-slate-950 border border-slate-700 rounded-xl pl-9 pr-8 py-2 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-emerald-400"
+              />
+              {searchText && (
+                <button
+                  type="button"
+                  onClick={() => setSearchText('')}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white cursor-pointer"
+                  aria-label="ล้างคำค้นหา"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* 6-Stage Mastery Level Filter Strip */}
+        <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-800/80">
+          <span className="text-[11px] font-black text-slate-400 mr-1">กรองตามระดับความชำนาญ:</span>
+          {BIBLE_STAGE_FILTERS.map((st) => {
+            const active = selectedStage === st.key && !searchText;
             return (
               <button
-                key={cat.key}
+                key={String(st.key)}
                 type="button"
                 onClick={() => {
-                  setSelectedCategory(cat.key);
+                  setSelectedStage(st.key);
+                  setSelectedCategory('all');
                   setSearchText('');
-                  const first = QUICK_GRAMMAR_CHEAT_SHEETS.find(
-                    (s) => cat.key === 'all' || s.category === cat.key
-                  );
-                  if (first) handleSelectSheet(first.id);
                 }}
-                className={`px-3 py-1.5 rounded-xl text-xs font-extrabold border transition cursor-pointer ${
+                className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition cursor-pointer ${
                   active
-                    ? 'bg-emerald-400 text-slate-950 border-emerald-300 shadow'
-                    : 'bg-slate-950 text-slate-300 border-slate-800 hover:border-slate-600'
+                    ? 'bg-sky-400 text-slate-950 border-sky-300'
+                    : 'bg-slate-950 text-slate-300 border-slate-800 hover:border-sky-400/50'
                 }`}
               >
-                {cat.label}
+                {st.label}
               </button>
             );
           })}
         </div>
 
-        <div className="relative w-full lg:w-72">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-          <input
-            type="text"
-            value={searchText}
-            onChange={(e) => setSearchText(e.target.value)}
-            placeholder="ค้นหาเรื่อง, กฎ, Suffix, Tense..."
-            className="w-full bg-slate-950 border border-slate-700 rounded-xl pl-9 pr-8 py-2 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-emerald-400"
-          />
-          {searchText && (
-            <button
-              type="button"
-              onClick={() => setSearchText('')}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white cursor-pointer"
-              aria-label="ล้างคำค้นหา"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          )}
-        </div>
+        {/* Collapsible Plain-Thai Grammar Glossary (Zero-Jargon Support) */}
+        {showGlossary && (
+          <div className="pt-3 border-t border-amber-500/25 space-y-2.5">
+            <div className="text-xs font-black text-amber-300">
+              📘 พจนานุกรมคำศัพท์ไวยากรณ์ฉบับเข้าใจง่าย (เทียบคำไทยเต็มกับตัวย่อที่มักเจอในตำราเก่า)
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
+              {GRAMMAR_GLOSSARY_ITEMS.map((g) => (
+                <div key={g.oldShorthand} className="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-black text-white">{g.thaiTerm}</span>
+                    <span className="px-2 py-0.5 rounded bg-slate-800 text-[10px] font-bold text-amber-300">
+                      เดิมย่อ: {g.oldShorthand}
+                    </span>
+                  </div>
+                  <div className="text-[11px] text-sky-300 font-semibold">{g.englishFull}</div>
+                  <p className="text-[11px] text-slate-300 leading-relaxed">{g.plainExplanation}</p>
+                  <div className="text-[11px] text-emerald-300 font-semibold pt-1 border-t border-slate-800/70">
+                    {g.example} — <span className="text-slate-400 font-normal">{g.exampleTranslation}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Main Split Layout: Chapter List (Left) + Detailed Bible Reader (Right) */}
@@ -476,6 +558,49 @@ export default function GrammarBibleView({
               {currentSheet.title}
             </h2>
 
+            {/* Plain-Thai Beginner-Friendly Intro */}
+            {currentSheet.plainThaiIntro && (
+              <div className="rounded-2xl bg-sky-950/35 border border-sky-500/30 p-4 space-y-1.5">
+                <div className="text-[11px] font-black uppercase tracking-wider text-sky-300">
+                  💡 เรื่องนี้คืออะไร? เอาไว้ใช้ตอนไหน?
+                </div>
+                <p className="text-sm sm:text-base text-slate-100 leading-relaxed">
+                  {currentSheet.plainThaiIntro}
+                </p>
+              </div>
+            )}
+
+            {/* Thai vs English Contrast Box */}
+            {currentSheet.thaiContrastBox && currentSheet.thaiContrastBox.length > 0 && (
+              <div className="rounded-2xl bg-slate-950/85 border border-violet-500/35 p-4 space-y-3">
+                <div className="text-[11px] font-black uppercase tracking-wider text-violet-300">
+                  🇹🇭 เทียบวิธีคิดแบบไทย vs 🇬🇧 ตรรกะภาษาอังกฤษ
+                </div>
+                <div className="space-y-2.5">
+                  {currentSheet.thaiContrastBox.map((box, bIdx) => (
+                    <div key={bIdx} className="p-3 rounded-xl bg-slate-900/90 border border-slate-800 space-y-1.5">
+                      <div className="text-xs text-rose-300 font-bold">นิสัยภาษาไทย: {box.thaiThinking}</div>
+                      <div className="text-xs sm:text-sm text-emerald-300 font-bold">ตรรกะอังกฤษ: {box.englishLogic}</div>
+                      <div className="text-xs sm:text-sm text-white font-semibold pt-1 border-t border-slate-800/80 flex items-start justify-between gap-2">
+                        <span>
+                          ตัวอย่าง: {box.example}
+                          <span className="block text-xs text-slate-400 font-normal mt-0.5">{box.translation}</span>
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => handleSpeak(box.example)}
+                          className="shrink-0 p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 cursor-pointer"
+                          title="ฟังเสียงอ่าน"
+                        >
+                          <Volume2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
             {/* Core Formula Box */}
             <div className="rounded-2xl bg-slate-950/90 border border-emerald-500/35 p-4">
               <div className="text-[11px] font-black uppercase tracking-wider text-emerald-400 mb-1.5">
@@ -570,32 +695,61 @@ export default function GrammarBibleView({
                             {row.rule}
                           </div>
 
-                          <div className="rounded-xl bg-slate-900 border border-slate-800/90 p-3 flex items-start justify-between gap-3">
-                            <div className="space-y-1 min-w-0">
-                              <div className="text-xs sm:text-sm font-bold text-white leading-relaxed">
-                                <span className="text-emerald-400 mr-1.5">Ex:</span>
-                                {row.example}
-                              </div>
-                              {row.translation && (
-                                <div className="text-xs text-slate-400 leading-relaxed">
-                                  {row.translation}
+                          <div className="rounded-xl bg-slate-900 border border-slate-800/90 p-3 space-y-2.5">
+                            <div className="flex items-start justify-between gap-3">
+                              <div className="space-y-1 min-w-0">
+                                <div className="text-xs sm:text-sm font-bold text-white leading-relaxed">
+                                  <span className="text-emerald-400 mr-1.5">ตัวอย่าง:</span>
+                                  {row.example}
                                 </div>
-                              )}
+                                {row.translation && (
+                                  <div className="text-xs text-slate-400 leading-relaxed">
+                                    {row.translation}
+                                  </div>
+                                )}
+                              </div>
+
+                              <button
+                                type="button"
+                                onClick={() => handleSpeak(row.example)}
+                                className={`shrink-0 p-2 rounded-lg border transition cursor-pointer ${
+                                  speakingText === row.example
+                                    ? 'bg-sky-500/25 border-sky-400 text-sky-200'
+                                    : 'bg-slate-800 hover:bg-slate-700 border-slate-700 text-slate-300'
+                                }`}
+                                title="ฟังเสียงอ่านตัวอย่างประโยค"
+                                aria-label="ฟังเสียงอ่านตัวอย่างประโยค"
+                              >
+                                <Volume2 className="w-4 h-4" />
+                              </button>
                             </div>
 
-                            <button
-                              type="button"
-                              onClick={() => handleSpeak(row.example)}
-                              className={`shrink-0 p-2 rounded-lg border transition cursor-pointer ${
-                                speakingText === row.example
-                                  ? 'bg-sky-500/25 border-sky-400 text-sky-200'
-                                  : 'bg-slate-800 hover:bg-slate-700 border-slate-700 text-slate-300'
-                              }`}
-                              title="ฟังเสียงอ่านตัวอย่างประโยค"
-                              aria-label="ฟังเสียงอ่านตัวอย่างประโยค"
-                            >
-                              <Volume2 className="w-4 h-4" />
-                            </button>
+                            {row.extraExamples && row.extraExamples.length > 0 && (
+                              <div className="space-y-2 pt-2 border-t border-slate-800/80">
+                                {row.extraExamples.map((ex, eIdx) => (
+                                  <div key={eIdx} className="flex items-start justify-between gap-3 pl-2 border-l-2 border-sky-500/40">
+                                    <div className="space-y-0.5 min-w-0">
+                                      <div className="text-xs sm:text-sm font-bold text-slate-100 leading-relaxed">
+                                        <span className="text-sky-400 mr-1.5">ตัวอย่างเพิ่ม {eIdx + 2}:</span>
+                                        {ex.sentence}
+                                      </div>
+                                      <div className="text-xs text-slate-400 leading-relaxed">{ex.translation}</div>
+                                      {ex.note && (
+                                        <div className="text-[11px] text-amber-300/90 font-medium">💡 {ex.note}</div>
+                                      )}
+                                    </div>
+                                    <button
+                                      type="button"
+                                      onClick={() => handleSpeak(ex.sentence)}
+                                      className="shrink-0 p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 cursor-pointer"
+                                      title="ฟังเสียงอ่านตัวอย่างเพิ่ม"
+                                    >
+                                      <Volume2 className="w-3.5 h-3.5" />
+                                    </button>
+                                  </div>
+                                ))}
+                              </div>
+                            )}
                           </div>
                         </div>
                       ))}
@@ -605,6 +759,31 @@ export default function GrammarBibleView({
               );
             })}
           </div>
+
+          {/* Step-by-Step Worked Examples Section */}
+          {currentSheet.workedSteps && currentSheet.workedSteps.length > 0 && (
+            <section className="rounded-2xl bg-violet-950/25 border border-violet-500/40 p-5 space-y-3">
+              <div className="text-base sm:text-lg font-black text-violet-200">
+                🧭 ตัวอย่างวิธีคิดทีละก้าว (อ่านแล้วทำตามได้ทันที)
+              </div>
+              <div className="space-y-3">
+                {currentSheet.workedSteps.map((ws, idx) => (
+                  <div key={idx} className="rounded-xl bg-slate-950/90 border border-violet-500/25 p-4 space-y-2">
+                    <div className="text-sm font-black text-violet-300">{ws.title}</div>
+                    <div className="text-xs sm:text-sm font-bold text-amber-200">{ws.question}</div>
+                    <ul className="space-y-1 text-xs sm:text-sm text-slate-200 leading-relaxed">
+                      {ws.steps.map((st, sIdx) => (
+                        <li key={sIdx}>{st}</li>
+                      ))}
+                    </ul>
+                    <div className="pt-2 border-t border-slate-800 text-xs sm:text-sm font-black text-emerald-300">
+                      ✅ คำตอบที่ถูกต้อง: {ws.answer}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
 
           {/* Exam Traps Section */}
           {currentSheet.examTraps.length > 0 && (

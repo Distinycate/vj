@@ -26,9 +26,12 @@ import {
 import {
   ALL_TEACHING_UNITS,
   CLASSROOM_TEACHING_TRACKS,
+  THAI_MASTERY_LADDER,
   getClassroomTrack,
+  getMasteryStage,
   type ClassroomTrackId,
   type GrammarTeachingUnit,
+  type MasteryStageNumber,
   type OrderedTrackLesson,
 } from '@/data/grammar/grammarPresentationData';
 import {
@@ -44,6 +47,7 @@ import {
 } from '@/data/grammar/classroomPacingStore';
 import { QUICK_GRAMMAR_CHEAT_SHEETS } from '@/data/grammar/quickGrammarCheatSheets';
 import GrammarBibleView from '@/components/grammar/GrammarBibleView';
+import TextbookReaderView from '@/components/grammar/TextbookReaderView';
 
 type HomePillar = 'core_tracks' | 'grammar_bible' | 'supplemental';
 
@@ -164,10 +168,14 @@ export default function TeachingHomeCleanView({
   onOpenPdfModal,
 }: TeachingHomeCleanViewProps) {
   const [activePillar, setActivePillar] = useState<HomePillar>('core_tracks');
+  const [curriculumViewMode, setCurriculumViewMode] = useState<'textbook' | 'mastery_ladder' | 'grade_rooms'>('textbook');
+  const [activeStageNum, setActiveStageNum] = useState<MasteryStageNumber>(1);
   const [bibleInitialSheetId, setBibleInitialSheetId] = useState<string>('parts-of-speech');
   const [archiveSearch, setArchiveSearch] = useState<string>('');
   const [addingRoom, setAddingRoom] = useState<boolean>(false);
   const [newRoomName, setNewRoomName] = useState<string>('');
+
+  const activeMasteryStage = useMemo(() => getMasteryStage(activeStageNum), [activeStageNum]);
 
   // Hydration-safe per-classroom pacing store
   const pacingState = useSyncExternalStore(
@@ -320,10 +328,213 @@ export default function TeachingHomeCleanView({
       </div>
 
       {/* ═══════════════════════════════════════════════════════════════════════
-          PILLAR 1: งานสอนหลักตามห้องเรียน + ตัวบันทึกความคืบหน้ารายห้อง (PACING TRACKER)
+          PILLAR 1: งานสอนหลัก (บันได 6 ระดับ พื้นฐาน → เชี่ยวชาญ | โหมดห้องเรียน ม.1–ม.ปลาย)
           ═══════════════════════════════════════════════════════════════════════ */}
       {activePillar === 'core_tracks' && (
         <div className="space-y-6">
+          {/* Clean View Mode Switcher: Textbook Reader vs 7-Part Ladder vs Grade Rooms */}
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-slate-900/90 border border-slate-800 p-3">
+            <div className="text-xs sm:text-sm font-bold text-slate-300">
+              เลือกมุมมองบทเรียน:
+            </div>
+            <div className="flex flex-wrap gap-1.5 bg-slate-950 p-1 rounded-xl border border-slate-800">
+              <button
+                type="button"
+                onClick={() => setCurriculumViewMode('textbook')}
+                className={`px-3.5 py-2 rounded-lg text-xs sm:text-sm font-black transition cursor-pointer ${
+                  curriculumViewMode === 'textbook'
+                    ? 'bg-emerald-400 text-slate-950 shadow'
+                    : 'text-slate-300 hover:bg-slate-800'
+                }`}
+              >
+                📖 หนังสือเรียน (บทที่ 1 A–Z → บทที่ 51 C2)
+              </button>
+              <button
+                type="button"
+                onClick={() => setCurriculumViewMode('mastery_ladder')}
+                className={`px-3.5 py-2 rounded-lg text-xs sm:text-sm font-black transition cursor-pointer ${
+                  curriculumViewMode === 'mastery_ladder'
+                    ? 'bg-sky-400 text-slate-950 shadow'
+                    : 'text-slate-300 hover:bg-slate-800'
+                }`}
+              >
+                🪜 สารบัญ 7 ภาค (Pre-A1 → C2)
+              </button>
+              <button
+                type="button"
+                onClick={() => setCurriculumViewMode('grade_rooms')}
+                className={`px-3.5 py-2 rounded-lg text-xs sm:text-sm font-black transition cursor-pointer ${
+                  curriculumViewMode === 'grade_rooms'
+                    ? 'bg-amber-400 text-slate-950 shadow'
+                    : 'text-slate-300 hover:bg-slate-800'
+                }`}
+              >
+                🏫 ตามชั้นเรียน &amp; บันทึกห้องสอน
+              </button>
+            </div>
+          </div>
+
+          {curriculumViewMode === 'textbook' && (
+            <TextbookReaderView
+              embedded
+              onOpenSlidesForUnit={(uNum, stage) => onOpenUnitDirect(uNum, stage ?? 'concept')}
+              onOpenBibleTopic={(sheetId) => openBibleChapter(sheetId)}
+            />
+          )}
+
+          {curriculumViewMode === 'mastery_ladder' && (
+            <div className="space-y-5">
+              {/* 7-Part Mastery Selector Grid */}
+              <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-2.5">
+                {THAI_MASTERY_LADDER.map((st) => {
+                  const isSelected = st.stage === activeStageNum;
+                  return (
+                    <button
+                      key={st.stage}
+                      type="button"
+                      onClick={() => setActiveStageNum(st.stage)}
+                      className={`p-3 rounded-2xl border text-left transition cursor-pointer ${
+                        isSelected
+                          ? 'bg-emerald-400 text-slate-950 border-emerald-300 shadow-lg shadow-emerald-500/15'
+                          : 'bg-slate-900 text-slate-200 border-slate-800 hover:border-emerald-400/50'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-1">
+                        <span className="text-xs font-black">ระดับที่ {st.stage}</span>
+                        <span
+                          className={`text-[10px] font-black px-1.5 py-0.5 rounded-full ${
+                            isSelected ? 'bg-slate-950/15 text-slate-950' : 'bg-slate-800 text-emerald-300'
+                          }`}
+                        >
+                          {st.cefrBand}
+                        </span>
+                      </div>
+                      <div className="text-xs font-extrabold mt-1 leading-snug line-clamp-2">
+                        {st.thaiStageName.replace(/^ระดับที่ \d+:\s*/, '')}
+                      </div>
+                      <div className={`text-[10px] mt-1 font-bold ${isSelected ? 'text-slate-900/80' : 'text-slate-400'}`}>
+                        {st.lessons.length} บทเรียน
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Active Mastery Stage Overview Card */}
+              <div className="rounded-3xl bg-gradient-to-br from-slate-900 via-slate-900 to-emerald-950/35 border border-emerald-500/35 p-5 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="px-3 py-1 rounded-full bg-emerald-400/20 text-emerald-300 border border-emerald-400/35 text-xs font-black">
+                      ระดับที่ {activeMasteryStage.stage} • CEFR {activeMasteryStage.cefrBand}
+                    </span>
+                    <span className="px-2.5 py-1 rounded-full bg-slate-950/80 text-sky-300 border border-slate-700 text-xs font-bold">
+                      🎯 {activeMasteryStage.gradeAlignment}
+                    </span>
+                    <span className="px-2.5 py-1 rounded-full bg-slate-950/80 text-amber-300 border border-slate-700 text-xs font-bold">
+                      📚 เป้าหมายศัพท์: {activeMasteryStage.vocabTarget}
+                    </span>
+                  </div>
+                </div>
+                <h2 className="text-xl sm:text-2xl font-black text-white">
+                  {activeMasteryStage.thaiStageName}
+                </h2>
+                <p className="text-sm text-slate-200 leading-relaxed">
+                  <strong className="text-emerald-300">เมื่อจบระดับนี้ผู้เรียนจะทำได้:</strong>{' '}
+                  {activeMasteryStage.canDoGoal}
+                </p>
+                <p className="text-xs text-slate-400 leading-relaxed">
+                  <strong className="text-sky-300">ฐานงานวิจัยรองรับ:</strong>{' '}
+                  {activeMasteryStage.researchRationale}
+                </p>
+              </div>
+
+              {/* Clean Sequential Lesson Cards (1.1, 1.2 ... 6.3) */}
+              <div className="space-y-3">
+                {activeMasteryStage.lessons.map((lesson) => {
+                  const unit = unitMap.get(lesson.unitNumber);
+                  if (!unit) return null;
+                  return (
+                    <div
+                      key={lesson.code}
+                      className="rounded-2xl bg-slate-900/90 border border-slate-800 hover:border-emerald-400/45 p-4 sm:p-5 transition flex flex-col lg:flex-row lg:items-center justify-between gap-4"
+                    >
+                      <div className="space-y-2 min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="px-2.5 py-1 rounded-xl bg-emerald-400 text-slate-950 text-xs font-black">
+                            บทที่ {lesson.code}
+                          </span>
+                          <span className="px-2 py-0.5 rounded-lg bg-slate-800 text-sky-300 text-[11px] font-bold">
+                            {unit.conceptSlides.length} สไลด์เนื้อหา
+                          </span>
+                          <span className="px-2 py-0.5 rounded-lg bg-slate-800 text-amber-300 text-[11px] font-bold">
+                            {unit.practiceQuestions.length + unit.realOnetQuestions.length} ข้อฝึกหัด
+                          </span>
+                        </div>
+                        <h3 className="text-base sm:text-lg font-black text-white leading-snug">
+                          {lesson.cleanTitle}
+                        </h3>
+                        <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                          {lesson.focusSummary}
+                        </p>
+                        <div className="text-xs text-amber-200/95 bg-amber-950/25 border border-amber-500/25 rounded-xl px-3 py-2">
+                          <strong className="text-amber-300">🇹🇭 จุดแก้ปัญหาเฉพาะคนไทย:</strong>{' '}
+                          {lesson.thaiL1Focus}
+                        </div>
+                        <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                          {lesson.grammarBibleIds.map((bId) => {
+                            const info = bibleTitleMap.get(bId);
+                            if (!info) return null;
+                            return (
+                              <button
+                                key={bId}
+                                type="button"
+                                onClick={() => openBibleChapter(bId)}
+                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[11px] font-bold cursor-pointer"
+                              >
+                                <span>{info.icon}</span>
+                                <span>คัมภีร์: {info.shortTitle}</span>
+                              </button>
+                            );
+                          })}
+                          {lesson.linkedSkillRoute && lesson.linkedSkillLabel && (
+                            <Link
+                              href={lesson.linkedSkillRoute}
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-500/10 hover:bg-sky-500/20 text-sky-300 border border-sky-500/30 text-[11px] font-bold"
+                            >
+                              <span>🎧</span>
+                              <span>{lesson.linkedSkillLabel}</span>
+                            </Link>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="flex flex-row lg:flex-col gap-2 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => onOpenUnitDirect(lesson.unitNumber, 'concept')}
+                          className="px-4 py-2.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-black text-xs sm:text-sm inline-flex items-center justify-center gap-1.5 shadow cursor-pointer"
+                        >
+                          <Play className="w-4 h-4 fill-current" />
+                          <span>เปิดสอนเนื้อหา</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onOpenUnitDirect(lesson.unitNumber, 'practice')}
+                          className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-bold text-xs inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                        >
+                          <span>ไปแบบฝึกหัด</span>
+                          <ArrowRight className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {curriculumViewMode === 'grade_rooms' && (
+            <div className="space-y-6">
           {/* 4 Grade Track Selector Pills */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
             {CLASSROOM_TEACHING_TRACKS.map((track) => {
@@ -689,11 +900,13 @@ export default function TeachingHomeCleanView({
               </section>
             ))}
           </div>
+            </div>
+          )}
         </div>
       )}
 
       {/* ═══════════════════════════════════════════════════════════════════════
-          PILLAR 2: คัมภีร์แกรมม่าฉบับสมบูรณ์ (19 บท ครบ Parts of Speech & 12 Tenses)
+          PILLAR 2: คัมภีร์ไวยากรณ์ฉบับสมบูรณ์ (23 บท • พื้นฐาน Pre-A1 → เชี่ยวชาญ C1)
           ═══════════════════════════════════════════════════════════════════════ */}
       {activePillar === 'grammar_bible' && (
         <GrammarBibleView

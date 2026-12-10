@@ -21,10 +21,13 @@ import {
 import {
   ALL_TEACHING_UNITS,
   CLASSROOM_TEACHING_TRACKS,
+  THAI_MASTERY_LADDER,
   getClassroomTrack,
+  getMasteryStage,
   getTrackStepNeighbors,
   type ClassroomTrackId,
   type GrammarTeachingUnit,
+  type MasteryStageNumber,
   type TeachingQuestionSlide,
 } from '@/data/grammar/grammarPresentationData';
 import { speakWithWebSpeech } from '@/utils/audio';
@@ -35,13 +38,16 @@ type StudyTab = 'summary' | 'practice' | 'onet';
 const CHOICE_LABELS = ['A', 'B', 'C', 'D'] as const;
 
 export default function StudentGrammarPocketGuidePage() {
+  const [browseMode, setBrowseMode] = useState<'mastery_ladder' | 'grade_tracks'>('mastery_ladder');
+  const [activeStageNum, setActiveStageNum] = useState<MasteryStageNumber>(1);
   const [activeTrackId, setActiveTrackId] = useState<ClassroomTrackId>('M1');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [selectedUnitNum, setSelectedUnitNum] = useState<number>(
-    CLASSROOM_TEACHING_TRACKS[0].lessons[0].unitNumber,
+    THAI_MASTERY_LADDER[0].lessons[0].unitNumber,
   );
   const [activeTab, setActiveTab] = useState<StudyTab>('summary');
 
+  const activeMasteryStage = useMemo(() => getMasteryStage(activeStageNum), [activeStageNum]);
   const activeTrack = useMemo(() => getClassroomTrack(activeTrackId), [activeTrackId]);
 
   const trackUnits = useMemo(() => {
@@ -493,11 +499,18 @@ export default function StudentGrammarPocketGuidePage() {
               ใบงานคำศัพท์
             </Link>
             <Link
+              href="/challenge/textbook"
+              className="flex items-center gap-1.5 text-xs font-black text-slate-950 bg-emerald-400 hover:bg-emerald-300 px-3 py-1.5 rounded-xl shadow transition"
+            >
+              <BookOpen className="w-3.5 h-3.5" />
+              📖 อ่านแบบหนังสือเรียน (บทที่ 1 A–Z → บทที่ 51 C2)
+            </Link>
+            <Link
               href="/challenge/grammar-bible"
               className="flex items-center gap-1.5 text-xs font-black text-emerald-200 hover:text-white px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-400/40"
             >
               <BookOpen className="w-3.5 h-3.5" />
-              📖 คัมภีร์แกรมม่า (19 บท)
+              📖 คัมภีร์ไวยากรณ์ (25 บท)
             </Link>
             <Link
               href="/challenge/onet"
@@ -509,7 +522,7 @@ export default function StudentGrammarPocketGuidePage() {
 
           <span className="inline-flex items-center gap-1.5 text-xs font-black px-3 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">
             <Sparkles className="w-3.5 h-3.5" />
-            เส้นทางเรียนตรงกับหน้าสอนครู (ม.1 → ม.ปลาย/B2)
+            หนังสือเรียน 7 ภาค (ตัวอักษร A–Z → สอบ CEFR C2)
           </span>
         </div>
       </div>
@@ -548,8 +561,107 @@ export default function StudentGrammarPocketGuidePage() {
           </div>
         </div>
 
-        {/* 4 Ordered Classroom Track Switcher (Exact Match with Teacher /admin/teach) */}
+        {/* Browse Mode Switcher + 6-Stage Mastery Ladder / 4 Classroom Tracks */}
         <div className="space-y-3 bg-slate-900/60 border border-slate-800 rounded-3xl p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-800/80">
+            <span className="text-xs font-black text-slate-300">เลือกวิธีดูบทเรียน:</span>
+            <div className="inline-flex gap-1.5 bg-slate-950 p-1 rounded-xl border border-slate-800">
+              <button
+                type="button"
+                onClick={() => {
+                  setBrowseMode('mastery_ladder');
+                  setSelectedUnitNum(activeMasteryStage.lessons[0].unitNumber);
+                  setActiveTab('summary');
+                }}
+                className={`px-3 py-1.5 rounded-lg text-xs font-black transition cursor-pointer ${
+                  browseMode === 'mastery_ladder'
+                    ? 'bg-emerald-400 text-slate-950'
+                    : 'text-slate-300 hover:bg-slate-800'
+                }`}
+              >
+                🪜 7 ภาคเรียงแบบหนังสือ (A–Z → CEFR C2)
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setBrowseMode('grade_tracks');
+                  setSelectedUnitNum(activeTrack.lessons[0].unitNumber);
+                  setActiveTab('summary');
+                }}
+                className={`px-3 py-1.5 rounded-lg text-xs font-black transition cursor-pointer ${
+                  browseMode === 'grade_tracks'
+                    ? 'bg-amber-400 text-slate-950'
+                    : 'text-slate-300 hover:bg-slate-800'
+                }`}
+              >
+                🏫 ตามชั้นเรียน ม.1–ม.ปลาย
+              </button>
+            </div>
+          </div>
+
+          {browseMode === 'mastery_ladder' ? (
+            <div className="space-y-3">
+              <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2">
+                {THAI_MASTERY_LADDER.map((st) => {
+                  const isSelected = st.stage === activeStageNum;
+                  return (
+                    <button
+                      key={st.stage}
+                      type="button"
+                      onClick={() => {
+                        setActiveStageNum(st.stage);
+                        setSelectedUnitNum(st.lessons[0].unitNumber);
+                        setActiveTab('summary');
+                      }}
+                      className={`p-2.5 rounded-2xl border text-left transition cursor-pointer ${
+                        isSelected
+                          ? 'bg-emerald-400 text-slate-950 border-emerald-300 font-black shadow'
+                          : 'bg-slate-900 border-slate-800 text-slate-200 hover:bg-slate-800 font-bold'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between text-[11px]">
+                        <span>ระดับ {st.stage}</span>
+                        <span className={isSelected ? 'opacity-80' : 'text-emerald-300'}>{st.cefrBand}</span>
+                      </div>
+                      <div className="text-[11px] mt-0.5 line-clamp-1">
+                        {st.thaiStageName.replace(/^ระดับที่ \d+:\s*/, '')}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="rounded-2xl bg-slate-950/75 border border-emerald-500/25 p-3 text-xs text-slate-200 space-y-1">
+                <div className="font-black text-emerald-300">{activeMasteryStage.thaiStageName} ({activeMasteryStage.gradeAlignment})</div>
+                <div>{activeMasteryStage.canDoGoal}</div>
+              </div>
+
+              <div className="flex gap-2 overflow-x-auto pb-1 select-none">
+                {activeMasteryStage.lessons.map((lesson) => {
+                  const isSelected = lesson.unitNumber === currentUnit.unitNumber;
+                  return (
+                    <button
+                      key={lesson.code}
+                      type="button"
+                      onClick={() => {
+                        setSelectedUnitNum(lesson.unitNumber);
+                        setActiveTab('summary');
+                      }}
+                      className={`shrink-0 px-3.5 py-2.5 rounded-2xl border text-left transition cursor-pointer ${
+                        isSelected
+                          ? 'bg-gradient-to-r from-emerald-400 to-teal-400 text-slate-950 border-emerald-300 font-black shadow'
+                          : 'bg-slate-900 border-slate-800 text-slate-300 hover:bg-slate-800 font-bold'
+                      }`}
+                    >
+                      <div className="text-[10px] font-black opacity-85">บทที่ {lesson.code}</div>
+                      <div className="text-xs sm:text-sm truncate max-w-[240px]">{lesson.cleanTitle}</div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ) : (
+            <div className="space-y-3">
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pb-2 border-b border-slate-800/80">
             {CLASSROOM_TEACHING_TRACKS.map((track) => {
               const isSelected = track.id === activeTrackId;
@@ -607,9 +719,12 @@ export default function StudentGrammarPocketGuidePage() {
               />
             </div>
           </div>
+          </div>
+          )}
         </div>
 
-        {/* Ordered Lesson Selector Pills (บทที่ 1 → N) */}
+        {/* Ordered Lesson Selector Pills (บทที่ 1 → N) — only shown in Grade Tracks mode */}
+        {browseMode === 'grade_tracks' && (
         <div className="space-y-2">
           <div className="text-xs font-black uppercase tracking-wider text-slate-400">
             เลือกบทเรียนตามลำดับของ {activeTrack.shortLabel} ({filteredTrackItems.length} บท)
@@ -645,6 +760,7 @@ export default function StudentGrammarPocketGuidePage() {
             )}
           </div>
         </div>
+        )}
 
         {/* Golden Trick & Track Continuity Card for Selected Unit */}
         <div className="p-4 sm:p-5 rounded-3xl bg-gradient-to-r from-amber-500/15 via-slate-900 to-indigo-500/15 border border-amber-400/40 space-y-2.5">
@@ -868,6 +984,32 @@ export default function StudentGrammarPocketGuidePage() {
                   </div>
                 </div>
 
+                {/* Plain-Thai Intro & Thai vs English Contrast (Contrastive Analysis) */}
+                {(slide.thaiContrastIntro || (slide.thaiVsEnglishPairs && slide.thaiVsEnglishPairs.length > 0)) && (
+                  <div className="p-4 rounded-2xl bg-emerald-950/30 border border-emerald-500/30 space-y-3">
+                    <div className="text-xs font-black text-emerald-300">
+                      🇹🇭 เทียบวิธีคิดแบบไทย vs 🇬🇧 โครงสร้างภาษาอังกฤษ
+                    </div>
+                    {slide.thaiContrastIntro && (
+                      <p className="text-xs sm:text-sm text-slate-100 leading-relaxed">
+                        {slide.thaiContrastIntro}
+                      </p>
+                    )}
+                    {slide.thaiVsEnglishPairs && slide.thaiVsEnglishPairs.length > 0 && (
+                      <div className="space-y-2">
+                        {slide.thaiVsEnglishPairs.map((pair, pIdx) => (
+                          <div key={pIdx} className="p-3 rounded-xl bg-slate-950/80 border border-slate-800 space-y-1.5 text-xs">
+                            <div className="font-black text-amber-300">จุดต่างที่ {pIdx + 1}: {pair.thaiHabit}</div>
+                            <div className="text-rose-300 line-through">✗ {pair.wrongLiteral}</div>
+                            <div className="text-emerald-300 font-bold">✓ {pair.correctEnglish}</div>
+                            <div className="text-slate-300">{pair.explanation}</div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
+
                 {/* Color-Coded Syntax Dissector */}
                 {slide.syntaxBreakdowns && slide.syntaxBreakdowns.length > 0 && (
                   <SyntaxBreakdownPanel examples={slide.syntaxBreakdowns} />
@@ -928,6 +1070,58 @@ export default function StudentGrammarPocketGuidePage() {
                     ))}
                   </div>
                 </div>
+
+                {/* Graded Real-Life Examples (3 Levels) */}
+                {slide.gradedExamples && slide.gradedExamples.length > 0 && (
+                  <div className="rounded-2xl border border-sky-500/30 bg-slate-950/70 p-4 space-y-2.5">
+                    <div className="text-xs font-black text-sky-300">
+                      🌟 ตัวอย่างประโยคชีวิตจริง ไล่ระดับง่าย → กลาง → ประยุกต์ ({slide.gradedExamples.length} ประโยค)
+                    </div>
+                    <div className="space-y-2">
+                      {slide.gradedExamples.map((ex, gIdx) => (
+                        <div key={gIdx} className="p-3 rounded-xl bg-slate-900 border border-slate-800 flex items-start justify-between gap-2.5">
+                          <div className="space-y-1">
+                            <div className="text-xs sm:text-sm font-bold text-white">{ex.sentence}</div>
+                            <div className="text-xs text-amber-200/90">{ex.translation}</div>
+                            <div className="text-[11px] text-sky-300">💡 {ex.note}</div>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => speakWithWebSpeech(ex.sentence)}
+                            className="shrink-0 p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 cursor-pointer"
+                            title="ฟังเสียงอ่าน"
+                          >
+                            <Volume2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Step-by-Step Worked Examples */}
+                {slide.workedExamples && slide.workedExamples.length > 0 && (
+                  <div className="rounded-2xl border border-violet-500/35 bg-violet-950/20 p-4 space-y-3">
+                    <div className="text-xs font-black text-violet-300">
+                      🧭 ตัวอย่างวิธีคิดทีละก้าว (อ่านแล้วทำตามได้ทันที)
+                    </div>
+                    {slide.workedExamples.map((w, wIdx) => (
+                      <div key={wIdx} className="p-3.5 rounded-xl bg-slate-950/85 border border-violet-500/25 space-y-2 text-xs">
+                        <div className="font-black text-violet-200">{w.title}</div>
+                        <div className="font-bold text-amber-200">{w.thaiPrompt}</div>
+                        <ul className="space-y-1 text-slate-200">
+                          {w.steps.map((st, sIdx) => (
+                            <li key={sIdx}>• {st}</li>
+                          ))}
+                        </ul>
+                        <div className="font-black text-emerald-300 pt-1 border-t border-slate-800">
+                          ✅ คำตอบ: {w.finalAnswer}
+                        </div>
+                        <div className="text-sky-300">🎯 จำให้แม่น: {w.takeaway}</div>
+                      </div>
+                    ))}
+                  </div>
+                )}
 
                 {/* Common Trap */}
                 <div className="p-3.5 rounded-2xl bg-rose-500/10 border border-rose-500/30 space-y-1 text-xs sm:text-sm">

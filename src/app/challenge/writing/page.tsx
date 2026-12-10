@@ -32,6 +32,8 @@ const BAND_COLORS: Record<CefrBand, string> = {
   A2: 'bg-indigo-100 text-indigo-800 border-indigo-200',
   B1: 'bg-amber-100 text-amber-900 border-amber-200',
   B2: 'bg-rose-100 text-rose-800 border-rose-200',
+  C1: 'bg-violet-100 text-violet-900 border-violet-200',
+  C2: 'bg-fuchsia-100 text-fuchsia-900 border-fuchsia-200',
 };
 
 const emptySubscribe = () => () => {};
