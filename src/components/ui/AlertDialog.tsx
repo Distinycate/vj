@@ -32,7 +32,7 @@ const AlertDialogContent = React.forwardRef<
     <AlertDialogPrimitive.Content
       ref={ref}
       className={cn(
-        'fixed left-1/2 top-1/2 z-50 grid w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 gap-4 rounded-3xl border border-slate-200 bg-white p-6 text-slate-900 shadow-2xl',
+        'fixed left-1/2 top-1/2 z-50 grid w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 gap-4 rounded-3xl border border-slate-700 bg-slate-900 p-6 text-slate-100 shadow-2xl',
         className,
       )}
       {...props}
@@ -55,7 +55,7 @@ const AlertDialogTitle = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <AlertDialogPrimitive.Title
     ref={ref}
-    className={cn('text-lg font-bold text-slate-900', className)}
+    className={cn('text-lg font-bold text-white', className)}
     {...props}
   />
 ));
@@ -67,7 +67,7 @@ const AlertDialogDescription = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <AlertDialogPrimitive.Description
     ref={ref}
-    className={cn('text-sm leading-relaxed text-slate-600', className)}
+    className={cn('text-sm leading-relaxed text-slate-300', className)}
     {...props}
   />
 ));
@@ -80,7 +80,7 @@ const AlertDialogAction = React.forwardRef<
   <AlertDialogPrimitive.Action
     ref={ref}
     className={cn(
-      'inline-flex min-h-11 items-center justify-center rounded-xl bg-indigo-600 px-4 py-2 text-sm font-bold text-white hover:bg-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:opacity-50 transition-colors cursor-pointer keep-white',
+      'inline-flex min-h-11 items-center justify-center rounded-xl bg-indigo-600 px-4 py-2 text-sm font-bold text-white hover:bg-indigo-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-400 disabled:opacity-50 transition-colors cursor-pointer',
       className,
     )}
     {...props}
@@ -95,7 +95,7 @@ const AlertDialogCancel = React.forwardRef<
   <AlertDialogPrimitive.Cancel
     ref={ref}
     className={cn(
-      'inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-bold text-slate-700 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 transition-colors cursor-pointer',
+      'inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-700 bg-slate-800 px-4 py-2 text-sm font-bold text-slate-200 hover:bg-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-400 transition-colors cursor-pointer',
       className,
     )}
     {...props}
@@ -146,15 +146,15 @@ export function ConfirmDialog({
         </AlertDialogHeader>
         {requireText && (
           <div className="space-y-1.5">
-            <label className="block text-sm font-semibold text-slate-700">
-              พิมพ์คำว่า <span className="font-mono font-bold text-rose-700">{requireText}</span> เพื่อยืนยัน
+            <label className="block text-sm font-semibold text-slate-200">
+              พิมพ์คำว่า <span className="font-mono font-bold text-rose-400">{requireText}</span> เพื่อยืนยัน
             </label>
             <input
               type="text"
               value={typed}
               onChange={(e) => setTyped(e.target.value)}
               placeholder={requireText}
-              className="w-full min-h-11 rounded-xl border border-slate-300 bg-white px-3.5 text-sm text-slate-900 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/20"
+              className="w-full min-h-11 rounded-xl border border-slate-700 bg-slate-950 px-3.5 text-sm text-white focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
               autoFocus
             />
           </div>

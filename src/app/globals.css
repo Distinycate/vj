@@ -255,13 +255,13 @@ button, a, input, select, textarea {
 }
 
 /* ============================================================================
-   TEACHER LIGHT THEME (60% Slate / 30% Indigo / 10% Orange Accent)
-   Designed for classroom projector legibility and calm teacher workflows.
-   Scoped strictly to .teacher-theme so student dark game surfaces stay intact.
+   TEACHER / ADMIN AREA TYPOGRAPHY & LEGIBILITY
+   Preserves native high-contrast dark slate surfaces across all 25+ admin
+   components while enabling text selection, Thai headings, and accessible motion.
    ============================================================================ */
 .teacher-theme {
-  background-color: var(--teacher-bg);
-  color: var(--teacher-fg);
+  background-color: #020617;
+  color: #f8fafc;
   -webkit-user-select: text;
   user-select: text;
 }
@@ -270,135 +270,6 @@ button, a, input, select, textarea {
 .teacher-theme h2,
 .teacher-theme h3 {
   font-family: var(--font-heading), var(--font-body), system-ui, sans-serif;
-}
-
-.teacher-theme .glass-card {
-  background: var(--teacher-surface);
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-  border: 1px solid var(--teacher-border);
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 4px 16px -4px rgba(15, 23, 42, 0.05);
-}
-
-.teacher-theme .glass-card:hover {
-  transform: none;
-  box-shadow: 0 4px 16px -2px rgba(15, 23, 42, 0.08);
-  border-color: #cbd5e1;
-}
-
-/* Light-surface bridge for legacy dark-classed admin subcomponents */
-.teacher-theme .bg-slate-950,
-.teacher-theme .bg-slate-950\/60,
-.teacher-theme .bg-slate-950\/40,
-.teacher-theme .bg-slate-950\/30,
-.teacher-theme .bg-slate-950\/90 {
-  background-color: #f8fafc !important;
-}
-
-.teacher-theme .bg-slate-900,
-.teacher-theme .bg-slate-900\/80,
-.teacher-theme .bg-slate-900\/70,
-.teacher-theme .bg-slate-900\/60,
-.teacher-theme .bg-slate-900\/50,
-.teacher-theme .bg-slate-900\/40 {
-  background-color: #ffffff !important;
-}
-
-.teacher-theme .bg-slate-800,
-.teacher-theme .bg-slate-800\/50,
-.teacher-theme .bg-slate-850 {
-  background-color: #f1f5f9 !important;
-}
-
-.teacher-theme .border-slate-900,
-.teacher-theme .border-slate-800,
-.teacher-theme .border-slate-800\/90,
-.teacher-theme .border-slate-800\/50,
-.teacher-theme .border-slate-700 {
-  border-color: #e2e8f0 !important;
-}
-
-.teacher-theme .divide-slate-900\/50 > :not([hidden]) ~ :not([hidden]),
-.teacher-theme .divide-slate-800 > :not([hidden]) ~ :not([hidden]) {
-  border-color: #e2e8f0 !important;
-}
-
-/* Readable dark slate ink on light surfaces (excluding solid colored buttons) */
-.teacher-theme .text-white:not(.bg-indigo-600):not(.bg-indigo-500):not(.bg-orange-600):not(.bg-orange-500):not(.bg-emerald-600):not(.bg-emerald-500):not(.bg-rose-600):not(.bg-rose-500):not(.bg-sky-600):not(.bg-amber-600):not(.bg-teal-600):not(.bg-cyan-600):not(.keep-white),
-.teacher-theme .text-slate-100:not(.keep-white),
-.teacher-theme .text-slate-200:not(.keep-white) {
-  color: #0f172a !important;
-}
-
-.teacher-theme .text-slate-300,
-.teacher-theme .text-slate-400 {
-  color: #475569 !important;
-}
-
-.teacher-theme .text-slate-500 {
-  color: #64748b !important;
-}
-
-/* Strengthen light-on-dark pastel accents so contrast >= 4.5:1 on white */
-.teacher-theme .text-indigo-200,
-.teacher-theme .text-indigo-300,
-.teacher-theme .text-indigo-400 {
-  color: #4338ca !important;
-}
-
-.teacher-theme .text-emerald-300,
-.teacher-theme .text-emerald-400 {
-  color: #047857 !important;
-}
-
-.teacher-theme .text-amber-300,
-.teacher-theme .text-amber-400,
-.teacher-theme .text-yellow-400 {
-  color: #b45309 !important;
-}
-
-.teacher-theme .text-rose-300,
-.teacher-theme .text-rose-400 {
-  color: #be123c !important;
-}
-
-.teacher-theme .text-cyan-300,
-.teacher-theme .text-cyan-400,
-.teacher-theme .text-sky-300,
-.teacher-theme .text-sky-400,
-.teacher-theme .text-blue-400 {
-  color: #0369a1 !important;
-}
-
-.teacher-theme .text-fuchsia-300,
-.teacher-theme .text-fuchsia-400 {
-  color: #a21caf !important;
-}
-
-.teacher-theme .hover\:bg-slate-800:hover,
-.teacher-theme .hover\:bg-slate-700:hover,
-.teacher-theme .hover\:bg-slate-900\/35:hover {
-  background-color: #f1f5f9 !important;
-}
-
-/* Lift unreadable tiny text (<12px) inside teacher theme */
-.teacher-theme .text-\[9px\],
-.teacher-theme .text-\[10px\],
-.teacher-theme .text-\[11px\] {
-  font-size: 12px !important;
-  line-height: 1.4 !important;
-}
-
-.teacher-theme ::-webkit-scrollbar-track {
-  background: #f1f5f9;
-}
-
-.teacher-theme ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-}
-
-.teacher-theme ::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
 }
 
 /* Respect user reduced-motion preferences */
