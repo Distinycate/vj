@@ -91,6 +91,7 @@ type TeachingStage =
 interface GrammarPresentationDeckProps {
   initialUnitNumber?: number;
   onExit?: () => void;
+  exitLabel?: string;
 }
 
 const CHOICE_LABELS = ['A', 'B', 'C', 'D'] as const;
@@ -252,6 +253,7 @@ function WordLookupCardContent({
 export default function GrammarPresentationDeck({
   initialUnitNumber,
   onExit,
+  exitLabel,
 }: GrammarPresentationDeckProps) {
   const deckRef = useRef<HTMLDivElement | null>(null);
 
@@ -537,11 +539,34 @@ export default function GrammarPresentationDeck({
       setUnitNumber(num);
       setStage(resolvedStage);
       setSlideIndex(nextSlideIndex);
-      setShowTopicHub(false);
+      setShowTopicHub((wasHub) => {
+        if (wasHub && typeof window !== 'undefined') {
+          window.history.pushState({ teachView: 'lesson', unitNumber: num }, '', window.location.href);
+        }
+        return false;
+      });
       resetQuestionReveals();
     },
     [activeTrackId, resetQuestionReveals],
   );
+
+  const returnToTopicHub = useCallback(() => {
+    setShowTopicHub(true);
+    if (typeof window !== 'undefined' && window.history.state?.teachView === 'lesson') {
+      window.history.back();
+    }
+  }, []);
+
+  useEffect(() => {
+    const handlePopState = (event: PopStateEvent) => {
+      const state = event.state as { teachView?: string } | null;
+      if (state?.teachView !== 'lesson') {
+        setShowTopicHub(true);
+      }
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
 
   const selectStage = useCallback(
     (nextStage: TeachingStage) => {
@@ -860,15 +885,26 @@ export default function GrammarPresentationDeck({
               <button
                 type="button"
                 onClick={onExit}
-                className="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer"
+                className="px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-200 hover:text-white border border-indigo-500/35 transition cursor-pointer"
               >
-                ← แดชบอร์ดครู
+                ← {exitLabel || 'กลับหน้าแอดมิน'}
+              </button>
+            )}
+
+            {!showTopicHub && (
+              <button
+                type="button"
+                onClick={returnToTopicHub}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-black bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 transition cursor-pointer"
+              >
+                <ChevronLeft className="w-3.5 h-3.5" />
+                ย้อนกลับหน้าเลือกบท
               </button>
             )}
 
             <button
               type="button"
-              onClick={() => setShowTopicHub(true)}
+              onClick={returnToTopicHub}
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-black border transition cursor-pointer ${
                 showTopicHub
                   ? 'bg-amber-400 text-slate-950 border-amber-300 shadow-md shadow-amber-500/10'

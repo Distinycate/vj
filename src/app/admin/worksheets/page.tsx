@@ -4,7 +4,6 @@ import { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
-  ArrowLeft,
   Lock,
   Unlock,
   Download,
@@ -13,6 +12,7 @@ import {
   Sparkles,
   Users,
 } from 'lucide-react';
+import AdminSubpageShell from '@/components/admin/AdminSubpageShell';
 import { ALL_WORKSHEETS, type WorksheetGrade } from '@/data/worksheets/index';
 import {
   READING_5_INDICATORS,
@@ -299,35 +299,30 @@ export default function AdminWorksheetsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 p-4 md:p-8 pb-16">
-      <div className="max-w-6xl mx-auto space-y-6">
-        {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-800 pb-4">
-          <div>
-            <div className="flex items-center gap-2">
-              <Link
-                href="/admin"
-                className="p-2 rounded-xl bg-slate-900 border border-slate-800 hover:text-white text-slate-400 transition-all"
-              >
-                <ArrowLeft className="w-4 h-4" />
-              </Link>
+    <AdminSubpageShell activeHref="/admin/worksheets" pageTitle="แบบฝึกหัดคำศัพท์">
+      <div className="p-4 md:p-8 pb-16">
+        <div className="max-w-6xl mx-auto space-y-6">
+          {/* Header */}
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-800 pb-4">
+            <div>
               <h1 className="text-xl sm:text-2xl font-black text-white">
                 ระบบจัดการแบบฝึกหัดคำศัพท์ 57 บท (A2 Oxford 3000)
               </h1>
+              <p className="text-xs text-slate-400 mt-1">
+                ควบคุมการเปิด/ปิดใบงานแยกตามห้องเรียน และเชื่อมโยงคะแนนเข้าสู่การประเมิน ปพ.5 อัตโนมัติ
+              </p>
             </div>
-            <p className="text-xs text-slate-400 mt-1">
-              ควบคุมการเปิด/ปิดใบงานแยกตามห้องเรียน และเชื่อมโยงคะแนนเข้าสู่การประเมิน ปพ.5 อัตโนมัติ
-            </p>
-          </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <Link
-              href="/challenge/grammar"
-              className="px-3.5 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/30 text-sky-300 font-bold text-xs flex items-center gap-1.5"
-            >
-              <Sparkles className="w-4 h-4" />
-              <span>หน้าสูตรลัดนักเรียน</span>
-            </Link>
+            <div className="flex flex-wrap items-center gap-2">
+              <Link
+                href="/challenge/grammar"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-3.5 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/30 text-sky-300 font-bold text-xs flex items-center gap-1.5"
+              >
+                <Sparkles className="w-4 h-4" />
+                <span>หน้าสูตรลัดนักเรียน ↗</span>
+              </Link>
             <button
               type="button"
               onClick={exportScoresCSV}
@@ -533,9 +528,11 @@ export default function AdminWorksheetsPage() {
                   </span>
                   <Link
                     href={`/challenge/worksheets/${u.unitId}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
                     className="text-emerald-400 hover:underline font-bold"
                   >
-                    ดูตัวอย่าง →
+                    ดูตัวอย่าง ↗
                   </Link>
                 </div>
               </div>
@@ -756,6 +753,7 @@ export default function AdminWorksheetsPage() {
           )}
         </div>
       </div>
-    </div>
+      </div>
+    </AdminSubpageShell>
   );
 }

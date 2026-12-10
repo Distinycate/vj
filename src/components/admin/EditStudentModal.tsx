@@ -1,7 +1,7 @@
 'use client';
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { X, Save, User } from 'lucide-react';
+import { ArrowLeft, X, Save, User } from 'lucide-react';
 import { supabase } from '@/utils/supabase/client';
 
 export default function EditStudentModal({ 
@@ -82,21 +82,40 @@ export default function EditStudentModal({
     }
   };
 
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [onClose]);
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+    <div
+      onClick={onClose}
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm"
+    >
       <motion.div 
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
+        onClick={(e) => e.stopPropagation()}
         className="bg-slate-900 border border-slate-800 w-full max-w-md rounded-3xl overflow-hidden shadow-2xl"
       >
-        <div className="p-6 border-b border-slate-800 flex justify-between items-center">
+        <div className="p-6 border-b border-slate-800 flex justify-between items-center gap-3">
           <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={onClose}
+              className="inline-flex min-h-9 items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition-colors cursor-pointer"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" /> ย้อนกลับ
+            </button>
             <div className="bg-emerald-500/20 p-2 rounded-xl">
               <User className="w-5 h-5 text-emerald-400" />
             </div>
-            <h2 className="text-xl font-black text-white">แก้ไขข้อมูลนักเรียน</h2>
+            <h2 className="text-lg font-black text-white">แก้ไขข้อมูลนักเรียน</h2>
           </div>
-          <button onClick={onClose} className="text-slate-400 hover:text-white p-2 rounded-xl hover:bg-slate-800 transition-colors">
+          <button onClick={onClose} aria-label="ปิดหน้าต่างแก้ไขนักเรียน" className="text-slate-400 hover:text-white p-2 rounded-xl hover:bg-slate-800 transition-colors">
             <X className="w-5 h-5" />
           </button>
         </div>

@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useMemo, useRef, Suspense } from 'react';
 import Link from 'next/link';
+import { resolveAdminReturnTarget } from '@/lib/adminNavigation';
 import { useSearchParams } from 'next/navigation';
 import {
   Trophy,
@@ -305,6 +306,14 @@ function OnetTvScoreboardInner() {
     };
   }, [leaderboardData, selectedYear]);
 
+  const [returnTarget, setReturnTarget] = useState(() =>
+    resolveAdminReturnTarget('', 'onet'),
+  );
+
+  useEffect(() => {
+    setReturnTarget(resolveAdminReturnTarget(window.location.search, 'onet'));
+  }, []);
+
   const top3 = useMemo(() => {
     return leaderboardData.filter((s) => s.score100 > 0).slice(0, 3);
   }, [leaderboardData]);
@@ -317,12 +326,13 @@ function OnetTvScoreboardInner() {
           {/* Left: Branding & Beacon */}
           <div className="flex items-center gap-3">
             <Link
-              href="/admin"
-              className="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition-colors flex items-center gap-1.5 text-xs font-bold"
-              title="กลับหน้าแอดมิน"
+              href={returnTarget.href}
+              prefetch={false}
+              className="px-3 py-2 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/35 text-indigo-200 hover:text-white transition-colors flex items-center gap-1.5 text-xs font-bold"
+              title={`กลับไปที่ ${returnTarget.label}`}
             >
               <ArrowLeft className="w-4 h-4" />
-              <span className="hidden sm:inline">ออก</span>
+              <span>กลับไปที่ {returnTarget.label}</span>
             </Link>
 
             <div className="flex items-center gap-2">

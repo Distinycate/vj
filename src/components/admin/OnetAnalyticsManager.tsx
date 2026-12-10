@@ -544,7 +544,7 @@ export default function OnetAnalyticsManager() {
 
           <div className="flex flex-col sm:flex-row lg:flex-col gap-2.5 shrink-0">
             <a
-              href={`/admin/onet/tv?year=${selectedYear}`}
+              href={`/admin/onet/tv?year=${selectedYear}&from=onet`}
               target="_blank"
               rel="noopener noreferrer"
               className="px-4 py-3 rounded-xl bg-gradient-to-r from-rose-500 via-pink-500 to-amber-500 hover:from-rose-400 hover:to-amber-400 text-slate-950 font-black text-xs flex items-center justify-center gap-2 shadow-lg shadow-rose-500/25 transition-all cursor-pointer hover:scale-105 active:scale-95 animate-pulse"
@@ -1501,7 +1501,7 @@ export default function OnetAnalyticsManager() {
                                 ห้อง {c.room} ({c.studentsWithLive.length} คน)
                               </span>
                               <a
-                                href={`/admin/onet/tv?year=${selectedYear}&classroom=${encodeURIComponent(c.room)}`}
+                                href={`/admin/onet/tv?year=${selectedYear}&classroom=${encodeURIComponent(c.room)}&from=onet`}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="text-[11px] font-bold text-amber-300 hover:text-white bg-amber-500/20 hover:bg-amber-500/30 px-2.5 py-1 rounded-lg border border-amber-500/40 flex items-center gap-1 transition-colors cursor-pointer"

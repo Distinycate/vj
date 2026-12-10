@@ -6,7 +6,7 @@ import {
   ResponsiveContainer, Tooltip as RechartsTooltip, XAxis, YAxis,
 } from 'recharts';
 import {
-  Activity, AlertTriangle, BookOpen, CheckCircle2, Clock,
+  Activity, AlertTriangle, ArrowLeft, BookOpen, CheckCircle2, Clock,
   RefreshCw, Target, User, X, Info, TrendingUp, HelpCircle, Award, Sparkles
 } from 'lucide-react';
 import { getAdminStudentAttempts, getAdminClassAttempts, getAdminStudentWrongWords, getAdminClassWrongWords, getAdminStudentTests } from '@/app/admin/actions';
@@ -196,14 +196,36 @@ export default function IndividualStudentProfile({ student, onClose }: Individua
   const pretest = Number(analytics.pretest_score || 0);
   const posttest = Number(analytics.posttest_score || 0);
 
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [onClose]);
+
   return (
-    <div className="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md p-3 sm:p-6 overflow-y-auto flex items-start justify-center">
-      <div className="max-w-6xl w-full my-4 sm:my-8 bg-slate-900 border border-slate-700 rounded-3xl shadow-2xl overflow-hidden flex flex-col">
+    <div
+      onClick={onClose}
+      className="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md p-3 sm:p-6 overflow-y-auto flex items-start justify-center"
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="max-w-6xl w-full my-4 sm:my-8 bg-slate-900 border border-slate-700 rounded-3xl shadow-2xl overflow-hidden flex flex-col"
+      >
         
         {/* Modal Header */}
-        <div className="p-5 sm:p-6 border-b border-slate-800 bg-slate-950/40 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-4">
-            <div className="w-12 h-12 bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 rounded-2xl flex items-center justify-center">
+        <div className="p-5 sm:p-6 border-b border-slate-800 bg-slate-950/40 flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-3 sm:gap-4 min-w-0">
+            <button
+              type="button"
+              onClick={onClose}
+              className="inline-flex min-h-10 shrink-0 items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/35 text-indigo-200 hover:text-white text-xs sm:text-sm font-bold transition cursor-pointer"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              <span>ย้อนกลับ</span>
+            </button>
+            <div className="w-12 h-12 bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 rounded-2xl flex items-center justify-center shrink-0">
               <User className="w-6 h-6" />
             </div>
             <div>

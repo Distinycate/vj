@@ -86,7 +86,13 @@ function getRelationObject(value: any) {
   return Array.isArray(value) ? value[0] : value;
 }
 
-export default function CardManagementDashboard({ teacher }: { teacher: any }) {
+export default function CardManagementDashboard({
+  teacher,
+  embeddedInAdmin = false,
+}: {
+  teacher: any;
+  embeddedInAdmin?: boolean;
+}) {
   const [tab, setTab] = useState<CardPageTab>('overview');
   const [classrooms, setClassrooms] = useState<any[]>([]);
   const [classroomId, setClassroomId] = useState('');
@@ -461,14 +467,16 @@ export default function CardManagementDashboard({ teacher }: { teacher: any }) {
               <p className="text-slate-400 text-xs">ครูผู้สอน: {teacher.name} • จัดการการ์ด ตั๋วรางวัล และประเมิน ปพ.5</p>
             </div>
           </div>
-          <div className="flex items-center gap-3">
-            <button
-              onClick={() => { localStorage.removeItem('vocab_journey_card_teacher'); window.location.href = '/'; }}
-              className="px-5 py-2.5 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 font-bold rounded-xl flex items-center gap-2 text-sm transition"
-            >
-              <LogOut className="w-4 h-4" /> ออกจากระบบ
-            </button>
-          </div>
+          {!embeddedInAdmin && (
+            <div className="flex items-center gap-3">
+              <button
+                onClick={() => { localStorage.removeItem('vocab_journey_card_teacher'); window.location.href = '/'; }}
+                className="px-5 py-2.5 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 font-bold rounded-xl flex items-center gap-2 text-sm transition"
+              >
+                <LogOut className="w-4 h-4" /> ออกจากระบบ
+              </button>
+            </div>
+          )}
         </header>
 
         {/* Classroom Selector & Search Toolbar */}

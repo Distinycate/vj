@@ -1,8 +1,10 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, FileSpreadsheet, Globe2, Loader2, Printer, RefreshCw } from 'lucide-react';
+import Link from 'next/link';
+import { FileSpreadsheet, Globe2, Loader2, Printer, RefreshCw } from 'lucide-react';
 import { supabase } from '@/utils/supabase/client';
+import AdminSubpageShell from '@/components/admin/AdminSubpageShell';
 
 type ExternalStudentRow = {
   id: string;
@@ -110,24 +112,22 @@ export default function ExternalNetworkAdminPage() {
         <div className="max-w-md w-full bg-slate-900 border border-slate-800 rounded-3xl p-6 text-center">
           <Globe2 className="w-12 h-12 text-cyan-300 mx-auto mb-4" />
           <h1 className="text-xl font-black text-white">กรุณาเข้าสู่ระบบแอดมินก่อน</h1>
-          <button onClick={() => window.location.href = '/admin'} className="mt-5 w-full min-h-11 bg-cyan-500 text-slate-950 rounded-xl font-black">
+          <Link href="/admin" prefetch={false} className="mt-5 w-full min-h-11 bg-cyan-500 hover:bg-cyan-400 text-slate-950 rounded-xl font-black inline-flex items-center justify-center transition-colors">
             ไปหน้า Admin
-          </button>
+          </Link>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 p-3 sm:p-6 safe-bottom">
-      <div className="max-w-7xl mx-auto">
-        <header className="bg-slate-900/70 border border-slate-800 rounded-3xl p-5 sm:p-6 mb-6">
-          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-            <div>
-              <button onClick={() => window.location.href = '/admin'} className="mb-4 min-h-10 inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-bold">
-                <ArrowLeft className="w-4 h-4" /> กลับ Teacher Dashboard
-              </button>
-              <div className="flex items-center gap-3">
+    <AdminSubpageShell activeHref="/admin/external-network" pageTitle="โรงเรียนเครือข่าย">
+      <div className="p-3 sm:p-6">
+        <div className="max-w-7xl mx-auto">
+          <header className="bg-slate-900/70 border border-slate-800 rounded-3xl p-5 sm:p-6 mb-6">
+            <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+              <div>
+                <div className="flex items-center gap-3">
                 <div className="w-12 h-12 rounded-2xl bg-cyan-500/10 border border-cyan-500/20 text-cyan-300 flex items-center justify-center">
                   <Globe2 className="w-6 h-6" />
                 </div>
@@ -212,6 +212,7 @@ export default function ExternalNetworkAdminPage() {
           )}
         </div>
       </div>
-    </div>
+      </div>
+    </AdminSubpageShell>
   );
 }

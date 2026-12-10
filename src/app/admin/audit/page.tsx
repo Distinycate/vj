@@ -6,6 +6,7 @@ import {
   ShieldAlert, CheckCircle, Database, 
   Download, RefreshCw, FileText
 } from 'lucide-react';
+import AdminSubpageShell from '@/components/admin/AdminSubpageShell';
 
 interface AuditStats {
   totalWords: number;
@@ -113,11 +114,18 @@ export default function QuestionAudit() {
     document.body.removeChild(link);
   };
 
-  if (loading) return <div className="p-8 text-white">Loading Audit Logs...</div>;
+  if (loading) {
+    return (
+      <AdminSubpageShell activeHref="/admin/audit" pageTitle="ตรวจสอบคลังคำศัพท์">
+        <div className="p-8 text-white">กำลังโหลดข้อมูลตรวจสอบคลังคำศัพท์...</div>
+      </AdminSubpageShell>
+    );
+  }
 
   return (
-    <div className="min-h-screen bg-slate-950 p-8 text-white font-sans">
-      <div className="max-w-6xl mx-auto">
+    <AdminSubpageShell activeHref="/admin/audit" pageTitle="ตรวจสอบคลังคำศัพท์">
+      <div className="p-4 sm:p-8 text-white font-sans">
+        <div className="max-w-6xl mx-auto">
         <header className="flex justify-between items-center mb-8">
           <div>
             <h1 className="text-3xl font-black flex items-center gap-3">
@@ -217,6 +225,7 @@ export default function QuestionAudit() {
         </div>
 
       </div>
-    </div>
+      </div>
+    </AdminSubpageShell>
   );
 }

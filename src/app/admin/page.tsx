@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { supabase } from '@/utils/supabase/client';
 import { 
   Users, AlertTriangle, Shield, CheckCircle2,
-  Trophy, BookOpen, Activity, TrendingUp, Sparkles, User, BrainCircuit, X, Download, RefreshCw, Home, Star, Target, ChevronDown, ChevronUp
+  Trophy, BookOpen, Activity, TrendingUp, Sparkles, User, BrainCircuit, X, Download, RefreshCw, Home, Star, Target, ChevronDown, ChevronUp, ArrowLeft, ChevronRight
 } from 'lucide-react';
 import { 
   BarChart, Bar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar,
@@ -25,6 +25,7 @@ import IndividualComparisonTable from '@/components/admin/IndividualComparisonTa
 import TermArchiveTab from '@/components/admin/TermArchiveTab';
 import OnetAnalyticsManager from '@/components/admin/OnetAnalyticsManager';
 import AdminSidebar, { adminSectionLabel, type AdminSection } from '@/components/admin/AdminSidebar';
+import { buildAdminHref, parseAdminLocationState } from '@/lib/adminNavigation';
 
 type AdminTab = 'school-overview' | 'overview' | 'students' | 'assessments' | 'teams' | 'events' | 'term-archive' | 'weak-words' | 'risks' | 'settings';
 type AnalyticsDataStatus = 'IDLE' | 'LOADING' | 'LOADED' | 'ERROR';
@@ -43,17 +44,88 @@ export default function AdminPage() {
 
   const [activeTab, setActiveTab] = useState<AdminTab>('school-overview');
   const [assessmentSubTab, setAssessmentSubTab] = useState<'onet' | 'pre-post'>('onet');
+  const [sectionHistory, setSectionHistory] = useState<AdminSection[]>([]);
   const currentSection = activeTab === 'assessments' ? assessmentSubTab : activeTab;
+  const currentSectionRef = useRef<AdminSection>('school-overview');
+  currentSectionRef.current = currentSection;
   const sectionHeading = useRef<HTMLHeadingElement>(null);
+  const requestedClassroomRef = useRef<string | null>(null);
   const isClassroomSection = ['students', 'overview', 'weak-words', 'risks', 'pre-post', 'teams'].includes(currentSection);
-  function selectSection(section: AdminSection) {
+
+  function applySectionState(section: AdminSection) {
     if (section === 'onet' || section === 'pre-post') {
       setAssessmentSubTab(section);
       setActiveTab('assessments');
     } else {
       setActiveTab(section);
     }
+  }
+
+  function selectSection(section: AdminSection, options?: { pushHistory?: boolean }) {
+    const pushHistory = options?.pushHistory !== false;
+    if (section === currentSection && !selectedStudent && !editingStudent) {
+      return;
+    }
+    setSelectedStudent(null);
+    setEditingStudent(null);
+    if (pushHistory && section !== currentSection) {
+      setSectionHistory(prev => [...prev.slice(-19), currentSection]);
+      if (typeof window !== 'undefined') {
+        const nextUrl = buildAdminHref(section, selectedClassroom || requestedClassroomRef.current);
+        window.history.pushState(
+          { adminSection: section, classroomId: selectedClassroom || requestedClassroomRef.current || null },
+          '',
+          nextUrl,
+        );
+      }
+    }
+    applySectionState(section);
     requestAnimationFrame(() => sectionHeading.current?.focus());
+  }
+
+  function handleAdminBack() {
+    if (selectedStudent || editingStudent) {
+      closeStudentModals();
+      return;
+    }
+    if (sectionHistory.length > 0 && typeof window !== 'undefined') {
+      window.history.back();
+      requestAnimationFrame(() => sectionHeading.current?.focus());
+      return;
+    }
+    if (currentSection !== 'school-overview') {
+      selectSection('school-overview');
+    }
+  }
+
+  function openStudentProfile(student: any) {
+    setSelectedStudent(student);
+    if (typeof window !== 'undefined') {
+      window.history.pushState(
+        { adminSection: currentSection, classroomId: selectedClassroom || null, modal: 'profile' },
+        '',
+        window.location.href,
+      );
+    }
+  }
+
+  function openEditStudent(student: any) {
+    setEditingStudent(student);
+    if (typeof window !== 'undefined') {
+      window.history.pushState(
+        { adminSection: currentSection, classroomId: selectedClassroom || null, modal: 'edit' },
+        '',
+        window.location.href,
+      );
+    }
+  }
+
+  function closeStudentModals() {
+    setSelectedStudent(null);
+    setEditingStudent(null);
+    if (typeof window !== 'undefined' && window.history.state?.modal) {
+      window.history.back();
+    }
   }
   const [classrooms, setClassrooms] = useState<any[]>([]);
   const [selectedClassroom, setSelectedClassroom] = useState<string>('');
@@ -81,6 +153,19 @@ export default function AdminPage() {
   const [editingStudent, setEditingStudent] = useState<any>(null);
   const [studentTab, setStudentTab] = useState<'overview' | 'skills' | 'wrong-words'>('overview');
   const [isPurging, setIsPurging] = useState(false);
+
+  useEffect(() => {
+    if (!selectedClassroom) return;
+    requestedClassroomRef.current = selectedClassroom;
+    if (typeof window !== 'undefined') {
+      const nextUrl = buildAdminHref(currentSectionRef.current, selectedClassroom);
+      window.history.replaceState(
+        { ...(window.history.state || {}), adminSection: currentSectionRef.current, classroomId: selectedClassroom },
+        '',
+        nextUrl,
+      );
+    }
+  }, [selectedClassroom]);
 
   useEffect(() => {
     async function verifyTeacherSession() {
@@ -307,6 +392,41 @@ export default function AdminPage() {
   };
 
 
+  // Sync URL query params (?section=...&classroom=...) and browser Back/Forward
+  useEffect(() => {
+    const initial = parseAdminLocationState(window.location.search);
+    requestedClassroomRef.current = initial.classroomId;
+    applySectionState(initial.section);
+    window.history.replaceState(
+      { adminSection: initial.section, classroomId: initial.classroomId },
+      '',
+      buildAdminHref(initial.section, initial.classroomId),
+    );
+
+    const onPopState = (event: PopStateEvent) => {
+      const state = event.state as { adminSection?: AdminSection; classroomId?: string | null; modal?: string } | null;
+      if (!state?.modal) {
+        setSelectedStudent(null);
+        setEditingStudent(null);
+      }
+      const parsed = parseAdminLocationState(window.location.search);
+      const nextSection = state?.adminSection || parsed.section;
+      const sectionChanged = nextSection !== currentSectionRef.current;
+      applySectionState(nextSection);
+      const nextClassroom = state?.classroomId ?? parsed.classroomId;
+      if (nextClassroom) {
+        requestedClassroomRef.current = nextClassroom;
+        setSelectedClassroom(nextClassroom);
+      }
+      if (sectionChanged) {
+        setSectionHistory(prev => (prev.length > 0 ? prev.slice(0, -1) : prev));
+      }
+    };
+
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
   useEffect(() => {
     if (!teacher) return;
     async function loadInitialData() {
@@ -315,7 +435,9 @@ export default function AdminPage() {
         
         if (data.validClasses.length > 0) {
           setClassrooms(data.validClasses);
-          setSelectedClassroom(data.validClasses[0].id);
+          const preferred = requestedClassroomRef.current;
+          const matched = preferred ? data.validClasses.find((c: any) => c.id === preferred) : null;
+          setSelectedClassroom(matched ? matched.id : data.validClasses[0].id);
 
         } else {
           setClassrooms([]);
@@ -534,10 +656,51 @@ export default function AdminPage() {
     );
   }
 
+  const previousSection = sectionHistory.length > 0 ? sectionHistory[sectionHistory.length - 1] : null;
+
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 font-sans safe-bottom lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] lg:items-start">
-      <AdminSidebar current={currentSection} onSelect={selectSection} onLogout={handleLogout} />
+      <AdminSidebar current={currentSection} classroomId={selectedClassroom} onSelect={selectSection} onLogout={handleLogout} />
       <main className="min-w-0 w-full max-w-[1600px] mx-auto px-3 py-4 sm:px-6 sm:py-6">
+        {(previousSection || currentSection !== 'school-overview') && (
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-800/90 bg-slate-900/70 px-3 py-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={handleAdminBack}
+                className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-indigo-500/35 bg-indigo-500/15 px-3.5 py-2 text-xs sm:text-sm font-bold text-indigo-200 hover:bg-indigo-500/25 hover:text-white transition-colors cursor-pointer"
+              >
+                <ArrowLeft className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span>
+                  {previousSection
+                    ? `ย้อนกลับ (${adminSectionLabel(previousSection)})`
+                    : 'กลับหน้าหลักแอดมิน'}
+                </span>
+              </button>
+              {previousSection && currentSection !== 'school-overview' && previousSection !== 'school-overview' && (
+                <button
+                  type="button"
+                  onClick={() => selectSection('school-overview')}
+                  className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-bold text-slate-300 hover:bg-slate-800 hover:text-white transition-colors cursor-pointer"
+                >
+                  <Home className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  <span>หน้าหลักแอดมิน</span>
+                </button>
+              )}
+            </div>
+            <nav aria-label="เส้นทางหน้าปัจจุบัน" className="hidden sm:flex items-center gap-1.5 text-xs text-slate-400">
+              <button
+                type="button"
+                onClick={() => selectSection('school-overview')}
+                className="hover:text-white transition-colors font-medium cursor-pointer"
+              >
+                ศูนย์ครูและแอดมิน
+              </button>
+              <ChevronRight className="w-3.5 h-3.5 text-slate-600" aria-hidden="true" />
+              <span className="font-bold text-slate-200">{adminSectionLabel(currentSection)}</span>
+            </nav>
+          </div>
+        )}
         <header className="mb-5 flex flex-wrap items-end justify-between gap-4 border-b border-slate-800 pb-4">
           <div className="min-w-0">
             <p className="text-sm text-slate-400 break-words">{teacher.role === 'ADMIN' ? 'แอดมิน' : 'ครู'}{teacher.name ? ' · ' + teacher.name : ''}</p>
@@ -865,10 +1028,10 @@ export default function AdminPage() {
                               <span>💀</span>
                               <span>{s.is_skull ? 'พิเศษ (เปิด)' : 'พิเศษ'}</span>
                             </button>
-                            <button onClick={() => setEditingStudent(s)} className="px-2.5 py-1 bg-slate-850 hover:bg-slate-800 text-slate-200 border border-slate-700 rounded-lg text-xs font-bold transition-all shadow-sm">
+                            <button onClick={() => openEditStudent(s)} className="px-2.5 py-1 bg-slate-850 hover:bg-slate-800 text-slate-200 border border-slate-700 rounded-lg text-xs font-bold transition-all shadow-sm">
                               แก้ไข
                             </button>
-                            <button onClick={() => setSelectedStudent(s)} className="px-2.5 py-1 bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-300 border border-indigo-500/30 rounded-lg text-xs font-bold transition-all shadow-sm">
+                            <button onClick={() => openStudentProfile(s)} className="px-2.5 py-1 bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-300 border border-indigo-500/30 rounded-lg text-xs font-bold transition-all shadow-sm">
                               ดูข้อมูล
                             </button>
                             {!s.is_verified && (
@@ -1024,7 +1187,7 @@ export default function AdminPage() {
                             </td>
                             <td className="p-4 text-right">
                               <div className="flex justify-end gap-2">
-                              <button onClick={() => setSelectedStudent(s)} className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-xl text-xs font-bold transition-all shadow-md">
+                              <button onClick={() => openStudentProfile(s)} className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-xl text-xs font-bold transition-all shadow-md">
                                 ดูข้อมูล
                               </button>
                               {!s.is_verified && (
@@ -1141,15 +1304,15 @@ export default function AdminPage() {
       {/* STUDENT DETAIL MODAL */}
       <AnimatePresence>
         {selectedStudent && (
-          <IndividualStudentProfile student={selectedStudent} onClose={() => setSelectedStudent(null)} />
+          <IndividualStudentProfile student={selectedStudent} onClose={closeStudentModals} />
         )}
         {editingStudent && (
           <EditStudentModal
             student={editingStudent}
-            onClose={() => setEditingStudent(null)}
+            onClose={closeStudentModals}
             onSave={(updatedStudent) => {
               setStudentsList(prev => prev.map(s => s.id === updatedStudent.id ? { ...s, ...updatedStudent } : s));
-              setEditingStudent(null);
+              closeStudentModals();
             }}
           />
         )}
