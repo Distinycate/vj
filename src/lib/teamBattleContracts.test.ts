@@ -55,3 +55,21 @@ test('class leaderboard uses the viewer’s session classroom and reward confirm
   assert.match(seasons, /p_revision: action\.revision/);
 });
 
+test('monthly classroom team rotation closes, rewards, shuffles only class teams, and preserves school seasons', () => {
+  const rotationSql = readFileSync(
+    new URL('../../supabase/migrations/20261210210000_monthly_classroom_team_rotation.sql', import.meta.url),
+    'utf8',
+  );
+  const cronSql = readFileSync(
+    new URL('../../supabase/migrations/20261210210500_schedule_monthly_classroom_team_cron.sql', import.meta.url),
+    'utf8',
+  );
+  assert.match(rotationSql, /FUNCTION public\.shuffle_classroom_teams_v1\(/);
+  assert.match(rotationSql, /t\.team_type = 'class'/);
+  assert.match(rotationSql, /FUNCTION public\.rotate_monthly_classroom_seasons_v1\(/);
+  assert.match(rotationSql, /close_team_season_v3/);
+  assert.match(rotationSql, /REVOKE ALL ON FUNCTION public\.shuffle_classroom_teams_v1/);
+  assert.match(cronSql, /vj_monthly_classroom_team_rotation/);
+  assert.match(cronSql, /rotate_monthly_classroom_seasons_v1/);
+});
+

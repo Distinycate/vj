@@ -174,6 +174,17 @@ export default function SeasonManager() {
         </div>
       </div>
 
+      {/* Auto-Rotation Policy Banner */}
+      <div className="mb-6 rounded-2xl border border-indigo-500/30 bg-indigo-500/10 p-4 text-sm text-indigo-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div>
+          <p className="font-bold text-white">รอบการแข่งขันอัตโนมัติ (ตั้งค่าแล้ว)</p>
+          <p className="text-xs text-slate-300 mt-1 leading-relaxed">
+            • <strong>ระดับห้องเรียน (ม.1–ม.3):</strong> ปิดรอบ + แจกรางวัล + สุ่มทีมใหม่ในห้อง + เปิดรอบเดือนใหม่อัตโนมัติทุกสิ้นเดือน (00:05 น. วันที่ 1)<br />
+            • <strong>ระดับโรงเรียน:</strong> แอดมินกดปิดเองตอนสิ้นเทอม (ไม่ถูกปิดหรือสุ่มทีมโดยระบบรายเดือน)
+          </p>
+        </div>
+      </div>
+
       {/* Rules Banner */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
         <div className="bg-emerald-950/40 border border-emerald-500/30 rounded-2xl p-4 flex items-start gap-3">
