@@ -1,13 +1,14 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import { toast } from 'sonner';
 import {
   Bar, BarChart, CartesianGrid, Legend, Line, LineChart,
   ResponsiveContainer, Tooltip as RechartsTooltip, XAxis, YAxis,
 } from 'recharts';
 import {
   Activity, AlertTriangle, ArrowLeft, BookOpen, CheckCircle2, Clock,
-  RefreshCw, Target, User, X, Info, TrendingUp, HelpCircle, Award, Sparkles
+  RefreshCw, ShieldAlert, Target, User, X, Info, TrendingUp, HelpCircle, Award, Sparkles
 } from 'lucide-react';
 import { getAdminStudentAttempts, getAdminClassAttempts, getAdminStudentWrongWords, getAdminClassWrongWords, getAdminStudentTests } from '@/app/admin/actions';
 
@@ -131,9 +132,9 @@ export default function IndividualStudentProfile({ student, onClose }: Individua
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || 'Failed to update skull mode');
       setProfile((prev: any) => ({ ...prev, is_skull: nextVal }));
-      alert(`${nextVal ? '💀 เปิดโหมดหัวกะโหลก (เด็กพิเศษ: ข้อสอบปรนัยล้วน 100%)' : 'ปิดโหมดเด็กพิเศษ'} เรียบร้อยแล้ว`);
+      toast.success(`${nextVal ? 'เปิดโหมดเด็กพิเศษ (ข้อสอบปรนัย 100%)' : 'ปิดโหมดเด็กพิเศษ'} เรียบร้อยแล้ว`);
     } catch (err: any) {
-      alert(err.message || 'เกิดข้อผิดพลาดในการเปลี่ยนโหมดเด็กพิเศษ');
+      toast.error(err.message || 'เกิดข้อผิดพลาดในการเปลี่ยนโหมดเด็กพิเศษ');
     } finally {
       setUpdatingSkull(false);
     }
@@ -207,25 +208,25 @@ export default function IndividualStudentProfile({ student, onClose }: Individua
   return (
     <div
       onClick={onClose}
-      className="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md p-3 sm:p-6 overflow-y-auto flex items-start justify-center"
+      className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs p-3 sm:p-6 overflow-y-auto flex items-start justify-center"
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="max-w-6xl w-full my-4 sm:my-8 bg-slate-900 border border-slate-700 rounded-3xl shadow-2xl overflow-hidden flex flex-col"
+        className="max-w-6xl w-full my-4 sm:my-8 bg-white border border-slate-200 rounded-3xl shadow-2xl overflow-hidden flex flex-col text-slate-900"
       >
         
         {/* Modal Header */}
-        <div className="p-5 sm:p-6 border-b border-slate-800 bg-slate-950/40 flex flex-wrap items-center justify-between gap-4">
+        <div className="p-5 sm:p-6 border-b border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3 sm:gap-4 min-w-0">
             <button
               type="button"
               onClick={onClose}
-              className="inline-flex min-h-10 shrink-0 items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/35 text-indigo-200 hover:text-white text-xs sm:text-sm font-bold transition cursor-pointer"
+              className="inline-flex min-h-10 shrink-0 items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-700 hover:text-indigo-900 text-xs sm:text-sm font-bold transition cursor-pointer"
             >
               <ArrowLeft className="w-4 h-4" />
               <span>ย้อนกลับ</span>
             </button>
-            <div className="w-12 h-12 bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 rounded-2xl flex items-center justify-center shrink-0">
+            <div className="w-12 h-12 bg-indigo-50 text-indigo-600 border border-indigo-200 rounded-2xl flex items-center justify-center shrink-0">
               <User className="w-6 h-6" />
             </div>
             <div>
@@ -245,8 +246,8 @@ export default function IndividualStudentProfile({ student, onClose }: Individua
                   }`}
                   title="รหัสหัวกะโหลก: บังคับข้อสอบเป็นปรนัยเลือกตอบ 100% (ไม่มีข้อเขียนสะกดคำ) สำหรับเด็กพิเศษ"
                 >
-                  <span>💀</span>
-                  <span>{Boolean(profile?.is_skull ?? student.is_skull) ? 'โหมดเด็กพิเศษ (เปิดอยู่)' : 'ตั้งเป็นเด็กพิเศษ (Skull)'}</span>
+                  <ShieldAlert className="w-4 h-4" aria-hidden="true" />
+                  <span>{Boolean(profile?.is_skull ?? student.is_skull) ? 'โหมดเด็กพิเศษ (เปิดอยู่)' : 'ตั้งเป็นเด็กพิเศษ'}</span>
                 </button>
               </div>
               <p className="text-xs text-slate-400 mt-1 font-mono">

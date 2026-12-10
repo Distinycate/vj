@@ -93,29 +93,29 @@ export default function EditStudentModal({
   return (
     <div
       onClick={onClose}
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs"
     >
       <motion.div 
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
         onClick={(e) => e.stopPropagation()}
-        className="bg-slate-900 border border-slate-800 w-full max-w-md rounded-3xl overflow-hidden shadow-2xl"
+        className="bg-white border border-slate-200 text-slate-900 w-full max-w-md rounded-3xl overflow-hidden shadow-2xl"
       >
-        <div className="p-6 border-b border-slate-800 flex justify-between items-center gap-3">
+        <div className="p-6 border-b border-slate-200 bg-slate-50 flex justify-between items-center gap-3">
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={onClose}
-              className="inline-flex min-h-9 items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition-colors cursor-pointer"
+              className="inline-flex min-h-10 items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-700 text-xs font-bold transition-colors cursor-pointer"
             >
               <ArrowLeft className="w-3.5 h-3.5" /> ย้อนกลับ
             </button>
-            <div className="bg-emerald-500/20 p-2 rounded-xl">
-              <User className="w-5 h-5 text-emerald-400" />
+            <div className="bg-emerald-50 border border-emerald-200 p-2 rounded-xl">
+              <User className="w-5 h-5 text-emerald-700" />
             </div>
-            <h2 className="text-lg font-black text-white">แก้ไขข้อมูลนักเรียน</h2>
+            <h2 className="text-lg font-bold text-slate-900">แก้ไขข้อมูลนักเรียน</h2>
           </div>
-          <button onClick={onClose} aria-label="ปิดหน้าต่างแก้ไขนักเรียน" className="text-slate-400 hover:text-white p-2 rounded-xl hover:bg-slate-800 transition-colors">
+          <button onClick={onClose} aria-label="ปิดหน้าต่างแก้ไขนักเรียน" className="text-slate-500 hover:text-slate-900 p-2 rounded-xl hover:bg-slate-100 transition-colors cursor-pointer">
             <X className="w-5 h-5" />
           </button>
         </div>

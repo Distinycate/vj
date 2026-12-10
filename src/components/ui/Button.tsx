@@ -1,33 +1,32 @@
-import * as React from "react"
-import { cn } from "@/lib/utils"
+import * as React from 'react';
+import { cn } from '@/lib/utils';
 
 export interface ButtonProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: "default" | "outline" | "ghost" | "danger" | "secondary";
-  size?: "default" | "sm" | "lg" | "icon";
+  variant?: 'default' | 'primary' | 'accent' | 'outline' | 'ghost' | 'danger' | 'secondary';
+  size?: 'default' | 'sm' | 'lg' | 'icon';
 }
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant = "default", size = "default", ...props }, ref) => {
-    
-    // Base styles + Premium hover-lift
-    const baseStyles = "inline-flex items-center justify-center whitespace-nowrap font-bold transition-all focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 active:scale-95";
-    
-    // Variant styles matching our Glassmorphism theme
+  ({ className, variant = 'default', size = 'default', ...props }, ref) => {
+    const baseStyles =
+      'inline-flex items-center justify-center gap-2 whitespace-nowrap font-bold transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98]';
+
     const variants = {
-      default: "premium-btn bg-emerald-500 hover:bg-emerald-600 text-slate-950 shadow-lg",
-      secondary: "premium-btn bg-sky-500 hover:bg-sky-600 text-slate-950 shadow-lg",
-      outline: "border border-slate-700 bg-transparent hover:bg-slate-800 text-slate-300 hover:text-white",
-      ghost: "hover:bg-slate-800/50 text-slate-400 hover:text-white",
-      danger: "premium-btn bg-rose-500 hover:bg-rose-600 text-white shadow-lg shadow-rose-500/20",
+      default: 'bg-emerald-500 hover:bg-emerald-600 text-slate-950 shadow-sm',
+      primary: 'bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm keep-white',
+      accent: 'bg-orange-600 hover:bg-orange-700 text-white shadow-sm keep-white',
+      secondary: 'bg-sky-600 hover:bg-sky-700 text-white shadow-sm keep-white',
+      outline: 'border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-900',
+      ghost: 'hover:bg-slate-100 text-slate-600 hover:text-slate-900',
+      danger: 'bg-rose-600 hover:bg-rose-700 text-white shadow-sm keep-white',
     };
 
-    // Size styles
     const sizes = {
-      default: "h-11 px-6 py-2.5 rounded-xl",
-      sm: "h-9 px-4 rounded-lg text-sm",
-      lg: "h-14 px-8 rounded-2xl text-lg",
-      icon: "h-11 w-11 rounded-xl",
+      default: 'min-h-11 px-5 py-2.5 rounded-xl text-sm',
+      sm: 'min-h-10 px-3.5 py-2 rounded-xl text-xs',
+      lg: 'min-h-12 px-6 py-3 rounded-xl text-base',
+      icon: 'h-11 w-11 rounded-xl',
     };
 
     return (
@@ -36,9 +35,9 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         className={cn(baseStyles, variants[variant], sizes[size], className)}
         {...props}
       />
-    )
-  }
-)
-Button.displayName = "Button"
+    );
+  },
+);
+Button.displayName = 'Button';
 
-export { Button }
+export { Button };

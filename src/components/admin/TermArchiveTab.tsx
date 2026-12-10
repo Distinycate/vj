@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useMemo, useCallback } from 'react';
+import { toast } from 'sonner';
 import TermOneReport from './TermOneReport';
 import CampaignArchiveReport from './CampaignArchiveReport';
 import { 
@@ -163,7 +164,10 @@ export default function TermArchiveTab({ classrooms }: TermArchiveTabProps) {
 
   // Export Academic Report as CSV
   const handleExportAcademicCSV = () => {
-    if (!evaluatableList.length) return alert('ไม่มีข้อมูลสำหรับส่งออก');
+    if (!evaluatableList.length) {
+      toast.error('ไม่มีข้อมูลสำหรับส่งออก');
+      return;
+    }
     
     const headers = [
       'ลำดับ',
@@ -211,7 +215,10 @@ export default function TermArchiveTab({ classrooms }: TermArchiveTabProps) {
 
   // Export P.P.5 Full Assessment as CSV
   const handleExportPP5CSV = () => {
-    if (!evaluatableList.length) return alert('ไม่มีข้อมูลสำหรับส่งออก');
+    if (!evaluatableList.length) {
+      toast.error('ไม่มีข้อมูลสำหรับส่งออก');
+      return;
+    }
 
     const headers = [
       'ลำดับ',

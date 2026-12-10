@@ -1,5 +1,7 @@
 'use client';
 import { useState, useEffect, useCallback } from 'react';
+import { toast } from 'sonner';
+import { ConfirmDialog } from '@/components/ui/AlertDialog';
 import {
   Settings,
   CheckCircle2,
@@ -66,6 +68,7 @@ export default function SettingsTab({ teacher }: { teacher: any }) {
   const [copiedCreds, setCopiedCreds] = useState(false);
   const [togglingId, setTogglingId] = useState<string | null>(null);
   const [resettingId, setResettingId] = useState<string | null>(null);
+  const [confirmResetAccount, setConfirmResetAccount] = useState<CardTeacherAccount | null>(null);
 
   const loadCardTeachers = useCallback(async () => {
     if (!isAdmin) return;
@@ -194,12 +197,7 @@ export default function SettingsTab({ teacher }: { teacher: any }) {
     }
   };
 
-  const handleResetCardTeacherPassword = async (account: CardTeacherAccount) => {
-    const ok = window.confirm(
-      `ต้องการรีเซ็ตรหัสผ่านใหม่ให้ "${account.name}" (@${account.username}) ใช่ไหม?\n(เซสชันเดิมของครูจะถูกออกจากระบบทันที)`
-    );
-    if (!ok) return;
-
+  const executeResetCardTeacherPassword = async (account: CardTeacherAccount) => {
     setResettingId(account.id);
     setCtError('');
     setCopiedCreds(false);
@@ -223,11 +221,18 @@ export default function SettingsTab({ teacher }: { teacher: any }) {
         password: json.temporaryPassword,
         mode: 'reset',
       });
+      toast.success(`รีเซ็ตรหัสผ่านให้ ${account.name} เรียบร้อยแล้ว`);
     } catch (err: any) {
-      setCtError(err?.message || 'รีเซ็ตรหัสผ่านไม่สำเร็จ');
+      const msg = err?.message || 'รีเซ็ตรหัสผ่านไม่สำเร็จ';
+      setCtError(msg);
+      toast.error(msg);
     } finally {
       setResettingId(null);
     }
+  };
+
+  const handleResetCardTeacherPassword = (account: CardTeacherAccount) => {
+    setConfirmResetAccount(account);
   };
 
   const handleToggleCardTeacherActive = async (account: CardTeacherAccount) => {
@@ -469,6 +474,23 @@ export default function SettingsTab({ teacher }: { teacher: any }) {
               </div>
             )}
           </div>
+          {confirmResetAccount && (
+            <ConfirmDialog
+              open={true}
+              onOpenChange={(open) => {
+                if (!open) setConfirmResetAccount(null);
+              }}
+              title={`รีเซ็ตรหัสผ่านให้ "${confirmResetAccount.name}"?`}
+              description={`ระบบจะสร้างรหัสผ่านชั่วคราวใหม่ให้ @${confirmResetAccount.username} และยกเลิกเซสชันเดิมของครูทันที`}
+              confirmLabel="รีเซ็ตรหัสผ่าน"
+              variant="danger"
+              onConfirm={() => {
+                const target = confirmResetAccount;
+                setConfirmResetAccount(null);
+                return executeResetCardTeacherPassword(target);
+              }}
+            />
+          )}
         </div>
       )}
     </div>

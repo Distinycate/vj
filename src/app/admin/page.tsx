@@ -2,10 +2,15 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { supabase } from '@/utils/supabase/client';
+import { toast } from 'sonner';
 import { 
-  Users, AlertTriangle, Shield, CheckCircle2,
+  Users, AlertTriangle, Shield, ShieldAlert, CheckCircle2, Eye,
   Trophy, BookOpen, Activity, TrendingUp, Sparkles, User, BrainCircuit, X, Download, RefreshCw, Home, Star, Target, ChevronDown, ChevronUp, ArrowLeft, ChevronRight
 } from 'lucide-react';
+import { ConfirmDialog } from '@/components/ui/AlertDialog';
+import { Badge } from '@/components/ui/Badge';
+import { TableSkeleton } from '@/components/ui/Skeleton';
+import { InfoHint } from '@/components/ui/Tooltip';
 import { 
   BarChart, Bar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar,
   XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer 
@@ -153,6 +158,15 @@ export default function AdminPage() {
   const [editingStudent, setEditingStudent] = useState<any>(null);
   const [studentTab, setStudentTab] = useState<'overview' | 'skills' | 'wrong-words'>('overview');
   const [isPurging, setIsPurging] = useState(false);
+  const [confirmState, setConfirmState] = useState<{
+    open: boolean;
+    title: string;
+    description: string;
+    confirmLabel: string;
+    variant?: 'default' | 'danger';
+    requireText?: string;
+    onConfirm: (typedValue?: string) => void | Promise<void>;
+  } | null>(null);
 
   useEffect(() => {
     if (!selectedClassroom) return;
@@ -236,21 +250,19 @@ export default function AdminPage() {
     try {
       const res = await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' });
       if (!res.ok) {
-        alert('ออกจากระบบไม่สำเร็จ กรุณาลองใหม่อีกครั้ง');
+        toast.error('ออกจากระบบไม่สำเร็จ กรุณาลองใหม่อีกครั้ง');
         return;
       }
     } catch {
-      alert('ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์เพื่อออกจากระบบได้ กรุณาลองใหม่อีกครั้ง');
+      toast.error('ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์เพื่อออกจากระบบได้ กรุณาลองใหม่อีกครั้ง');
       return;
     }
     localStorage.removeItem('vocab_journey_teacher');
     window.location.reload();
   };
 
-  const handlePurgeUnverified = async () => {
+  const executePurgeUnverified = async () => {
     if (!teacher || !selectedClassroom) return;
-    if (!window.confirm("คุณแน่ใจหรือไม่ที่จะลบบัญชีนักเรียนที่ยังไม่ยืนยันตัวตนในห้องนี้ทั้งหมด? ข้อมูลจะถูกลบทิ้งและไม่สามารถกู้คืนได้")) return;
-    
     setIsPurging(true);
     try {
       const res = await fetch('/api/admin/system', {
@@ -264,60 +276,60 @@ export default function AdminPage() {
       });
       const json = await res.json().catch(() => ({}));
       if (!res.ok || !json.success) throw new Error(json.error || 'ไม่สามารถลบบัญชีได้');
-      alert(`ลบบัญชีที่ไม่ยืนยันตัวตนสำเร็จจำนวน ${json.deletedCount} บัญชี`);
-      window.location.reload();
+      toast.success(`ลบบัญชีที่ยังไม่ยืนยันตัวตนแล้ว ${json.deletedCount} บัญชี`);
+      setClassroomReload(value => value + 1);
     } catch (err: any) {
-      alert("เกิดข้อผิดพลาดในการลบข้อมูล: " + err.message);
+      toast.error('เกิดข้อผิดพลาดในการลบข้อมูล: ' + err.message);
     } finally {
       setIsPurging(false);
     }
   };
 
-  const handleRandomizeTeams = async () => {
-    if (teacher?.role !== 'ADMIN') return;
-    
-    if (!confirm('คำเตือน: คุณแน่ใจหรือไม่ว่าต้องการสุ่มทีมระดับโรงเรียนและห้องเรียนใหม่ทั้งหมด? การกระทำนี้ไม่สามารถย้อนกลับได้')) {
-      return;
-    }
+  const handlePurgeUnverified = () => {
+    if (!teacher || !selectedClassroom) return;
+    setConfirmState({
+      open: true,
+      title: 'ลบบัญชีที่ยังไม่ยืนยันตัวตนทั้งหมด?',
+      description: 'บัญชีนักเรียนที่ยังไม่ยืนยันตัวตนในห้องนี้จะถูกลบถาวรและไม่สามารถกู้คืนได้',
+      confirmLabel: 'ลบบัญชีที่ไม่ยืนยัน',
+      variant: 'danger',
+      onConfirm: executePurgeUnverified,
+    });
+  };
 
-    const userInput = prompt('พิมพ์ "SHUFFLE" เพื่อยืนยันการสุ่มทีมใหม่');
-    if (userInput !== 'SHUFFLE') {
-      alert('การพิมพ์ยืนยันไม่ถูกต้อง ยกเลิกการสุ่มทีม');
-      return;
-    }
-
+  const executeRandomizeTeams = async (confirmation = 'SHUFFLE') => {
     setIsRandomizingTeams(true);
     try {
       const res = await fetch('/api/admin/seasons', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'shuffle_teams', confirmation: userInput }),
+        body: JSON.stringify({ action: 'shuffle_teams', confirmation }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'สุ่มทีมไม่สำเร็จ');
-      
-      alert('สุ่มทีมใหม่ทั้งหมดสำเร็จแล้ว');
+      toast.success('สุ่มทีมใหม่ทั้งหมดเรียบร้อยแล้ว');
       window.location.reload();
     } catch (err: any) {
-      alert(err.message || 'เกิดข้อผิดพลาดในการสุ่มทีม กรุณาลองใหม่อีกครั้ง');
+      toast.error(err.message || 'เกิดข้อผิดพลาดในการสุ่มทีม กรุณาลองใหม่อีกครั้ง');
     } finally {
       setIsRandomizingTeams(false);
     }
   };
 
-  const handleResetAllStudents = async () => {
+  const handleRandomizeTeams = () => {
     if (teacher?.role !== 'ADMIN') return;
-    
-    if (!confirm('คำเตือน: คุณแน่ใจหรือไม่ว่าต้องการรีเซ็ตข้อมูลนักเรียน "ทุกคน" ทั้งด่านและการ์ด? การกระทำนี้ไม่สามารถย้อนกลับได้')) {
-      return;
-    }
+    setConfirmState({
+      open: true,
+      title: 'สุ่มทีมระดับโรงเรียนและห้องเรียนใหม่ทั้งหมด?',
+      description: 'การจัดทีมใหม่จะมีผลกับนักเรียนทุกคนทันทีและไม่สามารถย้อนกลับได้',
+      confirmLabel: 'สุ่มทีมใหม่ทั้งหมด',
+      variant: 'danger',
+      requireText: 'SHUFFLE',
+      onConfirm: (typed) => executeRandomizeTeams(typed || 'SHUFFLE'),
+    });
+  };
 
-    const userInput = prompt('พิมพ์ "RESET ALL" เพื่อยืนยันการล้างข้อมูลทั้งหมด');
-    if (userInput !== 'RESET ALL') {
-      alert('การพิมพ์ยืนยันไม่ถูกต้อง ยกเลิกการรีเซ็ต');
-      return;
-    }
-
+  const executeResetAllStudents = async (confirmation = 'RESET ALL') => {
     setIsResettingAll(true);
     try {
       const res = await fetch('/api/admin/system', {
@@ -326,39 +338,57 @@ export default function AdminPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           action: 'reset_all_students',
-          confirmation: userInput,
+          confirmation,
         }),
       });
       const json = await res.json().catch(() => ({}));
       if (!res.ok || !json.success) throw new Error(json.error || 'ไม่สามารถรีเซ็ตข้อมูลได้');
-      alert('รีเซ็ตข้อมูลนักเรียนทุกคนสำเร็จแล้ว');
+      toast.success('รีเซ็ตข้อมูลนักเรียนทุกคนเรียบร้อยแล้ว');
       window.location.reload();
     } catch (err: any) {
-      alert(err.message || 'เกิดข้อผิดพลาดในการรีเซ็ตข้อมูล');
+      toast.error(err.message || 'เกิดข้อผิดพลาดในการรีเซ็ตข้อมูล');
     } finally {
       setIsResettingAll(false);
     }
   };
 
-  const handleDeleteStudent = async (studentId: string, studentName: string) => {
-    if (!confirm(`คุณแน่ใจหรือไม่ว่าต้องการลบข้อมูลของนักเรียน: ${studentName}? การกระทำนี้ไม่สามารถย้อนกลับได้`)) {
-      return;
-    }
+  const handleResetAllStudents = () => {
+    if (teacher?.role !== 'ADMIN') return;
+    setConfirmState({
+      open: true,
+      title: 'รีเซ็ตข้อมูลนักเรียนทุกคนทั้งระบบ?',
+      description: 'การดำเนินการนี้จะล้างข้อมูลการผ่านด่าน เหรียญ ตั๋วสุ่ม และการ์ดทั้งหมดของนักเรียนทุกคน ไม่สามารถกู้คืนได้',
+      confirmLabel: 'รีเซ็ตทุกคน',
+      variant: 'danger',
+      requireText: 'RESET ALL',
+      onConfirm: (typed) => executeResetAllStudents(typed || 'RESET ALL'),
+    });
+  };
+
+  const executeDeleteStudent = async (studentId: string, studentName: string) => {
     try {
       const res = await fetch(`/api/admin/students?studentId=${studentId}`, { method: 'DELETE' });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || 'Failed to delete student');
       setStudentsList(prev => prev.filter(s => s.id !== studentId));
-      alert(`ลบข้อมูลนักเรียน ${studentName} เรียบร้อยแล้ว`);
+      toast.success(`ลบข้อมูลนักเรียน ${studentName} เรียบร้อยแล้ว`);
     } catch (err: any) {
-      alert(err.message || 'เกิดข้อผิดพลาดในการลบข้อมูล');
+      toast.error(err.message || 'เกิดข้อผิดพลาดในการลบข้อมูล');
     }
   };
 
-  const handleVerifyStudent = async (studentId: string, studentName: string) => {
-    if (!confirm(`คุณแน่ใจหรือไม่ว่าต้องการยืนยันตัวตนให้นักเรียน: ${studentName}?`)) {
-      return;
-    }
+  const handleDeleteStudent = (studentId: string, studentName: string) => {
+    setConfirmState({
+      open: true,
+      title: `ลบข้อมูลนักเรียน ${studentName}?`,
+      description: 'ข้อมูลบัญชีและประวัติการเรียนรู้ของนักเรียนคนนี้จะถูกลบถาวรและไม่สามารถกู้คืนได้',
+      confirmLabel: 'ลบนักเรียน',
+      variant: 'danger',
+      onConfirm: () => executeDeleteStudent(studentId, studentName),
+    });
+  };
+
+  const executeVerifyStudent = async (studentId: string, studentName: string) => {
     try {
       const res = await fetch('/api/admin/students', {
         method: 'PATCH',
@@ -368,10 +398,20 @@ export default function AdminPage() {
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || 'Failed to verify student');
       setStudentsList(prev => prev.map(s => s.id === studentId ? { ...s, is_verified: true } : s));
-      alert(`ยืนยันตัวตนนักเรียน ${studentName} เรียบร้อยแล้ว`);
+      toast.success(`ยืนยันตัวตนนักเรียน ${studentName} เรียบร้อยแล้ว`);
     } catch (err: any) {
-      alert(err.message || 'เกิดข้อผิดพลาดในการยืนยันตัวตน');
+      toast.error(err.message || 'เกิดข้อผิดพลาดในการยืนยันตัวตน');
     }
+  };
+
+  const handleVerifyStudent = (studentId: string, studentName: string) => {
+    setConfirmState({
+      open: true,
+      title: `ยืนยันตัวตนให้ ${studentName}?`,
+      description: 'เมื่อยืนยันแล้ว บัญชีนี้จะถูกทำเครื่องหมายว่าตรวจสอบโดยครูแล้ว',
+      confirmLabel: 'ยืนยันตัวตน',
+      onConfirm: () => executeVerifyStudent(studentId, studentName),
+    });
   };
 
   const handleToggleSkull = async (studentId: string, studentName: string, currentSkull: boolean) => {
@@ -385,9 +425,11 @@ export default function AdminPage() {
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || 'Failed to update skull mode');
       setStudentsList(prev => prev.map(s => s.id === studentId ? { ...s, is_skull: nextVal } : s));
-      alert(`${nextVal ? '💀 เปิดโหมดหัวกะโหลก (เด็กพิเศษ: ข้อสอบปรนัยล้วน 100%)' : 'ปิดโหมดเด็กพิเศษ'} ให้ ${studentName} เรียบร้อยแล้ว`);
+      toast.success(
+        `${nextVal ? 'เปิดโหมดเด็กพิเศษ (ข้อสอบปรนัย 100%)' : 'ปิดโหมดเด็กพิเศษ'} ให้ ${studentName} เรียบร้อยแล้ว`,
+      );
     } catch (err: any) {
-      alert(err.message || 'เกิดข้อผิดพลาดในการเปลี่ยนโหมดเด็กพิเศษ');
+      toast.error(err.message || 'เกิดข้อผิดพลาดในการเปลี่ยนโหมดเด็กพิเศษ');
     }
   };
 
@@ -628,27 +670,30 @@ export default function AdminPage() {
 
   if (!teacher) {
     return (
-      <div className="min-h-screen bg-slate-950 flex items-center justify-center p-4">
-        <div className="glass-card p-8 rounded-3xl w-full max-w-md shadow-2xl">
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
+        <div className="bg-white border border-slate-200 p-8 rounded-3xl w-full max-w-md shadow-xl">
           <div className="text-center mb-6">
-            <Shield className="w-16 h-16 text-indigo-500 mx-auto mb-4" />
-            <h1 className="text-2xl font-black text-white">ระบบจัดการครูผู้สอน</h1>
+            <div className="w-16 h-16 rounded-2xl bg-indigo-50 border border-indigo-100 flex items-center justify-center mx-auto mb-4">
+              <Shield className="w-9 h-9 text-indigo-600" aria-hidden="true" />
+            </div>
+            <h1 className="text-2xl font-bold text-slate-900">ระบบจัดการครูผู้สอน</h1>
+            <p className="text-sm text-slate-500 mt-1">Vocab Journey · พื้นที่ครูและแอดมิน</p>
           </div>
-          {loginError && <div className="bg-rose-500/10 text-rose-400 p-3 rounded-lg text-sm mb-4">{loginError}</div>}
+          {loginError && <div role="alert" className="bg-rose-50 border border-rose-200 text-rose-700 p-3 rounded-xl text-sm font-medium mb-4">{loginError}</div>}
           <form onSubmit={handleLogin} className="space-y-4">
             <div>
-              <label className="text-slate-300 text-sm font-bold block mb-1">Username</label>
-              <input type="text" value={username} onChange={e => setUsername(e.target.value)} className="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-indigo-500" />
+              <label htmlFor="admin-username" className="text-slate-700 text-sm font-bold block mb-1.5">ชื่อผู้ใช้ (Username)</label>
+              <input id="admin-username" type="text" value={username} onChange={e => setUsername(e.target.value)} className="w-full min-h-11 bg-white border border-slate-300 rounded-xl px-4 py-2.5 text-slate-900 focus:outline-none focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/20" />
             </div>
             <div>
-              <label className="text-slate-300 text-sm font-bold block mb-1">Password</label>
-              <input type="password" value={password} onChange={e => setPassword(e.target.value)} className="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-indigo-500" />
+              <label htmlFor="admin-password" className="text-slate-700 text-sm font-bold block mb-1.5">รหัสผ่าน (Password)</label>
+              <input id="admin-password" type="password" value={password} onChange={e => setPassword(e.target.value)} className="w-full min-h-11 bg-white border border-slate-300 rounded-xl px-4 py-2.5 text-slate-900 focus:outline-none focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/20" />
             </div>
-            <button type="submit" disabled={isLoading} className="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-3 rounded-xl shadow-lg mt-2">
-              {isLoading ? 'กำลังโหลด...' : 'เข้าสู่ระบบ'}
+            <button type="submit" disabled={isLoading} className="w-full min-h-12 bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 rounded-xl shadow-sm transition-colors cursor-pointer keep-white mt-2">
+              {isLoading ? 'กำลังเข้าสู่ระบบ...' : 'เข้าสู่ระบบ'}
             </button>
-            <button type="button" onClick={() => window.location.href = '/'} className="w-full bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold py-3 rounded-xl flex items-center justify-center gap-2">
-              <Home className="w-4 h-4" /> กลับหน้าเข้าใช้งาน
+            <button type="button" onClick={() => window.location.href = '/'} className="w-full min-h-11 bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 font-bold py-2.5 rounded-xl flex items-center justify-center gap-2 transition-colors cursor-pointer">
+              <Home className="w-4 h-4" aria-hidden="true" /> กลับหน้าเข้าใช้งาน
             </button>
           </form>
         </div>
@@ -659,16 +704,16 @@ export default function AdminPage() {
   const previousSection = sectionHistory.length > 0 ? sectionHistory[sectionHistory.length - 1] : null;
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 font-sans safe-bottom lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] lg:items-start">
+    <div className="min-h-screen bg-slate-50 text-slate-900 font-sans safe-bottom lg:grid lg:grid-cols-[16rem_minmax(0,1fr)] lg:items-start">
       <AdminSidebar current={currentSection} classroomId={selectedClassroom} onSelect={selectSection} onLogout={handleLogout} />
-      <main className="min-w-0 w-full max-w-[1600px] mx-auto px-3 py-4 sm:px-6 sm:py-6">
+      <main className="min-w-0 w-full max-w-[1600px] mx-auto px-4 py-5 sm:px-6 sm:py-6">
         {(previousSection || currentSection !== 'school-overview') && (
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-800/90 bg-slate-900/70 px-3 py-2">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-200 bg-white px-3.5 py-2.5 shadow-2xs">
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={handleAdminBack}
-                className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-indigo-500/35 bg-indigo-500/15 px-3.5 py-2 text-xs sm:text-sm font-bold text-indigo-200 hover:bg-indigo-500/25 hover:text-white transition-colors cursor-pointer"
+                className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-indigo-200 bg-indigo-50 px-3.5 py-2 text-xs sm:text-sm font-bold text-indigo-700 hover:bg-indigo-100 hover:text-indigo-900 transition-colors cursor-pointer"
               >
                 <ArrowLeft className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span>
@@ -681,36 +726,41 @@ export default function AdminPage() {
                 <button
                   type="button"
                   onClick={() => selectSection('school-overview')}
-                  className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-bold text-slate-300 hover:bg-slate-800 hover:text-white transition-colors cursor-pointer"
+                  className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-100 hover:text-slate-900 transition-colors cursor-pointer"
                 >
                   <Home className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                   <span>หน้าหลักแอดมิน</span>
                 </button>
               )}
             </div>
-            <nav aria-label="เส้นทางหน้าปัจจุบัน" className="hidden sm:flex items-center gap-1.5 text-xs text-slate-400">
+            <nav aria-label="เส้นทางหน้าปัจจุบัน" className="hidden sm:flex items-center gap-1.5 text-sm text-slate-500">
               <button
                 type="button"
                 onClick={() => selectSection('school-overview')}
-                className="hover:text-white transition-colors font-medium cursor-pointer"
+                className="hover:text-indigo-700 transition-colors font-medium cursor-pointer"
               >
                 ศูนย์ครูและแอดมิน
               </button>
-              <ChevronRight className="w-3.5 h-3.5 text-slate-600" aria-hidden="true" />
-              <span className="font-bold text-slate-200">{adminSectionLabel(currentSection)}</span>
+              <ChevronRight className="w-4 h-4 text-slate-400" aria-hidden="true" />
+              <span className="font-bold text-slate-900">{adminSectionLabel(currentSection)}</span>
             </nav>
           </div>
         )}
-        <header className="mb-5 flex flex-wrap items-end justify-between gap-4 border-b border-slate-800 pb-4">
+        <header className="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-slate-200 pb-4">
           <div className="min-w-0">
-            <p className="text-sm text-slate-400 break-words">{teacher.role === 'ADMIN' ? 'แอดมิน' : 'ครู'}{teacher.name ? ' · ' + teacher.name : ''}</p>
-            <h1 ref={sectionHeading} tabIndex={-1} className="mt-1 text-2xl font-black text-white">{adminSectionLabel(currentSection)}</h1>
+            <div className="flex flex-wrap items-center gap-2 mb-1">
+              <Badge variant="success">ภาคเรียนปัจจุบัน</Badge>
+              <span className="text-sm text-slate-500 break-words">
+                {teacher.role === 'ADMIN' ? 'แอดมิน' : 'ครู'}{teacher.name ? ' · ' + teacher.name : ''}
+              </span>
+            </div>
+            <h1 ref={sectionHeading} tabIndex={-1} className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">{adminSectionLabel(currentSection)}</h1>
           </div>
           {isClassroomSection && classrooms.length > 0 && (
-            <label className="flex w-full min-w-0 flex-col gap-1 text-sm font-medium text-slate-300 sm:w-auto">
+            <label className="flex w-full min-w-0 flex-col gap-1 text-sm font-semibold text-slate-700 sm:w-auto">
               ห้องเรียน
               <select value={selectedClassroom} onChange={e => setSelectedClassroom(e.target.value)}
-                className="min-h-11 w-full rounded-xl border border-slate-700 bg-slate-900 px-3 text-white sm:min-w-44">
+                className="min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3.5 text-slate-900 font-semibold shadow-2xs focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/20 sm:min-w-48">
                 {Object.entries(groupedClassrooms).map(([grade, rooms]) => (
                   <optgroup key={grade} label={grade}>
                     {rooms.map(room => <option key={room.id} value={room.id}>{room.class_name}</option>)}
@@ -721,17 +771,23 @@ export default function AdminPage() {
           )}
         </header>
 
-        {isClassroomSection && !selectedClassroom && <p role="status" className="mb-4 rounded-xl border border-slate-800 p-4 text-slate-300">
-          {roomsStatus === 'loading' ? 'กำลังโหลดรายชื่อห้องเรียน…' : roomsStatus === 'error' ? 'โหลดห้องเรียนไม่สำเร็จ กรุณาโหลดหน้าใหม่' : 'ไม่พบห้องเรียนที่พร้อมใช้งาน'}
-        </p>}
+        {isClassroomSection && !selectedClassroom && <div role="status" className="mb-4 rounded-2xl border border-slate-200 bg-white p-4 text-slate-700">
+          {roomsStatus === 'loading' ? <TableSkeleton rows={3} /> : roomsStatus === 'error' ? 'โหลดห้องเรียนไม่สำเร็จ กรุณาโหลดหน้าใหม่' : 'ไม่พบห้องเรียนที่พร้อมใช้งาน'}
+        </div>}
         {needsClassroomData && selectedClassroom && !showClassroomContent && (
-          <div role="status" className="mb-4 rounded-xl border border-slate-800 p-4 text-slate-300">
-            {classroomStatus === 'error' ? <>โหลดข้อมูลห้องเรียนไม่สำเร็จ <button type="button" className="ml-2 min-h-11 rounded-lg px-3 font-bold text-indigo-300 hover:bg-slate-800" onClick={() => setClassroomReload(value => value + 1)}>ลองใหม่</button></>
-              : classroomStatus === 'loading' || loadedClassroom !== selectedClassroom ? 'กำลังโหลดข้อมูลห้องเรียน…' : null}
+          <div role="status" className="mb-4 rounded-2xl border border-slate-200 bg-white p-4 text-slate-700">
+            {classroomStatus === 'error' ? (
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="font-semibold text-rose-700">โหลดข้อมูลห้องเรียนไม่สำเร็จ</span>
+                <button type="button" className="min-h-11 rounded-xl bg-indigo-600 px-4 font-bold text-white hover:bg-indigo-700 keep-white cursor-pointer" onClick={() => setClassroomReload(value => value + 1)}>ลองใหม่</button>
+              </div>
+            ) : classroomStatus === 'loading' || loadedClassroom !== selectedClassroom ? (
+              <TableSkeleton rows={5} />
+            ) : null}
           </div>
         )}
         {needsClassroomData && showClassroomContent && studentsList.length === 0 && currentSection === 'overview' && (
-          <p role="status" className="rounded-xl border border-slate-800 p-4 text-slate-300">ยังไม่มีข้อมูลนักเรียนในห้องนี้</p>
+          <p role="status" className="rounded-2xl border border-slate-200 bg-white p-4 text-slate-600">ยังไม่มีข้อมูลนักเรียนในห้องนี้</p>
         )}
         {showClassroomContent && <AnimatePresence mode="wait">
           
@@ -881,10 +937,11 @@ export default function AdminPage() {
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
                   <div>
                     <div className="flex items-center gap-2">
-                      <h2 className="text-base sm:text-lg font-black text-white">รายชื่อนักเรียน / ไอดี แยกตามห้อง</h2>
-                      <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+                      <h2 className="text-base sm:text-lg font-bold text-slate-900">รายชื่อนักเรียน / ไอดี แยกตามห้อง</h2>
+                      <InfoHint text="ปุ่ม 'พิเศษ' ใช้เปิดโหมดข้อสอบปรนัยเลือกตอบ 100% สำหรับนักเรียนที่ต้องการความช่วยเหลือพิเศษ และปุ่ม 'ยืนยัน' ใช้รับรองบัญชีที่ครูตรวจสอบแล้ว" />
+                      <Badge variant="primary">
                         ห้อง {classrooms.find((r) => r.id === selectedClassroom)?.class_name || '-'}
-                      </span>
+                      </Badge>
                     </div>
                     <p className="text-xs text-slate-400 mt-0.5">
                       นักเรียนทั้งหมด <strong className="text-emerald-400 font-bold">{studentsList.length}</strong> คน
@@ -940,13 +997,14 @@ export default function AdminPage() {
                   <p className="text-xs text-slate-400 mb-3">
                     ซ่อนตารางเพื่อความรวดเร็วในการแสดงผล (มีนักเรียนทั้งหมด {studentsList.length} คน)
                   </p>
-                  <button
-                    type="button"
-                    onClick={() => setShowStudentTable(true)}
-                    className="px-5 py-2.5 rounded-2xl bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-300 border border-indigo-500/30 font-bold text-xs transition-all shadow-md cursor-pointer hover:scale-105"
-                  >
-                    👁️ คลิกเพื่อแสดงรายชื่อนักเรียน
-                  </button>
+                    <button
+                      type="button"
+                      onClick={() => setShowStudentTable(true)}
+                      className="inline-flex min-h-11 items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm transition-colors shadow-sm cursor-pointer keep-white"
+                    >
+                      <Eye className="w-4 h-4" aria-hidden="true" />
+                      <span>แสดงรายชื่อนักเรียน</span>
+                    </button>
                   <div className="hidden">
                     <span>รหัสนักเรียน</span>
                     <span>Username</span>
@@ -982,9 +1040,10 @@ export default function AdminPage() {
                                 </span>
                               )}
                               {s.is_skull && (
-                                <span title="รหัสหัวกะโหลก: เด็กพิเศษ (ข้อสอบปรนัยล้วน 100%)" className="px-1.5 py-0.5 rounded-md bg-rose-500/20 text-rose-300 border border-rose-500/30 text-[10px] font-black flex items-center gap-0.5">
-                                  💀 พิเศษ
-                                </span>
+                                <Badge variant="danger" title="โหมดเด็กพิเศษ: ข้อสอบปรนัยเลือกตอบ 100%">
+                                  <ShieldAlert className="w-3.5 h-3.5" aria-hidden="true" />
+                                  พิเศษ
+                                </Badge>
                               )}
                             </div>
                             <div className="text-[11px] text-slate-500">{s.first_name} {s.last_name}</div>
@@ -1017,15 +1076,16 @@ export default function AdminPage() {
                           <td className="py-2.5 px-3 text-right">
                             <div className="flex justify-end gap-1.5 items-center">
                             <button
+                              type="button"
                               onClick={() => handleToggleSkull(s.id, s.student_name, Boolean(s.is_skull))}
-                              className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all border flex items-center gap-1 shadow-sm ${
+                              className={`min-h-10 px-3 py-1.5 rounded-xl text-xs font-bold transition-colors border flex items-center gap-1.5 cursor-pointer ${
                                 s.is_skull
-                                  ? 'bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border-rose-500/40'
-                                  : 'bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white border-slate-700'
+                                  ? 'bg-rose-50 hover:bg-rose-100 text-rose-700 border-rose-200'
+                                  : 'bg-white hover:bg-slate-50 text-slate-600 hover:text-slate-900 border-slate-200'
                               }`}
-                              title={s.is_skull ? 'คลิกเพื่อปิดโหมดเด็กพิเศษ' : 'คลิกเพื่อตั้งรหัสหัวกะโหลก (เด็กพิเศษ: ปรนัยล้วน 100%)'}
+                              title={s.is_skull ? 'คลิกเพื่อปิดโหมดเด็กพิเศษ' : 'คลิกเพื่อเปิดโหมดเด็กพิเศษ (ปรนัยล้วน 100%)'}
                             >
-                              <span>💀</span>
+                              <ShieldAlert className="w-3.5 h-3.5" aria-hidden="true" />
                               <span>{s.is_skull ? 'พิเศษ (เปิด)' : 'พิเศษ'}</span>
                             </button>
                             <button onClick={() => openEditStudent(s)} className="px-2.5 py-1 bg-slate-850 hover:bg-slate-800 text-slate-200 border border-slate-700 rounded-lg text-xs font-bold transition-all shadow-sm">
@@ -1317,6 +1377,21 @@ export default function AdminPage() {
           />
         )}
       </AnimatePresence>
+      {/* SHARED CONFIRMATION DIALOG */}
+      {confirmState && (
+        <ConfirmDialog
+          open={confirmState.open}
+          onOpenChange={(open) => {
+            if (!open) setConfirmState(null);
+          }}
+          title={confirmState.title}
+          description={confirmState.description}
+          confirmLabel={confirmState.confirmLabel}
+          variant={confirmState.variant}
+          requireText={confirmState.requireText}
+          onConfirm={confirmState.onConfirm}
+        />
+      )}
     </div>
   );
 }

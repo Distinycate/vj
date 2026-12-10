@@ -1,5 +1,7 @@
 'use client';
 import { useState, useEffect, useMemo, useCallback } from 'react';
+import { toast } from 'sonner';
+import { ConfirmDialog } from '@/components/ui/AlertDialog';
 import { 
   Plus, Search, CheckCircle2, Clock, AlertCircle, X, ChevronRight,
   ArrowLeft, RefreshCw, Sparkles, Bell, Trophy, BookOpen, User, Eye, Calendar,
@@ -115,20 +117,21 @@ export default function RemedialEventManager({ teacher }: { teacher: any }) {
       console.warn('Failed to load classrooms/students for modal:', e);
       setStudentsList([]);
       setClassroomsList([]);
-      alert('โหลดรายชื่อนักเรียนไม่สำเร็จ กรุณาลองใหม่');
+      toast.error('โหลดรายชื่อนักเรียนไม่สำเร็จ กรุณาลองใหม่');
     }
   };
 
+  const [remedialConfirm, setRemedialConfirm] = useState<{
+    open: boolean;
+    title: string;
+    description: string;
+    confirmLabel: string;
+    variant?: 'default' | 'danger';
+    onConfirm: () => void | Promise<void>;
+  } | null>(null);
+
   // Toggle Run Status (Active <-> Closed)
-  const handleToggleRunStatus = async (runId: string, currentStatus: string, e?: React.MouseEvent) => {
-    if (e) e.stopPropagation();
-    const nextStatus = currentStatus === 'active' ? 'closed' : 'active';
-    const confirmMsg = nextStatus === 'closed'
-      ? 'ต้องการ "ปิดกิจกรรม" นี้ใช่หรือไม่?\n(เมื่อปิดแล้ว กิจกรรมจะถูกซ่อนออกจากหน้าเด็ก และเด็กจะไม่สามารถเข้าเล่นได้ชั่วคราว)'
-      : 'ต้องการ "เปิดกิจกรรม" นี้อีกครั้งใช่หรือไม่?';
-
-    if (!window.confirm(confirmMsg)) return;
-
+  const executeToggleRunStatus = async (runId: string, nextStatus: 'active' | 'closed') => {
     setActionBusyId(runId);
     try {
       const res = await fetch(`/api/events/runs/${runId}`, {
@@ -146,20 +149,32 @@ export default function RemedialEventManager({ teacher }: { teacher: any }) {
           run: { ...prev.run, status: nextStatus },
         }));
       }
+      toast.success(nextStatus === 'closed' ? 'ปิดกิจกรรมเรียบร้อยแล้ว' : 'เปิดกิจกรรมอีกครั้งเรียบร้อยแล้ว');
     } catch (err: any) {
-      alert(err.message || 'เกิดข้อผิดพลาดในการเปลี่ยนสถานะ');
+      toast.error(err.message || 'เกิดข้อผิดพลาดในการเปลี่ยนสถานะ');
     } finally {
       setActionBusyId(null);
     }
   };
 
-  // Delete entire Event Run
-  const handleDeleteRun = async (runId: string, runTitle: string, e?: React.MouseEvent) => {
+  const handleToggleRunStatus = (runId: string, currentStatus: string, e?: React.MouseEvent) => {
     if (e) e.stopPropagation();
-    if (!window.confirm(`⚠️ ยืนยันการลบรอบกิจกรรม "${runTitle}" หรือไม่?\n\nข้อมูลรอบกิจกรรม ประวัติการเล่น และผลการแก้ 0 ในรอบนี้จะถูกลบทั้งหมดและไม่สามารถกู้คืนได้`)) {
-      return;
-    }
+    const nextStatus = currentStatus === 'active' ? 'closed' : 'active';
+    setRemedialConfirm({
+      open: true,
+      title: nextStatus === 'closed' ? 'ปิดกิจกรรมนี้?' : 'เปิดกิจกรรมนี้อีกครั้ง?',
+      description:
+        nextStatus === 'closed'
+          ? 'เมื่อปิดแล้ว กิจกรรมจะถูกซ่อนออกจากหน้านักเรียน และนักเรียนจะไม่สามารถเข้าเล่นได้ชั่วคราว'
+          : 'นักเรียนในรอบกิจกรรมนี้จะกลับมาเห็นและเข้าเล่นได้ทันที',
+      confirmLabel: nextStatus === 'closed' ? 'ปิดกิจกรรม' : 'เปิดกิจกรรม',
+      variant: nextStatus === 'closed' ? 'danger' : 'default',
+      onConfirm: () => executeToggleRunStatus(runId, nextStatus),
+    });
+  };
 
+  // Delete entire Event Run
+  const executeDeleteRun = async (runId: string) => {
     setActionBusyId(runId);
     try {
       const res = await fetch(`/api/events/runs/${runId}`, {
@@ -168,34 +183,57 @@ export default function RemedialEventManager({ teacher }: { teacher: any }) {
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || 'ลบรอบกิจกรรมไม่สำเร็จ');
 
-      alert('ลบรอบกิจกรรมสำเร็จเรียบร้อย');
+      toast.success('ลบรอบกิจกรรมเรียบร้อยแล้ว');
       if (inspectRunId === runId) {
         setInspectRunId(null);
         setInspectData(null);
       }
       await loadRuns();
     } catch (err: any) {
-      alert(err.message || 'เกิดข้อผิดพลาดในการลบกิจกรรม');
+      toast.error(err.message || 'เกิดข้อผิดพลาดในการลบกิจกรรม');
     } finally {
       setActionBusyId(null);
     }
   };
 
-  // Delete single participant from run
-  const handleDeleteParticipant = async (participantId: string, studentName: string) => {
-    if (!inspectRunId) return;
-    if (!window.confirm(`ต้องการนำนักเรียน "${studentName}" ออกจากรอบกิจกรรมนี้ใช่หรือไม่?`)) return;
+  const handleDeleteRun = (runId: string, runTitle: string, e?: React.MouseEvent) => {
+    if (e) e.stopPropagation();
+    setRemedialConfirm({
+      open: true,
+      title: `ลบรอบกิจกรรม "${runTitle}"?`,
+      description: 'ข้อมูลรอบกิจกรรม ประวัติการเล่น และผลการแก้ 0 ในรอบนี้จะถูกลบถาวรและไม่สามารถกู้คืนได้',
+      confirmLabel: 'ลบรอบกิจกรรม',
+      variant: 'danger',
+      onConfirm: () => executeDeleteRun(runId),
+    });
+  };
 
+  // Delete single participant from run
+  const executeDeleteParticipant = async (participantId: string) => {
+    if (!inspectRunId) return;
     try {
       const res = await fetch(`/api/events/runs/${inspectRunId}?participantId=${participantId}`, {
         method: 'DELETE',
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || 'ลบนักเรียนไม่สำเร็จ');
+      toast.success('นำนักเรียนออกจากรอบกิจกรรมแล้ว');
       await handleInspectRun(inspectRunId);
     } catch (err: any) {
-      alert(err.message || 'เกิดข้อผิดพลาด');
+      toast.error(err.message || 'เกิดข้อผิดพลาด');
     }
+  };
+
+  const handleDeleteParticipant = (participantId: string, studentName: string) => {
+    if (!inspectRunId) return;
+    setRemedialConfirm({
+      open: true,
+      title: `นำ "${studentName}" ออกจากรอบกิจกรรม?`,
+      description: 'นักเรียนจะถูกนำออกจากรายชื่อผู้เข้าร่วมในรอบกิจกรรมนี้',
+      confirmLabel: 'นำนักเรียนออก',
+      variant: 'danger',
+      onConfirm: () => executeDeleteParticipant(participantId),
+    });
   };
 
   // Inspect run detail
@@ -373,7 +411,7 @@ export default function RemedialEventManager({ teacher }: { teacher: any }) {
   // Submit Create Run
   const handleCreateRunSubmit = async () => {
     if (!runTitle.trim()) {
-      alert('กรุณากรอกชื่อรอบกิจกรรม');
+      toast.error('กรุณากรอกชื่อรอบกิจกรรม');
       return;
     }
     const selectedParticipants = Object.entries(participantConfigs)
@@ -385,7 +423,7 @@ export default function RemedialEventManager({ teacher }: { teacher: any }) {
       }));
 
     if (selectedParticipants.length === 0) {
-      alert('กรุณาเลือกนักเรียนอย่างน้อย 1 คน');
+      toast.error('กรุณาเลือกนักเรียนอย่างน้อย 1 คน');
       return;
     }
 
@@ -408,13 +446,14 @@ export default function RemedialEventManager({ teacher }: { teacher: any }) {
         throw new Error(json.error || 'สร้าง Event Run ไม่สำเร็จ');
       }
 
+      toast.success('สร้างรอบกิจกรรมเรียบร้อยแล้ว');
       setShowCreateModal(false);
       await loadRuns();
       if (json.runId) {
         handleInspectRun(json.runId);
       }
     } catch (err: any) {
-      alert(`ข้อผิดพลาด: ${err.message}`);
+      toast.error(`ข้อผิดพลาด: ${err.message}`);
     } finally {
       setSubmittingRun(false);
     }
@@ -442,9 +481,9 @@ export default function RemedialEventManager({ teacher }: { teacher: any }) {
       if (!res.ok) throw new Error(json.error || 'เพิ่มนักเรียนไม่สำเร็จ');
       setAddingStudents(false);
       await handleInspectRun(inspectRunId);
-      alert(`เพิ่มนักเรียนเข้ารอบสำเร็จแล้ว ${json.added} คน`);
+      toast.success(`เพิ่มนักเรียนเข้ารอบสำเร็จแล้ว ${json.added} คน`);
     } catch (err: any) {
-      alert(err.message || 'เพิ่มนักเรียนไม่สำเร็จ');
+      toast.error(err.message || 'เพิ่มนักเรียนไม่สำเร็จ');
     } finally {
       setAddBusy(false);
     }
@@ -1508,6 +1547,24 @@ export default function RemedialEventManager({ teacher }: { teacher: any }) {
             </div>
           </div>
         </div>
+      )}
+
+      {remedialConfirm && (
+        <ConfirmDialog
+          open={remedialConfirm.open}
+          onOpenChange={(open) => {
+            if (!open) setRemedialConfirm(null);
+          }}
+          title={remedialConfirm.title}
+          description={remedialConfirm.description}
+          confirmLabel={remedialConfirm.confirmLabel}
+          variant={remedialConfirm.variant}
+          onConfirm={() => {
+            const action = remedialConfirm.onConfirm;
+            setRemedialConfirm(null);
+            return action();
+          }}
+        />
       )}
     </div>
   );

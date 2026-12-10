@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import { toast } from 'sonner';
 import {
   Activity,
   AlertTriangle,
@@ -82,9 +83,9 @@ export default function AdminSidebar({
   onLogout?: () => void;
 }) {
   const [open, setOpen] = useState(false);
-  const row = 'flex min-h-11 w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm transition-colors focus-visible:outline-2 focus-visible:outline-indigo-300';
-  const activeStyle = ' bg-indigo-500/20 font-bold text-indigo-100';
-  const inactive = 'text-slate-300 hover:bg-slate-800 hover:text-white';
+  const row = 'flex min-h-11 w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-indigo-600';
+  const activeStyle = ' bg-indigo-50 font-bold text-indigo-700 border border-indigo-200/80';
+  const inactive = 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 border border-transparent';
 
   const handleLogoutClick = async () => {
     if (onLogout) {
@@ -94,11 +95,11 @@ export default function AdminSidebar({
     try {
       const res = await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' });
       if (!res.ok) {
-        alert('ออกจากระบบไม่สำเร็จ กรุณาลองใหม่อีกครั้ง');
+        toast.error('ออกจากระบบไม่สำเร็จ กรุณาลองใหม่อีกครั้ง');
         return;
       }
     } catch {
-      alert('ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์เพื่อออกจากระบบได้ กรุณาลองใหม่อีกครั้ง');
+      toast.error('ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์เพื่อออกจากระบบได้');
       return;
     }
     localStorage.removeItem('vocab_journey_teacher');
@@ -106,34 +107,48 @@ export default function AdminSidebar({
   };
 
   return (
-    <aside className="border-b border-slate-800 bg-slate-900 lg:sticky lg:top-0 lg:h-dvh lg:overflow-y-auto lg:border-b-0 lg:border-r" aria-label="พื้นที่นำทาง">
+    <aside className="border-b border-slate-200 bg-white lg:sticky lg:top-0 lg:h-dvh lg:overflow-y-auto lg:border-b-0 lg:border-r shadow-2xs" aria-label="พื้นที่นำทาง">
       <button type="button" aria-controls="admin-navigation" aria-expanded={open} onClick={() => setOpen(!open)}
-        className="flex min-h-12 w-full items-center gap-3 px-4 text-left text-sm font-bold text-white lg:hidden">
-        {open ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
+        className="flex min-h-12 w-full items-center gap-3 px-4 text-left text-sm font-bold text-slate-900 lg:hidden cursor-pointer">
+        {open ? <X size={20} aria-hidden="true" className="text-indigo-600" /> : <Menu size={20} aria-hidden="true" className="text-indigo-600" />}
         เมนูครูและแอดมิน
       </button>
       <nav id="admin-navigation" aria-label="เมนูครูและแอดมิน" className={open ? 'block px-3 pb-4 lg:p-4' : 'hidden px-3 pb-4 lg:block lg:p-4'}>
-        <div className="mb-4 hidden border-b border-slate-800 px-2 pb-4 lg:block">
+        <div className="mb-4 hidden border-b border-slate-200 px-2 pb-4 lg:block">
           {onSelect ? (
             <button
               type="button"
               onClick={() => onSelect('school-overview')}
-              className="text-left group cursor-pointer"
+              className="text-left group cursor-pointer w-full"
             >
-              <p className="font-black text-white group-hover:text-indigo-300 transition-colors">Vocab Journey</p>
-              <p className="mt-1 text-sm text-slate-400">พื้นที่ครูและแอดมิน</p>
+              <div className="flex items-center gap-2.5">
+                <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-600 text-white font-bold text-sm keep-white">
+                  VJ
+                </span>
+                <div>
+                  <p className="font-bold text-slate-900 group-hover:text-indigo-700 transition-colors leading-tight">Vocab Journey</p>
+                  <p className="text-xs text-slate-500">พื้นที่ครูและแอดมิน</p>
+                </div>
+              </div>
             </button>
           ) : (
             <Link href={buildAdminHref('school-overview', classroomId)} prefetch={false} className="block group">
-              <p className="font-black text-white group-hover:text-indigo-300 transition-colors">Vocab Journey</p>
-              <p className="mt-1 text-sm text-slate-400">พื้นที่ครูและแอดมิน</p>
+              <div className="flex items-center gap-2.5">
+                <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-600 text-white font-bold text-sm keep-white">
+                  VJ
+                </span>
+                <div>
+                  <p className="font-bold text-slate-900 group-hover:text-indigo-700 transition-colors leading-tight">Vocab Journey</p>
+                  <p className="text-xs text-slate-500">พื้นที่ครูและแอดมิน</p>
+                </div>
+              </div>
             </Link>
           )}
         </div>
         {groups.map(group => (
           <div key={group.label} className="mb-4">
-            <p className="px-3 py-1 text-xs font-bold text-slate-400">{group.label}</p>
-            <ul className="space-y-0.5">
+            <p className="px-3 py-1 text-xs font-bold text-slate-500">{group.label}</p>
+            <ul className="space-y-1">
               {group.items.map(({ section, href, label, icon: Icon }) => (
                 <li key={section ?? href}>
                   {section ? (
@@ -144,7 +159,7 @@ export default function AdminSidebar({
                         onClick={() => { setOpen(false); onSelect(section); }}
                         className={row + (current === section ? activeStyle : ' ' + inactive)}
                       >
-                        <Icon size={17} className="shrink-0" aria-hidden="true" />{label}
+                        <Icon size={18} className="shrink-0" aria-hidden="true" />{label}
                       </button>
                     ) : (
                       <Link
@@ -153,7 +168,7 @@ export default function AdminSidebar({
                         onClick={() => setOpen(false)}
                         className={row + ' ' + inactive}
                       >
-                        <Icon size={17} className="shrink-0" aria-hidden="true" />{label}
+                        <Icon size={18} className="shrink-0" aria-hidden="true" />{label}
                       </Link>
                     )
                   ) : (
@@ -164,7 +179,7 @@ export default function AdminSidebar({
                       onClick={() => setOpen(false)}
                       className={row + (activeHref === href ? activeStyle : ' ' + inactive)}
                     >
-                      <Icon size={17} className="shrink-0" aria-hidden="true" />{label}
+                      <Icon size={18} className="shrink-0" aria-hidden="true" />{label}
                     </Link>
                   )}
                 </li>
@@ -172,9 +187,9 @@ export default function AdminSidebar({
             </ul>
           </div>
         ))}
-        <div className="border-t border-slate-800 pt-2">
-          <Link href="/" prefetch={false} className={row + ' ' + inactive}><House size={17} aria-hidden="true" />กลับหน้าเข้าใช้งาน</Link>
-          <button type="button" onClick={handleLogoutClick} className={row + ' ' + inactive}><LogOut size={17} aria-hidden="true" />ออกจากระบบ</button>
+        <div className="border-t border-slate-200 pt-3 space-y-1">
+          <Link href="/" prefetch={false} className={row + ' ' + inactive}><House size={18} aria-hidden="true" />กลับหน้าเข้าใช้งาน</Link>
+          <button type="button" onClick={handleLogoutClick} className={row + ' text-rose-700 hover:bg-rose-50 hover:text-rose-800 border border-transparent'}><LogOut size={18} aria-hidden="true" />ออกจากระบบ</button>
         </div>
       </nav>
     </aside>
