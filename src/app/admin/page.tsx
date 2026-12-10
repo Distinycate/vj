@@ -1,10 +1,11 @@
 'use client';
 import { useState, useEffect, useMemo, useRef } from 'react';
+import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
 import { supabase } from '@/utils/supabase/client';
 import { toast } from 'sonner';
 import { 
-  Users, AlertTriangle, Shield, ShieldAlert, CheckCircle2, Eye,
+  Users, AlertTriangle, Shield, ShieldAlert, CheckCircle2, Eye, GraduationCap, Search,
   Trophy, BookOpen, Activity, TrendingUp, Sparkles, User, BrainCircuit, X, Download, RefreshCw, Home, Star, Target, ChevronDown, ChevronUp, ArrowLeft, ChevronRight
 } from 'lucide-react';
 import { ConfirmDialog } from '@/components/ui/AlertDialog';
@@ -30,7 +31,7 @@ import IndividualComparisonTable from '@/components/admin/IndividualComparisonTa
 import TermArchiveTab from '@/components/admin/TermArchiveTab';
 import OnetAnalyticsManager from '@/components/admin/OnetAnalyticsManager';
 import AdminSidebar, { adminSectionLabel, type AdminSection } from '@/components/admin/AdminSidebar';
-import { buildAdminHref, parseAdminLocationState } from '@/lib/adminNavigation';
+import { buildAdminHref, buildAdminSubpageHref, parseAdminLocationState } from '@/lib/adminNavigation';
 
 type AdminTab = 'school-overview' | 'overview' | 'students' | 'assessments' | 'teams' | 'events' | 'term-archive' | 'weak-words' | 'risks' | 'settings';
 type AnalyticsDataStatus = 'IDLE' | 'LOADING' | 'LOADED' | 'ERROR';
@@ -141,8 +142,10 @@ export default function AdminPage() {
   const needsClassroomData = isClassroomSection && currentSection !== 'teams';
   const showClassroomContent = !needsClassroomData || (loadedClassroom === selectedClassroom && classroomStatus === 'ready');
   
-  // Student table visibility
+  // Student table visibility & search/filter
   const [showStudentTable, setShowStudentTable] = useState(true);
+  const [studentSearch, setStudentSearch] = useState('');
+  const [studentFilter, setStudentFilter] = useState<'all' | 'unverified' | 'risk' | 'special'>('all');
 
   // Data
   const [analyticsDataStatus, setAnalyticsDataStatus] = useState<AnalyticsDataStatus>('IDLE');
@@ -668,6 +671,24 @@ export default function AdminPage() {
       });
   }, [classroomMetrics]);
 
+  const filteredStudents = useMemo(() => {
+    const base = classroomMetrics?.students || [];
+    const q = studentSearch.trim().toLowerCase();
+    return base.filter((s) => {
+      if (studentFilter === 'unverified' && s.is_verified) return false;
+      if (studentFilter === 'risk' && s.riskLevel !== 'Critical' && s.riskLevel !== 'High') return false;
+      if (studentFilter === 'special' && !s.is_skull) return false;
+      if (!q) return true;
+      return (
+        String(s.student_name || '').toLowerCase().includes(q) ||
+        String(s.first_name || '').toLowerCase().includes(q) ||
+        String(s.last_name || '').toLowerCase().includes(q) ||
+        String(s.student_id || '').toLowerCase().includes(q) ||
+        String(s.username || '').toLowerCase().includes(q)
+      );
+    });
+  }, [classroomMetrics, studentSearch, studentFilter]);
+
   if (!teacher) {
     return (
       <div className="min-h-screen bg-slate-950 flex items-center justify-center p-4">
@@ -756,19 +777,29 @@ export default function AdminPage() {
             </div>
             <h1 ref={sectionHeading} tabIndex={-1} className="text-2xl sm:text-3xl font-bold text-white tracking-tight">{adminSectionLabel(currentSection)}</h1>
           </div>
-          {isClassroomSection && classrooms.length > 0 && (
-            <label className="flex w-full min-w-0 flex-col gap-1 text-sm font-semibold text-slate-300 sm:w-auto">
-              ห้องเรียน
-              <select value={selectedClassroom} onChange={e => setSelectedClassroom(e.target.value)}
-                className="min-h-11 w-full rounded-xl border border-slate-700 bg-slate-900 px-3.5 text-white font-semibold focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 sm:min-w-48">
-                {Object.entries(groupedClassrooms).map(([grade, rooms]) => (
-                  <optgroup key={grade} label={grade}>
-                    {rooms.map(room => <option key={room.id} value={room.id}>{room.class_name}</option>)}
-                  </optgroup>
-                ))}
-              </select>
-            </label>
-          )}
+          <div className="flex flex-wrap items-end gap-3 w-full sm:w-auto">
+            {isClassroomSection && classrooms.length > 0 && (
+              <label className="flex flex-1 min-w-0 flex-col gap-1 text-sm font-semibold text-slate-300 sm:flex-none">
+                ห้องเรียน
+                <select value={selectedClassroom} onChange={e => setSelectedClassroom(e.target.value)}
+                  className="min-h-11 w-full rounded-xl border border-slate-700 bg-slate-900 px-3.5 text-white font-semibold focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 sm:min-w-48">
+                  {Object.entries(groupedClassrooms).map(([grade, rooms]) => (
+                    <optgroup key={grade} label={grade}>
+                      {rooms.map(room => <option key={room.id} value={room.id}>{room.class_name}</option>)}
+                    </optgroup>
+                  ))}
+                </select>
+              </label>
+            )}
+            <Link
+              href={buildAdminSubpageHref('/admin/teach', currentSection, selectedClassroom)}
+              prefetch={false}
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-amber-400 hover:bg-amber-300 px-4 py-2.5 text-sm font-bold text-slate-950 shadow-sm transition-colors"
+            >
+              <GraduationCap className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>เปิดโหมดสอน</span>
+            </Link>
+          </div>
         </header>
 
         {isClassroomSection && !selectedClassroom && <div role="status" className="mb-4 rounded-2xl border border-slate-800 bg-slate-900/60 p-4 text-slate-300">
@@ -802,64 +833,87 @@ export default function AdminPage() {
           {activeTab === 'overview' && classroomMetrics && (
             <motion.div key="overview" initial={{opacity: 0, y: 10}} animate={{opacity: 1, y: 0}} exit={{opacity: 0}} className="space-y-6">
               
-              {/* 8 KPI Cards */}
-              <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-4">
-                <div className="bg-slate-900/60 border border-slate-800 p-4 rounded-2xl flex flex-col items-center justify-center text-center">
-                  <Users className="w-5 h-5 text-indigo-400 mb-2" />
-                  <span className="text-xs text-slate-400 font-bold">นักเรียนทั้งหมด</span>
-                  <span className="text-xl font-black text-white">{classroomMetrics.students.length}</span>
+              {/* Tier 1: Primary 4 KPI Cards (F-pattern, generous spacing, high contrast) */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div className="bg-slate-900 border border-slate-800 p-5 rounded-2xl flex items-start justify-between gap-3">
+                  <div>
+                    <p className="text-sm font-medium text-slate-400">นักเรียนทั้งหมด</p>
+                    <p className="mt-1.5 text-3xl font-bold text-white">{classroomMetrics.students.length} <span className="text-sm font-normal text-slate-400">คน</span></p>
+                  </div>
+                  <div className="h-11 w-11 rounded-xl bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center text-indigo-300 shrink-0">
+                    <Users className="w-5 h-5" aria-hidden="true" />
+                  </div>
                 </div>
-                <div className="bg-slate-900/60 border border-slate-800 p-4 rounded-2xl flex flex-col items-center justify-center text-center">
-                  <Activity className="w-5 h-5 text-emerald-400 mb-2" />
-                  <span className="text-xs text-slate-400 font-bold">Active วันนี้</span>
-                  <span className="text-xl font-black text-white">{classroomMetrics.activeToday}</span>
+                <div className="bg-slate-900 border border-slate-800 p-5 rounded-2xl flex items-start justify-between gap-3">
+                  <div>
+                    <p className="text-sm font-medium text-slate-400">เข้าเรียนวันนี้</p>
+                    <p className="mt-1.5 text-3xl font-bold text-emerald-300">{classroomMetrics.activeToday} <span className="text-sm font-normal text-slate-400">คน</span></p>
+                  </div>
+                  <div className="h-11 w-11 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-300 shrink-0">
+                    <Activity className="w-5 h-5" aria-hidden="true" />
+                  </div>
                 </div>
-                <div className="bg-slate-900/60 border border-slate-800 p-4 rounded-2xl flex flex-col items-center justify-center text-center">
-                  <TrendingUp className="w-5 h-5 text-emerald-400 mb-2" />
-                  <span className="text-xs text-slate-400 font-bold">Accuracy เฉลี่ย</span>
-                  <span className="text-xl font-black text-white">{classroomMetrics.avgAcc}</span>
+                <div className="bg-slate-900 border border-slate-800 p-5 rounded-2xl flex items-start justify-between gap-3">
+                  <div>
+                    <p className="text-sm font-medium text-slate-400">ความแม่นยำเฉลี่ย</p>
+                    <p className="mt-1.5 text-2xl sm:text-3xl font-bold text-white">{classroomMetrics.avgAcc}</p>
+                  </div>
+                  <div className="h-11 w-11 rounded-xl bg-sky-500/15 border border-sky-500/30 flex items-center justify-center text-sky-300 shrink-0">
+                    <TrendingUp className="w-5 h-5" aria-hidden="true" />
+                  </div>
                 </div>
-                <div className="bg-slate-900/60 border border-slate-800 p-4 rounded-2xl flex flex-col items-center justify-center text-center">
-                  <Sparkles className="w-5 h-5 text-amber-400 mb-2" />
-                  <span className="text-xs text-slate-400 font-bold">Learning Gain</span>
-                  <span className="text-xl font-black text-white">{classroomMetrics.avgGain}</span>
+                <button
+                  type="button"
+                  onClick={() => selectSection('risks')}
+                  className="bg-slate-900 hover:bg-slate-800/80 border border-rose-500/30 p-5 rounded-2xl flex items-start justify-between gap-3 text-left transition-colors cursor-pointer"
+                >
+                  <div>
+                    <p className="text-sm font-medium text-slate-400">กลุ่มเสี่ยงที่ต้องติดตาม</p>
+                    <p className="mt-1.5 text-3xl font-bold text-rose-300">{classroomMetrics.highRiskCount} <span className="text-sm font-normal text-slate-400">คน</span></p>
+                  </div>
+                  <div className="h-11 w-11 rounded-xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center text-rose-300 shrink-0">
+                    <AlertTriangle className="w-5 h-5" aria-hidden="true" />
+                  </div>
+                </button>
+              </div>
+
+              {/* Tier 2: Secondary 4 Metrics */}
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                <div className="bg-slate-900/60 border border-slate-800/90 px-4 py-3.5 rounded-2xl flex items-center gap-3">
+                  <Sparkles className="w-5 h-5 text-amber-400 shrink-0" aria-hidden="true" />
+                  <div className="min-w-0">
+                    <p className="text-xs font-medium text-slate-400">Learning Gain</p>
+                    <p className="text-base font-bold text-white truncate">{classroomMetrics.avgGain}</p>
+                  </div>
                 </div>
-                <div className="bg-slate-900/60 border border-slate-800 p-4 rounded-2xl flex flex-col items-center justify-center text-center">
-                  <AlertTriangle className="w-5 h-5 text-rose-400 mb-2" />
-                  <span className="text-xs text-slate-400 font-bold">กลุ่มเสี่ยง</span>
-                  <span className="text-xl font-black text-rose-400">{classroomMetrics.highRiskCount} คน</span>
-                </div>
-                <div className="bg-slate-900/60 border border-slate-800 p-4 rounded-2xl flex flex-col items-center justify-center text-center">
-                  <BrainCircuit className="w-5 h-5 text-fuchsia-400 mb-2" />
-                  <span className="text-xs text-slate-400 font-bold">จุดอ่อนห้อง</span>
-                  {analyticsDataStatus === 'LOADING' || analyticsDataStatus === 'IDLE' ? (
-                    <div className="flex items-center gap-1.5 mt-1">
-                      <div className="w-3.5 h-3.5 border-2 border-fuchsia-500/30 border-t-fuchsia-500 rounded-full animate-spin"></div>
-                      <span className="text-[11px] text-slate-400">กำลังวิเคราะห์...</span>
-                    </div>
-                  ) : analyticsDataStatus === 'ERROR' ? (
-                    <div className="flex flex-col items-center mt-1">
-                      <span className="text-[11px] text-rose-400 font-bold">โหลดไม่สำเร็จ</span>
-                      <button 
-                        onClick={() => loadAnalyticsDatasets()}
-                        className="text-[10px] text-fuchsia-400 underline hover:text-fuchsia-300 mt-0.5"
-                      >
-                        ลองใหม่
+                <div className="bg-slate-900/60 border border-slate-800/90 px-4 py-3.5 rounded-2xl flex items-center gap-3">
+                  <BrainCircuit className="w-5 h-5 text-indigo-300 shrink-0" aria-hidden="true" />
+                  <div className="min-w-0">
+                    <p className="text-xs font-medium text-slate-400">จุดอ่อนของห้อง</p>
+                    {analyticsDataStatus === 'LOADING' || analyticsDataStatus === 'IDLE' ? (
+                      <p className="text-xs text-slate-400 mt-0.5">กำลังวิเคราะห์...</p>
+                    ) : analyticsDataStatus === 'ERROR' ? (
+                      <button type="button" onClick={() => loadAnalyticsDatasets()} className="text-xs text-rose-300 underline font-bold cursor-pointer">
+                        โหลดไม่สำเร็จ · ลองใหม่
                       </button>
-                    </div>
-                  ) : (
-                    <span className="text-sm font-black text-fuchsia-400 uppercase">{classroomMetrics.weakestSkill || 'N/A'}</span>
-                  )}
+                    ) : (
+                      <p className="text-base font-bold text-indigo-200 uppercase truncate">{classroomMetrics.weakestSkill || 'ยังไม่มีข้อมูล'}</p>
+                    )}
+                  </div>
                 </div>
-                <div className="bg-slate-900/60 border border-slate-800 p-4 rounded-2xl flex flex-col items-center justify-center text-center">
-                  <Star className="w-5 h-5 text-yellow-400 mb-2" />
-                  <span className="text-xs text-slate-400 font-bold">ดาวสะสมรวม</span>
-                  <span className="text-xl font-black text-yellow-400">{totalStars}</span>
+                <div className="bg-slate-900/60 border border-slate-800/90 px-4 py-3.5 rounded-2xl flex items-center gap-3">
+                  <Star className="w-5 h-5 text-amber-400 shrink-0" aria-hidden="true" />
+                  <div className="min-w-0">
+                    <p className="text-xs font-medium text-slate-400">ดาวสะสมรวม</p>
+                    <p className="text-base font-bold text-amber-300">{totalStars}</p>
+                  </div>
                 </div>
-                <div className="bg-slate-900/60 border border-slate-800 p-4 rounded-2xl flex flex-col items-center justify-center text-center">
-                  <Shield className="w-5 h-5 text-blue-400 mb-2" />
-                  <span className="text-xs text-slate-400 font-bold">กิจกรรมขโมย</span>
-                  <span className="text-xl font-black text-blue-400">{totalThefts} ครั้ง</span>
+                <div className="bg-slate-900/60 border border-slate-800/90 px-4 py-3.5 rounded-2xl flex items-center gap-3">
+                  <Shield className="w-5 h-5 text-sky-400 shrink-0" aria-hidden="true" />
+                  <div className="min-w-0">
+                    <p className="text-xs font-medium text-slate-400">กิจกรรมขโมยการ์ด</p>
+                    <p className="text-base font-bold text-sky-300">{totalThefts} ครั้ง</p>
+                  </div>
                 </div>
               </div>
 
@@ -957,14 +1011,48 @@ export default function AdminPage() {
                     <button 
                       onClick={handlePurgeUnverified}
                       disabled={isPurging || !selectedClassroom || studentsList.filter(s => !s.is_verified).length === 0}
-                      className="px-3 py-1.5 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all disabled:opacity-40"
+                      className="min-h-10 px-3.5 py-2 bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/30 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors disabled:opacity-40 cursor-pointer"
                     >
-                      <AlertTriangle className="w-3.5 h-3.5" />
-                      {isPurging ? 'กำลังลบข้อมูล...' : 'ล้างบัญชีขยะ (ยังไม่ยืนยัน)'}
+                      <AlertTriangle className="w-4 h-4" aria-hidden="true" />
+                      {isPurging ? 'กำลังลบข้อมูล...' : 'ล้างบัญชีที่ยังไม่ยืนยัน'}
                     </button>
                   </div>
                 </div>
 
+                {/* Search + Quick Filter Strip */}
+                <div className="flex flex-col md:flex-row md:items-center gap-3 pt-3 border-t border-slate-800">
+                  <div className="relative flex-1">
+                    <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
+                    <input
+                      type="text"
+                      value={studentSearch}
+                      onChange={(e) => setStudentSearch(e.target.value)}
+                      placeholder="ค้นหาชื่อ, รหัสนักเรียน หรือ Username..."
+                      className="w-full min-h-11 rounded-xl border border-slate-700 bg-slate-950 pl-10 pr-4 text-sm text-white placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+                    />
+                  </div>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {([
+                      { id: 'all', label: `ทั้งหมด (${studentsList.length})` },
+                      { id: 'unverified', label: `ยังไม่ยืนยัน (${studentsList.filter(s => !s.is_verified).length})` },
+                      { id: 'risk', label: `กลุ่มเสี่ยง (${classroomMetrics?.highRiskCount ?? 0})` },
+                      { id: 'special', label: `เด็กพิเศษ (${studentsList.filter(s => s.is_skull).length})` },
+                    ] as const).map((pill) => (
+                      <button
+                        key={pill.id}
+                        type="button"
+                        onClick={() => setStudentFilter(pill.id)}
+                        className={`min-h-10 px-3 py-1.5 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
+                          studentFilter === pill.id
+                            ? 'bg-indigo-600 text-white border-indigo-500'
+                            : 'bg-slate-950 text-slate-300 border-slate-800 hover:bg-slate-800 hover:text-white'
+                        }`}
+                      >
+                        {pill.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
               </div>
 
               <div className="bg-slate-900/60 border border-slate-800 rounded-3xl overflow-hidden shadow-xl">
@@ -1028,8 +1116,21 @@ export default function AdminPage() {
                         <th className="py-2.5 px-3"></th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-900/50 text-sm text-slate-200">
-                      {(classroomMetrics?.students || []).map(s => (
+                    <tbody className="divide-y divide-slate-800/70 text-sm text-slate-200">
+                      {filteredStudents.length === 0 ? (
+                        <tr>
+                          <td colSpan={8} className="py-10 px-4 text-center text-slate-400">
+                            <p className="font-semibold text-slate-200 mb-2">ไม่พบนักเรียนที่ตรงกับเงื่อนไข</p>
+                            <button
+                              type="button"
+                              onClick={() => { setStudentSearch(''); setStudentFilter('all'); }}
+                              className="inline-flex min-h-10 items-center px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold cursor-pointer"
+                            >
+                              ล้างตัวกรองทั้งหมด
+                            </button>
+                          </td>
+                        </tr>
+                      ) : filteredStudents.map(s => (
                         <tr key={s.id} className="hover:bg-slate-900/35 transition-colors">
                           <td className="py-2.5 px-3">
                             <div className="font-bold text-white flex items-center gap-1.5">

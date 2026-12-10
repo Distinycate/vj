@@ -273,52 +273,52 @@ export default function TeachingHomeCleanView({
       {/* ═══════════════════════════════════════════════════════════════════════
           CLEAN 3-PILLAR NAVIGATION (งานสอนหลัก | คัมภีร์แกรมม่า | แบบฝึกเสริม)
           ═══════════════════════════════════════════════════════════════════════ */}
-      <div className="rounded-3xl bg-slate-900/95 border border-slate-800 p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-        <div className="space-y-1">
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-[11px] font-black">
-            <GraduationCap className="w-3.5 h-3.5" />
+      <div className="rounded-3xl bg-slate-900 border border-slate-800 p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div className="space-y-1.5">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-500/15 border border-indigo-400/30 text-indigo-200 text-xs font-bold">
+            <GraduationCap className="w-3.5 h-3.5" aria-hidden="true" />
             ระบบสอนแกรมม่า &amp; เทคนิคพิชิตข้อสอบ
           </div>
-          <h1 className="text-xl sm:text-2xl font-black text-white">
+          <h1 className="text-xl sm:text-2xl font-bold text-white">
             เลือกห้องเรียน แล้วสอนเรียงจากง่าย → ยากได้ทันที
           </h1>
         </div>
 
-        {/* 3 Main Pillars */}
-        <div className="grid grid-cols-3 gap-2 bg-slate-950 p-1.5 rounded-2xl border border-slate-800 shrink-0">
+        {/* 3 Main Pillars — Unified Indigo Active State (reserving Amber for Primary Start CTA) */}
+        <div className="grid grid-cols-3 gap-1.5 bg-slate-950 p-1.5 rounded-2xl border border-slate-800 shrink-0">
           <button
             type="button"
             onClick={() => setActivePillar('core_tracks')}
-            className={`px-3 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-black transition cursor-pointer flex items-center justify-center gap-1.5 ${
+            className={`min-h-11 px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-colors cursor-pointer flex items-center justify-center gap-1.5 ${
               activePillar === 'core_tracks'
-                ? 'bg-amber-400 text-slate-950 shadow'
-                : 'text-slate-300 hover:bg-slate-800'
+                ? 'bg-indigo-600 text-white shadow-sm'
+                : 'text-slate-300 hover:bg-slate-800 hover:text-white'
             }`}
           >
-            <Layers className="w-4 h-4 shrink-0" />
+            <Layers className="w-4 h-4 shrink-0" aria-hidden="true" />
             <span>งานสอนหลัก</span>
           </button>
 
           <button
             type="button"
             onClick={() => setActivePillar('grammar_bible')}
-            className={`px-3 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-black transition cursor-pointer flex items-center justify-center gap-1.5 ${
+            className={`min-h-11 px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-colors cursor-pointer flex items-center justify-center gap-1.5 ${
               activePillar === 'grammar_bible'
-                ? 'bg-emerald-400 text-slate-950 shadow'
-                : 'text-slate-300 hover:bg-slate-800'
+                ? 'bg-indigo-600 text-white shadow-sm'
+                : 'text-slate-300 hover:bg-slate-800 hover:text-white'
             }`}
           >
-            <BookOpen className="w-4 h-4 shrink-0" />
+            <BookOpen className="w-4 h-4 shrink-0" aria-hidden="true" />
             <span>คัมภีร์แกรมม่า</span>
           </button>
 
           <button
             type="button"
             onClick={() => setActivePillar('supplemental')}
-            className={`px-3 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-black transition cursor-pointer flex items-center justify-center gap-1.5 ${
+            className={`min-h-11 px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-colors cursor-pointer flex items-center justify-center gap-1.5 ${
               activePillar === 'supplemental'
-                ? 'bg-sky-400 text-slate-950 shadow'
-                : 'text-slate-300 hover:bg-slate-800'
+                ? 'bg-indigo-600 text-white shadow-sm'
+                : 'text-slate-300 hover:bg-slate-800 hover:text-white'
             }`}
           >
             <Puzzle className="w-4 h-4 shrink-0" />

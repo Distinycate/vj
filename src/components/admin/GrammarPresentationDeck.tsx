@@ -270,6 +270,7 @@ export default function GrammarPresentationDeck({
   const [pedagogyMode, setPedagogyMode] = useState<TeachingPedagogyMode>('2w3p');
   const [slideIndex, setSlideIndex] = useState<number>(0);
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
+  const [projectorLargeText, setProjectorLargeText] = useState<boolean>(false);
 
   // Quick Grammar Cheat Sheet Side-by-Side Drawer State
   const [showCheatSheet, setShowCheatSheet] = useState<boolean>(false);
@@ -1114,7 +1115,22 @@ export default function GrammarPresentationDeck({
               ) : (
                 <PanelRightOpen className="w-4 h-4" />
               )}
-              📖 คัมภีร์แกรมม่า
+              คัมภีร์แกรมม่า
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setProjectorLargeText((v) => !v)}
+              aria-pressed={projectorLargeText}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer ${
+                projectorLargeText
+                  ? 'bg-amber-400 text-slate-950 border-amber-300 shadow'
+                  : 'bg-slate-800 hover:bg-slate-700 text-slate-200 border-slate-700'
+              }`}
+              title="ขยายขนาดตัวอักษร 120% สำหรับฉายขึ้นโปรเจกเตอร์ให้นักเรียนหลังห้องอ่านชัด"
+            >
+              <span>A+</span>
+              <span className="hidden sm:inline">{projectorLargeText ? 'จอใหญ่ (เปิด)' : 'จอโปรเจกเตอร์'}</span>
             </button>
 
             {!showTopicHub && (
@@ -1218,7 +1234,11 @@ export default function GrammarPresentationDeck({
           ═══════════════════════════════════════════════════════════════════════ */}
       <div className="flex-1 min-h-0 flex flex-col lg:flex-row overflow-hidden relative">
         {/* PRIMARY CONTENT AREA */}
-        <main className="relative flex-1 min-h-0 p-4 sm:p-6 md:p-8 overflow-y-auto">
+        <main
+          className={`relative flex-1 min-h-0 p-4 sm:p-6 md:p-8 overflow-y-auto ${
+            projectorLargeText ? 'text-[1.18em] leading-relaxed' : ''
+          }`}
+        >
           {!showTopicHub && (
             <SlideAnnotationCanvas
               tool={annotationTool}
