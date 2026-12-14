@@ -18,14 +18,24 @@ export const BATTLE_CONSTANTS = {
   JOIN_TIMEOUT_MS: 5000,
 } as const;
 
+export type FighterAttackStyle =
+  | 'hadouken'
+  | 'flame_rush'
+  | 'thunder_blink'
+  | 'crescent_blade';
+
 export interface FighterPreset {
   id: FighterId;
   name: string;
   titleTh: string;
   accentHex: string;
   glowHex: string;
+  attackStyle: FighterAttackStyle;
+  normalMoveName: string;
   energyName: string;
+  ultimateSubtitleTh: string;
   spriteSrc: string;
+  ultimateArtSrc: string;
 }
 
 export const FIGHTER_ROSTER: readonly FighterPreset[] = [
@@ -35,8 +45,12 @@ export const FIGHTER_ROSTER: readonly FighterPreset[] = [
     titleTh: 'คาราเต้พลังฟ้า',
     accentHex: '#0EA5E9',
     glowHex: '#38BDF8',
-    energyName: 'HADOU BLAST!',
+    attackStyle: 'hadouken',
+    normalMoveName: 'CYBER HADOUKEN!',
+    energyName: 'HYPER HADOU CANNON!',
+    ultimateSubtitleTh: 'ปืนใหญ่คลื่นพลังฟ้าทะลวงมิติ',
     spriteSrc: '/images/battle/fighter-striker.png',
+    ultimateArtSrc: '/images/battle/ultimate-striker.jpg',
   },
   {
     id: 'brawler',
@@ -44,8 +58,12 @@ export const FIGHTER_ROSTER: readonly FighterPreset[] = [
     titleTh: 'มวยไทยเพลิงแดง',
     accentHex: '#EF4444',
     glowHex: '#F97316',
-    energyName: 'INFERNO STRIKE!',
+    attackStyle: 'flame_rush',
+    normalMoveName: 'INFERNO UPPER!',
+    energyName: 'DRAGON INFERNO!',
+    ultimateSubtitleTh: 'หมัดมังกรเพลิงอัคคีผลาญพสุธา',
     spriteSrc: '/images/battle/fighter-brawler.png',
+    ultimateArtSrc: '/images/battle/ultimate-brawler.jpg',
   },
   {
     id: 'ninja',
@@ -53,8 +71,12 @@ export const FIGHTER_ROSTER: readonly FighterPreset[] = [
     titleTh: 'นินจาสายฟ้า',
     accentHex: '#A855F7',
     glowHex: '#FACC15',
-    energyName: 'THUNDER SLASH!',
+    attackStyle: 'thunder_blink',
+    normalMoveName: 'THUNDER BLINK!',
+    energyName: 'THOUSAND VOLT SLASH!',
+    ultimateSubtitleTh: 'ดาบอัสนีพันโวลต์ตัดเงา',
     spriteSrc: '/images/battle/fighter-ninja.png',
+    ultimateArtSrc: '/images/battle/ultimate-ninja.jpg',
   },
   {
     id: 'knight',
@@ -62,8 +84,12 @@ export const FIGHTER_ROSTER: readonly FighterPreset[] = [
     titleTh: 'อัศวินมรกต',
     accentHex: '#10B981',
     glowHex: '#34D399',
-    energyName: 'EMERALD BURST!',
+    attackStyle: 'crescent_blade',
+    normalMoveName: 'CRESCENT WAVE!',
+    energyName: 'EXCALIBUR EMERALD NOVA!',
+    ultimateSubtitleTh: 'คลื่นดาบมรกตผ่าจักรวาล',
     spriteSrc: '/images/battle/fighter-knight.png',
+    ultimateArtSrc: '/images/battle/ultimate-knight.jpg',
   },
 ] as const;
 

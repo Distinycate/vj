@@ -1,0 +1,411 @@
+/**
+ * Fierce Arcade Fighting Sound Engine (Web Audio API)
+ *
+ * Synthesizes punchy, aggressive Street Fighter / Guilty Gear style sound effects
+ * with 0ms latency and zero external MP3 dependencies:
+ * - Signature attack SFX per fighter (plasma cannon, inferno punch, thunder slash, emerald blade)
+ * - Heavy impact transients (layered bandpass noise + sub-bass punch)
+ * - Dramatic multi-stage Ultimate Cutscene audio (time-stop -> rising turbine charge -> mega sub-drop)
+ * - Arcade ROUND FIGHT! & K.O.! fanfare stingers
+ */
+
+import type { FighterId } from './battleTypes';
+import { isSoundEnabled } from '../../utils/soundEffects';
+
+let battleAudioCtx: AudioContext | null = null;
+let cachedNoiseBuffer: AudioBuffer | null = null;
+
+function getCtx(): AudioContext | null {
+  if (typeof window === 'undefined' || !isSoundEnabled()) return null;
+  try {
+    const AudioContextClass =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!AudioContextClass) return null;
+    if (!battleAudioCtx) {
+      battleAudioCtx = new AudioContextClass();
+    }
+    if (battleAudioCtx.state === 'suspended') {
+      battleAudioCtx.resume().catch(() => {});
+    }
+    return battleAudioCtx;
+  } catch {
+    return null;
+  }
+}
+
+function getNoiseBuffer(ctx: AudioContext): AudioBuffer {
+  if (cachedNoiseBuffer && cachedNoiseBuffer.sampleRate === ctx.sampleRate) {
+    return cachedNoiseBuffer;
+  }
+  const length = Math.floor(ctx.sampleRate * 1.2);
+  const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < length; i++) {
+    data[i] = Math.random() * 2 - 1;
+  }
+  cachedNoiseBuffer = buffer;
+  return buffer;
+}
+
+function makeDistortionCurve(amount = 40): Float32Array<ArrayBuffer> {
+  const samples = 256;
+  const curve = new Float32Array(new ArrayBuffer(samples * 4));
+  const deg = Math.PI / 180;
+  for (let i = 0; i < samples; i++) {
+    const x = (i * 2) / samples - 1;
+    curve[i] = ((3 + amount) * x * 20 * deg) / (Math.PI + amount * Math.abs(x));
+  }
+  return curve;
+}
+
+function playSubImpact(
+  ctx: AudioContext,
+  startTime: number,
+  options: { startFreq?: number; endFreq?: number; duration?: number; gain?: number },
+) {
+  const { startFreq = 160, endFreq = 32, duration = 0.28, gain = 0.42 } = options;
+  const osc = ctx.createOscillator();
+  const g = ctx.createGain();
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(startFreq, startTime);
+  osc.frequency.exponentialRampToValueAtTime(endFreq, startTime + duration);
+  g.gain.setValueAtTime(gain, startTime);
+  g.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+  osc.connect(g);
+  g.connect(ctx.destination);
+  osc.start(startTime);
+  osc.stop(startTime + duration + 0.02);
+}
+
+function playNoiseBurst(
+  ctx: AudioContext,
+  startTime: number,
+  options: {
+    duration: number;
+    filterType: BiquadFilterType;
+    startFreq: number;
+    endFreq: number;
+    q?: number;
+    gain?: number;
+  },
+) {
+  const src = ctx.createBufferSource();
+  src.buffer = getNoiseBuffer(ctx);
+  const filter = ctx.createBiquadFilter();
+  filter.type = options.filterType;
+  filter.Q.value = options.q ?? 2.0;
+  filter.frequency.setValueAtTime(options.startFreq, startTime);
+  filter.frequency.exponentialRampToValueAtTime(
+    Math.max(40, options.endFreq),
+    startTime + options.duration,
+  );
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(options.gain ?? 0.3, startTime);
+  g.gain.exponentialRampToValueAtTime(0.001, startTime + options.duration);
+  src.connect(filter);
+  filter.connect(g);
+  g.connect(ctx.destination);
+  src.start(startTime);
+  src.stop(startTime + options.duration + 0.02);
+}
+
+/**
+ * Fierce signature normal attack sound tailored to each fighter!
+ */
+export function playFighterAttackSfx(fighterId: FighterId, combo = 1) {
+  const ctx = getCtx();
+  if (!ctx) return;
+  const t = ctx.currentTime;
+  const comboPitchBoost = 1 + Math.min(combo - 1, 8) * 0.045;
+
+  if (fighterId === 'striker') {
+    // Cyber Hadouken: electric plasma whoosh + deep sub blast
+    const osc = ctx.createOscillator();
+    const shaper = ctx.createWaveShaper();
+    shaper.curve = makeDistortionCurve(35);
+    const g = ctx.createGain();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(620 * comboPitchBoost, t);
+    osc.frequency.exponentialRampToValueAtTime(140, t + 0.24);
+    g.gain.setValueAtTime(0.22, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.26);
+    osc.connect(shaper);
+    shaper.connect(g);
+    g.connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + 0.28);
+
+    playNoiseBurst(ctx, t + 0.05, {
+      duration: 0.2,
+      filterType: 'bandpass',
+      startFreq: 2400,
+      endFreq: 420,
+      q: 2.5,
+      gain: 0.28,
+    });
+    playSubImpact(ctx, t + 0.07, { startFreq: 170, endFreq: 38, duration: 0.24, gain: 0.4 });
+  } else if (fighterId === 'brawler') {
+    // Flame Brawler: heavy meaty punch crack + roaring fire whoosh
+    playNoiseBurst(ctx, t, {
+      duration: 0.14,
+      filterType: 'lowpass',
+      startFreq: 1600,
+      endFreq: 260,
+      q: 1.5,
+      gain: 0.36,
+    });
+    playSubImpact(ctx, t + 0.02, { startFreq: 210, endFreq: 30, duration: 0.3, gain: 0.48 });
+    // Second snappy knuckle crack
+    playNoiseBurst(ctx, t + 0.06, {
+      duration: 0.24,
+      filterType: 'bandpass',
+      startFreq: 900 * comboPitchBoost,
+      endFreq: 220,
+      q: 1.8,
+      gain: 0.32,
+    });
+  } else if (fighterId === 'ninja') {
+    // Volt Ninja: crisp katana/kunai zip + high-voltage electric crackle
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'square';
+    osc.frequency.setValueAtTime(1600 * comboPitchBoost, t);
+    osc.frequency.exponentialRampToValueAtTime(320, t + 0.13);
+    g.gain.setValueAtTime(0.16, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.15);
+    osc.connect(g);
+    g.connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + 0.16);
+
+    playNoiseBurst(ctx, t, {
+      duration: 0.16,
+      filterType: 'highpass',
+      startFreq: 3800,
+      endFreq: 950,
+      q: 3.0,
+      gain: 0.3,
+    });
+    playSubImpact(ctx, t + 0.05, { startFreq: 140, endFreq: 36, duration: 0.18, gain: 0.34 });
+  } else {
+    // Emerald Striker: shimmering blade wave + resonant metallic clang
+    const freqs = [880 * comboPitchBoost, 1318.5 * comboPitchBoost];
+    freqs.forEach((f, i) => {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = i === 0 ? 'triangle' : 'sawtooth';
+      osc.frequency.setValueAtTime(f, t);
+      osc.frequency.exponentialRampToValueAtTime(f * 0.42, t + 0.26);
+      g.gain.setValueAtTime(i === 0 ? 0.24 : 0.12, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+      osc.connect(g);
+      g.connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.3);
+    });
+    playNoiseBurst(ctx, t + 0.02, {
+      duration: 0.18,
+      filterType: 'bandpass',
+      startFreq: 3200,
+      endFreq: 800,
+      q: 3.5,
+      gain: 0.24,
+    });
+    playSubImpact(ctx, t + 0.06, { startFreq: 150, endFreq: 35, duration: 0.22, gain: 0.38 });
+  }
+
+  // Extra combo accent chime for 3+ hit streaks
+  if (combo >= 3) {
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'triangle';
+    const note = 523.25 * Math.pow(1.06, Math.min(combo, 12));
+    osc.frequency.setValueAtTime(note, t + 0.1);
+    osc.frequency.setValueAtTime(note * 1.25, t + 0.17);
+    g.gain.setValueAtTime(0.16, t + 0.1);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.32);
+    osc.connect(g);
+    g.connect(ctx.destination);
+    osc.start(t + 0.1);
+    osc.stop(t + 0.34);
+  }
+}
+
+/**
+ * Cinematic 1.9-second Street Fighter / Guilty Gear Ultimate Cutscene audio sequence:
+ * 0.00s: Time-freeze dark bass slam + metallic flash chime
+ * 0.15s–1.10s: Rising distorted turbine/aura energy charge
+ * 1.12s: MASSIVE sub-bass drop + distorted impact explosion!
+ */
+export function playUltimateCutsceneSfx(fighterId: FighterId) {
+  const ctx = getCtx();
+  if (!ctx) return;
+  const t = ctx.currentTime;
+
+  // 1. Super Freeze "SHING!" chime + dark boom
+  playSubImpact(ctx, t, { startFreq: 110, endFreq: 26, duration: 0.45, gain: 0.45 });
+  const freezeOsc = ctx.createOscillator();
+  const freezeGain = ctx.createGain();
+  freezeOsc.type = 'sine';
+  freezeOsc.frequency.setValueAtTime(1760, t);
+  freezeOsc.frequency.exponentialRampToValueAtTime(880, t + 0.35);
+  freezeGain.gain.setValueAtTime(0.2, t);
+  freezeGain.gain.exponentialRampToValueAtTime(0.001, t + 0.38);
+  freezeOsc.connect(freezeGain);
+  freezeGain.connect(ctx.destination);
+  freezeOsc.start(t);
+  freezeOsc.stop(t + 0.4);
+
+  // 2. Rising power-charge sweep (0.15s -> 1.10s)
+  const chargeOsc = ctx.createOscillator();
+  const shaper = ctx.createWaveShaper();
+  shaper.curve = makeDistortionCurve(55);
+  const chargeFilter = ctx.createBiquadFilter();
+  chargeFilter.type = 'bandpass';
+  chargeFilter.Q.value = 3.5;
+  chargeFilter.frequency.setValueAtTime(220, t + 0.15);
+  chargeFilter.frequency.exponentialRampToValueAtTime(3200, t + 1.1);
+
+  const chargeGain = ctx.createGain();
+  chargeOsc.type = fighterId === 'ninja' ? 'square' : 'sawtooth';
+  const baseHz = fighterId === 'brawler' ? 95 : fighterId === 'knight' ? 140 : 120;
+  chargeOsc.frequency.setValueAtTime(baseHz, t + 0.15);
+  chargeOsc.frequency.exponentialRampToValueAtTime(baseHz * 5.2, t + 1.1);
+  chargeGain.gain.setValueAtTime(0.04, t + 0.15);
+  chargeGain.gain.linearRampToValueAtTime(0.28, t + 1.08);
+  chargeGain.gain.exponentialRampToValueAtTime(0.001, t + 1.18);
+
+  chargeOsc.connect(shaper);
+  shaper.connect(chargeFilter);
+  chargeFilter.connect(chargeGain);
+  chargeGain.connect(ctx.destination);
+  chargeOsc.start(t + 0.15);
+  chargeOsc.stop(t + 1.2);
+
+  // 3. MASSIVE FINISHER IMPACT at 1.12s!
+  const hitAt = t + 1.12;
+  playSubImpact(ctx, hitAt, { startFreq: 180, endFreq: 24, duration: 0.65, gain: 0.55 });
+  playNoiseBurst(ctx, hitAt, {
+    duration: 0.58,
+    filterType: 'lowpass',
+    startFreq: 4200,
+    endFreq: 180,
+    q: 1.4,
+    gain: 0.45,
+  });
+
+  // Dramatic power-chord impact stab
+  const chord = fighterId === 'brawler' ? [146.83, 220, 293.66] : [130.81, 196, 261.63];
+  chord.forEach((freq) => {
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(freq, hitAt);
+    g.gain.setValueAtTime(0.14, hitAt);
+    g.gain.exponentialRampToValueAtTime(0.001, hitAt + 0.65);
+    osc.connect(g);
+    g.connect(ctx.destination);
+    osc.start(hitAt);
+    osc.stop(hitAt + 0.68);
+  });
+}
+
+/**
+ * Arcade "ROUND 1 — FIGHT!" opening gong + synth hit
+ */
+export function playFightStartSfx() {
+  const ctx = getCtx();
+  if (!ctx) return;
+  const t = ctx.currentTime;
+
+  // Taiko/Gong bass hit + fierce brassy triad
+  playSubImpact(ctx, t, { startFreq: 150, endFreq: 36, duration: 0.42, gain: 0.45 });
+  playNoiseBurst(ctx, t, {
+    duration: 0.22,
+    filterType: 'bandpass',
+    startFreq: 1800,
+    endFreq: 600,
+    q: 2.0,
+    gain: 0.25,
+  });
+  [261.63, 329.63, 392.0, 523.25].forEach((freq, idx) => {
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'sawtooth';
+    const start = t + idx * 0.03;
+    osc.frequency.setValueAtTime(freq, start);
+    g.gain.setValueAtTime(0.11, start);
+    g.gain.exponentialRampToValueAtTime(0.001, start + 0.42);
+    osc.connect(g);
+    g.connect(ctx.destination);
+    osc.start(start);
+    osc.stop(start + 0.45);
+  });
+}
+
+/**
+ * Dramatic Arcade "K.O.!" finishing blow echo + victory chord
+ */
+export function playKoFinishSfx() {
+  const ctx = getCtx();
+  if (!ctx) return;
+  const t = ctx.currentTime;
+
+  // Triple echoing K.O. thunder hits
+  [0, 0.16, 0.32].forEach((delay, i) => {
+    playSubImpact(ctx, t + delay, {
+      startFreq: 170 - i * 20,
+      endFreq: 24,
+      duration: 0.45,
+      gain: 0.5 - i * 0.1,
+    });
+    playNoiseBurst(ctx, t + delay, {
+      duration: 0.3,
+      filterType: 'lowpass',
+      startFreq: 3000 - i * 600,
+      endFreq: 160,
+      gain: 0.35 - i * 0.08,
+    });
+  });
+
+  // Heroic arcade victory brass fanfare
+  const fanfare = [
+    { f: 392.0, d: 0.52, len: 0.14 },
+    { f: 523.25, d: 0.66, len: 0.14 },
+    { f: 659.25, d: 0.8, len: 0.14 },
+    { f: 783.99, d: 0.96, len: 0.65 },
+  ];
+  fanfare.forEach(({ f, d, len }) => {
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(f, t + d);
+    g.gain.setValueAtTime(0.24, t + d);
+    g.gain.exponentialRampToValueAtTime(0.001, t + d + len);
+    osc.connect(g);
+    g.connect(ctx.destination);
+    osc.start(t + d);
+    osc.stop(t + d + len + 0.04);
+  });
+}
+
+/**
+ * Heavy Stun / Guard-Break sound on wrong answer
+ */
+export function playStunBuzzSfx() {
+  const ctx = getCtx();
+  if (!ctx) return;
+  const t = ctx.currentTime;
+  const osc = ctx.createOscillator();
+  const g = ctx.createGain();
+  osc.type = 'sawtooth';
+  osc.frequency.setValueAtTime(185, t);
+  osc.frequency.linearRampToValueAtTime(92, t + 0.28);
+  g.gain.setValueAtTime(0.22, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
+  osc.connect(g);
+  g.connect(ctx.destination);
+  osc.start(t);
+  osc.stop(t + 0.32);
+}

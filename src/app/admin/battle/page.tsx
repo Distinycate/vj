@@ -20,15 +20,17 @@ import {
 } from 'lucide-react';
 import AdminSubpageShell from '@/components/admin/AdminSubpageShell';
 import BattleHud from '@/components/battle/BattleHud';
+import BattleVfxLayer from '@/components/battle/BattleVfxLayer';
 import BattleVictoryOverlay from '@/components/battle/BattleVictoryOverlay';
+import UltimateCutscene from '@/components/battle/UltimateCutscene';
 import {
   FighterSprite,
-  UltimateCutInBanner,
   type FighterPose,
 } from '@/components/battle/FighterSprite';
 import {
   BATTLE_CONSTANTS,
   BATTLE_TEAM_SIZES,
+  FIGHTER_ROSTER,
   getFighterPreset,
   type BattleAttackEvent,
   type BattleMatchState,
@@ -53,14 +55,13 @@ import {
 } from '@/lib/battle/battleEngine';
 import { createBattleChannel, type BattleChannelHandle } from '@/lib/battle/battleRealtime';
 import {
-  isSoundEnabled,
-  playBossAttackSound,
-  playBossHitSound,
-  playBossVictorySound,
-  playComboSound,
-  playWrongSound,
-  setSoundEnabled,
-} from '@/utils/soundEffects';
+  playFighterAttackSfx,
+  playFightStartSfx,
+  playKoFinishSfx,
+  playStunBuzzSfx,
+  playUltimateCutsceneSfx,
+} from '@/lib/battle/battleAudio';
+import { isSoundEnabled, setSoundEnabled } from '@/utils/soundEffects';
 
 const CHOICE_STYLES = [
   { label: 'A', bg: 'bg-rose-600/90 border-rose-400/70 text-white' },
@@ -208,6 +209,11 @@ export default function AdminBattleHostPage() {
 
   useEffect(() => {
     setSoundOn(isSoundEnabled());
+    // Preload all 4 Ultimate cutscene artworks so 10th/20th hit triggers with 0ms lag
+    for (const fighter of FIGHTER_ROSTER) {
+      const img = new window.Image();
+      img.src = fighter.ultimateArtSrc;
+    }
   }, []);
 
   // Tick timer while playing so stun overlays clear smoothly at exact timestamp
@@ -284,19 +290,19 @@ export default function AdminBattleHostPage() {
       setLeftPose(defenderPose);
     }
 
-    if (atk.isKo) {
-      playBossVictorySound();
-    } else if (atk.isUltimate) {
-      playBossAttackSound();
-      setTimeout(() => playBossHitSound(), 140);
-    } else {
-      playBossHitSound();
-      if (atk.combo >= 3) {
-        setTimeout(() => playComboSound(atk.combo), 100);
+    if (atk.isUltimate) {
+      playUltimateCutsceneSfx(atk.fighterId);
+      if (atk.isKo) {
+        setTimeout(() => playKoFinishSfx(), 1350);
       }
+    } else if (atk.isKo) {
+      playFighterAttackSfx(atk.fighterId, atk.combo);
+      setTimeout(() => playKoFinishSfx(), 180);
+    } else {
+      playFighterAttackSfx(atk.fighterId, atk.combo);
     }
 
-    const duration = atk.isUltimate ? 1050 : 520;
+    const duration = atk.isUltimate ? 1950 : 620;
     fxTimeoutRef.current = setTimeout(() => {
       setActiveAttack(null);
       if (atk.isKo) {
@@ -391,7 +397,7 @@ export default function AdminBattleHostPage() {
         if (result.isCorrect && result.attackEvent) {
           triggerAttackFx(result.attackEvent);
         } else {
-          playWrongSound();
+          playStunBuzzSfx();
         }
 
         await ch?.send({
@@ -492,7 +498,7 @@ export default function AdminBattleHostPage() {
     setRightPose('idle');
     setActiveAttack(null);
     updateMatchState(started.state);
-    playBossAttackSound();
+    playFightStartSfx();
     await channelRef.current?.send({
       type: 'state_sync',
       snapshot: buildSyncSnapshot(started.state),
@@ -510,7 +516,7 @@ export default function AdminBattleHostPage() {
         setRightPose('idle');
         setActiveAttack(null);
         updateMatchState(started.state);
-        playBossAttackSound();
+        playFightStartSfx();
         await channelRef.current?.send({
           type: 'state_sync',
           snapshot: buildSyncSnapshot(started.state),
@@ -551,7 +557,7 @@ export default function AdminBattleHostPage() {
       finishedAtMs: Date.now(),
     };
     updateMatchState(finished);
-    playBossVictorySound();
+    playKoFinishSfx();
     await channelRef.current?.send({
       type: 'match_end',
       summary: computeMatchSummary(finished),
@@ -616,7 +622,6 @@ export default function AdminBattleHostPage() {
       matchState.status === 'playing' && rightStunned && rightPose === 'idle'
         ? 'stunned'
         : rightPose;
-    const attackerPreset = activeAttack ? getFighterPreset(activeAttack.fighterId) : null;
 
     return (
       <div
@@ -720,37 +725,8 @@ export default function AdminBattleHostPage() {
             />
           </div>
 
-          {/* Flying Energy Projectile (Hadouken / Flame / Lightning / Emerald Beam) */}
-          <AnimatePresence>
-            {activeAttack && attackerPreset && (
-              <motion.div
-                key={`proj-${activeAttack.id}`}
-                initial={{
-                  left: activeAttack.attackerSide === 'left' ? '22%' : '78%',
-                  opacity: 1,
-                  scale: activeAttack.isUltimate ? 1.5 : 0.9,
-                }}
-                animate={{
-                  left: activeAttack.attackerSide === 'left' ? '74%' : '26%',
-                  opacity: [1, 1, 0],
-                  scale: activeAttack.isUltimate ? 2.1 : 1.2,
-                }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: activeAttack.isUltimate ? 0.42 : 0.28, ease: 'easeIn' }}
-                className="pointer-events-none absolute top-1/2 -translate-y-1/2 -translate-x-1/2 z-30"
-              >
-                <div
-                  className={`${
-                    activeAttack.isUltimate ? 'w-32 h-16' : 'w-20 h-10'
-                  } rounded-full blur-[2px] border-2 border-white shadow-[0_0_35px_currentColor]`}
-                  style={{
-                    color: attackerPreset.glowHex,
-                    background: `radial-gradient(circle, #ffffff 0%, ${attackerPreset.glowHex} 45%, ${attackerPreset.accentHex} 100%)`,
-                  }}
-                />
-              </motion.div>
-            )}
-          </AnimatePresence>
+          {/* Distinct Signature Attack VFX per Fighter */}
+          <BattleVfxLayer attack={activeAttack} />
 
           {/* Floating Arcade Damage Number on Defender */}
           <AnimatePresence>
@@ -785,19 +761,14 @@ export default function AdminBattleHostPage() {
               </motion.div>
             )}
           </AnimatePresence>
-
-          {/* Street Fighter Super Combo Cut-In Banner on 10th / 20th hit */}
-          <AnimatePresence>
-            {activeAttack?.isUltimate && (
-              <UltimateCutInBanner
-                key={`cutin-${activeAttack.id}`}
-                fighterId={activeAttack.fighterId}
-                playerName={activeAttack.playerName}
-                side={activeAttack.attackerSide}
-              />
-            )}
-          </AnimatePresence>
         </motion.div>
+
+        {/* Full-Screen Cinematic Video-Style Ultimate Cutscene */}
+        <AnimatePresence>
+          {activeAttack?.isUltimate && (
+            <UltimateCutscene key={`cutscene-${activeAttack.id}`} attack={activeAttack} />
+          )}
+        </AnimatePresence>
 
         {/* Bottom Split Two-Sided Questions (Projector Mirror) */}
         <div className="flex-1 bg-[#090B16] px-3 sm:px-6 py-3">

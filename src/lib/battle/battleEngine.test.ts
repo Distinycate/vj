@@ -1,7 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
 import {
   BATTLE_CONSTANTS,
+  FIGHTER_ROSTER,
   type BattleQuestion,
 } from './battleTypes.ts';
 import {
@@ -286,4 +289,25 @@ test('6. Review Focus #4: Question pool wraps safely on long matches & computeMa
   assert.equal(summary.left.accuracyPercent, 40);
   assert.equal(summary.right.totalAnswered, 0);
   assert.equal(summary.right.accuracyPercent, 0);
+});
+
+test('7. All 4 fighters have unique signature attack styles, move names, and existing sprite + ultimate art files', () => {
+  assert.equal(FIGHTER_ROSTER.length, 4);
+  const styles = new Set(FIGHTER_ROSTER.map((f) => f.attackStyle));
+  const moves = new Set(FIGHTER_ROSTER.map((f) => f.normalMoveName));
+  const ults = new Set(FIGHTER_ROSTER.map((f) => f.energyName));
+  assert.equal(styles.size, 4, 'Each fighter must have a unique attackStyle');
+  assert.equal(moves.size, 4, 'Each fighter must have a unique normalMoveName');
+  assert.equal(ults.size, 4, 'Each fighter must have a unique Ultimate name');
+
+  for (const f of FIGHTER_ROSTER) {
+    assert.ok(
+      fs.existsSync(path.resolve(process.cwd(), 'public', f.spriteSrc.replace(/^\//, ''))),
+      `Missing sprite asset ${f.spriteSrc}`,
+    );
+    assert.ok(
+      fs.existsSync(path.resolve(process.cwd(), 'public', f.ultimateArtSrc.replace(/^\//, ''))),
+      `Missing ultimate cutscene asset ${f.ultimateArtSrc}`,
+    );
+  }
 });

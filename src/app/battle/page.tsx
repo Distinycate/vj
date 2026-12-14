@@ -25,7 +25,8 @@ import {
 } from '@/lib/battle/battleTypes';
 import { normalizeRoomCode } from '@/lib/battle/battleEngine';
 import { createBattleChannel, type BattleChannelHandle } from '@/lib/battle/battleRealtime';
-import { playCorrectSound, playWrongSound, triggerHaptic } from '@/utils/soundEffects';
+import { playFighterAttackSfx, playStunBuzzSfx } from '@/lib/battle/battleAudio';
+import { triggerHaptic } from '@/utils/soundEffects';
 
 const SESSION_KEY = 'vj_live_battle_session';
 
@@ -216,10 +217,10 @@ function BattleStudentControllerInner() {
           applySnapshot(ev.snapshot);
 
           if (ev.isCorrect) {
-            playCorrectSound();
+            playFighterAttackSfx(fighterId, ev.isUltimate ? 6 : 1);
             triggerHaptic(ev.isUltimate ? 'heavy' : 'success');
           } else {
-            playWrongSound();
+            playStunBuzzSfx();
             triggerHaptic('error');
             if (ev.stunMs > 0) {
               stunUntilRef.current = Date.now() + ev.stunMs;

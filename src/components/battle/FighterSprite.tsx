@@ -24,10 +24,39 @@ export function FighterSprite({
   const animateByPose = (() => {
     switch (pose) {
       case 'attack':
+        // Distinct attack choreography per fighter!
+        if (preset.attackStyle === 'flame_rush') {
+          // Deep Muay Thai rush + leaping uppercut
+          return {
+            x: [0, dir * 135, dir * 70, 0],
+            y: [0, -34, -12, 0],
+            scale: [1, 1.18, 1.06, 1],
+            rotate: [0, dir * 10, dir * 4, 0],
+          };
+        }
+        if (preset.attackStyle === 'thunder_blink') {
+          // Shadow-teleport blink vanish -> dash strike -> reappear
+          return {
+            x: [0, dir * 40, dir * 145, 0],
+            opacity: [1, 0.2, 1, 1],
+            scale: [1, 0.92, 1.16, 1],
+            rotate: [0, -dir * 6, dir * 8, 0],
+          };
+        }
+        if (preset.attackStyle === 'crescent_blade') {
+          // Sweeping lunging blade wave slash
+          return {
+            x: [0, -dir * 16, dir * 108, 0],
+            y: [0, -16, -6, 0],
+            scale: [1, 1.05, 1.15, 1],
+            rotate: [0, -dir * 8, dir * 12, 0],
+          };
+        }
+        // 'hadouken': crisp martial arts brace + palm thrust recoil
         return {
-          x: [0, dir * 88, dir * 32, 0],
-          scale: [1, 1.12, 1.04, 1],
-          rotate: [0, dir * 5, 0],
+          x: [0, -dir * 18, dir * 72, dir * 24, 0],
+          scale: [1, 0.96, 1.14, 1.04, 1],
+          rotate: [0, -dir * 5, dir * 6, 0],
         };
       case 'ultimate':
         return {
