@@ -34,6 +34,13 @@ export function getWorksheetUnit(unitId: string): WorksheetUnit | null {
   return found || null;
 }
 
+export const WORKSHEET_PASS_ACCURACY_MIN = 70;
+
+export function isWorksheetPassed(score: number, maxScore: number): boolean {
+  if (maxScore <= 0) return false;
+  return (score / maxScore) * 100 > WORKSHEET_PASS_ACCURACY_MIN;
+}
+
 export function calculateWorksheetStars(score: number, maxScore: number): number {
   if (maxScore <= 0) return 0;
   const pct = (score / maxScore) * 100;

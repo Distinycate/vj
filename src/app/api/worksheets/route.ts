@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { requireRole } from '@/lib/server/session';
 import { supabaseAdmin } from '@/lib/server/supabaseAdmin';
 import { assertSameOrigin } from '@/lib/server/security';
-import { ALL_WORKSHEETS } from '@/data/worksheets/index';
+import { ALL_WORKSHEETS, isWorksheetPassed } from '@/data/worksheets/index';
 
 function cleanClassroomLabel(gradeLevel?: string | null, roomNumber?: string | null): string {
   if (!gradeLevel && !roomNumber) return 'ม.1/1';
@@ -68,7 +68,7 @@ export async function GET(request: Request) {
     // Fetch student's past submissions
     const submissions: Record<
       string,
-      { score: number; maxScore: number; stars: number; accuracy: number; completedAt: string }
+      { score: number; maxScore: number; stars: number; accuracy: number; isPassed: boolean; completedAt: string }
     > = {};
 
     if (!isTeacherOrAdmin) {
@@ -83,11 +83,17 @@ export async function GET(request: Request) {
         const meta = tx.metadata || {};
         const uId = meta.unitId;
         if (uId && (!submissions[uId] || (meta.score ?? 0) > submissions[uId].score)) {
+          const score = Number(meta.score || 0);
+          const maxScore = Number(meta.maxScore || 1);
           submissions[uId] = {
-            score: Number(meta.score || 0),
-            maxScore: Number(meta.maxScore || 1),
+            score,
+            maxScore,
             stars: Number(meta.stars || 0),
             accuracy: Number(meta.accuracy || 0),
+            isPassed:
+              typeof meta.isPassed === 'boolean'
+                ? meta.isPassed
+                : isWorksheetPassed(score, maxScore),
             completedAt: tx.created_at,
           };
         }

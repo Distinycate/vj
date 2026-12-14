@@ -4,7 +4,12 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, BookOpen, Star, Lock, CheckCircle2, ChevronRight, Award, Shield } from 'lucide-react';
-import { getWorksheetsByGrade, WorksheetGrade } from '@/data/worksheets/index';
+import {
+  getWorksheetsByGrade,
+  WorksheetGrade,
+  WORKSHEET_PASS_ACCURACY_MIN,
+  isWorksheetPassed,
+} from '@/data/worksheets/index';
 
 const GRADES: Array<{ key: WorksheetGrade; label: string; sub: string }> = [
   { key: 'M1', label: 'มัธยมศึกษาปีที่ 1', sub: 'ระดับ A2 • 18 บท' },
@@ -53,6 +58,13 @@ export default function WorksheetsHubPage() {
   }, []);
 
   const currentUnits = getWorksheetsByGrade(selectedGrade);
+  const passedCountInGrade = currentUnits.filter((u) => {
+    const sub = submissions[u.unitId];
+    if (!sub) return false;
+    return typeof sub.isPassed === 'boolean'
+      ? sub.isPassed
+      : isWorksheetPassed(Number(sub.score || 0), Number(sub.maxScore || 1));
+  }).length;
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col pb-12">
@@ -100,6 +112,19 @@ export default function WorksheetsHubPage() {
             <p className="text-xs text-slate-300 mt-1">
               ใบงานดิจิทัลฝึกคำศัพท์ตามหลักสูตร ม.1 - ม.3 แตะเติมคำศัพท์สะดวกบนมือถือ ตรวจคำตอบทันทีพร้อมสะสมดาวและเหรียญ
             </p>
+            <div className="mt-2.5 flex flex-wrap items-center gap-2 text-[11px] font-bold">
+              <span className="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-300">
+                🎯 เกณฑ์ผ่าน: ต้องได้มากกว่า {WORKSHEET_PASS_ACCURACY_MIN}% ในทุกแบบฝึกหัด
+              </span>
+              <span className="px-2.5 py-1 rounded-lg bg-sky-500/15 border border-sky-500/30 text-sky-300">
+                🔀 ข้ามไปทำแบบฝึกหัดไหนก่อนก็ได้
+              </span>
+              {!authRequired && (
+                <span className="px-2.5 py-1 rounded-lg bg-slate-800/80 border border-slate-700 text-slate-200">
+                  ผ่านแล้ว {passedCountInGrade} / {currentUnits.length} บท
+                </span>
+              )}
+            </div>
           </div>
         </div>
 
@@ -149,9 +174,14 @@ export default function WorksheetsHubPage() {
         <div className="space-y-3">
           {currentUnits.map((u) => {
             const access = unitAccess[u.unitId];
-            const isAllowed = access?.isAllowed !== false; // default true if not strictly locked
+            const isAllowed = access?.isAllowed !== false; // default true if not strictly locked (allows skipping to any unit)
             const sub = submissions[u.unitId];
             const isCompleted = Boolean(sub);
+            const isPassed = sub
+              ? typeof sub.isPassed === 'boolean'
+                ? sub.isPassed
+                : isWorksheetPassed(Number(sub.score || 0), Number(sub.maxScore || 1))
+              : false;
 
             return (
               <div
@@ -159,8 +189,10 @@ export default function WorksheetsHubPage() {
                 className={`p-4 rounded-3xl border transition-all ${
                   !isAllowed
                     ? 'bg-slate-900/40 border-slate-800/60 opacity-60'
+                    : isPassed
+                    ? 'bg-slate-900/90 border-emerald-500/40'
                     : isCompleted
-                    ? 'bg-slate-900/90 border-emerald-500/30'
+                    ? 'bg-slate-900/90 border-amber-500/40'
                     : 'bg-slate-900/80 border-slate-800 hover:border-slate-700'
                 }`}
               >
@@ -178,18 +210,29 @@ export default function WorksheetsHubPage() {
                           : 'จับคู่ความหมาย'}
                       </span>
                       {isCompleted && (
-                        <div className="flex items-center gap-0.5">
-                          {[1, 2, 3].map((starIdx) => (
-                            <Star
-                              key={starIdx}
-                              className={`w-3.5 h-3.5 ${
-                                starIdx <= sub.stars
-                                  ? 'fill-amber-400 text-amber-400'
-                                  : 'fill-slate-800 text-slate-800'
-                              }`}
-                            />
-                          ))}
-                        </div>
+                        <>
+                          <div className="flex items-center gap-0.5">
+                            {[1, 2, 3].map((starIdx) => (
+                              <Star
+                                key={starIdx}
+                                className={`w-3.5 h-3.5 ${
+                                  starIdx <= sub.stars
+                                    ? 'fill-amber-400 text-amber-400'
+                                    : 'fill-slate-800 text-slate-800'
+                                }`}
+                              />
+                            ))}
+                          </div>
+                          <span
+                            className={`text-[10px] font-black px-2 py-0.5 rounded-full border ${
+                              isPassed
+                                ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40'
+                                : 'bg-rose-500/15 text-rose-300 border-rose-500/40'
+                            }`}
+                          >
+                            {isPassed ? 'ผ่านเกณฑ์' : `ยังไม่ผ่าน (ต้อง > ${WORKSHEET_PASS_ACCURACY_MIN}%)`}
+                          </span>
+                        </>
                       )}
                     </div>
                     <h3 className="text-base font-extrabold text-white">{u.title}</h3>
@@ -201,8 +244,8 @@ export default function WorksheetsHubPage() {
                   <div className="shrink-0 flex items-center justify-between sm:justify-end gap-3 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-800">
                     {isCompleted && (
                       <div className="text-right">
-                        <span className="text-xs font-mono font-bold text-emerald-400">
-                          {sub.score} / {sub.maxScore} คะแนน
+                        <span className={`text-xs font-mono font-bold ${isPassed ? 'text-emerald-400' : 'text-amber-300'}`}>
+                          {sub.score} / {sub.maxScore} คะแนน ({sub.accuracy ?? Math.round((sub.score / Math.max(1, sub.maxScore)) * 100)}%)
                         </span>
                       </div>
                     )}
@@ -224,12 +267,14 @@ export default function WorksheetsHubPage() {
                         type="button"
                         onClick={() => router.push(`/challenge/worksheets/${u.unitId}`)}
                         className={`px-4 py-2 rounded-xl font-black text-xs transition-all cursor-pointer flex items-center gap-1.5 active:scale-95 ${
-                          isCompleted
+                          isPassed
                             ? 'bg-slate-800 hover:bg-slate-700 text-slate-200'
+                            : isCompleted
+                            ? 'bg-amber-400 hover:bg-amber-300 text-slate-950 shadow-md shadow-amber-500/20'
                             : 'bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 shadow-md shadow-emerald-500/20'
                         }`}
                       >
-                        <span>{isCompleted ? 'ทำซ้ำ' : 'เริ่มทำ'}</span>
+                        <span>{isPassed ? 'ทำซ้ำ' : isCompleted ? 'ทำใหม่ให้ผ่าน' : 'เริ่มทำ'}</span>
                         <ChevronRight className="w-3.5 h-3.5" />
                       </button>
                     )}

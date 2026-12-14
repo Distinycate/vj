@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { requireRole } from '@/lib/server/session';
 import { supabaseAdmin } from '@/lib/server/supabaseAdmin';
 import { assertSameOrigin } from '@/lib/server/security';
-import { getWorksheetUnit, calculateWorksheetStars } from '@/data/worksheets/index';
+import { getWorksheetUnit, calculateWorksheetStars, isWorksheetPassed } from '@/data/worksheets/index';
 import { normalizeAnswer } from '@/lib/quizUtils';
 
 const submitWorksheetSchema = z.object({
@@ -130,6 +130,7 @@ export async function POST(request: Request) {
     const maxScore = totalQuestions;
     const accuracy = Math.round((correctCount / totalQuestions) * 100);
     const stars = calculateWorksheetStars(score, maxScore);
+    const isPassed = isWorksheetPassed(score, maxScore);
 
     // Teacher / Admin preview mode: grade answers without mutating student records
     if (isTeacherOrAdmin) {
@@ -141,6 +142,7 @@ export async function POST(request: Request) {
         maxScore,
         stars,
         accuracy,
+        isPassed,
         earnedCoins: 0,
         earnedExp: 0,
         isFirstTime: false,
@@ -196,6 +198,7 @@ export async function POST(request: Request) {
       maxScore,
       stars,
       accuracy,
+      isPassed,
       durationSeconds,
       wrongCount: wrongWordsToTrack.length,
       wrongWords: wrongWordsToTrack.slice(0, 15),
@@ -278,6 +281,7 @@ export async function POST(request: Request) {
       maxScore,
       stars,
       accuracy,
+      isPassed,
       earnedCoins,
       earnedExp,
       isFirstTime,

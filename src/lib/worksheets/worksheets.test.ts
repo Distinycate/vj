@@ -5,6 +5,8 @@ import {
   getWorksheetsByGrade,
   getWorksheetUnit,
   calculateWorksheetStars,
+  isWorksheetPassed,
+  WORKSHEET_PASS_ACCURACY_MIN,
 } from '../../data/worksheets/index.ts';
 import { buildShuffledWorksheetSession, hashSeed } from './shuffle.ts';
 import {
@@ -200,5 +202,23 @@ test('6. Anti-pattern shuffle breaks 1-to-1 wordBank ordering across all 57 unit
       }
     }
   }
+});
+
+test('7. isWorksheetPassed strictly requires > 70% accuracy across all unit lengths', () => {
+  assert.equal(WORKSHEET_PASS_ACCURACY_MIN, 70);
+  // 10-question units: 7/10 is 70% (not > 70%), 8/10 is 80% (pass)
+  assert.equal(isWorksheetPassed(7, 10), false);
+  assert.equal(isWorksheetPassed(8, 10), true);
+  // 7-question unit (M1-U13): 4/7 is 57.1% (fail), 5/7 is 71.4% (pass)
+  assert.equal(isWorksheetPassed(4, 7), false);
+  assert.equal(isWorksheetPassed(5, 7), true);
+  // 8-question units (M1-U7, M2-U17): 5/8 is 62.5% (fail), 6/8 is 75% (pass)
+  assert.equal(isWorksheetPassed(5, 8), false);
+  assert.equal(isWorksheetPassed(6, 8), true);
+  // 15-question units: 10/15 is 66.7% (fail), 11/15 is 73.3% (pass)
+  assert.equal(isWorksheetPassed(10, 15), false);
+  assert.equal(isWorksheetPassed(11, 15), true);
+  // Edge case
+  assert.equal(isWorksheetPassed(0, 0), false);
 });
 

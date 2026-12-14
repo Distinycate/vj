@@ -14,7 +14,11 @@ import {
   Lightbulb,
   Eye,
 } from 'lucide-react';
-import { getWorksheetUnit } from '@/data/worksheets/index';
+import {
+  getWorksheetUnit,
+  WORKSHEET_PASS_ACCURACY_MIN,
+  isWorksheetPassed,
+} from '@/data/worksheets/index';
 import { buildShuffledWorksheetSession, hashSeed } from '@/lib/worksheets/shuffle';
 import WordBankChips from '@/components/worksheets/WordBankChips';
 import WorksheetQuestionCard, {
@@ -150,6 +154,9 @@ export default function WorksheetRoomPage({ params }: PageProps) {
       const nextQ = displayedQuestions[nextIdx];
       if (!nextAnswers[nextQ.id]) {
         setFocusedQuestionId(nextQ.id);
+        document
+          .getElementById(`question-${nextQ.id}`)
+          ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
         break;
       }
     }
@@ -223,9 +230,14 @@ export default function WorksheetRoomPage({ params }: PageProps) {
 
   const answeredCount = Object.values(answers).filter(Boolean).length;
   const totalCount = displayedQuestions.length;
+  const isResultPassed = submitResult
+    ? typeof submitResult.isPassed === 'boolean'
+      ? submitResult.isPassed
+      : isWorksheetPassed(submitResult.score, submitResult.maxScore)
+    : false;
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col justify-between pb-36">
+    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col">
       {/* Top Header */}
       <div className="sticky top-0 z-30 bg-slate-950/90 backdrop-blur-md border-b border-slate-800/80 px-4 py-3">
         <div className="max-w-2xl mx-auto flex items-center justify-between gap-2">
@@ -253,7 +265,7 @@ export default function WorksheetRoomPage({ params }: PageProps) {
       </div>
 
       {/* Main Questions List */}
-      <div className="max-w-2xl mx-auto w-full px-4 pt-4 flex-1 space-y-4">
+      <div className="max-w-2xl mx-auto w-full px-4 pt-4 pb-6 flex-1 space-y-4">
         {accessState === 'unauthenticated' && (
           <div className="p-4 rounded-2xl bg-amber-500/15 border border-amber-400/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <p className="text-xs sm:text-sm font-bold text-amber-100">
@@ -274,8 +286,13 @@ export default function WorksheetRoomPage({ params }: PageProps) {
         )}
         {/* Instructions & Global Hint Toggle Card */}
         <div className="p-3.5 rounded-2xl bg-slate-900/60 border border-slate-800 text-xs text-slate-300 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-          <div>
-            💡 <span className="font-bold text-white">คำสั่ง:</span> {unit.instructions}
+          <div className="space-y-1">
+            <div>
+              💡 <span className="font-bold text-white">คำสั่ง:</span> {unit.instructions}
+            </div>
+            <div className="text-[11px] font-bold text-emerald-300">
+              🎯 เกณฑ์ผ่าน: ต้องได้คะแนนมากกว่า {WORKSHEET_PASS_ACCURACY_MIN}% (ทำข้ามบทไปทำบทไหนก่อนก็ได้)
+            </div>
           </div>
           <button
             type="button"
@@ -293,27 +310,28 @@ export default function WorksheetRoomPage({ params }: PageProps) {
 
         {/* Questions Cards (shuffled per attempt) */}
         {displayedQuestions.map((q, idx) => (
-          <WorksheetQuestionCard
-            key={q.id}
-            question={q}
-            index={idx}
-            value={answers[q.id] || ''}
-            isActive={focusedQuestionId === q.id}
-            showAllHints={showAllHints}
-            reviewResult={reviewByQuestionId[q.id]}
-            onFocus={() => setFocusedQuestionId(q.id)}
-            onClear={() => handleClear(q.id)}
-            onSelectChoice={(choice) => {
-              if (submitResult) return;
-              setAnswers({ ...answers, [q.id]: choice });
-              puzzleAudio.playSelect();
-            }}
-          />
+          <div key={q.id} id={`question-${q.id}`}>
+            <WorksheetQuestionCard
+              question={q}
+              index={idx}
+              value={answers[q.id] || ''}
+              isActive={focusedQuestionId === q.id}
+              showAllHints={showAllHints}
+              reviewResult={reviewByQuestionId[q.id]}
+              onFocus={() => setFocusedQuestionId(q.id)}
+              onClear={() => handleClear(q.id)}
+              onSelectChoice={(choice) => {
+                if (submitResult) return;
+                setAnswers({ ...answers, [q.id]: choice });
+                puzzleAudio.playSelect();
+              }}
+            />
+          </div>
         ))}
       </div>
 
-      {/* Sticky Bottom Dock: Word Bank & Submit Bar */}
-      <div className="fixed bottom-0 inset-x-0 z-40 bg-slate-950/95 backdrop-blur-md border-t border-slate-800/80 p-3 sm:p-4">
+      {/* Sticky Bottom Dock: Word Bank & Submit Bar (in flow so last question is never covered) */}
+      <div className="sticky bottom-0 z-40 bg-slate-950/95 backdrop-blur-md border-t border-slate-800/80 p-3 sm:p-4">
         <div className="max-w-2xl mx-auto flex flex-col gap-2.5">
           {/* Word Bank Chips (shuffled per attempt) */}
           {displayedWordBank.length > 0 && !submitResult && (
@@ -327,8 +345,9 @@ export default function WorksheetRoomPage({ params }: PageProps) {
           {/* Submit or Review Action Bar */}
           {submitResult ? (
             <div className="flex items-center justify-between gap-3">
-              <div className="text-xs font-bold text-emerald-300">
-                ตรวจแล้ว: ได้ {submitResult.score}/{submitResult.maxScore} คะแนน ({submitResult.accuracy}%)
+              <div className={`text-xs font-bold ${isResultPassed ? 'text-emerald-300' : 'text-amber-300'}`}>
+                ตรวจแล้ว: ได้ {submitResult.score}/{submitResult.maxScore} คะแนน ({submitResult.accuracy}%) •{' '}
+                {isResultPassed ? 'ผ่านเกณฑ์ ✓' : `ยังไม่ผ่าน (ต้อง > ${WORKSHEET_PASS_ACCURACY_MIN}%)`}
               </div>
               <div className="flex items-center gap-2">
                 <button
@@ -384,13 +403,32 @@ export default function WorksheetRoomPage({ params }: PageProps) {
       {/* Results Modal */}
       {submitResult && isModalOpen && (
         <div className="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
-          <div className="max-w-md w-full rounded-3xl bg-slate-900 border-2 border-emerald-500/40 p-6 text-center shadow-2xl my-auto">
-            <div className="w-16 h-16 rounded-full bg-emerald-500/20 border-2 border-emerald-400 flex items-center justify-center mx-auto mb-3">
-              <Trophy className="w-8 h-8 text-emerald-300" />
+          <div className={`max-w-md w-full rounded-3xl bg-slate-900 border-2 p-6 text-center shadow-2xl my-auto ${
+            isResultPassed ? 'border-emerald-500/40' : 'border-amber-500/40'
+          }`}>
+            <div className={`w-16 h-16 rounded-full border-2 flex items-center justify-center mx-auto mb-3 ${
+              isResultPassed
+                ? 'bg-emerald-500/20 border-emerald-400'
+                : 'bg-amber-500/20 border-amber-400'
+            }`}>
+              <Trophy className={`w-8 h-8 ${isResultPassed ? 'text-emerald-300' : 'text-amber-300'}`} />
             </div>
 
-            <h2 className="text-2xl font-black text-white">ส่งแบบฝึกหัดเรียบร้อย!</h2>
+            <h2 className="text-2xl font-black text-white">
+              {isResultPassed ? 'ผ่านเกณฑ์แบบฝึกหัดแล้ว!' : 'ยังไม่ผ่านเกณฑ์'}
+            </h2>
             <p className="text-xs text-slate-300 mt-1">{unit.title}</p>
+            <div className="mt-2">
+              <span className={`inline-block text-[11px] font-black px-3 py-1 rounded-full border ${
+                isResultPassed
+                  ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40'
+                  : 'bg-rose-500/15 text-rose-300 border-rose-500/40'
+              }`}>
+                {isResultPassed
+                  ? `ผ่านเกณฑ์ (ได้มากกว่า ${WORKSHEET_PASS_ACCURACY_MIN}%)`
+                  : `ต้องได้มากกว่า ${WORKSHEET_PASS_ACCURACY_MIN}% ถึงจะถือว่าผ่าน`}
+              </span>
+            </div>
 
             {/* Stars */}
             <div className="flex items-center justify-center gap-2 my-4">

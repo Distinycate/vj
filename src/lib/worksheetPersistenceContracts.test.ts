@@ -80,3 +80,13 @@ test('Mutating auth, profile, and card endpoints enforce CSRF same-origin and pr
   assert.doesNotMatch(profile, /updates\.current_rank/);
   assert.doesNotMatch(profile, /updates\.rank_score/);
 });
+
+test('Worksheet room dock uses sticky flow layout so the last question is never obscured, and submit returns isPassed', () => {
+  const room = readProjectFile('src/app/challenge/worksheets/[unitId]/page.tsx');
+  assert.doesNotMatch(room, /\bfixed bottom-0\b/);
+  assert.match(room, /\bsticky bottom-0\b/);
+
+  const submit = readProjectFile('src/app/api/worksheets/submit/route.ts');
+  assert.match(submit, /isWorksheetPassed\(/);
+  assert.match(submit, /\bisPassed\b/);
+});
