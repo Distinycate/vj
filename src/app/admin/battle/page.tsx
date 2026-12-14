@@ -55,12 +55,12 @@ import {
 } from '@/lib/battle/battleEngine';
 import { createBattleChannel, type BattleChannelHandle } from '@/lib/battle/battleRealtime';
 import {
-  playFighterAttackSfx,
   playFightStartSfx,
   playKoFinishSfx,
+  playSkillMultiHitSfx,
   playStunBuzzSfx,
-  playUltimateCutsceneSfx,
 } from '@/lib/battle/battleAudio';
+import { resolveFighterSkill, type FighterSkillSpec } from '@/lib/battle/battleSkills';
 import { isSoundEnabled, setSoundEnabled } from '@/utils/soundEffects';
 
 const CHOICE_STYLES = [
@@ -196,6 +196,7 @@ export default function AdminBattleHostPage() {
 
   // Visual FX states
   const [activeAttack, setActiveAttack] = useState<BattleAttackEvent | null>(null);
+  const [activeSkill, setActiveSkill] = useState<FighterSkillSpec | null>(null);
   const [leftPose, setLeftPose] = useState<FighterPose>('idle');
   const [rightPose, setRightPose] = useState<FighterPose>('idle');
   const [shakeKey, setShakeKey] = useState<number>(0);
@@ -276,7 +277,9 @@ export default function AdminBattleHostPage() {
   const triggerAttackFx = useCallback((atk: BattleAttackEvent) => {
     if (fxTimeoutRef.current) clearTimeout(fxTimeoutRef.current);
 
+    const skill = resolveFighterSkill(atk.fighterId, atk.combo);
     setActiveAttack(atk);
+    setActiveSkill(skill);
     setShakeKey((k) => k + 1);
 
     const attackerPose: FighterPose = atk.isUltimate ? 'ultimate' : 'attack';
@@ -291,20 +294,23 @@ export default function AdminBattleHostPage() {
     }
 
     if (atk.isUltimate) {
-      playUltimateCutsceneSfx(atk.fighterId);
+      // 5-second MP4 cutscene carries its own baked-in stereo soundtrack!
       if (atk.isKo) {
-        setTimeout(() => playKoFinishSfx(), 1350);
+        setTimeout(() => playKoFinishSfx(), BATTLE_CONSTANTS.ULTIMATE_CUTSCENE_MS - 150);
       }
     } else if (atk.isKo) {
-      playFighterAttackSfx(atk.fighterId, atk.combo);
-      setTimeout(() => playKoFinishSfx(), 180);
+      playSkillMultiHitSfx(skill, atk.combo);
+      setTimeout(() => playKoFinishSfx(), 520);
     } else {
-      playFighterAttackSfx(atk.fighterId, atk.combo);
+      playSkillMultiHitSfx(skill, atk.combo);
     }
 
-    const duration = atk.isUltimate ? 1950 : 620;
+    const duration = atk.isUltimate
+      ? BATTLE_CONSTANTS.ULTIMATE_CUTSCENE_MS + 120
+      : skill.durationMs;
     fxTimeoutRef.current = setTimeout(() => {
       setActiveAttack(null);
+      setActiveSkill(null);
       if (atk.isKo) {
         setLeftPose(atk.attackerSide === 'left' ? 'victory' : 'ko');
         setRightPose(atk.attackerSide === 'right' ? 'victory' : 'ko');
@@ -681,12 +687,12 @@ export default function AdminBattleHostPage() {
               ? {
                   x: activeAttack?.isUltimate
                     ? [0, -16, 16, -12, 12, -6, 0]
-                    : [0, -8, 8, -4, 4, 0],
-                  y: activeAttack?.isUltimate ? [0, -8, 8, -4, 0] : [0, -3, 3, 0],
+                    : [0, -7, 7, -10, 10, -14, 10, -5, 0],
+                  y: activeAttack?.isUltimate ? [0, -8, 8, -4, 0] : [0, -3, 3, -5, 4, -2, 0],
                 }
               : {}
           }
-          transition={{ duration: activeAttack?.isUltimate ? 0.45 : 0.25 }}
+          transition={{ duration: activeAttack?.isUltimate ? 0.5 : 0.58, delay: 0.16 }}
           className="relative w-full h-[250px] sm:h-[300px] lg:h-[340px] shrink-0 overflow-hidden border-y-2 border-amber-400/30"
         >
           {/* 2D Anime Rooftop Dojo Background */}
@@ -717,56 +723,43 @@ export default function AdminBattleHostPage() {
               fighterId={leftLead?.fighterId ?? 'striker'}
               side="left"
               pose={effectiveLeftPose}
+              actionKey={activeAttack?.id ?? 'idle'}
+              skillMotion={activeSkill?.motion}
+              defenderReaction={activeSkill?.defenderReaction}
             />
             <FighterSprite
               fighterId={rightLead?.fighterId ?? 'brawler'}
               side="right"
               pose={effectiveRightPose}
+              actionKey={activeAttack?.id ?? 'idle'}
+              skillMotion={activeSkill?.motion}
+              defenderReaction={activeSkill?.defenderReaction}
             />
           </div>
 
-          {/* Distinct Signature Attack VFX per Fighter */}
-          <BattleVfxLayer attack={activeAttack} />
-
-          {/* Floating Arcade Damage Number on Defender */}
-          <AnimatePresence>
-            {activeAttack && (
-              <motion.div
-                key={`dmg-${activeAttack.id}`}
-                initial={{ opacity: 0, y: 20, scale: 0.6 }}
-                animate={{ opacity: 1, y: -30, scale: activeAttack.isUltimate ? 1.35 : 1.05 }}
-                exit={{ opacity: 0, y: -60 }}
-                transition={{ duration: 0.55 }}
-                className={`pointer-events-none absolute top-10 z-30 font-black italic drop-shadow-[0_4px_0_rgba(0,0,0,0.9)] ${
-                  activeAttack.defenderSide === 'right' ? 'right-12 sm:right-28' : 'left-12 sm:left-28'
-                }`}
-              >
-                {activeAttack.isUltimate && (
-                  <div className="text-xs sm:text-sm tracking-widest text-amber-200 uppercase">
-                    ⚡ ULTIMATE HIT!
-                  </div>
-                )}
-                <div
-                  className={`text-3xl sm:text-5xl ${
-                    activeAttack.isUltimate ? 'text-amber-300' : 'text-rose-400'
-                  }`}
-                >
-                  -{activeAttack.damage}
-                </div>
-                {activeAttack.speedBonus > 0 && !activeAttack.isUltimate && (
-                  <div className="text-[11px] font-black text-sky-300">
-                    SPEED +{activeAttack.speedBonus}!
-                  </div>
-                )}
-              </motion.div>
-            )}
-          </AnimatePresence>
+          {/* Close-Quarters Multi-Hit Martial Arts VFX + Staggered Damage Ticks */}
+          <BattleVfxLayer attack={activeAttack} skill={activeSkill} />
         </motion.div>
 
-        {/* Full-Screen Cinematic Video-Style Ultimate Cutscene */}
+        {/* Full-Screen 5-Second Video Ultimate Cutscene */}
         <AnimatePresence>
           {activeAttack?.isUltimate && (
-            <UltimateCutscene key={`cutscene-${activeAttack.id}`} attack={activeAttack} />
+            <UltimateCutscene
+              key={`cutscene-${activeAttack.id}`}
+              attack={activeAttack}
+              soundOn={soundOn}
+              onComplete={() => {
+                if (fxTimeoutRef.current) clearTimeout(fxTimeoutRef.current);
+                setActiveAttack(null);
+                if (activeAttack.isKo) {
+                  setLeftPose(activeAttack.attackerSide === 'left' ? 'victory' : 'ko');
+                  setRightPose(activeAttack.attackerSide === 'right' ? 'victory' : 'ko');
+                } else {
+                  setLeftPose('idle');
+                  setRightPose('idle');
+                }
+              }}
+            />
           )}
         </AnimatePresence>
 
@@ -788,8 +781,8 @@ export default function AdminBattleHostPage() {
           </div>
         </div>
 
-        {/* Victory / K.O. Summary Modal */}
-        {summary && (
+        {/* Victory / K.O. Summary Modal (wait until 5s Final Ultimate video completes!) */}
+        {summary && !activeAttack?.isUltimate && (
           <BattleVictoryOverlay
             summary={summary}
             isLoadingRematch={rematchLoading}

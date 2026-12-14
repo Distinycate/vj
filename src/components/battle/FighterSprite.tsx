@@ -2,6 +2,7 @@
 
 import { motion, AnimatePresence } from 'framer-motion';
 import { getFighterPreset, type BattleSide, type FighterId } from '@/lib/battle/battleTypes';
+import type { DefenderReactionKind, SkillMotionKind } from '@/lib/battle/battleSkills';
 
 export type FighterPose = 'idle' | 'attack' | 'ultimate' | 'hit' | 'stunned' | 'ko' | 'victory';
 
@@ -9,6 +10,10 @@ interface FighterSpriteProps {
   fighterId: FighterId;
   side: BattleSide;
   pose: FighterPose;
+  /** Unique key per attack event so consecutive hits always replay full dash-in choreography */
+  actionKey?: string;
+  skillMotion?: SkillMotionKind;
+  defenderReaction?: DefenderReactionKind;
   sizeClass?: string;
 }
 
@@ -16,64 +21,121 @@ export function FighterSprite({
   fighterId,
   side,
   pose,
+  actionKey = 'idle',
+  skillMotion = 'dash_flurry',
+  defenderReaction = 'multi_jolt',
   sizeClass = 'w-44 h-44 sm:w-56 sm:h-56 lg:w-64 lg:h-64',
 }: FighterSpriteProps) {
   const preset = getFighterPreset(fighterId);
   const dir = side === 'left' ? 1 : -1;
+  const pct = (val: number) => `${dir * val}%`;
 
   const animateByPose = (() => {
     switch (pose) {
-      case 'attack':
-        // Distinct attack choreography per fighter!
-        if (preset.attackStyle === 'flame_rush') {
-          // Deep Muay Thai rush + leaping uppercut
+      case 'attack': {
+        // True cross-stage close-combat dash choreography!
+        if (skillMotion === 'spin_rush') {
+          // Spinning Hurricane Kick / Valkyrie Spiral Drill dashing right across the opponent!
           return {
-            x: [0, dir * 135, dir * 70, 0],
-            y: [0, -34, -12, 0],
-            scale: [1, 1.18, 1.06, 1],
-            rotate: [0, dir * 10, dir * 4, 0],
+            x: ['0%', pct(110), pct(195), pct(225), pct(190), '0%'],
+            y: [0, -28, -32, -26, -14, 0],
+            rotate: [0, dir * 180, dir * 540, dir * 720, dir * 720, dir * 720],
+            scale: [1, 1.12, 1.16, 1.18, 1.08, 1],
           };
         }
-        if (preset.attackStyle === 'thunder_blink') {
-          // Shadow-teleport blink vanish -> dash strike -> reappear
+        if (skillMotion === 'rising_uppercut') {
+          // Dash right up to opponent -> crouch -> SKYROCKETING RISING DRAGON UPPERCUT -> backflip return!
           return {
-            x: [0, dir * 40, dir * 145, 0],
-            opacity: [1, 0.2, 1, 1],
-            scale: [1, 0.92, 1.16, 1],
-            rotate: [0, -dir * 6, dir * 8, 0],
+            x: ['0%', pct(185), pct(195), pct(210), pct(200), '0%'],
+            y: [0, 14, -18, -118, -82, 0],
+            rotate: [0, dir * 10, dir * 6, -dir * 12, -dir * 4, 0],
+            scale: [1, 0.94, 1.12, 1.24, 1.14, 1],
           };
         }
-        if (preset.attackStyle === 'crescent_blade') {
-          // Sweeping lunging blade wave slash
+        if (skillMotion === 'flying_dive') {
+          // High parabolic leap across the dojo -> meteor knee/cleave slam right onto opponent -> bounce back!
           return {
-            x: [0, -dir * 16, dir * 108, 0],
-            y: [0, -16, -6, 0],
-            scale: [1, 1.05, 1.15, 1],
-            rotate: [0, -dir * 8, dir * 12, 0],
+            x: ['0%', pct(95), pct(185), pct(215), pct(175), '0%'],
+            y: [0, -115, -55, 8, -22, 0],
+            rotate: [0, dir * 14, dir * 24, dir * 8, -dir * 8, 0],
+            scale: [1, 1.1, 1.18, 1.22, 1.06, 1],
           };
         }
-        // 'hadouken': crisp martial arts brace + palm thrust recoil
+        if (skillMotion === 'shadow_blitz') {
+          // Vanish -> teleport behind opponent -> rapid multi-angle blitz strikes -> blink back!
+          return {
+            x: ['0%', pct(60), pct(255), pct(175), pct(235), pct(185), '0%'],
+            y: [0, -10, -24, 0, -34, -8, 0],
+            opacity: [1, 0.15, 0.95, 0.25, 1, 0.35, 1],
+            scale: [1, 0.9, 1.16, 1.08, 1.2, 1.1, 1],
+            rotate: [0, dir * 12, -dir * 16, dir * 14, -dir * 10, dir * 6, 0],
+          };
+        }
+        // Default 'dash_flurry': Dash across stage into opponent's face -> rapid 3-4 hit close flurry -> hop back!
         return {
-          x: [0, -dir * 18, dir * 72, dir * 24, 0],
-          scale: [1, 0.96, 1.14, 1.04, 1],
-          rotate: [0, -dir * 5, dir * 6, 0],
+          x: ['0%', pct(185), pct(215), pct(190), pct(225), pct(195), '0%'],
+          y: [0, -12, 0, -18, -6, -24, 0],
+          scale: [1, 1.08, 1.15, 1.1, 1.2, 1.06, 1],
+          rotate: [0, dir * 10, dir * 14, -dir * 6, dir * 16, -dir * 8, 0],
         };
+      }
       case 'ultimate':
         return {
-          x: [0, -dir * 20, dir * 135, dir * 40, 0],
-          scale: [1, 1.18, 1.28, 1.08, 1],
-          rotate: [0, -dir * 4, dir * 7, 0],
+          x: ['0%', pct(-15), pct(140), pct(60), '0%'],
+          scale: [1, 1.18, 1.3, 1.1, 1],
+          rotate: [0, -dir * 6, dir * 8, 0, 0],
         };
-      case 'hit':
+      case 'hit': {
+        // Synchronized multi-hit defender reaction!
+        if (defenderReaction === 'air_launch') {
+          // Knocked straight up into the air by Rising Uppercut, then tumbles down!
+          return {
+            x: [0, -dir * 14, -dir * 28, -dir * 42, -dir * 26, 0],
+            y: [0, -14, -95, -110, -25, 0],
+            rotate: [0, -dir * 10, -dir * 28, -dir * 38, -dir * 16, 0],
+            filter: [
+              'brightness(1)',
+              'brightness(2.3) drop-shadow(0 0 18px #ef4444)',
+              'brightness(1.2)',
+              'brightness(2.5) drop-shadow(0 0 24px #facc15)',
+              'brightness(1)',
+              'brightness(1)',
+            ],
+          };
+        }
+        if (defenderReaction === 'heavy_slam') {
+          // Crushed downward on diving slam -> bounces up -> recovers!
+          return {
+            x: [0, -dir * 18, -dir * 44, -dir * 32, -dir * 12, 0],
+            y: [0, 14, 24, -22, 6, 0],
+            scaleY: [1, 0.85, 0.78, 1.06, 0.96, 1],
+            rotate: [0, -dir * 8, -dir * 18, -dir * 10, 0, 0],
+            filter: [
+              'brightness(1)',
+              'brightness(2.2) drop-shadow(0 0 16px #f97316)',
+              'brightness(2.6) drop-shadow(0 0 26px #ef4444)',
+              'brightness(1.2)',
+              'brightness(1)',
+              'brightness(1)',
+            ],
+          };
+        }
+        // 'multi_jolt': Rapid 4-beat shudder matching 3-5 hit combo flurry!
         return {
-          x: [0, -dir * 38, -dir * 14, -dir * 26, 0],
-          rotate: [0, -dir * 10, -dir * 4, 0],
+          x: [0, -dir * 18, -dir * 8, -dir * 26, -dir * 10, -dir * 38, 0],
+          y: [0, -4, 2, -10, 0, -16, 0],
+          rotate: [0, -dir * 7, -dir * 3, -dir * 11, -dir * 4, -dir * 16, 0],
           filter: [
             'brightness(1)',
-            'brightness(2.2) saturate(2) drop-shadow(0 0 18px #ef4444)',
+            'brightness(2.2) drop-shadow(0 0 16px #ef4444)',
+            'brightness(1.1)',
+            'brightness(2.3) drop-shadow(0 0 18px #facc15)',
+            'brightness(1.1)',
+            'brightness(2.6) drop-shadow(0 0 24px #ef4444)',
             'brightness(1)',
           ],
         };
+      }
       case 'stunned':
         return {
           x: [-4, 4, -4, 4, 0],
@@ -107,47 +169,58 @@ export function FighterSprite({
       ? { duration: pose === 'victory' ? 0.9 : 1.8, repeat: Infinity, ease: 'easeInOut' as const }
       : pose === 'stunned'
       ? { duration: 0.45, repeat: Infinity, ease: 'easeInOut' as const }
+      : pose === 'attack'
+      ? { duration: 0.88, ease: 'easeInOut' as const }
+      : pose === 'hit'
+      ? { duration: 0.72, delay: 0.14, ease: 'easeOut' as const }
       : pose === 'ultimate'
-      ? { duration: 0.68, ease: 'easeOut' as const }
+      ? { duration: 0.72, ease: 'easeOut' as const }
       : pose === 'ko'
       ? { duration: 0.55, ease: 'easeOut' as const }
       : { duration: 0.36, ease: 'easeOut' as const };
 
   return (
-    <div className={`relative select-none flex items-end justify-center ${sizeClass}`}>
+    <div
+      className={`relative select-none flex items-end justify-center ${sizeClass} ${
+        pose === 'attack' || pose === 'ultimate' ? 'z-20' : 'z-10'
+      }`}
+    >
       {/* Ground Contact Shadow */}
       <div
         className="absolute bottom-1 w-3/4 h-5 rounded-full blur-md opacity-75 pointer-events-none"
         style={{
           background:
-            pose === 'ultimate'
+            pose === 'ultimate' || pose === 'attack'
               ? `radial-gradient(ellipse, ${preset.glowHex}, transparent 70%)`
               : 'radial-gradient(ellipse, rgba(0,0,0,0.85), transparent 70%)',
         }}
       />
 
-      {/* Ultimate Golden Energy Aura Behind Fighter */}
+      {/* Speed Afterimage Ghost Trail during Cross-Stage Dash Attacks */}
       <AnimatePresence>
-        {(pose === 'ultimate' || pose === 'attack') && (
-          <motion.div
-            key={`aura-${pose}`}
-            initial={{ opacity: 0, scale: 0.7 }}
-            animate={{ opacity: pose === 'ultimate' ? 0.95 : 0.55, scale: pose === 'ultimate' ? 1.35 : 1.08 }}
-            exit={{ opacity: 0, scale: 1.4 }}
-            transition={{ duration: 0.3 }}
-            className="absolute inset-0 rounded-full blur-2xl pointer-events-none"
+        {pose === 'attack' && (
+          <motion.img
+            key={`ghost-${actionKey}`}
+            src={preset.spriteSrc}
+            alt=""
+            aria-hidden="true"
+            initial={{ x: '0%', opacity: 0.65, scale: 1 }}
+            animate={{ x: [pct(40), pct(145), pct(175)], opacity: [0.55, 0.25, 0] }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.55, ease: 'easeOut' }}
+            className={`pointer-events-none absolute inset-0 w-full h-full object-contain blur-[1px] ${
+              side === 'right' ? '-scale-x-100' : ''
+            }`}
             style={{
-              background:
-                pose === 'ultimate'
-                  ? `radial-gradient(circle, #facc15 0%, ${preset.accentHex} 50%, transparent 72%)`
-                  : `radial-gradient(circle, ${preset.glowHex} 0%, transparent 65%)`,
+              filter: `drop-shadow(0 0 18px ${preset.glowHex}) brightness(1.6) saturate(2)`,
             }}
           />
         )}
       </AnimatePresence>
 
-      {/* Fighter Sprite (mirrored horizontally when standing on right side) */}
+      {/* Fighter Sprite (keyed on actionKey during attack/hit so back-to-back combos always replay!) */}
       <motion.div
+        key={pose === 'attack' || pose === 'hit' ? `${pose}-${actionKey}` : pose}
         animate={animateByPose}
         transition={transitionByPose}
         className="relative w-full h-full flex items-end justify-center will-change-transform"
@@ -171,57 +244,5 @@ export function FighterSprite({
         </div>
       )}
     </div>
-  );
-}
-
-interface UltimateCutInProps {
-  fighterId: FighterId;
-  playerName: string;
-  side: BattleSide;
-}
-
-export function UltimateCutInBanner({ fighterId, playerName, side }: UltimateCutInProps) {
-  const preset = getFighterPreset(fighterId);
-  return (
-    <motion.div
-      initial={{ opacity: 0, scaleY: 0.2 }}
-      animate={{ opacity: 1, scaleY: 1 }}
-      exit={{ opacity: 0, scaleY: 0.1 }}
-      transition={{ duration: 0.2 }}
-      className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 z-40 overflow-hidden border-y-4 border-amber-300 shadow-[0_0_50px_rgba(250,204,21,0.75)]"
-      style={{
-        background: `linear-gradient(110deg, #090b16 0%, ${preset.accentHex} 45%, #f97316 80%, #facc15 100%)`,
-      }}
-    >
-      <div className="relative h-24 sm:h-28 max-w-5xl mx-auto px-6 flex items-center justify-between gap-4">
-        {/* Speed lines overlay */}
-        <div
-          className="absolute inset-0 opacity-25"
-          style={{
-            backgroundImage:
-              'repeating-linear-gradient(-15deg, rgba(255,255,255,0.6) 0 2px, transparent 2px 14px)',
-          }}
-        />
-        <div className={`relative z-10 flex items-center gap-4 ${side === 'right' ? 'ml-auto flex-row-reverse text-right' : ''}`}>
-          <div className="w-24 h-24 sm:w-28 sm:h-28 overflow-hidden rounded-2xl border-2 border-amber-200 bg-slate-950/70 shrink-0">
-            <img
-              src={preset.spriteSrc}
-              alt={preset.name}
-              className={`w-full h-full object-cover object-top scale-150 translate-y-4 ${
-                side === 'right' ? '-scale-x-150' : ''
-              }`}
-            />
-          </div>
-          <div>
-            <div className="text-xs sm:text-sm font-black tracking-[0.22em] text-amber-200 drop-shadow">
-              ⚡ SUPER COMBO • {playerName.toUpperCase()}
-            </div>
-            <div className="text-2xl sm:text-4xl font-black italic tracking-tight text-white drop-shadow-[0_3px_0_rgba(0,0,0,0.85)]">
-              {preset.energyName}
-            </div>
-          </div>
-        </div>
-      </div>
-    </motion.div>
   );
 }

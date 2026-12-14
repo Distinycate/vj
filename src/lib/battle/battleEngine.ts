@@ -60,6 +60,7 @@ export function createInitialMatchState(params: {
     winner: null,
     startedAtMs: null,
     finishedAtMs: null,
+    freezeUntilMs: 0,
     questions: params.questions,
     players: {},
     sides: {
@@ -187,6 +188,8 @@ export function startMatch(
       winner: null,
       startedAtMs: nowMs,
       finishedAtMs: null,
+      freezeUntilMs: 0,
+      lastUltimate: undefined,
       players: resetPlayers,
       sides: {
         left: { ...createInitialSideState(), questionStartedAtMs: nowMs },
@@ -218,6 +221,8 @@ export function resetForRematch(
     winner: null,
     startedAtMs: null,
     finishedAtMs: null,
+    freezeUntilMs: 0,
+    lastUltimate: undefined,
     questions: freshQuestions.length > 0 ? freshQuestions : state.questions,
     players: resetPlayers,
     sides: {
@@ -299,7 +304,10 @@ export function applyAnswer(
   const sideState = state.sides[attackerSide];
   const oppState = state.sides[defenderSide];
 
-  // Guard against double-tap, stale question packets, or answering while stunned
+  // Guard against double-tap, stale question packets, Super Freeze, or answering while stunned
+  if (input.nowMs < state.freezeUntilMs) {
+    return { state, accepted: false };
+  }
   if (input.questionIndex !== sideState.currentQuestionIndex) {
     return { state, accepted: false };
   }
@@ -359,6 +367,10 @@ export function applyAnswer(
 
   const nextCombo = sideState.combo + 1;
   const nextSideMaxCombo = Math.max(sideState.maxCombo, nextCombo);
+  const nextFreezeUntilMs = isUltimate
+    ? input.nowMs + BATTLE_CONSTANTS.ULTIMATE_CUTSCENE_MS
+    : state.freezeUntilMs;
+  const nextQuestionClockMs = isUltimate ? nextFreezeUntilMs : input.nowMs;
 
   const nextAttackerSide: BattleSideState = {
     ...sideState,
@@ -369,13 +381,17 @@ export function applyAnswer(
     totalDamage: sideState.totalDamage + damage,
     ultimatesLanded: sideState.ultimatesLanded + (isUltimate ? 1 : 0),
     currentQuestionIndex: nextQuestionIndex,
-    questionStartedAtMs: input.nowMs,
+    questionStartedAtMs: nextQuestionClockMs,
     stunUntilMs: 0,
   };
 
   const nextDefenderSide: BattleSideState = {
     ...oppState,
     hp: defenderHpAfter,
+    // Shift defender question clock after 5s Super Freeze so speed bonus stays fair
+    questionStartedAtMs: isUltimate
+      ? Math.max(oppState.questionStartedAtMs, nextFreezeUntilMs)
+      : oppState.questionStartedAtMs,
   };
 
   const nextPlayer: BattlePlayer = {
@@ -413,6 +429,16 @@ export function applyAnswer(
       status: isKo ? 'finished' : 'playing',
       winner: isKo ? attackerSide : null,
       finishedAtMs: isKo ? input.nowMs : null,
+      freezeUntilMs: nextFreezeUntilMs,
+      lastUltimate: isUltimate
+        ? {
+            id: attackEvent.id,
+            attackerSide,
+            playerName: player.name,
+            fighterId: player.fighterId,
+            damage,
+          }
+        : state.lastUltimate,
       players: {
         ...state.players,
         [player.playerId]: nextPlayer,
@@ -486,6 +512,8 @@ export function buildSyncSnapshot(state: BattleMatchState): PlayerSyncSnapshot {
     rightQuestion: getPublicQuestionForSide(state, 'right'),
     leftStunUntilMs: state.sides.left.stunUntilMs,
     rightStunUntilMs: state.sides.right.stunUntilMs,
+    freezeUntilMs: state.freezeUntilMs,
+    lastUltimate: state.lastUltimate,
     leftCorrectCount: state.sides.left.correctCount,
     rightCorrectCount: state.sides.right.correctCount,
     summary: state.status === 'finished' ? computeMatchSummary(state) : undefined,

@@ -164,7 +164,7 @@ test('4. 10th and 20th correct hits unleash Ultimate (3x damage) and KO at 20 sl
     assert.equal('correctIndex' in pubQ, false, 'Public question must never leak correctIndex');
     assert.equal(pubQ.isUltimateCharge, i === 9 || i === 19);
 
-    clock += 6_000; // slow answer => 0 speed bonus
+    clock += 6_000; // slow answer => 0 speed bonus (also clears 5s Super Freeze after hit 10)
     const q = state.questions[i];
     const res = applyAnswer(state, {
       playerId: 'p1',
@@ -179,7 +179,26 @@ test('4. 10th and 20th correct hits unleash Ultimate (3x damage) and KO at 20 sl
       assert.equal(res.attackEvent?.isUltimate, true);
       assert.equal(res.attackEvent?.damage, 300);
       assert.equal(res.state.sides.right.hp, BATTLE_CONSTANTS.MAX_HP / 2); // exact 50% HP
+      assert.equal(res.state.freezeUntilMs, clock + BATTLE_CONSTANTS.ULTIMATE_CUTSCENE_MS);
       assert.equal(res.state.status, 'playing');
+
+      // 5-second Super Freeze must reject answers from both sides during the cutscene
+      const frozenP1 = applyAnswer(res.state, {
+        playerId: 'p1',
+        questionIndex: 10,
+        choiceIndex: res.state.questions[10].correctIndex,
+        nowMs: clock + 2_000,
+      });
+      const frozenP2 = applyAnswer(res.state, {
+        playerId: 'p2',
+        questionIndex: 0,
+        choiceIndex: res.state.questions[0].correctIndex,
+        nowMs: clock + 2_500,
+      });
+      assert.equal(frozenP1.accepted, false);
+      assert.equal(frozenP2.accepted, false);
+      // Advance clock past the 5s freeze so subsequent slow-hit math stays slow (>4s after freeze)
+      clock = res.state.freezeUntilMs;
     } else if (i === 19) {
       assert.equal(res.attackEvent?.isUltimate, true);
       assert.equal(res.attackEvent?.damage, 300);
@@ -308,6 +327,10 @@ test('7. All 4 fighters have unique signature attack styles, move names, and exi
     assert.ok(
       fs.existsSync(path.resolve(process.cwd(), 'public', f.ultimateArtSrc.replace(/^\//, ''))),
       `Missing ultimate cutscene asset ${f.ultimateArtSrc}`,
+    );
+    assert.ok(
+      fs.existsSync(path.resolve(process.cwd(), 'public', f.ultimateVideoSrc.replace(/^\//, ''))),
+      `Missing 5s ultimate video asset ${f.ultimateVideoSrc}`,
     );
   }
 });

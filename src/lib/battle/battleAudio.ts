@@ -10,6 +10,7 @@
  */
 
 import type { FighterId } from './battleTypes';
+import type { FighterSkillSpec } from './battleSkills';
 import { isSoundEnabled } from '../../utils/soundEffects';
 
 let battleAudioCtx: AudioContext | null = null;
@@ -108,6 +109,134 @@ function playNoiseBurst(
   g.connect(ctx.destination);
   src.start(startTime);
   src.stop(startTime + options.duration + 0.02);
+}
+
+/**
+ * Rapid staggered multi-hit close-combat skill SFX!
+ * Schedules a dash-in whoosh followed by N crisp staggered martial arts impacts
+ * (e.g. jab-cross-uppercut-BOOM or 5 rapid katana slashes) synchronized to `skill.hitOffsetsMs`.
+ */
+export function playSkillMultiHitSfx(skill: FighterSkillSpec, combo = 1) {
+  const ctx = getCtx();
+  if (!ctx) return;
+  const t0 = ctx.currentTime;
+  const comboBoost = 1 + Math.min(combo - 1, 8) * 0.035;
+
+  // 0.00s: Rapid dash-in / leap whoosh
+  playNoiseBurst(ctx, t0, {
+    duration: 0.16,
+    filterType: 'bandpass',
+    startFreq: skill.motion === 'shadow_blitz' ? 3200 : 750,
+    endFreq: skill.motion === 'shadow_blitz' ? 600 : 2100,
+    q: 1.8,
+    gain: 0.22,
+  });
+
+  // Schedule each individual strike at its exact hit offset
+  skill.hitOffsetsMs.forEach((offsetMs, idx) => {
+    const isFinisher = idx === skill.hitOffsetsMs.length - 1;
+    const hitTime = t0 + offsetMs / 1000;
+    const pitchStep = (1 + idx * 0.08) * comboBoost;
+
+    if (skill.sfxProfile === 'katana_blitz') {
+      // Razor-sharp katana zip + electric crack on every slash
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'square';
+      osc.frequency.setValueAtTime((isFinisher ? 2100 : 1450) * pitchStep, hitTime);
+      osc.frequency.exponentialRampToValueAtTime(isFinisher ? 240 : 420, hitTime + (isFinisher ? 0.18 : 0.09));
+      g.gain.setValueAtTime(isFinisher ? 0.2 : 0.13, hitTime);
+      g.gain.exponentialRampToValueAtTime(0.001, hitTime + (isFinisher ? 0.2 : 0.1));
+      osc.connect(g);
+      g.connect(ctx.destination);
+      osc.start(hitTime);
+      osc.stop(hitTime + 0.22);
+
+      playNoiseBurst(ctx, hitTime, {
+        duration: isFinisher ? 0.2 : 0.08,
+        filterType: 'highpass',
+        startFreq: 3600,
+        endFreq: 900,
+        q: 2.8,
+        gain: isFinisher ? 0.34 : 0.22,
+      });
+      if (isFinisher) {
+        playSubImpact(ctx, hitTime, { startFreq: 175, endFreq: 32, duration: 0.26, gain: 0.44 });
+      }
+    } else if (skill.sfxProfile === 'blade_flurry') {
+      // Shimmering emerald sword arc + heavy metallic finisher
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime((isFinisher ? 1180 : 840) * pitchStep, hitTime);
+      osc.frequency.exponentialRampToValueAtTime(280, hitTime + (isFinisher ? 0.24 : 0.11));
+      g.gain.setValueAtTime(isFinisher ? 0.26 : 0.18, hitTime);
+      g.gain.exponentialRampToValueAtTime(0.001, hitTime + (isFinisher ? 0.26 : 0.12));
+      osc.connect(g);
+      g.connect(ctx.destination);
+      osc.start(hitTime);
+      osc.stop(hitTime + 0.28);
+
+      playNoiseBurst(ctx, hitTime, {
+        duration: isFinisher ? 0.2 : 0.09,
+        filterType: 'bandpass',
+        startFreq: 2800,
+        endFreq: 700,
+        q: 3.0,
+        gain: isFinisher ? 0.3 : 0.2,
+      });
+      playSubImpact(ctx, hitTime, {
+        startFreq: isFinisher ? 185 : 135,
+        endFreq: isFinisher ? 30 : 48,
+        duration: isFinisher ? 0.26 : 0.1,
+        gain: isFinisher ? 0.44 : 0.24,
+      });
+    } else if (skill.sfxProfile === 'uppercut') {
+      // Rising fiery/dragon uppercut pitch sweep + big sky-launch thud
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(220 * pitchStep, hitTime);
+      osc.frequency.exponentialRampToValueAtTime(isFinisher ? 780 * pitchStep : 420, hitTime + 0.14);
+      g.gain.setValueAtTime(isFinisher ? 0.24 : 0.15, hitTime);
+      g.gain.exponentialRampToValueAtTime(0.001, hitTime + (isFinisher ? 0.26 : 0.14));
+      osc.connect(g);
+      g.connect(ctx.destination);
+      osc.start(hitTime);
+      osc.stop(hitTime + 0.28);
+
+      playSubImpact(ctx, hitTime, {
+        startFreq: isFinisher ? 220 : 155,
+        endFreq: isFinisher ? 28 : 50,
+        duration: isFinisher ? 0.3 : 0.12,
+        gain: isFinisher ? 0.5 : 0.28,
+      });
+      playNoiseBurst(ctx, hitTime, {
+        duration: isFinisher ? 0.24 : 0.1,
+        filterType: 'bandpass',
+        startFreq: 1400,
+        endFreq: 320,
+        q: 1.6,
+        gain: isFinisher ? 0.34 : 0.22,
+      });
+    } else {
+      // punch_rush / spin_kick / flame_barrage: crisp Street Fighter meaty punch/kick slaps!
+      playNoiseBurst(ctx, hitTime, {
+        duration: isFinisher ? 0.22 : 0.09,
+        filterType: skill.sfxProfile === 'spin_kick' ? 'bandpass' : 'lowpass',
+        startFreq: (skill.sfxProfile === 'spin_kick' ? 1900 : 1500) * pitchStep,
+        endFreq: 240,
+        q: 1.7,
+        gain: isFinisher ? 0.38 : 0.26,
+      });
+      playSubImpact(ctx, hitTime, {
+        startFreq: isFinisher ? 210 : 155,
+        endFreq: isFinisher ? 28 : 48,
+        duration: isFinisher ? 0.28 : 0.11,
+        gain: isFinisher ? 0.5 : 0.32,
+      });
+    }
+  });
 }
 
 /**

@@ -73,6 +73,7 @@ function BattleStudentControllerInner() {
     ts: number;
   } | null>(null);
   const [stunRemainingMs, setStunRemainingMs] = useState<number>(0);
+  const [freezeRemainingMs, setFreezeRemainingMs] = useState<number>(0);
 
   const playerIdRef = useRef<string>(makePlayerId());
   const sideRef = useRef<BattleSide>(side);
@@ -80,6 +81,7 @@ function BattleStudentControllerInner() {
   const joinTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const feedbackTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const stunUntilRef = useRef<number>(0);
+  const freezeUntilRef = useRef<number>(0);
 
   useEffect(() => {
     sideRef.current = side;
@@ -116,11 +118,12 @@ function BattleStudentControllerInner() {
     [clearTimers],
   );
 
-  // Stun countdown ticker
+  // Stun & 5-second Super Freeze countdown ticker
   useEffect(() => {
     const id = setInterval(() => {
-      const rem = Math.max(0, stunUntilRef.current - Date.now());
-      setStunRemainingMs(rem);
+      const now = Date.now();
+      setStunRemainingMs(Math.max(0, stunUntilRef.current - now));
+      setFreezeRemainingMs(Math.max(0, freezeUntilRef.current - now));
     }, 100);
     return () => clearInterval(id);
   }, []);
@@ -130,17 +133,26 @@ function BattleStudentControllerInner() {
     if (snap.status === 'playing') {
       setSummary(null);
       setPhase('playing');
+      const now = Date.now();
       const myStun = sideRef.current === 'left' ? snap.leftStunUntilMs : snap.rightStunUntilMs;
-      if (myStun > Date.now()) {
+      if (myStun > now) {
         stunUntilRef.current = myStun;
-        setStunRemainingMs(myStun - Date.now());
+        setStunRemainingMs(myStun - now);
+      }
+      if (snap.freezeUntilMs > now) {
+        freezeUntilRef.current = snap.freezeUntilMs;
+        setFreezeRemainingMs(snap.freezeUntilMs - now);
       }
     } else if (snap.status === 'finished') {
       if (snap.summary) setSummary(snap.summary);
+      freezeUntilRef.current = 0;
+      setFreezeRemainingMs(0);
       setPhase('finished');
     } else {
       setSummary(null);
       setPendingQIdx(null);
+      freezeUntilRef.current = 0;
+      setFreezeRemainingMs(0);
       setPhase('waiting');
     }
   }, []);
@@ -322,7 +334,7 @@ function BattleStudentControllerInner() {
   const handleTapChoice = async (choiceIndex: number) => {
     if (phase !== 'playing' || !currentQuestion) return;
     if (pendingQIdx === currentQuestion.questionIndex) return;
-    if (stunRemainingMs > 0) return;
+    if (stunRemainingMs > 0 || freezeRemainingMs > 0) return;
 
     setPendingQIdx(currentQuestion.questionIndex);
     triggerHaptic('light');
@@ -350,7 +362,14 @@ function BattleStudentControllerInner() {
     const myHpPct = Math.max(0, Math.min(100, (myHp / Math.max(1, snapshot.maxHp)) * 100));
     const oppHpPct = Math.max(0, Math.min(100, (oppHp / Math.max(1, snapshot.maxHp)) * 100));
     const isStunned = stunRemainingMs > 0;
-    const isLocked = isStunned || (currentQuestion !== null && pendingQIdx === currentQuestion.questionIndex);
+    const isFrozen = freezeRemainingMs > 0;
+    const isLocked =
+      isStunned ||
+      isFrozen ||
+      (currentQuestion !== null && pendingQIdx === currentQuestion.questionIndex);
+    const activeUltPreset = snapshot.lastUltimate
+      ? getFighterPreset(snapshot.lastUltimate.fighterId)
+      : null;
 
     return (
       <div className="min-h-[100dvh] bg-[#090B16] text-white flex flex-col justify-between p-3 select-none relative overflow-hidden">
@@ -450,8 +469,40 @@ function BattleStudentControllerInner() {
           })}
         </div>
 
+        {/* 5-Second Super Freeze Overlay (Watch Ultimate Video on Projector!) */}
+        {isFrozen && (
+          <div className="absolute inset-0 z-40 bg-slate-950/92 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center space-y-3">
+            <div className="px-4 py-1 rounded-full bg-amber-400 text-slate-950 text-xs font-black tracking-widest animate-bounce">
+              ⚡ SUPER FREEZE • ULTIMATE VIDEO
+            </div>
+            {activeUltPreset && (
+              <div className="w-28 h-28 rounded-2xl border-2 border-amber-400/70 bg-slate-900 p-1 overflow-hidden">
+                <img
+                  src={activeUltPreset.spriteSrc}
+                  alt={activeUltPreset.name}
+                  className="w-full h-full object-contain"
+                />
+              </div>
+            )}
+            <div className="text-2xl font-black italic text-amber-300">
+              {activeUltPreset?.energyName || 'ULTIMATE ATTACK!'}
+            </div>
+            <div className="text-sm font-bold text-white">
+              {snapshot.lastUltimate
+                ? `${snapshot.lastUltimate.playerName} ปล่อยท่าไม้ตาย (-${snapshot.lastUltimate.damage} HP)!`
+                : 'กำลังเล่นคัตซีนท่าไม้ตาย!'}
+            </div>
+            <div className="text-xs font-bold text-sky-300 bg-sky-500/15 border border-sky-400/40 rounded-xl px-4 py-2">
+              👀 เงยหน้าดูวิดีโอที่หน้าจอใหญ่! พร้อมลุยต่อใน{' '}
+              <span className="font-mono text-amber-300">
+                {(freezeRemainingMs / 1000).toFixed(1)}s
+              </span>
+            </div>
+          </div>
+        )}
+
         {/* Stun Overlay */}
-        {isStunned && (
+        {isStunned && !isFrozen && (
           <div className="absolute inset-0 z-30 bg-rose-950/85 backdrop-blur-xs flex flex-col items-center justify-center p-6 text-center">
             <div className="text-5xl mb-2">💫</div>
             <div className="text-2xl font-black text-rose-200">ตอบผิด! ติด STUN</div>

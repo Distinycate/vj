@@ -14,6 +14,7 @@ export const BATTLE_CONSTANTS = {
   SPEED_BONUS_MID: 10,
   ULTIMATE_MULTIPLIER: 3,
   ULTIMATE_MILESTONES: [10, 20] as const,
+  ULTIMATE_CUTSCENE_MS: 6700,
   STUN_MS: 1500,
   JOIN_TIMEOUT_MS: 5000,
 } as const;
@@ -36,6 +37,7 @@ export interface FighterPreset {
   ultimateSubtitleTh: string;
   spriteSrc: string;
   ultimateArtSrc: string;
+  ultimateVideoSrc: string;
 }
 
 export const FIGHTER_ROSTER: readonly FighterPreset[] = [
@@ -51,6 +53,7 @@ export const FIGHTER_ROSTER: readonly FighterPreset[] = [
     ultimateSubtitleTh: 'ปืนใหญ่คลื่นพลังฟ้าทะลวงมิติ',
     spriteSrc: '/images/battle/fighter-striker.png',
     ultimateArtSrc: '/images/battle/ultimate-striker.jpg',
+    ultimateVideoSrc: '/videos/battle/ultimate-striker.mp4',
   },
   {
     id: 'brawler',
@@ -64,6 +67,7 @@ export const FIGHTER_ROSTER: readonly FighterPreset[] = [
     ultimateSubtitleTh: 'หมัดมังกรเพลิงอัคคีผลาญพสุธา',
     spriteSrc: '/images/battle/fighter-brawler.png',
     ultimateArtSrc: '/images/battle/ultimate-brawler.jpg',
+    ultimateVideoSrc: '/videos/battle/ultimate-brawler.mp4',
   },
   {
     id: 'ninja',
@@ -77,6 +81,7 @@ export const FIGHTER_ROSTER: readonly FighterPreset[] = [
     ultimateSubtitleTh: 'ดาบอัสนีพันโวลต์ตัดเงา',
     spriteSrc: '/images/battle/fighter-ninja.png',
     ultimateArtSrc: '/images/battle/ultimate-ninja.jpg',
+    ultimateVideoSrc: '/videos/battle/ultimate-ninja.mp4',
   },
   {
     id: 'knight',
@@ -90,6 +95,7 @@ export const FIGHTER_ROSTER: readonly FighterPreset[] = [
     ultimateSubtitleTh: 'คลื่นดาบมรกตผ่าจักรวาล',
     spriteSrc: '/images/battle/fighter-knight.png',
     ultimateArtSrc: '/images/battle/ultimate-knight.jpg',
+    ultimateVideoSrc: '/videos/battle/ultimate-knight.mp4',
   },
 ] as const;
 
@@ -158,6 +164,14 @@ export interface BattleAttackEvent {
   timestampMs: number;
 }
 
+export interface ActiveUltimateBanner {
+  id: string;
+  attackerSide: BattleSide;
+  playerName: string;
+  fighterId: FighterId;
+  damage: number;
+}
+
 export interface BattleMatchState {
   roomCode: string;
   teamSize: BattleTeamSize;
@@ -165,6 +179,8 @@ export interface BattleMatchState {
   winner: BattleSide | null;
   startedAtMs: number | null;
   finishedAtMs: number | null;
+  freezeUntilMs: number;
+  lastUltimate?: ActiveUltimateBanner;
   questions: BattleQuestion[];
   players: Record<string, BattlePlayer>;
   sides: Record<BattleSide, BattleSideState>;
@@ -207,6 +223,8 @@ export interface PlayerSyncSnapshot {
   rightQuestion: PublicBattleQuestion | null;
   leftStunUntilMs: number;
   rightStunUntilMs: number;
+  freezeUntilMs: number;
+  lastUltimate?: ActiveUltimateBanner;
   leftCorrectCount: number;
   rightCorrectCount: number;
   summary?: BattleMatchSummary;

@@ -1,90 +1,120 @@
 'use client';
 
+import { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import { getFighterPreset, type BattleAttackEvent } from '@/lib/battle/battleTypes';
+import {
+  BATTLE_CONSTANTS,
+  getFighterPreset,
+  type BattleAttackEvent,
+} from '@/lib/battle/battleTypes';
+import { playUltimateCutsceneSfx } from '@/lib/battle/battleAudio';
 
 interface UltimateCutsceneProps {
   attack: BattleAttackEvent;
+  soundOn?: boolean;
+  onComplete?: () => void;
 }
 
 /**
- * Video-style 1.9-second Anime Super Art / Ultimate Cutscene!
- * Uses bespoke 16:9 anime Ultimate artwork with cinema letterboxing,
- * Ken-Burns camera zoom/pan, streaming radial speed-lines, signature
- * energy beam finisher, and a whiteout impact freeze-frame.
+ * Full-screen 5-second Cinema Video Ultimate Cutscene!
+ * Plays each fighter's bespoke 5-second 720p MP4 video (with baked-in stereo soundtrack),
+ * wrapped in 2.35:1 cinema letterbox bars, animated technique title slam, and impact callout.
+ * Automatically falls back to Web Audio + animated artwork if a browser blocks video playback.
  */
-export default function UltimateCutscene({ attack }: UltimateCutsceneProps) {
+export default function UltimateCutscene({
+  attack,
+  soundOn = true,
+  onComplete,
+}: UltimateCutsceneProps) {
   const preset = getFighterPreset(attack.fighterId);
   const isRight = attack.attackerSide === 'right';
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const [videoFailed, setVideoFailed] = useState(false);
+
+  useEffect(() => {
+    const vid = videoRef.current;
+    if (!vid || videoFailed) return;
+
+    vid.currentTime = 0;
+    vid.muted = !soundOn;
+    const playPromise = vid.play();
+    if (playPromise && typeof playPromise.catch === 'function') {
+      playPromise.catch(() => {
+        // Browser autoplay policy blocked unmuted video -> retry muted + play Web Audio SFX
+        vid.muted = true;
+        vid.play().catch(() => setVideoFailed(true));
+        if (soundOn) {
+          playUltimateCutsceneSfx(attack.fighterId);
+        }
+      });
+    }
+  }, [attack.id, attack.fighterId, soundOn, videoFailed]);
 
   return (
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      transition={{ duration: 0.16 }}
-      className="fixed inset-0 z-50 pointer-events-none bg-black/95 flex flex-col justify-between overflow-hidden"
+      transition={{ duration: 0.18 }}
+      className="fixed inset-0 z-50 pointer-events-none bg-black flex flex-col justify-between overflow-hidden"
     >
-      {/* Top Cinema Letterbox Bar slamming in */}
+      {/* Top Cinema Letterbox Bar */}
       <motion.div
         initial={{ y: '-100%' }}
         animate={{ y: 0 }}
-        transition={{ duration: 0.18, ease: 'easeOut' }}
-        className="h-12 sm:h-16 bg-black z-30 border-b-2 border-amber-400/80 flex items-center justify-between px-6"
+        transition={{ duration: 0.2, ease: 'easeOut' }}
+        className="h-12 sm:h-16 bg-black z-30 border-b-2 border-amber-400/80 flex items-center justify-between px-4 sm:px-6"
       >
-        <span className="text-xs sm:text-sm font-black tracking-[0.3em] text-amber-300 uppercase">
-          ⚡ SUPER ART ACTIVATED • {attack.playerName}
+        <span className="text-xs sm:text-sm font-black tracking-[0.25em] text-amber-300 uppercase truncate">
+          ⚡ SUPER ART VIDEO • {attack.playerName}
         </span>
-        <span className="text-xs font-mono font-black text-rose-400 tracking-widest">
-          3X ULTIMATE DAMAGE
+        <span className="text-xs font-mono font-black text-rose-400 tracking-widest shrink-0">
+          SUPER FREEZE
         </span>
       </motion.div>
 
-      {/* Center 16:9 Widescreen Animated Cutscene Viewport */}
-      <div className="relative flex-1 w-full overflow-hidden flex items-center justify-center">
-        {/* Bespoke 16:9 Anime Super Art with Dynamic Camera Zoom + Pan */}
-        <motion.img
-          src={preset.ultimateArtSrc}
-          alt={preset.energyName}
-          initial={{
-            scale: 1.38,
-            x: isRight ? 70 : -70,
-            filter: 'brightness(1.6) contrast(1.25)',
-          }}
-          animate={{
-            scale: [1.38, 1.08, 1.18],
-            x: [isRight ? 70 : -70, 0, isRight ? -24 : 24],
-            filter: ['brightness(1.6) contrast(1.25)', 'brightness(1.08) contrast(1.12)', 'brightness(1.25) contrast(1.2)'],
-          }}
-          transition={{ duration: 1.35, ease: 'easeOut' }}
-          className={`w-full h-full object-cover ${!isRight ? '-scale-x-100' : ''}`}
-        />
+      {/* Center 16:9 Widescreen 5-Second Video Stage */}
+      <div className="relative flex-1 w-full overflow-hidden bg-black flex items-center justify-center">
+        {!videoFailed ? (
+          <video
+            ref={videoRef}
+            src={preset.ultimateVideoSrc}
+            poster={preset.ultimateArtSrc}
+            autoPlay
+            playsInline
+            muted={!soundOn}
+            preload="auto"
+            onEnded={() => onComplete?.()}
+            onError={() => {
+              setVideoFailed(true);
+              if (soundOn) playUltimateCutsceneSfx(attack.fighterId);
+            }}
+            className="w-full h-full object-cover"
+          />
+        ) : (
+          <motion.img
+            src={preset.ultimateArtSrc}
+            alt={preset.energyName}
+            initial={{ scale: 1.35 }}
+            animate={{ scale: [1.35, 1.06, 1.18] }}
+            transition={{ duration: BATTLE_CONSTANTS.ULTIMATE_CUTSCENE_MS / 1000, ease: 'easeOut' }}
+            className="w-full h-full object-cover"
+          />
+        )}
 
-        {/* Animated Diagonal Anime Speed-Lines Overlay */}
-        <motion.div
-          animate={{ backgroundPosition: ['0% 0%', '100% 100%'] }}
-          transition={{ duration: 0.45, repeat: Infinity, ease: 'linear' }}
-          className="absolute inset-0 opacity-30 mix-blend-screen"
-          style={{
-            backgroundImage:
-              'repeating-linear-gradient(-18deg, rgba(255,255,255,0.7) 0 2px, transparent 2px 18px)',
-            backgroundSize: '200% 200%',
-          }}
-        />
-
-        {/* Fighter Theme Vignette Glow */}
+        {/* Subtle Edge Vignette */}
         <div
-          className="absolute inset-0"
+          className="absolute inset-0 pointer-events-none"
           style={{
-            background: `radial-gradient(circle at center, transparent 35%, ${preset.accentHex}66 85%, #000000cc 100%)`,
+            background: `radial-gradient(circle at center, transparent 45%, ${preset.accentHex}44 88%, #000000b3 100%)`,
           }}
         />
 
-        {/* Dramatic Technique Title Slam */}
+        {/* Animated Technique Title Slam (appears during charge & climax) */}
         <motion.div
           initial={{ x: isRight ? 260 : -260, opacity: 0, skewX: -12 }}
-          animate={{ x: 0, opacity: 1, skewX: -12 }}
-          transition={{ duration: 0.28, delay: 0.12, ease: 'easeOut' }}
+          animate={{ x: 0, opacity: [0, 1, 1, 0], skewX: -12 }}
+          transition={{ duration: 3.6, times: [0, 0.1, 0.85, 1], delay: 0.3 }}
           className={`absolute bottom-8 sm:bottom-12 ${
             isRight ? 'right-6 sm:right-14 text-right' : 'left-6 sm:left-14 text-left'
           } z-20 max-w-3xl`}
@@ -105,44 +135,51 @@ export default function UltimateCutscene({ attack }: UltimateCutsceneProps) {
           </div>
         </motion.div>
 
-        {/* Full-Width Finisher Beam Blast Sweep at 1.05s */}
+        {/* Final Impact Callout Slam synced with climax explosion */}
         <motion.div
-          initial={{ scaleX: 0, opacity: 0 }}
-          animate={{ scaleX: [0, 1.15, 1.2], opacity: [0, 1, 0] }}
-          transition={{ duration: 0.52, delay: 1.0, ease: 'easeIn' }}
-          className={`absolute inset-x-0 top-1/2 -translate-y-1/2 h-36 sm:h-48 z-20 ${
-            isRight ? 'origin-right' : 'origin-left'
-          }`}
-          style={{
-            background: `linear-gradient(to bottom, transparent, ${preset.glowHex}, #ffffff 50%, ${preset.glowHex}, transparent)`,
-            boxShadow: `0 0 80px ${preset.accentHex}`,
-          }}
-        />
-
-        {/* Whiteout Impact Freeze-Frame Flash at 1.12s */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: [0, 0.95, 0] }}
-          transition={{ duration: 0.42, delay: 1.12 }}
-          className="absolute inset-0 bg-white z-30"
-        />
+          initial={{ scale: 0.4, opacity: 0 }}
+          animate={{ scale: [0.4, 1.25, 1.05], opacity: [0, 1, 1] }}
+          transition={{ duration: 0.4, delay: 3.6, ease: 'easeOut' }}
+          className="absolute inset-x-0 top-1/2 -translate-y-1/2 z-30 text-center px-4"
+        >
+          <div
+            className="inline-block px-6 py-3 rounded-2xl bg-black/70 border-2 border-amber-300 backdrop-blur-xs shadow-[0_0_50px_rgba(250,204,21,0.75)]"
+          >
+            <div className="text-xs sm:text-sm font-black tracking-[0.25em] text-amber-200 uppercase">
+              {attack.isKo ? '🏆 FINAL K.O. BLOW!' : '⚡ ULTIMATE IMPACT!'}
+            </div>
+            <div className="text-4xl sm:text-6xl font-black italic text-amber-300 drop-shadow-[0_4px_0_#000]">
+              -{attack.damage} HP!
+            </div>
+          </div>
+        </motion.div>
       </div>
 
-      {/* Bottom Cinema Letterbox Bar with Damage Impact Callout */}
+      {/* Bottom Cinema Letterbox Bar with 5.0-second Progress Strip */}
       <motion.div
         initial={{ y: '100%' }}
         animate={{ y: 0 }}
-        transition={{ duration: 0.18, ease: 'easeOut' }}
-        className="h-12 sm:h-16 bg-black z-30 border-t-2 border-amber-400/80 flex items-center justify-center px-6"
+        transition={{ duration: 0.2, ease: 'easeOut' }}
+        className="h-12 sm:h-16 bg-black z-30 border-t-2 border-amber-400/80 flex flex-col justify-center px-6 gap-1.5"
       >
-        <motion.span
-          initial={{ scale: 0.5, opacity: 0 }}
-          animate={{ scale: [0.5, 1.35, 1.1], opacity: 1 }}
-          transition={{ duration: 0.35, delay: 1.05 }}
-          className="text-xl sm:text-3xl font-black italic text-amber-300 tracking-wider drop-shadow-[0_0_20px_#facc15]"
-        >
-          💥 ULTIMATE IMPACT -{attack.damage} HP!
-        </motion.span>
+        <div className="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
+          <motion.div
+            initial={{ width: '0%' }}
+            animate={{ width: '100%' }}
+            transition={{
+              duration: BATTLE_CONSTANTS.ULTIMATE_CUTSCENE_MS / 1000,
+              ease: 'linear',
+            }}
+            className="h-full rounded-full"
+            style={{
+              background: `linear-gradient(90deg, ${preset.accentHex}, #facc15, #f97316)`,
+            }}
+          />
+        </div>
+        <div className="flex items-center justify-between text-[11px] font-black text-slate-300">
+          <span>🎬 ULTIMATE CUTSCENE</span>
+          <span className="text-amber-300">{preset.energyName}</span>
+        </div>
       </motion.div>
     </motion.div>
   );
