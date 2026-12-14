@@ -1,0 +1,246 @@
+export const BATTLE_TEAM_SIZES = [1, 2, 4, 6, 8, 10] as const;
+export type BattleTeamSize = (typeof BATTLE_TEAM_SIZES)[number];
+
+export type BattleSide = 'left' | 'right';
+export type FighterId = 'striker' | 'brawler' | 'ninja' | 'knight';
+export type BattleMatchStatus = 'lobby' | 'playing' | 'finished';
+
+export const BATTLE_CONSTANTS = {
+  MAX_HP: 2400,
+  BASE_DAMAGE: 100,
+  SPEED_BONUS_FAST_MS: 2000,
+  SPEED_BONUS_FAST: 20,
+  SPEED_BONUS_MID_MS: 4000,
+  SPEED_BONUS_MID: 10,
+  ULTIMATE_MULTIPLIER: 3,
+  ULTIMATE_MILESTONES: [10, 20] as const,
+  STUN_MS: 1500,
+  JOIN_TIMEOUT_MS: 5000,
+} as const;
+
+export interface FighterPreset {
+  id: FighterId;
+  name: string;
+  titleTh: string;
+  accentHex: string;
+  glowHex: string;
+  energyName: string;
+  spriteSrc: string;
+}
+
+export const FIGHTER_ROSTER: readonly FighterPreset[] = [
+  {
+    id: 'striker',
+    name: 'Cyber Striker',
+    titleTh: 'คาราเต้พลังฟ้า',
+    accentHex: '#0EA5E9',
+    glowHex: '#38BDF8',
+    energyName: 'HADOU BLAST!',
+    spriteSrc: '/images/battle/fighter-striker.png',
+  },
+  {
+    id: 'brawler',
+    name: 'Flame Brawler',
+    titleTh: 'มวยไทยเพลิงแดง',
+    accentHex: '#EF4444',
+    glowHex: '#F97316',
+    energyName: 'INFERNO STRIKE!',
+    spriteSrc: '/images/battle/fighter-brawler.png',
+  },
+  {
+    id: 'ninja',
+    name: 'Volt Ninja',
+    titleTh: 'นินจาสายฟ้า',
+    accentHex: '#A855F7',
+    glowHex: '#FACC15',
+    energyName: 'THUNDER SLASH!',
+    spriteSrc: '/images/battle/fighter-ninja.png',
+  },
+  {
+    id: 'knight',
+    name: 'Emerald Striker',
+    titleTh: 'อัศวินมรกต',
+    accentHex: '#10B981',
+    glowHex: '#34D399',
+    energyName: 'EMERALD BURST!',
+    spriteSrc: '/images/battle/fighter-knight.png',
+  },
+] as const;
+
+export function getFighterPreset(id: FighterId): FighterPreset {
+  return FIGHTER_ROSTER.find((f) => f.id === id) ?? FIGHTER_ROSTER[0];
+}
+
+export interface BattleQuestion {
+  id: string;
+  prompt: string;
+  promptLabel: string;
+  stageNumber: number;
+  choices: [string, string, string, string];
+  correctIndex: 0 | 1 | 2 | 3;
+}
+
+export interface PublicBattleQuestion {
+  id: string;
+  questionIndex: number;
+  prompt: string;
+  promptLabel: string;
+  stageNumber: number;
+  choices: [string, string, string, string];
+  isUltimateCharge: boolean;
+}
+
+export interface BattlePlayer {
+  playerId: string;
+  name: string;
+  side: BattleSide;
+  fighterId: FighterId;
+  totalAnswered: number;
+  correctCount: number;
+  totalDamage: number;
+  maxCombo: number;
+  ultimatesLanded: number;
+}
+
+export interface BattleSideState {
+  hp: number;
+  maxHp: number;
+  combo: number;
+  maxCombo: number;
+  totalAnswered: number;
+  correctCount: number;
+  totalDamage: number;
+  ultimatesLanded: number;
+  currentQuestionIndex: number;
+  questionStartedAtMs: number;
+  stunUntilMs: number;
+}
+
+export interface BattleAttackEvent {
+  id: string;
+  attackerSide: BattleSide;
+  defenderSide: BattleSide;
+  playerId: string;
+  playerName: string;
+  fighterId: FighterId;
+  damage: number;
+  speedBonus: number;
+  combo: number;
+  isUltimate: boolean;
+  isKo: boolean;
+  defenderHpAfter: number;
+  timestampMs: number;
+}
+
+export interface BattleMatchState {
+  roomCode: string;
+  teamSize: BattleTeamSize;
+  status: BattleMatchStatus;
+  winner: BattleSide | null;
+  startedAtMs: number | null;
+  finishedAtMs: number | null;
+  questions: BattleQuestion[];
+  players: Record<string, BattlePlayer>;
+  sides: Record<BattleSide, BattleSideState>;
+}
+
+export interface BattleSideSummary {
+  side: BattleSide;
+  hpRemaining: number;
+  maxHp: number;
+  totalAnswered: number;
+  correctCount: number;
+  accuracyPercent: number;
+  totalDamage: number;
+  maxCombo: number;
+  ultimatesLanded: number;
+  players: Array<BattlePlayer & { accuracyPercent: number }>;
+}
+
+export interface BattleMatchSummary {
+  roomCode: string;
+  winner: BattleSide | null;
+  durationSeconds: number;
+  left: BattleSideSummary;
+  right: BattleSideSummary;
+}
+
+export interface PlayerSyncSnapshot {
+  roomCode: string;
+  status: BattleMatchStatus;
+  teamSize: BattleTeamSize;
+  winner: BattleSide | null;
+  leftHp: number;
+  rightHp: number;
+  maxHp: number;
+  leftName: string;
+  rightName: string;
+  leftFighterId: FighterId;
+  rightFighterId: FighterId;
+  leftQuestion: PublicBattleQuestion | null;
+  rightQuestion: PublicBattleQuestion | null;
+  leftStunUntilMs: number;
+  rightStunUntilMs: number;
+  leftCorrectCount: number;
+  rightCorrectCount: number;
+  summary?: BattleMatchSummary;
+}
+
+export type BattleWireEvent =
+  | {
+      type: 'join_request';
+      playerId: string;
+      name: string;
+      side: BattleSide;
+      fighterId: FighterId;
+    }
+  | {
+      type: 'leave_notice';
+      playerId: string;
+    }
+  | {
+      type: 'sync_request';
+      playerId: string;
+    }
+  | {
+      type: 'player_answer';
+      playerId: string;
+      questionIndex: number;
+      choiceIndex: number;
+    }
+  | {
+      type: 'host_ack';
+      playerId: string;
+      side: BattleSide;
+      fighterId: FighterId;
+      snapshot: PlayerSyncSnapshot;
+    }
+  | {
+      type: 'join_rejected';
+      playerId: string;
+      reason: string;
+    }
+  | {
+      type: 'state_sync';
+      snapshot: PlayerSyncSnapshot;
+    }
+  | {
+      type: 'answer_result';
+      playerId: string;
+      side: BattleSide;
+      questionIndex: number;
+      isCorrect: boolean;
+      correctIndex: 0 | 1 | 2 | 3;
+      damage: number;
+      isUltimate: boolean;
+      stunMs: number;
+      snapshot: PlayerSyncSnapshot;
+    }
+  | {
+      type: 'match_end';
+      summary: BattleMatchSummary;
+    }
+  | {
+      type: 'host_closed';
+      roomCode: string;
+    };

@@ -1,0 +1,721 @@
+'use client';
+
+import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
+import Link from 'next/link';
+import {
+  CheckCircle2,
+  LogOut,
+  Swords,
+  Trophy,
+  XCircle,
+  Zap,
+  Loader2,
+  ArrowLeft,
+} from 'lucide-react';
+import {
+  BATTLE_CONSTANTS,
+  FIGHTER_ROSTER,
+  getFighterPreset,
+  type BattleMatchSummary,
+  type BattleSide,
+  type BattleWireEvent,
+  type FighterId,
+  type PlayerSyncSnapshot,
+} from '@/lib/battle/battleTypes';
+import { normalizeRoomCode } from '@/lib/battle/battleEngine';
+import { createBattleChannel, type BattleChannelHandle } from '@/lib/battle/battleRealtime';
+import { playCorrectSound, playWrongSound, triggerHaptic } from '@/utils/soundEffects';
+
+const SESSION_KEY = 'vj_live_battle_session';
+
+interface SavedSession {
+  roomCode: string;
+  playerId: string;
+  name: string;
+  side: BattleSide;
+  fighterId: FighterId;
+}
+
+const CHOICE_BUTTON_STYLES = [
+  { label: 'A', shape: '▲', cls: 'bg-rose-600 active:bg-rose-500 border-rose-400 text-white' },
+  { label: 'B', shape: '◆', cls: 'bg-sky-600 active:bg-sky-500 border-sky-400 text-white' },
+  { label: 'C', shape: '●', cls: 'bg-amber-500 active:bg-amber-400 border-amber-300 text-slate-950' },
+  { label: 'D', shape: '■', cls: 'bg-emerald-600 active:bg-emerald-500 border-emerald-400 text-white' },
+] as const;
+
+function makePlayerId(): string {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return `pl_${crypto.randomUUID().slice(0, 12)}`;
+  }
+  return `pl_${Math.random().toString(36).slice(2, 12)}`;
+}
+
+function BattleStudentControllerInner() {
+  const searchParams = useSearchParams();
+  const initialRoomParam = normalizeRoomCode(searchParams.get('room') || '');
+
+  const [phase, setPhase] = useState<'join' | 'connecting' | 'waiting' | 'playing' | 'finished'>('join');
+  const [roomCode, setRoomCode] = useState<string>(initialRoomParam);
+  const [name, setName] = useState<string>('');
+  const [side, setSide] = useState<BattleSide>('left');
+  const [fighterId, setFighterId] = useState<FighterId>('striker');
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  const [snapshot, setSnapshot] = useState<PlayerSyncSnapshot | null>(null);
+  const [summary, setSummary] = useState<BattleMatchSummary | null>(null);
+  const [pendingQIdx, setPendingQIdx] = useState<number | null>(null);
+  const [feedback, setFeedback] = useState<{
+    isCorrect: boolean;
+    damage: number;
+    isUltimate: boolean;
+    ts: number;
+  } | null>(null);
+  const [stunRemainingMs, setStunRemainingMs] = useState<number>(0);
+
+  const playerIdRef = useRef<string>(makePlayerId());
+  const sideRef = useRef<BattleSide>(side);
+  const channelRef = useRef<BattleChannelHandle | null>(null);
+  const joinTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const feedbackTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const stunUntilRef = useRef<number>(0);
+
+  useEffect(() => {
+    sideRef.current = side;
+  }, [side]);
+
+  const clearTimers = useCallback(() => {
+    if (joinTimerRef.current) {
+      clearTimeout(joinTimerRef.current);
+      joinTimerRef.current = null;
+    }
+    if (feedbackTimerRef.current) {
+      clearTimeout(feedbackTimerRef.current);
+      feedbackTimerRef.current = null;
+    }
+  }, []);
+
+  const disconnect = useCallback(
+    async (notifyHost = false) => {
+      clearTimers();
+      const ch = channelRef.current;
+      channelRef.current = null;
+      if (ch) {
+        if (notifyHost) {
+          await ch.send({ type: 'leave_notice', playerId: playerIdRef.current }).catch(() => {});
+        }
+        await ch.close().catch(() => {});
+      }
+      try {
+        sessionStorage.removeItem(SESSION_KEY);
+      } catch {
+        // ignore
+      }
+    },
+    [clearTimers],
+  );
+
+  // Stun countdown ticker
+  useEffect(() => {
+    const id = setInterval(() => {
+      const rem = Math.max(0, stunUntilRef.current - Date.now());
+      setStunRemainingMs(rem);
+    }, 100);
+    return () => clearInterval(id);
+  }, []);
+
+  const applySnapshot = useCallback((snap: PlayerSyncSnapshot) => {
+    setSnapshot(snap);
+    if (snap.status === 'playing') {
+      setSummary(null);
+      setPhase('playing');
+      const myStun = sideRef.current === 'left' ? snap.leftStunUntilMs : snap.rightStunUntilMs;
+      if (myStun > Date.now()) {
+        stunUntilRef.current = myStun;
+        setStunRemainingMs(myStun - Date.now());
+      }
+    } else if (snap.status === 'finished') {
+      if (snap.summary) setSummary(snap.summary);
+      setPhase('finished');
+    } else {
+      setSummary(null);
+      setPendingQIdx(null);
+      setPhase('waiting');
+    }
+  }, []);
+
+  const connectToRoom = useCallback(
+    async (params: SavedSession, isReconnect: boolean) => {
+      const cleanCode = normalizeRoomCode(params.roomCode);
+      if (cleanCode.length !== 6) {
+        setErrorMsg('กรุณากรอกรหัสห้อง 6 หลักให้ครบ');
+        return;
+      }
+      if (!params.name.trim()) {
+        setErrorMsg('กรุณาใส่ชื่อเล่นของคุณก่อนเข้าห้อง');
+        return;
+      }
+
+      await disconnect(false);
+      setErrorMsg(null);
+      setPhase('connecting');
+
+      playerIdRef.current = params.playerId;
+      sideRef.current = params.side;
+      setRoomCode(cleanCode);
+      setName(params.name);
+      setSide(params.side);
+      setFighterId(params.fighterId);
+
+      // 5-second timeout in case room code does not exist or teacher closed the page
+      joinTimerRef.current = setTimeout(() => {
+        void disconnect(false);
+        setPhase('join');
+        setErrorMsg(`ไม่พบห้อง ${cleanCode} — กรุณาตรวจสอบรหัสห้องบนจอครูแล้วลองใหม่`);
+      }, BATTLE_CONSTANTS.JOIN_TIMEOUT_MS);
+
+      const handleEvent = (ev: BattleWireEvent) => {
+        if (ev.type === 'host_ack' && ev.playerId === playerIdRef.current) {
+          if (joinTimerRef.current) {
+            clearTimeout(joinTimerRef.current);
+            joinTimerRef.current = null;
+          }
+          sideRef.current = ev.side;
+          setSide(ev.side);
+          setFighterId(ev.fighterId);
+          try {
+            const toSave: SavedSession = {
+              roomCode: cleanCode,
+              playerId: playerIdRef.current,
+              name: params.name.trim().slice(0, 20),
+              side: ev.side,
+              fighterId: ev.fighterId,
+            };
+            sessionStorage.setItem(SESSION_KEY, JSON.stringify(toSave));
+          } catch {
+            // ignore
+          }
+          applySnapshot(ev.snapshot);
+          return;
+        }
+
+        if (ev.type === 'join_rejected' && ev.playerId === playerIdRef.current) {
+          void disconnect(false);
+          setPhase('join');
+          setErrorMsg(ev.reason);
+          return;
+        }
+
+        if (ev.type === 'state_sync') {
+          applySnapshot(ev.snapshot);
+          return;
+        }
+
+        if (ev.type === 'answer_result' && ev.playerId === playerIdRef.current) {
+          setPendingQIdx(null);
+          applySnapshot(ev.snapshot);
+
+          if (ev.isCorrect) {
+            playCorrectSound();
+            triggerHaptic(ev.isUltimate ? 'heavy' : 'success');
+          } else {
+            playWrongSound();
+            triggerHaptic('error');
+            if (ev.stunMs > 0) {
+              stunUntilRef.current = Date.now() + ev.stunMs;
+              setStunRemainingMs(ev.stunMs);
+            }
+          }
+
+          setFeedback({
+            isCorrect: ev.isCorrect,
+            damage: ev.damage,
+            isUltimate: ev.isUltimate,
+            ts: Date.now(),
+          });
+          if (feedbackTimerRef.current) clearTimeout(feedbackTimerRef.current);
+          feedbackTimerRef.current = setTimeout(() => setFeedback(null), 950);
+          return;
+        }
+
+        if (ev.type === 'match_end') {
+          setSummary(ev.summary);
+          setPendingQIdx(null);
+          setPhase('finished');
+          return;
+        }
+
+        if (ev.type === 'host_closed') {
+          void disconnect(false);
+          setPhase('join');
+          setErrorMsg('คุณครูได้ปิดห้อง Battle นี้แล้ว');
+        }
+      };
+
+      const ch = createBattleChannel(cleanCode, {
+        onEvent: handleEvent,
+        onStatus: (status) => {
+          if (status === 'SUBSCRIBED') {
+            if (isReconnect) {
+              void ch.send({ type: 'sync_request', playerId: params.playerId });
+            } else {
+              void ch.send({
+                type: 'join_request',
+                playerId: params.playerId,
+                name: params.name.trim().slice(0, 20),
+                side: params.side,
+                fighterId: params.fighterId,
+              });
+            }
+          }
+        },
+      });
+      channelRef.current = ch;
+    },
+    [applySnapshot, disconnect],
+  );
+
+  // Auto-reconnect on refresh mid-match if sessionStorage matches current room
+  useEffect(() => {
+    try {
+      const raw = sessionStorage.getItem(SESSION_KEY);
+      if (!raw) return;
+      const saved = JSON.parse(raw) as SavedSession;
+      if (!saved?.roomCode || !saved?.playerId) return;
+      if (initialRoomParam && normalizeRoomCode(saved.roomCode) !== initialRoomParam) {
+        return;
+      }
+      void connectToRoom(saved, true);
+    } catch {
+      // ignore invalid storage
+    }
+    return () => {
+      clearTimers();
+      if (channelRef.current) {
+        void channelRef.current.close().catch(() => {});
+        channelRef.current = null;
+      }
+    };
+  }, []);
+
+  const handleJoinSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    void connectToRoom(
+      {
+        roomCode,
+        playerId: playerIdRef.current,
+        name,
+        side,
+        fighterId,
+      },
+      false,
+    );
+  };
+
+  const currentQuestion = snapshot
+    ? side === 'left'
+      ? snapshot.leftQuestion
+      : snapshot.rightQuestion
+    : null;
+
+  const handleTapChoice = async (choiceIndex: number) => {
+    if (phase !== 'playing' || !currentQuestion) return;
+    if (pendingQIdx === currentQuestion.questionIndex) return;
+    if (stunRemainingMs > 0) return;
+
+    setPendingQIdx(currentQuestion.questionIndex);
+    triggerHaptic('light');
+    await channelRef.current?.send({
+      type: 'player_answer',
+      playerId: playerIdRef.current,
+      questionIndex: currentQuestion.questionIndex,
+      choiceIndex,
+    });
+  };
+
+  const handleLeave = async () => {
+    await disconnect(true);
+    setSnapshot(null);
+    setSummary(null);
+    setPhase('join');
+  };
+
+  const myPreset = getFighterPreset(fighterId);
+
+  // ── PLAYING VIEW (Zero-scroll 100dvh Kahoot tactile controller) ────────────
+  if (phase === 'playing' && snapshot) {
+    const myHp = side === 'left' ? snapshot.leftHp : snapshot.rightHp;
+    const oppHp = side === 'left' ? snapshot.rightHp : snapshot.leftHp;
+    const myHpPct = Math.max(0, Math.min(100, (myHp / Math.max(1, snapshot.maxHp)) * 100));
+    const oppHpPct = Math.max(0, Math.min(100, (oppHp / Math.max(1, snapshot.maxHp)) * 100));
+    const isStunned = stunRemainingMs > 0;
+    const isLocked = isStunned || (currentQuestion !== null && pendingQIdx === currentQuestion.questionIndex);
+
+    return (
+      <div className="min-h-[100dvh] bg-[#090B16] text-white flex flex-col justify-between p-3 select-none relative overflow-hidden">
+        {/* Compact Top HP Comparison Strip */}
+        <div className="space-y-1.5">
+          <div className="flex items-center justify-between text-xs font-black">
+            <span className={side === 'left' ? 'text-sky-300' : 'text-rose-300'}>
+              {side === 'left' ? 'P1' : 'P2'} • {name}
+            </span>
+            <span className="font-mono text-amber-300">{myHp} HP</span>
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <div className="h-3 rounded-full bg-slate-900 border border-amber-400/60 overflow-hidden">
+              <div
+                className="h-full bg-gradient-to-r from-amber-400 to-yellow-300 transition-all duration-200"
+                style={{ width: `${myHpPct}%` }}
+              />
+            </div>
+            <div className="h-3 rounded-full bg-slate-900 border border-rose-500/50 overflow-hidden">
+              <div
+                className="h-full bg-gradient-to-r from-rose-500 to-orange-500 transition-all duration-200 ml-auto"
+                style={{ width: `${oppHpPct}%` }}
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* Active Prompt Card */}
+        <div
+          className={`my-2 rounded-2xl border-2 p-3.5 text-center transition-all ${
+            currentQuestion?.isUltimateCharge
+              ? 'bg-amber-950/60 border-amber-400 shadow-[0_0_25px_rgba(250,204,21,0.35)]'
+              : 'bg-slate-900/90 border-slate-700'
+          }`}
+        >
+          {currentQuestion?.isUltimateCharge && (
+            <div className="inline-flex items-center gap-1 px-2.5 py-0.5 mb-1.5 rounded-full bg-amber-400 text-slate-950 text-[11px] font-black animate-bounce">
+              <Zap className="w-3.5 h-3.5" /> ULTIMATE READY! ตอบถูกโจมตี 3 เท่า!
+            </div>
+          )}
+          <div className="text-[11px] font-bold text-slate-400">
+            {currentQuestion?.promptLabel || 'รอโจทย์...'}
+          </div>
+          <div className="text-2xl sm:text-3xl font-black text-white mt-0.5 leading-tight break-words">
+            {currentQuestion?.prompt || '...'}
+          </div>
+        </div>
+
+        {/* Instant Feedback Strip */}
+        <div className="h-8 flex items-center justify-center mb-1">
+          {feedback && (
+            <div
+              className={`px-3 py-1 rounded-full text-xs font-black flex items-center gap-1.5 ${
+                feedback.isCorrect
+                  ? feedback.isUltimate
+                    ? 'bg-amber-400 text-slate-950'
+                    : 'bg-emerald-500/20 border border-emerald-400 text-emerald-300'
+                  : 'bg-rose-500/20 border border-rose-400 text-rose-300'
+              }`}
+            >
+              {feedback.isCorrect ? (
+                <>
+                  <CheckCircle2 className="w-4 h-4" />
+                  {feedback.isUltimate
+                    ? `⚡ ULTIMATE HIT! -${feedback.damage} HP`
+                    : `โจมตีสำเร็จ! -${feedback.damage} HP`}
+                </>
+              ) : (
+                <>
+                  <XCircle className="w-4 h-4" /> ตอบผิด! ติด Stun
+                </>
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* 2x2 Giant Kahoot Tactile Answer Buttons */}
+        <div className="grid grid-cols-2 gap-2.5 flex-1 min-h-[240px]">
+          {(currentQuestion?.choices || ['', '', '', '']).map((choice, idx) => {
+            const st = CHOICE_BUTTON_STYLES[idx];
+            return (
+              <button
+                key={`${currentQuestion?.id || 'q'}-${idx}`}
+                type="button"
+                disabled={isLocked || !choice}
+                onClick={() => handleTapChoice(idx)}
+                className={`rounded-2xl border-b-4 p-3 flex flex-col items-center justify-center text-center gap-1.5 transition-transform active:scale-95 cursor-pointer disabled:opacity-50 ${st.cls}`}
+              >
+                <span className="text-xs font-black px-2 py-0.5 rounded-md bg-black/25">
+                  {st.shape} {st.label}
+                </span>
+                <span className="text-base sm:text-lg font-black leading-snug break-words line-clamp-3">
+                  {choice}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Stun Overlay */}
+        {isStunned && (
+          <div className="absolute inset-0 z-30 bg-rose-950/85 backdrop-blur-xs flex flex-col items-center justify-center p-6 text-center">
+            <div className="text-5xl mb-2">💫</div>
+            <div className="text-2xl font-black text-rose-200">ตอบผิด! ติด STUN</div>
+            <div className="text-sm font-mono font-bold text-amber-300 mt-1">
+              พร้อมตอบใน {(stunRemainingMs / 1000).toFixed(1)} วินาที
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  // ── FINISHED VIEW ──────────────────────────────────────────────────────────
+  if (phase === 'finished') {
+    const mySideSummary = summary ? (side === 'left' ? summary.left : summary.right) : null;
+    const isWinner = summary?.winner === side;
+
+    return (
+      <div className="min-h-[100dvh] bg-[#090B16] text-white flex flex-col items-center justify-center p-5 text-center">
+        <div className="max-w-sm w-full rounded-3xl bg-slate-900 border-2 border-amber-400/60 p-6 space-y-4 shadow-2xl">
+          <div className="w-24 h-24 mx-auto rounded-2xl bg-slate-950 border border-slate-800 p-1">
+            <img src={myPreset.spriteSrc} alt={myPreset.name} className="w-full h-full object-contain" />
+          </div>
+          <div>
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/20 text-amber-300 text-xs font-black mb-1">
+              <Trophy className="w-3.5 h-3.5" /> ROOM {roomCode}
+            </div>
+            <h1 className="text-3xl font-black italic text-amber-300">
+              {isWinner ? '🏆 VICTORY!' : '💥 K.O.!'}
+            </h1>
+            <p className="text-xs text-slate-300 mt-1">
+              {isWinner ? 'เยี่ยมมาก! คุณชนะการดวลรอบนี้' : 'พยายามได้ดีมาก! รอแก้มือรอบต่อไป'}
+            </p>
+          </div>
+
+          {mySideSummary && (
+            <div className="grid grid-cols-3 gap-2">
+              <div className="rounded-2xl bg-slate-950 border border-slate-800 p-2.5">
+                <div className="text-[10px] text-slate-400 font-bold">ตอบทั้งหมด</div>
+                <div className="text-xl font-black font-mono">{mySideSummary.totalAnswered}</div>
+              </div>
+              <div className="rounded-2xl bg-slate-950 border border-emerald-500/30 p-2.5">
+                <div className="text-[10px] text-emerald-300 font-bold">ตอบถูก</div>
+                <div className="text-xl font-black font-mono text-emerald-400">
+                  {mySideSummary.correctCount}
+                </div>
+              </div>
+              <div className="rounded-2xl bg-slate-950 border border-amber-500/30 p-2.5">
+                <div className="text-[10px] text-amber-300 font-bold">ความแม่นยำ</div>
+                <div className="text-xl font-black font-mono text-amber-300">
+                  {mySideSummary.accuracyPercent}%
+                </div>
+              </div>
+            </div>
+          )}
+
+          <div className="text-xs font-bold text-sky-300 bg-sky-500/10 border border-sky-400/30 rounded-xl px-3 py-2">
+            รอคุณครูกดเริ่มรอบใหม่ หรือกดออกจากห้องด้านล่าง
+          </div>
+
+          <button
+            type="button"
+            onClick={handleLeave}
+            className="w-full py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer"
+          >
+            <LogOut className="w-4 h-4" />
+            <span>ออกจากห้อง</span>
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  // ── WAITING ROOM VIEW ──────────────────────────────────────────────────────
+  if (phase === 'waiting' || phase === 'connecting') {
+    return (
+      <div className="min-h-[100dvh] bg-[#090B16] text-white flex flex-col items-center justify-center p-5 text-center">
+        <div className="max-w-sm w-full rounded-3xl bg-slate-900 border-2 border-amber-400/50 p-6 space-y-4 shadow-2xl">
+          <div className="w-32 h-32 mx-auto rounded-2xl bg-slate-950 border border-slate-800 p-2">
+            <img src={myPreset.spriteSrc} alt={myPreset.name} className="w-full h-full object-contain" />
+          </div>
+          <div>
+            <span className="px-3 py-1 rounded-full bg-amber-400/20 text-amber-300 text-xs font-mono font-black">
+              ROOM {roomCode} • {side === 'left' ? 'ฝั่งซ้าย (P1)' : 'ฝั่งขวา (P2)'}
+            </span>
+            <h1 className="text-2xl font-black mt-2">{name}</h1>
+            <p className="text-xs text-slate-400">{myPreset.name} ({myPreset.titleTh})</p>
+          </div>
+
+          <div className="rounded-2xl bg-slate-950 border border-slate-800 p-4 flex items-center justify-center gap-2 text-sm font-bold text-emerald-300">
+            <Loader2 className="w-4 h-4 animate-spin" />
+            <span>
+              {phase === 'connecting'
+                ? 'กำลังเชื่อมต่อห้องของครู...'
+                : 'เข้าห้องสำเร็จ! รอคุณครูกดเริ่มเกม...'}
+            </span>
+          </div>
+
+          <button
+            type="button"
+            onClick={handleLeave}
+            className="w-full py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer"
+          >
+            <LogOut className="w-4 h-4" />
+            <span>ยกเลิก / เปลี่ยนฝั่ง</span>
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  // ── JOIN SCREEN ────────────────────────────────────────────────────────────
+  return (
+    <div className="min-h-[100dvh] bg-[#090B16] text-white flex flex-col items-center justify-center p-4">
+      <div className="max-w-md w-full space-y-4">
+        <div className="flex items-center justify-between">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1 text-xs font-bold text-slate-400 hover:text-white"
+          >
+            <ArrowLeft className="w-4 h-4" /> หน้าแรก VJ
+          </Link>
+          <span className="text-[11px] font-black tracking-wider text-amber-300">
+            ⚔️ LIVE BATTLE CONTROLLER
+          </span>
+        </div>
+
+        <form
+          onSubmit={handleJoinSubmit}
+          className="rounded-3xl bg-slate-900 border-2 border-amber-400/50 p-5 space-y-4 shadow-2xl"
+        >
+          <div className="text-center">
+            <h1 className="text-2xl font-black text-white">เข้าห้องดวลคำศัพท์!</h1>
+            <p className="text-xs text-slate-400 mt-0.5">
+              กรอกรหัส 6 หลักจากหน้าจอครู เลือกตัวละครและฝั่งที่ต้องการ
+            </p>
+          </div>
+
+          {errorMsg && (
+            <div className="rounded-2xl bg-rose-500/15 border border-rose-400/50 px-3.5 py-2.5 text-xs font-bold text-rose-200">
+              ⚠️ {errorMsg}
+            </div>
+          )}
+
+          {/* Room Code */}
+          <div>
+            <label className="block text-xs font-bold text-slate-300 mb-1">
+              รหัสห้อง (Room Code)
+            </label>
+            <input
+              type="text"
+              inputMode="text"
+              maxLength={6}
+              value={roomCode}
+              onChange={(e) => setRoomCode(normalizeRoomCode(e.target.value))}
+              placeholder="เช่น AB23CD"
+              className="w-full px-4 py-3 rounded-2xl bg-slate-950 border border-slate-700 focus:border-amber-400 outline-none text-center font-mono text-2xl font-black tracking-[0.25em] uppercase text-amber-300"
+              required
+            />
+          </div>
+
+          {/* Display Name */}
+          <div>
+            <label className="block text-xs font-bold text-slate-300 mb-1">
+              ชื่อผู้เล่น (Nickname)
+            </label>
+            <input
+              type="text"
+              maxLength={20}
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="พิมพ์ชื่อเล่นของคุณ..."
+              className="w-full px-4 py-3 rounded-2xl bg-slate-950 border border-slate-700 focus:border-amber-400 outline-none text-sm font-bold text-white"
+              required
+            />
+          </div>
+
+          {/* Side Picker */}
+          <div>
+            <label className="block text-xs font-bold text-slate-300 mb-1.5">
+              เลือกฝั่งที่จะลงแข่ง
+            </label>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => setSide('left')}
+                className={`py-3 rounded-2xl border-2 font-black text-xs transition-all cursor-pointer ${
+                  side === 'left'
+                    ? 'bg-sky-500/20 border-sky-400 text-sky-200'
+                    : 'bg-slate-950 border-slate-800 text-slate-400'
+                }`}
+              >
+                ฝั่งซ้าย (PLAYER 1)
+              </button>
+              <button
+                type="button"
+                onClick={() => setSide('right')}
+                className={`py-3 rounded-2xl border-2 font-black text-xs transition-all cursor-pointer ${
+                  side === 'right'
+                    ? 'bg-rose-500/20 border-rose-400 text-rose-200'
+                    : 'bg-slate-950 border-slate-800 text-slate-400'
+                }`}
+              >
+                ฝั่งขวา (PLAYER 2)
+              </button>
+            </div>
+          </div>
+
+          {/* Fighter Picker */}
+          <div>
+            <label className="block text-xs font-bold text-slate-300 mb-1.5">
+              เลือกนักสู้ของคุณ
+            </label>
+            <div className="grid grid-cols-2 gap-2">
+              {FIGHTER_ROSTER.map((f) => {
+                const selected = fighterId === f.id;
+                return (
+                  <button
+                    key={f.id}
+                    type="button"
+                    onClick={() => setFighterId(f.id)}
+                    className={`p-2 rounded-2xl border-2 flex items-center gap-2 text-left transition-all cursor-pointer ${
+                      selected
+                        ? 'bg-slate-800 border-amber-400 shadow-md'
+                        : 'bg-slate-950 border-slate-800 opacity-75 hover:opacity-100'
+                    }`}
+                  >
+                    <img
+                      src={f.spriteSrc}
+                      alt={f.name}
+                      className="w-12 h-12 object-contain shrink-0"
+                    />
+                    <div className="min-w-0">
+                      <div className="text-xs font-black text-white truncate">{f.name}</div>
+                      <div className="text-[10px] text-slate-400 truncate">{f.titleTh}</div>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 hover:from-amber-300 hover:to-rose-400 text-slate-950 font-black text-base flex items-center justify-center gap-2 shadow-lg cursor-pointer active:scale-95"
+          >
+            <Swords className="w-5 h-5" />
+            <span>เข้าห้องต่อสู้!</span>
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+export default function BattleStudentPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-[100dvh] bg-[#090B16] text-slate-300 flex items-center justify-center text-sm font-bold">
+          กำลังโหลดหน้าจอนักสู้...
+        </div>
+      }
+    >
+      <BattleStudentControllerInner />
+    </Suspense>
+  );
+}

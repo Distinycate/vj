@@ -959,6 +959,19 @@ export default function TeachingHomeCleanView({
               </button>
 
               <Link
+                href="/admin/battle"
+                className="p-4 rounded-2xl bg-amber-950/30 hover:bg-amber-950/50 border border-amber-400/45 transition space-y-1.5 block"
+              >
+                <div className="flex items-center gap-2 text-amber-300 font-black text-sm">
+                  <Trophy className="w-4 h-4" />
+                  ⚔️ Live Battle Arena (แข่งตอบศัพท์ 2 ฝั่งบนมือถือ)
+                </div>
+                <p className="text-xs text-slate-300">
+                  เปิดห้อง QR ให้นักเรียนดวลคำศัพท์ทุกด่านสไตล์ Street Fighter พร้อมท่าไม้ตาย Ultimate
+                </p>
+              </Link>
+
+              <Link
                 href="/challenge/worksheets"
                 className="p-4 rounded-2xl bg-slate-950/80 hover:bg-slate-800/80 border border-slate-800 transition space-y-1.5 block"
               >
