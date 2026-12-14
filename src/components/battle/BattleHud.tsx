@@ -1,9 +1,12 @@
 'use client';
 
 import { Flame, Shield, Zap } from 'lucide-react';
-import { getPlayersOnSide } from '@/lib/battle/battleEngine';
 import {
-  BATTLE_CONSTANTS,
+  getPlayersOnSide,
+  getUltimateInterval,
+  isUltimateHitNumber,
+} from '@/lib/battle/battleEngine';
+import {
   getFighterPreset,
   type BattleMatchState,
   type BattleSide,
@@ -22,16 +25,18 @@ function SideHudBar({ state, side }: { state: BattleMatchState; side: BattleSide
   const hpPct = Math.max(0, Math.min(100, (sideState.hp / Math.max(1, sideState.maxHp)) * 100));
   const isDanger = hpPct <= 25;
 
-  // 10-pip Ultimate gauge (0..9, glows ready when next hit is 10th or 20th)
-  const nextIsUltimate = (BATTLE_CONSTANTS.ULTIMATE_MILESTONES as readonly number[]).includes(
-    sideState.correctCount + 1,
-  );
-  const gaugePips = nextIsUltimate ? 10 : sideState.correctCount % 10;
+  // 10-pip Ultimate gauge scaled by teamSize (glows ready 1 hit before team Ultimate!)
+  const interval = getUltimateInterval(state.teamSize);
+  const nextIsUltimate = isUltimateHitNumber(sideState.correctCount + 1, state.teamSize);
+  const progressInCycle = sideState.correctCount % interval;
+  const gaugePips = nextIsUltimate
+    ? 10
+    : Math.min(9, Math.floor((progressInCycle / Math.max(1, interval)) * 10));
 
   const isRight = side === 'right';
   const displayName =
     players.length > 1
-      ? `${lead?.name || (isRight ? 'Team 2' : 'Team 1')} +${players.length - 1}`
+      ? `${isRight ? 'TEAM 2' : 'TEAM 1'} (${players.length} คน)`
       : lead?.name || (isRight ? 'Player 2' : 'Player 1');
 
   return (

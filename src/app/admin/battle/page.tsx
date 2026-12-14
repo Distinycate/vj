@@ -22,7 +22,9 @@ import AdminSubpageShell from '@/components/admin/AdminSubpageShell';
 import BattleHud from '@/components/battle/BattleHud';
 import BattleVfxLayer from '@/components/battle/BattleVfxLayer';
 import BattleVictoryOverlay from '@/components/battle/BattleVictoryOverlay';
-import UltimateCutscene from '@/components/battle/UltimateCutscene';
+import UltimateCutscene, {
+  type UltimateCutsceneHandle,
+} from '@/components/battle/UltimateCutscene';
 import {
   FighterSprite,
   type FighterPose,
@@ -51,6 +53,7 @@ import {
   joinPlayer,
   leavePlayer,
   resetForRematch,
+  setMatchTeamSize,
   startMatch,
 } from '@/lib/battle/battleEngine';
 import { createBattleChannel, type BattleChannelHandle } from '@/lib/battle/battleRealtime';
@@ -174,8 +177,108 @@ function ProjectorQuestionPanel({
   );
 }
 
+function ProjectorSquadPanel({
+  side,
+  players,
+  recentHits,
+  lastAttackerId,
+}: {
+  side: BattleSide;
+  players: ReturnType<typeof getPlayersOnSide>;
+  recentHits: Array<{ id: string; playerName: string; skillName: string; damage: number; isUltimate: boolean }>;
+  lastAttackerId: string | null;
+}) {
+  const isLeft = side === 'left';
+  const ranked = [...players].sort(
+    (a, b) => b.totalDamage - a.totalDamage || b.correctCount - a.correctCount,
+  );
+
+  return (
+    <div
+      className={`rounded-2xl border-2 p-3.5 sm:p-4 backdrop-blur-md flex flex-col gap-2.5 ${
+        isLeft
+          ? 'bg-slate-950/85 border-sky-500/50'
+          : 'bg-slate-950/85 border-rose-500/50'
+      }`}
+    >
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <span
+            className={`px-2.5 py-0.5 rounded-md text-[11px] font-black uppercase ${
+              isLeft ? 'bg-sky-500 text-slate-950' : 'bg-rose-500 text-white'
+            }`}
+          >
+            {isLeft ? 'TEAM 1' : 'TEAM 2'}
+          </span>
+          <span className="text-xs sm:text-sm font-black text-white">
+            กำลังรุมโจมตีพร้อมกัน ({players.length} คน)
+          </span>
+        </div>
+        <span className="text-[11px] font-bold text-amber-300">📱 ตอบโจทย์บนมือถือของตนเอง</span>
+      </div>
+
+      {/* Live Attack Ticker */}
+      <div className="min-h-8 flex flex-wrap gap-1.5 items-center">
+        {recentHits.length > 0 ? (
+          recentHits.map((h) => (
+            <span
+              key={h.id}
+              className={`px-2 py-0.5 rounded-lg text-[11px] font-black border ${
+                h.isUltimate
+                  ? 'bg-amber-400 text-slate-950 border-amber-200'
+                  : 'bg-slate-900 text-slate-200 border-slate-700'
+              }`}
+            >
+              ⚔️ {h.playerName} -{h.damage}
+            </span>
+          ))
+        ) : (
+          <span className="text-xs text-slate-500 font-bold">รอการโจมตีจากสมาชิกในทีม...</span>
+        )}
+      </div>
+
+      {/* Live Team Damage Roster */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-44 overflow-y-auto pr-1">
+        {ranked.map((p, idx) => {
+          const pPreset = getFighterPreset(p.fighterId);
+          const acc = p.totalAnswered > 0 ? Math.round((p.correctCount / p.totalAnswered) * 100) : 0;
+          const isHitting = lastAttackerId === p.playerId;
+          return (
+            <div
+              key={p.playerId}
+              className={`flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl border text-xs transition-all ${
+                isHitting
+                  ? 'bg-amber-500/20 border-amber-400 scale-[1.02]'
+                  : 'bg-slate-900/90 border-slate-800'
+              }`}
+            >
+              <div className="flex items-center gap-1.5 min-w-0">
+                <span className="text-[11px] font-black text-amber-300 w-5 shrink-0">
+                  {idx === 0 ? '👑' : `#${idx + 1}`}
+                </span>
+                <img
+                  src={pPreset.spriteSrc}
+                  alt={pPreset.name}
+                  className="w-7 h-7 object-contain shrink-0"
+                />
+                <span className="font-bold text-white truncate">{p.name}</span>
+              </div>
+              <div className="text-right font-mono shrink-0">
+                <div className="text-[11px] font-black text-sky-300">{p.totalDamage} DMG</div>
+                <div className="text-[10px] text-emerald-300">
+                  {p.correctCount}/{p.totalAnswered} ({acc}%)
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 export default function AdminBattleHostPage() {
-  const [teamSize] = useState<BattleTeamSize>(1);
+  const [teamSize, setTeamSize] = useState<BattleTeamSize>(1);
   const [roomCode, setRoomCode] = useState<string>(() => createRoomCode());
   const [joinUrl, setJoinUrl] = useState<string>('');
   const [qrDataUrl, setQrDataUrl] = useState<string>('');
@@ -193,15 +296,22 @@ export default function AdminBattleHostPage() {
   const matchStateRef = useRef<BattleMatchState>(matchState);
   const channelRef = useRef<BattleChannelHandle | null>(null);
   const arenaContainerRef = useRef<HTMLDivElement | null>(null);
+  const cutsceneRef = useRef<UltimateCutsceneHandle | null>(null);
 
   // Visual FX states
   const [activeAttack, setActiveAttack] = useState<BattleAttackEvent | null>(null);
   const [activeSkill, setActiveSkill] = useState<FighterSkillSpec | null>(null);
   const [leftPose, setLeftPose] = useState<FighterPose>('idle');
   const [rightPose, setRightPose] = useState<FighterPose>('idle');
+  const [leftDisplayFighter, setLeftDisplayFighter] = useState<'striker' | 'brawler' | 'ninja' | 'knight' | null>(null);
+  const [rightDisplayFighter, setRightDisplayFighter] = useState<'striker' | 'brawler' | 'ninja' | 'knight' | null>(null);
+  const [recentFeed, setRecentFeed] = useState<
+    Array<{ id: string; side: BattleSide; playerId: string; playerName: string; skillName: string; damage: number; isUltimate: boolean }>
+  >([]);
   const [shakeKey, setShakeKey] = useState<number>(0);
   const [nowTick, setNowTick] = useState<number>(() => Date.now());
   const fxTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const lastNormalFxAtRef = useRef<number>(0);
 
   const updateMatchState = useCallback((next: BattleMatchState) => {
     matchStateRef.current = next;
@@ -215,6 +325,11 @@ export default function AdminBattleHostPage() {
       const img = new window.Image();
       img.src = fighter.ultimateArtSrc;
     }
+    const onFullscreenChange = () => {
+      setIsFullscreen(Boolean(document.fullscreenElement));
+    };
+    document.addEventListener('fullscreenchange', onFullscreenChange);
+    return () => document.removeEventListener('fullscreenchange', onFullscreenChange);
   }, []);
 
   // Tick timer while playing so stun overlays clear smoothly at exact timestamp
@@ -275,9 +390,37 @@ export default function AdminBattleHostPage() {
   }, [fetchMixedQuestions, updateMatchState]);
 
   const triggerAttackFx = useCallback((atk: BattleAttackEvent) => {
+    const skill = resolveFighterSkill(atk.fighterId, atk.combo);
+
+    // Always append to live squad feed so every teammate sees their name pop up!
+    setRecentFeed((prev) => [
+      {
+        id: atk.id,
+        side: atk.attackerSide,
+        playerId: atk.playerId,
+        playerName: atk.playerName,
+        skillName: skill.name,
+        damage: atk.damage,
+        isUltimate: atk.isUltimate,
+      },
+      ...prev,
+    ].slice(0, 12));
+
+    // In Squad mode, throttle normal dash animations slightly (360ms) so 20 concurrent phones stay 60fps smooth
+    const now = Date.now();
+    if (!atk.isUltimate && !atk.isKo && now - lastNormalFxAtRef.current < 360) {
+      return;
+    }
+    lastNormalFxAtRef.current = now;
+
     if (fxTimeoutRef.current) clearTimeout(fxTimeoutRef.current);
 
-    const skill = resolveFighterSkill(atk.fighterId, atk.combo);
+    if (atk.attackerSide === 'left') {
+      setLeftDisplayFighter(atk.fighterId);
+    } else {
+      setRightDisplayFighter(atk.fighterId);
+    }
+
     setActiveAttack(atk);
     setActiveSkill(skill);
     setShakeKey((k) => k + 1);
@@ -337,7 +480,9 @@ export default function AdminBattleHostPage() {
         if (!res.ok) {
           const reason =
             res.error === 'TEAM_FULL'
-              ? `ฝั่ง${ev.side === 'left' ? 'ซ้าย (P1)' : 'ขวา (P2)'} เต็มแล้ว กรุณาเลือกอีกฝั่ง`
+              ? ev.side === 'auto'
+                ? 'ห้องนี้มีผู้เล่นครบทั้งสองฝั่งแล้ว'
+                : `ฝั่ง${ev.side === 'left' ? 'ซ้าย (Team 1)' : 'ขวา (Team 2)'} เต็มแล้ว กรุณาเลือกอีกฝั่งหรือเลือกสุ่มทีม`
               : 'การแข่งขันเริ่มไปแล้ว ไม่สามารถเข้ากลางคันได้';
           await ch?.send({ type: 'join_rejected', playerId: ev.playerId, reason });
           return;
@@ -398,7 +543,7 @@ export default function AdminBattleHostPage() {
 
         updateMatchState(result.state);
         const player = result.state.players[ev.playerId];
-        const snapshot = buildSyncSnapshot(result.state);
+        const snapshot = buildSyncSnapshot(result.state, nowMs);
 
         if (result.isCorrect && result.attackEvent) {
           triggerAttackFx(result.attackEvent);
@@ -406,6 +551,7 @@ export default function AdminBattleHostPage() {
           playStunBuzzSfx();
         }
 
+        // Single broadcast carries full snapshot for all phones (cuts 10v10 Realtime traffic in half)
         await ch?.send({
           type: 'answer_result',
           playerId: ev.playerId,
@@ -418,8 +564,6 @@ export default function AdminBattleHostPage() {
           stunMs: result.isCorrect ? 0 : BATTLE_CONSTANTS.STUN_MS,
           snapshot,
         });
-
-        await ch?.send({ type: 'state_sync', snapshot });
 
         if (result.state.status === 'finished') {
           await ch?.send({
@@ -460,12 +604,25 @@ export default function AdminBattleHostPage() {
     };
   }, []);
 
+  const resetVisualFx = useCallback(() => {
+    if (fxTimeoutRef.current) {
+      clearTimeout(fxTimeoutRef.current);
+      fxTimeoutRef.current = null;
+    }
+    lastNormalFxAtRef.current = 0;
+    setLeftPose('idle');
+    setRightPose('idle');
+    setLeftDisplayFighter(null);
+    setRightDisplayFighter(null);
+    setRecentFeed([]);
+    setActiveAttack(null);
+    setActiveSkill(null);
+  }, []);
+
   const handleCreateNewRoom = () => {
     const nextCode = createRoomCode();
     setRoomCode(nextCode);
-    setLeftPose('idle');
-    setRightPose('idle');
-    setActiveAttack(null);
+    resetVisualFx();
     updateMatchState(
       createInitialMatchState({
         roomCode: nextCode,
@@ -490,21 +647,38 @@ export default function AdminBattleHostPage() {
     });
   };
 
+  const handleChangeTeamSize = async (nextSize: BattleTeamSize) => {
+    if (matchStateRef.current.status !== 'lobby') return;
+    const leftCount = getPlayersOnSide(matchStateRef.current, 'left').length;
+    const rightCount = getPlayersOnSide(matchStateRef.current, 'right').length;
+    if (leftCount > nextSize || rightCount > nextSize) {
+      toast.error(`มีผู้เล่นอยู่ในห้องมากกว่า ${nextSize} คนต่อฝั่งแล้ว กรุณานำผู้เล่นออกหรือสร้างห้องใหม่`);
+      return;
+    }
+    setTeamSize(nextSize);
+    const updated = setMatchTeamSize(matchStateRef.current, nextSize);
+    updateMatchState(updated);
+    await channelRef.current?.send({
+      type: 'state_sync',
+      snapshot: buildSyncSnapshot(updated),
+    });
+  };
+
   const handleStartMatch = async () => {
     const started = startMatch(matchStateRef.current, Date.now());
     if (!started.ok) {
       toast.error(
         started.error === 'NO_QUESTIONS'
           ? 'ยังโหลดคำถามไม่เสร็จ กรุณารอสักครู่'
-          : 'ต้องมีผู้เล่นครบทั้งฝั่งซ้าย (P1) และฝั่งขวา (P2) ก่อนเริ่มสู้ครับ',
+          : 'ต้องมีผู้เล่นอย่างน้อยฝั่งละ 1 คนก่อนเริ่มสู้ครับ',
       );
       return;
     }
-    setLeftPose('idle');
-    setRightPose('idle');
-    setActiveAttack(null);
+    resetVisualFx();
     updateMatchState(started.state);
     playFightStartSfx();
+    // Unlock persistent <video> audio inside this direct user click gesture (Safari/Chrome)
+    cutsceneRef.current?.unlockVideoAudio();
     await channelRef.current?.send({
       type: 'state_sync',
       snapshot: buildSyncSnapshot(started.state),
@@ -512,15 +686,14 @@ export default function AdminBattleHostPage() {
   };
 
   const handleRematch = async () => {
+    cutsceneRef.current?.unlockVideoAudio();
     setRematchLoading(true);
     try {
       const fresh = await fetchMixedQuestions();
       const reset = resetForRematch(matchStateRef.current, fresh);
       const started = startMatch(reset, Date.now());
       if (started.ok) {
-        setLeftPose('idle');
-        setRightPose('idle');
-        setActiveAttack(null);
+        resetVisualFx();
         updateMatchState(started.state);
         playFightStartSfx();
         await channelRef.current?.send({
@@ -535,9 +708,7 @@ export default function AdminBattleHostPage() {
 
   const handleBackToLobby = async () => {
     const reset = resetForRematch(matchStateRef.current, matchStateRef.current.questions);
-    setLeftPose('idle');
-    setRightPose('idle');
-    setActiveAttack(null);
+    resetVisualFx();
     updateMatchState(reset);
     await channelRef.current?.send({
       type: 'state_sync',
@@ -548,6 +719,7 @@ export default function AdminBattleHostPage() {
   const handleForceFinish = async () => {
     const cur = matchStateRef.current;
     if (cur.status !== 'playing') return;
+    resetVisualFx();
     const winner: BattleSide | null =
       cur.sides.left.hp === cur.sides.right.hp
         ? cur.sides.left.correctCount >= cur.sides.right.correctCount
@@ -564,6 +736,10 @@ export default function AdminBattleHostPage() {
     };
     updateMatchState(finished);
     playKoFinishSfx();
+    await channelRef.current?.send({
+      type: 'state_sync',
+      snapshot: buildSyncSnapshot(finished),
+    });
     await channelRef.current?.send({
       type: 'match_end',
       summary: computeMatchSummary(finished),
@@ -584,14 +760,16 @@ export default function AdminBattleHostPage() {
     const next = !soundOn;
     setSoundOn(next);
     setSoundEnabled(next);
+    if (next) {
+      cutsceneRef.current?.unlockVideoAudio();
+    }
   };
 
   const handleToggleFullscreen = async () => {
-    const el = arenaContainerRef.current;
-    if (!el || typeof document === 'undefined') return;
+    if (typeof document === 'undefined') return;
     try {
       if (!document.fullscreenElement) {
-        await el.requestFullscreen();
+        await document.documentElement.requestFullscreen();
         setIsFullscreen(true);
       } else {
         await document.exitFullscreen();
@@ -619,6 +797,26 @@ export default function AdminBattleHostPage() {
     matchState.questions.length >= 4 &&
     !questionsLoading;
 
+  const cutsceneElement = (
+    <UltimateCutscene
+      ref={cutsceneRef}
+      attack={activeAttack?.isUltimate ? activeAttack : null}
+      soundOn={soundOn}
+      onComplete={() => {
+        if (fxTimeoutRef.current) clearTimeout(fxTimeoutRef.current);
+        setActiveAttack(null);
+        setActiveSkill(null);
+        if (activeAttack?.isKo) {
+          setLeftPose(activeAttack.attackerSide === 'left' ? 'victory' : 'ko');
+          setRightPose(activeAttack.attackerSide === 'right' ? 'victory' : 'ko');
+        } else {
+          setLeftPose('idle');
+          setRightPose('idle');
+        }
+      }}
+    />
+  );
+
   // Active Arena / Finished View (full dark Street Fighter arcade presentation)
   if (matchState.status === 'playing' || matchState.status === 'finished') {
     const summary = matchState.status === 'finished' ? computeMatchSummary(matchState) : null;
@@ -630,6 +828,7 @@ export default function AdminBattleHostPage() {
         : rightPose;
 
     return (
+      <>
       <div
         ref={arenaContainerRef}
         className="min-h-screen w-full bg-[#090B16] text-slate-100 flex flex-col relative overflow-hidden select-none"
@@ -720,7 +919,7 @@ export default function AdminBattleHostPage() {
           {/* Fighters Standing on Dojo Floor */}
           <div className="relative z-10 max-w-6xl mx-auto h-full px-6 sm:px-14 pb-3 flex items-end justify-between">
             <FighterSprite
-              fighterId={leftLead?.fighterId ?? 'striker'}
+              fighterId={leftDisplayFighter ?? leftLead?.fighterId ?? 'striker'}
               side="left"
               pose={effectiveLeftPose}
               actionKey={activeAttack?.id ?? 'idle'}
@@ -728,7 +927,7 @@ export default function AdminBattleHostPage() {
               defenderReaction={activeSkill?.defenderReaction}
             />
             <FighterSprite
-              fighterId={rightLead?.fighterId ?? 'brawler'}
+              fighterId={rightDisplayFighter ?? rightLead?.fighterId ?? 'brawler'}
               side="right"
               pose={effectiveRightPose}
               actionKey={activeAttack?.id ?? 'idle'}
@@ -741,43 +940,40 @@ export default function AdminBattleHostPage() {
           <BattleVfxLayer attack={activeAttack} skill={activeSkill} />
         </motion.div>
 
-        {/* Full-Screen 5-Second Video Ultimate Cutscene */}
-        <AnimatePresence>
-          {activeAttack?.isUltimate && (
-            <UltimateCutscene
-              key={`cutscene-${activeAttack.id}`}
-              attack={activeAttack}
-              soundOn={soundOn}
-              onComplete={() => {
-                if (fxTimeoutRef.current) clearTimeout(fxTimeoutRef.current);
-                setActiveAttack(null);
-                if (activeAttack.isKo) {
-                  setLeftPose(activeAttack.attackerSide === 'left' ? 'victory' : 'ko');
-                  setRightPose(activeAttack.attackerSide === 'right' ? 'victory' : 'ko');
-                } else {
-                  setLeftPose('idle');
-                  setRightPose('idle');
-                }
-              }}
-            />
-          )}
-        </AnimatePresence>
-
-        {/* Bottom Split Two-Sided Questions (Projector Mirror) */}
+        {/* Bottom Split Panel: 1v1 shows Live Questions, Squad (2v2..10v10) shows Live Team Leaderboard & Hit Feed */}
         <div className="flex-1 bg-[#090B16] px-3 sm:px-6 py-3">
           <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-3 h-full">
-            <ProjectorQuestionPanel
-              side="left"
-              playerName={leftLead?.name || 'Player 1'}
-              question={leftQuestion}
-              isStunned={leftStunned}
-            />
-            <ProjectorQuestionPanel
-              side="right"
-              playerName={rightLead?.name || 'Player 2'}
-              question={rightQuestion}
-              isStunned={rightStunned}
-            />
+            {matchState.teamSize === 1 ? (
+              <>
+                <ProjectorQuestionPanel
+                  side="left"
+                  playerName={leftLead?.name || 'Player 1'}
+                  question={leftQuestion}
+                  isStunned={leftStunned}
+                />
+                <ProjectorQuestionPanel
+                  side="right"
+                  playerName={rightLead?.name || 'Player 2'}
+                  question={rightQuestion}
+                  isStunned={rightStunned}
+                />
+              </>
+            ) : (
+              <>
+                <ProjectorSquadPanel
+                  side="left"
+                  players={leftPlayers}
+                  recentHits={recentFeed.filter((h) => h.side === 'left').slice(0, 4)}
+                  lastAttackerId={activeAttack?.attackerSide === 'left' ? activeAttack.playerId : null}
+                />
+                <ProjectorSquadPanel
+                  side="right"
+                  players={rightPlayers}
+                  recentHits={recentFeed.filter((h) => h.side === 'right').slice(0, 4)}
+                  lastAttackerId={activeAttack?.attackerSide === 'right' ? activeAttack.playerId : null}
+                />
+              </>
+            )}
           </div>
         </div>
 
@@ -791,11 +987,14 @@ export default function AdminBattleHostPage() {
           />
         )}
       </div>
+      {cutsceneElement}
+      </>
     );
   }
 
   // Teacher Lobby View
   return (
+    <>
     <AdminSubpageShell activeHref="/admin/battle" pageTitle="Live Battle Arena">
       <div className="max-w-6xl mx-auto px-4 py-6 space-y-6">
         {/* Hero Arena Banner */}
@@ -809,38 +1008,41 @@ export default function AdminBattleHostPage() {
             <div className="space-y-2 max-w-xl">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-400/20 border border-amber-300/60 text-amber-300 text-xs font-black tracking-wider">
                 <Swords className="w-3.5 h-3.5" />
-                STREET FIGHTER VOCAB ARENA • MVP 1v1
+                STREET FIGHTER VOCAB ARENA • SQUAD RUSH 1v1–10v10
               </div>
               <h1 className="text-2xl sm:text-4xl font-black text-white tracking-tight">
                 Live Battle — แข่งตอบศัพท์ 2 ฝั่งบนมือถือ
               </h1>
               <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                นักเรียนสแกน QR หรือใส่รหัสห้องบนมือถือเพื่อเข้าดวลแบบ Kahoot คำถามผสมจากทุกด่าน
-                ตอบถูกตัวละครโจมตีลดเลือดฝั่งตรงข้าม พร้อมท่าไม้ตาย{' '}
-                <span className="text-amber-300 font-black">⚡ ULTIMATE</span> ในข้อที่ถูกครั้งที่ 10 และ 20
-                (เล่นจบแสดงสรุปคะแนนและ % ทันที ไม่บันทึกฐานข้อมูล)
+                นักเรียนสแกน QR หรือใส่รหัสห้องบนมือถือเพื่อเข้าดวลแบบ Kahoot รองรับทั้งดวลเดี่ยว{' '}
+                <span className="text-sky-300 font-black">1v1</span> และโหมดทีม{' '}
+                <span className="text-emerald-300 font-black">Squad Rush สูงสุด 10v10</span>{' '}
+                (ทุกคนตอบพร้อมกันบนมือถือ ลดเลือดทีมตรงข้าม + ปล่อยวิดีโอ{' '}
+                <span className="text-amber-300 font-black">⚡ ULTIMATE</span> ร่วมกันทั้งทีม!)
               </p>
 
-              {/* Team Size Selector (1v1 active + multi-mode roadmap) */}
+              {/* Team Size Selector (All 1v1..10v10 active!) */}
               <div className="pt-2">
                 <div className="text-[11px] font-bold text-slate-400 mb-1.5 flex items-center gap-1.5">
                   <Users className="w-3.5 h-3.5 text-sky-400" />
-                  <span>ขนาดทีมต่อฝั่ง (รองรับการขยายหลายโหมด):</span>
+                  <span>เลือกขนาดทีมต่อฝั่ง (สูงสุดต่อทีม — เริ่มเกมได้ทันทีเมื่อมีอย่างน้อยฝั่งละ 1 คน):</span>
                 </div>
                 <div className="flex flex-wrap gap-1.5">
                   {BATTLE_TEAM_SIZES.map((sz) => {
-                    const isMvp = sz === 1;
+                    const isSelected = teamSize === sz;
                     return (
-                      <span
+                      <button
                         key={sz}
-                        className={`px-3 py-1 rounded-xl text-xs font-black border ${
-                          isMvp
-                            ? 'bg-amber-400 text-slate-950 border-amber-200 shadow'
-                            : 'bg-slate-900/80 text-slate-500 border-slate-700/70'
+                        type="button"
+                        onClick={() => handleChangeTeamSize(sz)}
+                        className={`px-3.5 py-1.5 rounded-xl text-xs font-black border transition-all cursor-pointer ${
+                          isSelected
+                            ? 'bg-amber-400 text-slate-950 border-amber-200 shadow-md shadow-amber-500/25'
+                            : 'bg-slate-900/85 hover:bg-slate-800 text-slate-300 border-slate-700'
                         }`}
                       >
-                        {sz}v{sz} {isMvp ? '• พร้อมเล่น' : '(เร็วๆ นี้)'}
-                      </span>
+                        {sz}v{sz}
+                      </button>
                     );
                   })}
                 </div>
@@ -975,33 +1177,67 @@ export default function AdminBattleHostPage() {
                   </span>
                 </div>
 
-                {lead && preset ? (
-                  <div className="flex items-center gap-4">
-                    <div className="w-28 h-28 rounded-2xl bg-slate-950 border border-slate-800 p-1 shrink-0 flex items-center justify-center">
-                      <img
-                        src={preset.spriteSrc}
-                        alt={preset.name}
-                        className={`w-full h-full object-contain ${!isLeft ? '-scale-x-100' : ''}`}
-                      />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <div className="text-2xl font-black text-white truncate">{lead.name}</div>
-                      <div className="text-xs font-bold text-amber-300 mt-0.5">
-                        {preset.name} ({preset.titleTh})
+                {players.length > 0 ? (
+                  teamSize === 1 && lead && preset ? (
+                    <div className="flex items-center gap-4">
+                      <div className="w-28 h-28 rounded-2xl bg-slate-950 border border-slate-800 p-1 shrink-0 flex items-center justify-center">
+                        <img
+                          src={preset.spriteSrc}
+                          alt={preset.name}
+                          className={`w-full h-full object-contain ${!isLeft ? '-scale-x-100' : ''}`}
+                        />
                       </div>
-                      <div className="inline-flex items-center gap-1 mt-2 px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[11px] font-black">
-                        ✓ พร้อมต่อสู้แล้ว
+                      <div className="min-w-0 flex-1">
+                        <div className="text-2xl font-black text-white truncate">{lead.name}</div>
+                        <div className="text-xs font-bold text-amber-300 mt-0.5">
+                          {preset.name} ({preset.titleTh})
+                        </div>
+                        <div className="inline-flex items-center gap-1 mt-2 px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[11px] font-black">
+                          ✓ พร้อมต่อสู้แล้ว
+                        </div>
                       </div>
+                      <button
+                        type="button"
+                        onClick={() => handleKickPlayer(lead.playerId)}
+                        title="นำผู้เล่นออกจากช่องนี้"
+                        className="p-2 rounded-xl bg-slate-800 hover:bg-rose-500/20 text-slate-400 hover:text-rose-300 border border-slate-700 cursor-pointer"
+                      >
+                        <X className="w-4 h-4" />
+                      </button>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => handleKickPlayer(lead.playerId)}
-                      title="นำผู้เล่นออกจากช่องนี้"
-                      className="p-2 rounded-xl bg-slate-800 hover:bg-rose-500/20 text-slate-400 hover:text-rose-300 border border-slate-700 cursor-pointer"
-                    >
-                      <X className="w-4 h-4" />
-                    </button>
-                  </div>
+                  ) : (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-60 overflow-y-auto pr-1">
+                      {players.map((p) => {
+                        const pPreset = getFighterPreset(p.fighterId);
+                        return (
+                          <div
+                            key={p.playerId}
+                            className="flex items-center gap-2.5 p-2 rounded-2xl bg-slate-950/90 border border-slate-800"
+                          >
+                            <img
+                              src={pPreset.spriteSrc}
+                              alt={pPreset.name}
+                              className={`w-11 h-11 object-contain shrink-0 ${!isLeft ? '-scale-x-100' : ''}`}
+                            />
+                            <div className="min-w-0 flex-1">
+                              <div className="text-sm font-black text-white truncate">{p.name}</div>
+                              <div className="text-[10px] font-bold text-slate-400 truncate">
+                                {pPreset.name}
+                              </div>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => handleKickPlayer(p.playerId)}
+                              title="นำผู้เล่นออก"
+                              className="p-1.5 rounded-lg bg-slate-800 hover:bg-rose-500/20 text-slate-400 hover:text-rose-300 cursor-pointer"
+                            >
+                              <X className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )
                 ) : (
                   <div className="py-8 text-center space-y-1.5">
                     <div className="text-3xl opacity-50">📱</div>
@@ -1041,5 +1277,7 @@ export default function AdminBattleHostPage() {
         </div>
       </div>
     </AdminSubpageShell>
+    {cutsceneElement}
+    </>
   );
 }

@@ -12,6 +12,7 @@ import {
   type FighterId,
   type PlayerSyncSnapshot,
   type PublicBattleQuestion,
+  type PublicPlayerRuntimeState,
 } from './battleTypes.ts';
 
 const ROOM_CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -32,10 +33,30 @@ export function createRoomCode(rng: () => number = Math.random): string {
   return code;
 }
 
-function createInitialSideState(): BattleSideState {
+/**
+ * Scales team Max HP cleanly by team size:
+ * - 1v1: 2,400 HP (exact 20 slow hits including Ultimates on 10th & 20th)
+ * - Squad (2v2..10v10): 1,800 * teamSize so every match finishes in an exciting ~2-3 minutes
+ */
+export function getSideMaxHp(teamSize: BattleTeamSize): number {
+  if (teamSize <= 1) return BATTLE_CONSTANTS.MAX_HP;
+  return 1800 * teamSize;
+}
+
+/**
+ * Scales the team Ultimate charge interval:
+ * - 1v1: every 10 correct hits (10th, 20th)
+ * - Squad: every 10 * teamSize team correct hits so every squad earns 1-2 epic Ultimate videos per match
+ */
+export function getUltimateInterval(teamSize: BattleTeamSize): number {
+  return 10 * Math.max(1, teamSize);
+}
+
+function createInitialSideState(teamSize: BattleTeamSize): BattleSideState {
+  const maxHp = getSideMaxHp(teamSize);
   return {
-    hp: BATTLE_CONSTANTS.MAX_HP,
-    maxHp: BATTLE_CONSTANTS.MAX_HP,
+    hp: maxHp,
+    maxHp,
     combo: 0,
     maxCombo: 0,
     totalAnswered: 0,
@@ -64,8 +85,23 @@ export function createInitialMatchState(params: {
     questions: params.questions,
     players: {},
     sides: {
-      left: createInitialSideState(),
-      right: createInitialSideState(),
+      left: createInitialSideState(params.teamSize),
+      right: createInitialSideState(params.teamSize),
+    },
+  };
+}
+
+export function setMatchTeamSize(
+  state: BattleMatchState,
+  teamSize: BattleTeamSize,
+): BattleMatchState {
+  if (state.status !== 'lobby') return state;
+  return {
+    ...state,
+    teamSize,
+    sides: {
+      left: createInitialSideState(teamSize),
+      right: createInitialSideState(teamSize),
     },
   };
 }
@@ -74,12 +110,21 @@ export function getPlayersOnSide(state: BattleMatchState, side: BattleSide): Bat
   return Object.values(state.players).filter((p) => p.side === side);
 }
 
+function resolveAutoSide(state: BattleMatchState): BattleSide | null {
+  const leftCount = getPlayersOnSide(state, 'left').length;
+  const rightCount = getPlayersOnSide(state, 'right').length;
+  if (leftCount >= state.teamSize && rightCount >= state.teamSize) return null;
+  if (leftCount <= rightCount && leftCount < state.teamSize) return 'left';
+  if (rightCount < state.teamSize) return 'right';
+  return 'left';
+}
+
 export function joinPlayer(
   state: BattleMatchState,
   input: {
     playerId: string;
     name: string;
-    side: BattleSide;
+    side: BattleSide | 'auto';
     fighterId: FighterId;
   },
 ): { state: BattleMatchState; ok: boolean; error?: string } {
@@ -88,12 +133,13 @@ export function joinPlayer(
 
   // Idempotent reconnect for the same playerId (even mid-match)
   if (existing) {
-    const targetSide = state.status === 'lobby' ? input.side : existing.side;
-    if (targetSide !== existing.side) {
-      const targetCount = getPlayersOnSide(state, targetSide).length;
+    let targetSide: BattleSide = existing.side;
+    if (state.status === 'lobby' && input.side !== 'auto' && input.side !== existing.side) {
+      const targetCount = getPlayersOnSide(state, input.side).length;
       if (targetCount >= state.teamSize) {
         return { state, ok: false, error: 'TEAM_FULL' };
       }
+      targetSide = input.side;
     }
     return {
       ok: true,
@@ -116,7 +162,14 @@ export function joinPlayer(
     return { state, ok: false, error: 'MATCH_IN_PROGRESS' };
   }
 
-  const sidePlayers = getPlayersOnSide(state, input.side);
+  const chosenSide =
+    input.side === 'auto' ? resolveAutoSide(state) : input.side;
+
+  if (!chosenSide) {
+    return { state, ok: false, error: 'TEAM_FULL' };
+  }
+
+  const sidePlayers = getPlayersOnSide(state, chosenSide);
   if (sidePlayers.length >= state.teamSize) {
     return { state, ok: false, error: 'TEAM_FULL' };
   }
@@ -124,13 +177,16 @@ export function joinPlayer(
   const newPlayer: BattlePlayer = {
     playerId: input.playerId,
     name: cleanName,
-    side: input.side,
+    side: chosenSide,
     fighterId: input.fighterId,
     totalAnswered: 0,
     correctCount: 0,
     totalDamage: 0,
     maxCombo: 0,
     ultimatesLanded: 0,
+    currentQuestionIndex: 0,
+    questionStartedAtMs: 0,
+    stunUntilMs: 0,
   };
 
   return {
@@ -162,23 +218,32 @@ export function startMatch(
   if (state.questions.length === 0) {
     return { state, ok: false, error: 'NO_QUESTIONS' };
   }
-  const leftCount = getPlayersOnSide(state, 'left').length;
-  const rightCount = getPlayersOnSide(state, 'right').length;
-  if (leftCount === 0 || rightCount === 0) {
+  const leftPlayers = getPlayersOnSide(state, 'left');
+  const rightPlayers = getPlayersOnSide(state, 'right');
+  if (leftPlayers.length === 0 || rightPlayers.length === 0) {
     return { state, ok: false, error: 'NEED_BOTH_SIDES' };
   }
 
+  // Give each teammate a staggered starting offset in Squad mode so teammates don't get identical prompts simultaneously
   const resetPlayers: Record<string, BattlePlayer> = {};
-  for (const [id, p] of Object.entries(state.players)) {
-    resetPlayers[id] = {
-      ...p,
-      totalAnswered: 0,
-      correctCount: 0,
-      totalDamage: 0,
-      maxCombo: 0,
-      ultimatesLanded: 0,
-    };
-  }
+  const assignOffsets = (sidePlayers: BattlePlayer[]) => {
+    sidePlayers.forEach((p, idx) => {
+      const startOffset = state.teamSize > 1 ? idx * 7 : 0;
+      resetPlayers[p.playerId] = {
+        ...p,
+        totalAnswered: 0,
+        correctCount: 0,
+        totalDamage: 0,
+        maxCombo: 0,
+        ultimatesLanded: 0,
+        currentQuestionIndex: startOffset,
+        questionStartedAtMs: nowMs,
+        stunUntilMs: 0,
+      };
+    });
+  };
+  assignOffsets(leftPlayers);
+  assignOffsets(rightPlayers);
 
   return {
     ok: true,
@@ -192,8 +257,8 @@ export function startMatch(
       lastUltimate: undefined,
       players: resetPlayers,
       sides: {
-        left: { ...createInitialSideState(), questionStartedAtMs: nowMs },
-        right: { ...createInitialSideState(), questionStartedAtMs: nowMs },
+        left: { ...createInitialSideState(state.teamSize), questionStartedAtMs: nowMs },
+        right: { ...createInitialSideState(state.teamSize), questionStartedAtMs: nowMs },
       },
     },
   };
@@ -212,6 +277,9 @@ export function resetForRematch(
       totalDamage: 0,
       maxCombo: 0,
       ultimatesLanded: 0,
+      currentQuestionIndex: 0,
+      questionStartedAtMs: 0,
+      stunUntilMs: 0,
     };
   }
 
@@ -226,8 +294,8 @@ export function resetForRematch(
     questions: freshQuestions.length > 0 ? freshQuestions : state.questions,
     players: resetPlayers,
     sides: {
-      left: createInitialSideState(),
-      right: createInitialSideState(),
+      left: createInitialSideState(state.teamSize),
+      right: createInitialSideState(state.teamSize),
     },
   };
 }
@@ -236,8 +304,13 @@ function getOppositeSide(side: BattleSide): BattleSide {
   return side === 'left' ? 'right' : 'left';
 }
 
-function isUltimateHitNumber(nextCorrectCount: number): boolean {
-  return (BATTLE_CONSTANTS.ULTIMATE_MILESTONES as readonly number[]).includes(nextCorrectCount);
+export function isUltimateHitNumber(
+  nextTeamCorrectCount: number,
+  teamSize: BattleTeamSize = 1,
+): boolean {
+  if (nextTeamCorrectCount <= 0) return false;
+  const interval = getUltimateInterval(teamSize);
+  return nextTeamCorrectCount % interval === 0;
 }
 
 function computeSpeedBonus(elapsedMs: number): number {
@@ -250,11 +323,37 @@ function computeSpeedBonus(elapsedMs: number): number {
   return 0;
 }
 
+export function getPublicQuestionForPlayer(
+  state: BattleMatchState,
+  playerId: string,
+): PublicBattleQuestion | null {
+  if (state.status !== 'playing' || state.questions.length === 0) return null;
+  const player = state.players[playerId];
+  if (!player) return null;
+  const sideState = state.sides[player.side];
+  const question = state.questions[player.currentQuestionIndex % state.questions.length];
+  if (!question) return null;
+
+  return {
+    id: question.id,
+    questionIndex: player.currentQuestionIndex,
+    prompt: question.prompt,
+    promptLabel: question.promptLabel,
+    stageNumber: question.stageNumber,
+    choices: question.choices,
+    isUltimateCharge: isUltimateHitNumber(sideState.correctCount + 1, state.teamSize),
+  };
+}
+
 export function getPublicQuestionForSide(
   state: BattleMatchState,
   side: BattleSide,
 ): PublicBattleQuestion | null {
   if (state.status !== 'playing' || state.questions.length === 0) return null;
+  const lead = getPlayersOnSide(state, side)[0];
+  if (lead) {
+    return getPublicQuestionForPlayer(state, lead.playerId);
+  }
   const sideState = state.sides[side];
   const question = state.questions[sideState.currentQuestionIndex % state.questions.length];
   if (!question) return null;
@@ -266,7 +365,7 @@ export function getPublicQuestionForSide(
     promptLabel: question.promptLabel,
     stageNumber: question.stageNumber,
     choices: question.choices,
-    isUltimateCharge: isUltimateHitNumber(sideState.correctCount + 1),
+    isUltimateCharge: isUltimateHitNumber(sideState.correctCount + 1, state.teamSize),
   };
 }
 
@@ -304,38 +403,43 @@ export function applyAnswer(
   const sideState = state.sides[attackerSide];
   const oppState = state.sides[defenderSide];
 
-  // Guard against double-tap, stale question packets, Super Freeze, or answering while stunned
+  // Guard against Super Freeze, double-tap, stale question packets, or player stun
   if (input.nowMs < state.freezeUntilMs) {
     return { state, accepted: false };
   }
-  if (input.questionIndex !== sideState.currentQuestionIndex) {
+  if (input.questionIndex !== player.currentQuestionIndex) {
     return { state, accepted: false };
   }
-  if (input.nowMs < sideState.stunUntilMs) {
+  if (input.nowMs < player.stunUntilMs) {
     return { state, accepted: false };
   }
 
-  const question = state.questions[sideState.currentQuestionIndex % state.questions.length];
+  const question = state.questions[player.currentQuestionIndex % state.questions.length];
   if (!question) {
     return { state, accepted: false };
   }
 
   const isCorrect = input.choiceIndex === question.correctIndex;
-  const nextQuestionIndex = sideState.currentQuestionIndex + 1;
+  const nextPlayerQuestionIndex = player.currentQuestionIndex + 1;
 
   if (!isCorrect) {
     const stunUntilMs = input.nowMs + BATTLE_CONSTANTS.STUN_MS;
     const nextSide: BattleSideState = {
       ...sideState,
-      combo: 0,
+      combo: state.teamSize === 1 ? 0 : sideState.combo, // In Squad Rush, 1 person's miss stuns only them instead of punishing 9 teammates' combo
       totalAnswered: sideState.totalAnswered + 1,
-      currentQuestionIndex: nextQuestionIndex,
-      questionStartedAtMs: stunUntilMs,
-      stunUntilMs,
+      currentQuestionIndex:
+        state.teamSize === 1 ? nextPlayerQuestionIndex : sideState.currentQuestionIndex,
+      questionStartedAtMs:
+        state.teamSize === 1 ? stunUntilMs : sideState.questionStartedAtMs,
+      stunUntilMs: state.teamSize === 1 ? stunUntilMs : sideState.stunUntilMs,
     };
     const nextPlayer: BattlePlayer = {
       ...player,
       totalAnswered: player.totalAnswered + 1,
+      currentQuestionIndex: nextPlayerQuestionIndex,
+      questionStartedAtMs: stunUntilMs,
+      stunUntilMs,
     };
     return {
       accepted: true,
@@ -356,11 +460,12 @@ export function applyAnswer(
     };
   }
 
-  const elapsedMs = Math.max(0, input.nowMs - sideState.questionStartedAtMs);
+  const elapsedMs = Math.max(0, input.nowMs - player.questionStartedAtMs);
   const speedBonus = computeSpeedBonus(elapsedMs);
   const nextCorrectCount = sideState.correctCount + 1;
-  const isUltimate = isUltimateHitNumber(nextCorrectCount);
-  const multiplier = isUltimate ? BATTLE_CONSTANTS.ULTIMATE_MULTIPLIER : 1;
+  const isUltimate = isUltimateHitNumber(nextCorrectCount, state.teamSize);
+  // Ultimate scales cleanly with teamSize (1v1 => 3x = 300, 10v10 => 30x = 3000 = ~16.7% of 18,000 HP!)
+  const multiplier = isUltimate ? BATTLE_CONSTANTS.ULTIMATE_MULTIPLIER * state.teamSize : 1;
   const damage = (BATTLE_CONSTANTS.BASE_DAMAGE + speedBonus) * multiplier;
   const defenderHpAfter = Math.max(0, oppState.hp - damage);
   const isKo = defenderHpAfter === 0;
@@ -380,7 +485,8 @@ export function applyAnswer(
     correctCount: nextCorrectCount,
     totalDamage: sideState.totalDamage + damage,
     ultimatesLanded: sideState.ultimatesLanded + (isUltimate ? 1 : 0),
-    currentQuestionIndex: nextQuestionIndex,
+    currentQuestionIndex:
+      state.teamSize === 1 ? nextPlayerQuestionIndex : sideState.currentQuestionIndex + 1,
     questionStartedAtMs: nextQuestionClockMs,
     stunUntilMs: 0,
   };
@@ -388,23 +494,35 @@ export function applyAnswer(
   const nextDefenderSide: BattleSideState = {
     ...oppState,
     hp: defenderHpAfter,
-    // Shift defender question clock after 5s Super Freeze so speed bonus stays fair
     questionStartedAtMs: isUltimate
       ? Math.max(oppState.questionStartedAtMs, nextFreezeUntilMs)
       : oppState.questionStartedAtMs,
   };
 
-  const nextPlayer: BattlePlayer = {
-    ...player,
-    totalAnswered: player.totalAnswered + 1,
-    correctCount: player.correctCount + 1,
-    totalDamage: player.totalDamage + damage,
-    maxCombo: Math.max(player.maxCombo, nextCombo),
-    ultimatesLanded: player.ultimatesLanded + (isUltimate ? 1 : 0),
-  };
+  // Shift every player's question clock past Super Freeze so nobody loses speed bonus during the video!
+  const nextPlayers: Record<string, BattlePlayer> = {};
+  for (const [id, p] of Object.entries(state.players)) {
+    if (id === player.playerId) {
+      nextPlayers[id] = {
+        ...p,
+        totalAnswered: p.totalAnswered + 1,
+        correctCount: p.correctCount + 1,
+        totalDamage: p.totalDamage + damage,
+        maxCombo: Math.max(p.maxCombo, nextCombo),
+        ultimatesLanded: p.ultimatesLanded + (isUltimate ? 1 : 0),
+        currentQuestionIndex: nextPlayerQuestionIndex,
+        questionStartedAtMs: nextQuestionClockMs,
+        stunUntilMs: 0,
+      };
+    } else {
+      nextPlayers[id] = isUltimate
+        ? { ...p, questionStartedAtMs: Math.max(p.questionStartedAtMs, nextFreezeUntilMs) }
+        : p;
+    }
+  }
 
   const attackEvent: BattleAttackEvent = {
-    id: `atk-${attackerSide}-${nextQuestionIndex}-${input.nowMs}`,
+    id: `atk-${attackerSide}-${nextCorrectCount}-${input.nowMs}-${player.playerId.slice(-4)}`,
     attackerSide,
     defenderSide,
     playerId: player.playerId,
@@ -439,10 +557,7 @@ export function applyAnswer(
             damage,
           }
         : state.lastUltimate,
-      players: {
-        ...state.players,
-        [player.playerId]: nextPlayer,
-      },
+      players: nextPlayers,
       sides: {
         left: attackerSide === 'left' ? nextAttackerSide : nextDefenderSide,
         right: attackerSide === 'right' ? nextAttackerSide : nextDefenderSide,
@@ -458,10 +573,12 @@ function calcAccuracy(correct: number, total: number): number {
 
 function buildSideSummary(state: BattleMatchState, side: BattleSide): BattleSideSummary {
   const sideState = state.sides[side];
-  const players = getPlayersOnSide(state, side).map((p) => ({
-    ...p,
-    accuracyPercent: calcAccuracy(p.correctCount, p.totalAnswered),
-  }));
+  const players = getPlayersOnSide(state, side)
+    .map((p) => ({
+      ...p,
+      accuracyPercent: calcAccuracy(p.correctCount, p.totalAnswered),
+    }))
+    .sort((a, b) => b.totalDamage - a.totalDamage || b.correctCount - a.correctCount);
 
   return {
     side,
@@ -492,9 +609,34 @@ export function computeMatchSummary(state: BattleMatchState): BattleMatchSummary
   };
 }
 
-export function buildSyncSnapshot(state: BattleMatchState): PlayerSyncSnapshot {
+export function buildSyncSnapshot(
+  state: BattleMatchState,
+  nowMs: number = Date.now(),
+): PlayerSyncSnapshot {
   const leftLead = getPlayersOnSide(state, 'left')[0];
   const rightLead = getPlayersOnSide(state, 'right')[0];
+
+  const questionsByPlayer: Record<string, PublicBattleQuestion> = {};
+  const playerStates: Record<string, PublicPlayerRuntimeState> = {};
+
+  for (const p of Object.values(state.players)) {
+    playerStates[p.playerId] = {
+      playerId: p.playerId,
+      name: p.name,
+      side: p.side,
+      fighterId: p.fighterId,
+      currentQuestionIndex: p.currentQuestionIndex,
+      stunUntilMs: p.stunUntilMs,
+      stunRemainingMs: Math.max(0, p.stunUntilMs - nowMs),
+      totalAnswered: p.totalAnswered,
+      correctCount: p.correctCount,
+      totalDamage: p.totalDamage,
+    };
+    const pq = getPublicQuestionForPlayer(state, p.playerId);
+    if (pq) {
+      questionsByPlayer[p.playerId] = pq;
+    }
+  }
 
   return {
     roomCode: state.roomCode,
@@ -504,15 +646,20 @@ export function buildSyncSnapshot(state: BattleMatchState): PlayerSyncSnapshot {
     leftHp: state.sides.left.hp,
     rightHp: state.sides.right.hp,
     maxHp: state.sides.left.maxHp,
-    leftName: leftLead?.name || 'Player 1',
-    rightName: rightLead?.name || 'Player 2',
+    leftName: leftLead?.name || 'Team 1',
+    rightName: rightLead?.name || 'Team 2',
     leftFighterId: leftLead?.fighterId || 'striker',
     rightFighterId: rightLead?.fighterId || 'brawler',
     leftQuestion: getPublicQuestionForSide(state, 'left'),
     rightQuestion: getPublicQuestionForSide(state, 'right'),
+    questionsByPlayer,
+    playerStates,
     leftStunUntilMs: state.sides.left.stunUntilMs,
     rightStunUntilMs: state.sides.right.stunUntilMs,
+    leftStunRemainingMs: Math.max(0, state.sides.left.stunUntilMs - nowMs),
+    rightStunRemainingMs: Math.max(0, state.sides.right.stunUntilMs - nowMs),
     freezeUntilMs: state.freezeUntilMs,
+    freezeRemainingMs: Math.max(0, state.freezeUntilMs - nowMs),
     lastUltimate: state.lastUltimate,
     leftCorrectCount: state.sides.left.correctCount,
     rightCorrectCount: state.sides.right.correctCount,

@@ -55,7 +55,7 @@ export default function BattleVfxLayer({ attack, skill }: BattleVfxLayerProps) {
             }}
           >
             <div className="text-xs sm:text-sm font-black italic tracking-wider text-white drop-shadow-[0_2px_2px_rgba(0,0,0,0.85)]">
-              ⚔️ {activeSkill.name}
+              ⚔️ {attack.playerName} • {activeSkill.name}
             </div>
             <div className="text-[10px] font-extrabold text-amber-100/95">
               {activeSkill.nameTh} • {activeSkill.hitCount} HITS!

@@ -26,7 +26,14 @@ function SideStatCard({
   const preset = getFighterPreset(
     lead?.fighterId ?? (sideSummary.side === 'left' ? 'striker' : 'brawler'),
   );
-  const sideLabel = sideSummary.side === 'left' ? 'ฝั่งซ้าย (P1)' : 'ฝั่งขวา (P2)';
+  const isSquad = sideSummary.players.length > 1;
+  const sideLabel = isSquad
+    ? sideSummary.side === 'left'
+      ? `TEAM 1 (${sideSummary.players.length} คน)`
+      : `TEAM 2 (${sideSummary.players.length} คน)`
+    : sideSummary.side === 'left'
+    ? 'ฝั่งซ้าย (P1)'
+    : 'ฝั่งขวา (P2)';
 
   return (
     <div
@@ -61,9 +68,13 @@ function SideStatCard({
             )}
           </div>
           <div className="text-lg sm:text-xl font-black text-white truncate">
-            {lead?.name || sideLabel}
+            {isSquad ? sideLabel : lead?.name || sideLabel}
           </div>
-          <div className="text-xs text-slate-400">{preset.name} • {preset.titleTh}</div>
+          <div className="text-xs text-slate-400">
+            {isSquad && lead
+              ? `👑 MVP: ${lead.name} (${lead.totalDamage} DMG)`
+              : `${preset.name} • ${preset.titleTh}`}
+          </div>
         </div>
       </div>
 
@@ -105,6 +116,39 @@ function SideStatCard({
           DMG: {sideSummary.totalDamage}
         </span>
       </div>
+
+      {/* Per-Player Squad Breakdown Table (for 2v2..10v10 matches) */}
+      {isSquad && (
+        <div className="mt-3 max-h-40 overflow-y-auto space-y-1.5 pr-1">
+          {sideSummary.players.map((p, idx) => {
+            const pPreset = getFighterPreset(p.fighterId);
+            return (
+              <div
+                key={p.playerId}
+                className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-slate-950/80 border border-slate-800/80 text-xs"
+              >
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className="text-[11px] font-black text-amber-300 w-5 shrink-0">
+                    {idx === 0 ? '👑' : `#${idx + 1}`}
+                  </span>
+                  <img
+                    src={pPreset.spriteSrc}
+                    alt={pPreset.name}
+                    className="w-6 h-6 object-contain shrink-0"
+                  />
+                  <span className="font-bold text-white truncate">{p.name}</span>
+                </div>
+                <div className="flex items-center gap-2 shrink-0 font-mono text-[11px]">
+                  <span className="text-emerald-300 font-bold">
+                    {p.correctCount}/{p.totalAnswered} ({p.accuracyPercent}%)
+                  </span>
+                  <span className="text-sky-300 font-black">{p.totalDamage}</span>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }
@@ -116,12 +160,22 @@ export default function BattleVictoryOverlay({
   onBackToLobby,
 }: BattleVictoryOverlayProps) {
   const winnerSide = summary.winner;
+  const isSquadMatch = summary.left.players.length > 1 || summary.right.players.length > 1;
   const winnerLead =
     winnerSide === 'left'
       ? summary.left.players[0]
       : winnerSide === 'right'
       ? summary.right.players[0]
       : null;
+  const winnerTitle = isSquadMatch
+    ? winnerSide === 'left'
+      ? 'TEAM 1 WINS!'
+      : winnerSide === 'right'
+      ? 'TEAM 2 WINS!'
+      : 'จบการแข่งขัน!'
+    : winnerLead
+    ? `${winnerLead.name} WINS!`
+    : 'จบการแข่งขัน!';
 
   return (
     <div className="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
@@ -137,7 +191,7 @@ export default function BattleVictoryOverlay({
             MATCH RESULT • ใช้เวลา {summary.durationSeconds} วินาที
           </div>
           <h2 className="text-4xl sm:text-6xl font-black italic tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-yellow-400 to-orange-500 drop-shadow">
-            K.O.! {winnerLead ? `${winnerLead.name} WINS!` : 'จบการแข่งขัน!'}
+            K.O.! {winnerTitle}
           </h2>
           <p className="text-xs sm:text-sm text-slate-300 mt-1">
             สรุปผลการตอบคำถามทั้งสองฝั่ง (โหมดเล่นสนุกในห้องเรียน ไม่มีการบันทึกคะแนน)

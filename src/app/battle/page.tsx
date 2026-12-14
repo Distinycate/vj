@@ -34,7 +34,7 @@ interface SavedSession {
   roomCode: string;
   playerId: string;
   name: string;
-  side: BattleSide;
+  side: BattleSide | 'auto';
   fighterId: FighterId;
 }
 
@@ -59,6 +59,7 @@ function BattleStudentControllerInner() {
   const [phase, setPhase] = useState<'join' | 'connecting' | 'waiting' | 'playing' | 'finished'>('join');
   const [roomCode, setRoomCode] = useState<string>(initialRoomParam);
   const [name, setName] = useState<string>('');
+  const [preferredSide, setPreferredSide] = useState<BattleSide | 'auto'>('auto');
   const [side, setSide] = useState<BattleSide>('left');
   const [fighterId, setFighterId] = useState<FighterId>('striker');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -75,17 +76,24 @@ function BattleStudentControllerInner() {
   const [stunRemainingMs, setStunRemainingMs] = useState<number>(0);
   const [freezeRemainingMs, setFreezeRemainingMs] = useState<number>(0);
 
-  const playerIdRef = useRef<string>(makePlayerId());
+  const [playerId, setPlayerId] = useState<string>(() => makePlayerId());
+  const playerIdRef = useRef<string>(playerId);
   const sideRef = useRef<BattleSide>(side);
+  const fighterIdRef = useRef<FighterId>(fighterId);
   const channelRef = useRef<BattleChannelHandle | null>(null);
   const joinTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const feedbackTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pendingUnlockTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const stunUntilRef = useRef<number>(0);
   const freezeUntilRef = useRef<number>(0);
 
   useEffect(() => {
     sideRef.current = side;
   }, [side]);
+
+  useEffect(() => {
+    fighterIdRef.current = fighterId;
+  }, [fighterId]);
 
   const clearTimers = useCallback(() => {
     if (joinTimerRef.current) {
@@ -95,6 +103,10 @@ function BattleStudentControllerInner() {
     if (feedbackTimerRef.current) {
       clearTimeout(feedbackTimerRef.current);
       feedbackTimerRef.current = null;
+    }
+    if (pendingUnlockTimerRef.current) {
+      clearTimeout(pendingUnlockTimerRef.current);
+      pendingUnlockTimerRef.current = null;
     }
   }, []);
 
@@ -134,17 +146,37 @@ function BattleStudentControllerInner() {
       setSummary(null);
       setPhase('playing');
       const now = Date.now();
-      const myStun = sideRef.current === 'left' ? snap.leftStunUntilMs : snap.rightStunUntilMs;
-      if (myStun > now) {
-        stunUntilRef.current = myStun;
-        setStunRemainingMs(myStun - now);
+      // Use host-relative remaining durations so phone/laptop clock skew NEVER breaks Stun or Super Freeze!
+      const myRuntime = snap.playerStates?.[playerIdRef.current];
+      const stunRem =
+        myRuntime?.stunRemainingMs ??
+        (sideRef.current === 'left' ? snap.leftStunRemainingMs : snap.rightStunRemainingMs) ??
+        0;
+      if (stunRem > 0) {
+        stunUntilRef.current = now + stunRem;
+        setStunRemainingMs(stunRem);
       }
-      if (snap.freezeUntilMs > now) {
-        freezeUntilRef.current = snap.freezeUntilMs;
-        setFreezeRemainingMs(snap.freezeUntilMs - now);
+
+      const freezeRem = snap.freezeRemainingMs ?? 0;
+      if (freezeRem > 0) {
+        freezeUntilRef.current = now + freezeRem;
+        setFreezeRemainingMs(freezeRem);
+        // Clear pending lock if Super Freeze started while our tap was in-flight (prevents permanent button lock!)
+        setPendingQIdx(null);
+        if (pendingUnlockTimerRef.current) {
+          clearTimeout(pendingUnlockTimerRef.current);
+          pendingUnlockTimerRef.current = null;
+        }
+      }
+
+      // If our question already advanced, release any stale pending lock
+      const myNextQIdx = snap.questionsByPlayer?.[playerIdRef.current]?.questionIndex;
+      if (typeof myNextQIdx === 'number') {
+        setPendingQIdx((prev) => (prev !== null && prev !== myNextQIdx ? null : prev));
       }
     } else if (snap.status === 'finished') {
       if (snap.summary) setSummary(snap.summary);
+      setPendingQIdx(null);
       freezeUntilRef.current = 0;
       setFreezeRemainingMs(0);
       setPhase('finished');
@@ -174,10 +206,14 @@ function BattleStudentControllerInner() {
       setPhase('connecting');
 
       playerIdRef.current = params.playerId;
-      sideRef.current = params.side;
+      setPlayerId(params.playerId);
+      if (params.side !== 'auto') {
+        sideRef.current = params.side;
+        setSide(params.side);
+      }
       setRoomCode(cleanCode);
       setName(params.name);
-      setSide(params.side);
+      fighterIdRef.current = params.fighterId;
       setFighterId(params.fighterId);
 
       // 5-second timeout in case room code does not exist or teacher closed the page
@@ -195,6 +231,7 @@ function BattleStudentControllerInner() {
           }
           sideRef.current = ev.side;
           setSide(ev.side);
+          fighterIdRef.current = ev.fighterId;
           setFighterId(ev.fighterId);
           try {
             const toSave: SavedSession = {
@@ -224,12 +261,22 @@ function BattleStudentControllerInner() {
           return;
         }
 
-        if (ev.type === 'answer_result' && ev.playerId === playerIdRef.current) {
-          setPendingQIdx(null);
+        if (ev.type === 'answer_result') {
+          // Every phone updates HP & freeze state from this single broadcast (no duplicate state_sync needed)
           applySnapshot(ev.snapshot);
 
+          if (ev.playerId !== playerIdRef.current) {
+            return;
+          }
+
+          setPendingQIdx(null);
+          if (pendingUnlockTimerRef.current) {
+            clearTimeout(pendingUnlockTimerRef.current);
+            pendingUnlockTimerRef.current = null;
+          }
+
           if (ev.isCorrect) {
-            playFighterAttackSfx(fighterId, ev.isUltimate ? 6 : 1);
+            playFighterAttackSfx(fighterIdRef.current, ev.isUltimate ? 6 : 1);
             triggerHaptic(ev.isUltimate ? 'heavy' : 'success');
           } else {
             playStunBuzzSfx();
@@ -318,7 +365,7 @@ function BattleStudentControllerInner() {
         roomCode,
         playerId: playerIdRef.current,
         name,
-        side,
+        side: preferredSide,
         fighterId,
       },
       false,
@@ -326,9 +373,8 @@ function BattleStudentControllerInner() {
   };
 
   const currentQuestion = snapshot
-    ? side === 'left'
-      ? snapshot.leftQuestion
-      : snapshot.rightQuestion
+    ? snapshot.questionsByPlayer?.[playerId] ??
+      (side === 'left' ? snapshot.leftQuestion : snapshot.rightQuestion)
     : null;
 
   const handleTapChoice = async (choiceIndex: number) => {
@@ -337,6 +383,12 @@ function BattleStudentControllerInner() {
     if (stunRemainingMs > 0 || freezeRemainingMs > 0) return;
 
     setPendingQIdx(currentQuestion.questionIndex);
+    // Safety auto-unlock after 2.5s so a dropped Wi-Fi packet can NEVER soft-lock a student's phone
+    if (pendingUnlockTimerRef.current) clearTimeout(pendingUnlockTimerRef.current);
+    pendingUnlockTimerRef.current = setTimeout(() => {
+      setPendingQIdx(null);
+      pendingUnlockTimerRef.current = null;
+    }, 2500);
     triggerHaptic('light');
     await channelRef.current?.send({
       type: 'player_answer',
@@ -377,7 +429,14 @@ function BattleStudentControllerInner() {
         <div className="space-y-1.5">
           <div className="flex items-center justify-between text-xs font-black">
             <span className={side === 'left' ? 'text-sky-300' : 'text-rose-300'}>
-              {side === 'left' ? 'P1' : 'P2'} • {name}
+              {snapshot.teamSize > 1
+                ? side === 'left'
+                  ? 'TEAM 1'
+                  : 'TEAM 2'
+                : side === 'left'
+                ? 'P1'
+                : 'P2'}{' '}
+              • {name}
             </span>
             <span className="font-mono text-amber-300">{myHp} HP</span>
           </div>
@@ -407,7 +466,7 @@ function BattleStudentControllerInner() {
         >
           {currentQuestion?.isUltimateCharge && (
             <div className="inline-flex items-center gap-1 px-2.5 py-0.5 mb-1.5 rounded-full bg-amber-400 text-slate-950 text-[11px] font-black animate-bounce">
-              <Zap className="w-3.5 h-3.5" /> ULTIMATE READY! ตอบถูกโจมตี 3 เท่า!
+              <Zap className="w-3.5 h-3.5" /> ULTIMATE READY! ตอบถูกปล่อยท่าไม้ตายยักษ์!
             </div>
           )}
           <div className="text-[11px] font-bold text-slate-400">
@@ -518,6 +577,10 @@ function BattleStudentControllerInner() {
   // ── FINISHED VIEW ──────────────────────────────────────────────────────────
   if (phase === 'finished') {
     const mySideSummary = summary ? (side === 'left' ? summary.left : summary.right) : null;
+    const myPersonalStats = mySideSummary?.players.find(
+      (p) => p.playerId === playerId,
+    );
+    const displayStats = myPersonalStats ?? mySideSummary;
     const isWinner = summary?.winner === side;
 
     return (
@@ -538,22 +601,22 @@ function BattleStudentControllerInner() {
             </p>
           </div>
 
-          {mySideSummary && (
+          {displayStats && (
             <div className="grid grid-cols-3 gap-2">
               <div className="rounded-2xl bg-slate-950 border border-slate-800 p-2.5">
                 <div className="text-[10px] text-slate-400 font-bold">ตอบทั้งหมด</div>
-                <div className="text-xl font-black font-mono">{mySideSummary.totalAnswered}</div>
+                <div className="text-xl font-black font-mono">{displayStats.totalAnswered}</div>
               </div>
               <div className="rounded-2xl bg-slate-950 border border-emerald-500/30 p-2.5">
                 <div className="text-[10px] text-emerald-300 font-bold">ตอบถูก</div>
                 <div className="text-xl font-black font-mono text-emerald-400">
-                  {mySideSummary.correctCount}
+                  {displayStats.correctCount}
                 </div>
               </div>
               <div className="rounded-2xl bg-slate-950 border border-amber-500/30 p-2.5">
                 <div className="text-[10px] text-amber-300 font-bold">ความแม่นยำ</div>
                 <div className="text-xl font-black font-mono text-amber-300">
-                  {mySideSummary.accuracyPercent}%
+                  {displayStats.accuracyPercent}%
                 </div>
               </div>
             </div>
@@ -586,7 +649,14 @@ function BattleStudentControllerInner() {
           </div>
           <div>
             <span className="px-3 py-1 rounded-full bg-amber-400/20 text-amber-300 text-xs font-mono font-black">
-              ROOM {roomCode} • {side === 'left' ? 'ฝั่งซ้าย (P1)' : 'ฝั่งขวา (P2)'}
+              ROOM {roomCode} •{' '}
+              {snapshot && snapshot.teamSize > 1
+                ? side === 'left'
+                  ? 'ฝั่งซ้าย (TEAM 1)'
+                  : 'ฝั่งขวา (TEAM 2)'
+                : side === 'left'
+                ? 'ฝั่งซ้าย (P1)'
+                : 'ฝั่งขวา (P2)'}
             </span>
             <h1 className="text-2xl font-black mt-2">{name}</h1>
             <p className="text-xs text-slate-400">{myPreset.name} ({myPreset.titleTh})</p>
@@ -680,33 +750,44 @@ function BattleStudentControllerInner() {
             />
           </div>
 
-          {/* Side Picker */}
+          {/* Side Picker (with Auto-Balance default for Squad Rush!) */}
           <div>
             <label className="block text-xs font-bold text-slate-300 mb-1.5">
               เลือกฝั่งที่จะลงแข่ง
             </label>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-3 gap-2">
               <button
                 type="button"
-                onClick={() => setSide('left')}
-                className={`py-3 rounded-2xl border-2 font-black text-xs transition-all cursor-pointer ${
-                  side === 'left'
+                onClick={() => setPreferredSide('auto')}
+                className={`py-2.5 px-2 rounded-2xl border-2 font-black text-[11px] transition-all cursor-pointer ${
+                  preferredSide === 'auto'
+                    ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200'
+                    : 'bg-slate-950 border-slate-800 text-slate-400'
+                }`}
+              >
+                🔀 สุ่มทีม (แนะนำ)
+              </button>
+              <button
+                type="button"
+                onClick={() => setPreferredSide('left')}
+                className={`py-2.5 px-2 rounded-2xl border-2 font-black text-[11px] transition-all cursor-pointer ${
+                  preferredSide === 'left'
                     ? 'bg-sky-500/20 border-sky-400 text-sky-200'
                     : 'bg-slate-950 border-slate-800 text-slate-400'
                 }`}
               >
-                ฝั่งซ้าย (PLAYER 1)
+                ฝั่งซ้าย (TEAM 1)
               </button>
               <button
                 type="button"
-                onClick={() => setSide('right')}
-                className={`py-3 rounded-2xl border-2 font-black text-xs transition-all cursor-pointer ${
-                  side === 'right'
+                onClick={() => setPreferredSide('right')}
+                className={`py-2.5 px-2 rounded-2xl border-2 font-black text-[11px] transition-all cursor-pointer ${
+                  preferredSide === 'right'
                     ? 'bg-rose-500/20 border-rose-400 text-rose-200'
                     : 'bg-slate-950 border-slate-800 text-slate-400'
                 }`}
               >
-                ฝั่งขวา (PLAYER 2)
+                ฝั่งขวา (TEAM 2)
               </button>
             </div>
           </div>

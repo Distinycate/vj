@@ -132,6 +132,9 @@ export interface BattlePlayer {
   totalDamage: number;
   maxCombo: number;
   ultimatesLanded: number;
+  currentQuestionIndex: number;
+  questionStartedAtMs: number;
+  stunUntilMs: number;
 }
 
 export interface BattleSideState {
@@ -207,6 +210,19 @@ export interface BattleMatchSummary {
   right: BattleSideSummary;
 }
 
+export interface PublicPlayerRuntimeState {
+  playerId: string;
+  name: string;
+  side: BattleSide;
+  fighterId: FighterId;
+  currentQuestionIndex: number;
+  stunUntilMs: number;
+  stunRemainingMs: number;
+  totalAnswered: number;
+  correctCount: number;
+  totalDamage: number;
+}
+
 export interface PlayerSyncSnapshot {
   roomCode: string;
   status: BattleMatchStatus;
@@ -221,9 +237,14 @@ export interface PlayerSyncSnapshot {
   rightFighterId: FighterId;
   leftQuestion: PublicBattleQuestion | null;
   rightQuestion: PublicBattleQuestion | null;
+  questionsByPlayer: Record<string, PublicBattleQuestion>;
+  playerStates: Record<string, PublicPlayerRuntimeState>;
   leftStunUntilMs: number;
   rightStunUntilMs: number;
+  leftStunRemainingMs: number;
+  rightStunRemainingMs: number;
   freezeUntilMs: number;
+  freezeRemainingMs: number;
   lastUltimate?: ActiveUltimateBanner;
   leftCorrectCount: number;
   rightCorrectCount: number;
@@ -235,7 +256,7 @@ export type BattleWireEvent =
       type: 'join_request';
       playerId: string;
       name: string;
-      side: BattleSide;
+      side: BattleSide | 'auto';
       fighterId: FighterId;
     }
   | {

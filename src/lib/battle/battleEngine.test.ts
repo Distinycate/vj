@@ -11,12 +11,17 @@ import {
   normalizeRoomCode,
   createRoomCode,
   createInitialMatchState,
+  setMatchTeamSize,
   joinPlayer,
   leavePlayer,
   startMatch,
   applyAnswer,
+  buildSyncSnapshot,
+  getPublicQuestionForPlayer,
   getPublicQuestionForSide,
   computeMatchSummary,
+  getSideMaxHp,
+  getUltimateInterval,
 } from './battleEngine.ts';
 
 function makeSampleQuestions(count = 25): BattleQuestion[] {
@@ -333,4 +338,84 @@ test('7. All 4 fighters have unique signature attack styles, move names, and exi
       `Missing 5s ultimate video asset ${f.ultimateVideoSrc}`,
     );
   }
+});
+
+test('8. Squad Rush (2v2..10v10): auto-balance, independent per-player queues, scaled HP & Ultimate, and MVP ranking', () => {
+  let state = createInitialMatchState({
+    roomCode: 'SQ1234',
+    teamSize: 1,
+    questions: makeSampleQuestions(40),
+  });
+  state = setMatchTeamSize(state, 2);
+  assert.equal(state.sides.left.maxHp, getSideMaxHp(2));
+  assert.equal(state.sides.left.maxHp, 3600);
+  assert.equal(getUltimateInterval(2), 20);
+
+  // Auto-balance places 4 players evenly: left, right, left, right
+  for (const [id, name] of [
+    ['a1', 'Beam'],
+    ['b1', 'Praew'],
+    ['a2', 'Ton'],
+    ['b2', 'Mint'],
+  ]) {
+    const res = joinPlayer(state, { playerId: id, name, side: 'auto', fighterId: 'striker' });
+    assert.equal(res.ok, true);
+    state = res.state;
+  }
+  assert.equal(state.players.a1.side, 'left');
+  assert.equal(state.players.b1.side, 'right');
+  assert.equal(state.players.a2.side, 'left');
+  assert.equal(state.players.b2.side, 'right');
+
+  // 5th player rejected when 2v2 room is full
+  const overflow = joinPlayer(state, { playerId: 'x5', name: 'Extra', side: 'auto', fighterId: 'ninja' });
+  assert.equal(overflow.ok, false);
+  assert.equal(overflow.error, 'TEAM_FULL');
+
+  const started = startMatch(state, 10_000);
+  assert.equal(started.ok, true);
+  state = started.state;
+
+  // Teammates a1 and a2 start at staggered question offsets so they don't copy each other
+  const qA1 = getPublicQuestionForPlayer(state, 'a1');
+  const qA2 = getPublicQuestionForPlayer(state, 'a2');
+  assert.ok(qA1 && qA2);
+  assert.notEqual(qA1.questionIndex, qA2.questionIndex);
+
+  // If a1 misses and gets stunned, teammate a2 can STILL answer and attack immediately!
+  const wrongIdx = ((state.questions[qA1.questionIndex].correctIndex + 1) % 4) as 0 | 1 | 2 | 3;
+  const rMiss = applyAnswer(state, {
+    playerId: 'a1',
+    questionIndex: qA1.questionIndex,
+    choiceIndex: wrongIdx,
+    nowMs: 11_000,
+  });
+  assert.equal(rMiss.accepted, true);
+  assert.equal(rMiss.isCorrect, false);
+  state = rMiss.state;
+
+  // Teammate a2 answers right 100ms later (fast +20 => 120 dmg)
+  const rHit = applyAnswer(state, {
+    playerId: 'a2',
+    questionIndex: qA2.questionIndex,
+    choiceIndex: state.questions[qA2.questionIndex].correctIndex,
+    nowMs: 11_100,
+  });
+  assert.equal(rHit.accepted, true);
+  assert.equal(rHit.isCorrect, true);
+  assert.equal(rHit.attackEvent?.damage, 120);
+  state = rHit.state;
+
+  // Summary sorts left team with MVP (a2 with 120 dmg) first
+  const summary = computeMatchSummary(state);
+  assert.equal(summary.left.players[0].playerId, 'a2');
+  assert.equal(summary.left.players[0].accuracyPercent, 100);
+  assert.equal(summary.left.players[1].playerId, 'a1');
+  assert.equal(summary.left.players[1].accuracyPercent, 0);
+
+  // Clock-skew safety: buildSyncSnapshot emits host-relative remaining stun & freeze durations
+  const snapAt11200 = buildSyncSnapshot(state, 11_200);
+  assert.equal(snapAt11200.playerStates.a1.stunRemainingMs, BATTLE_CONSTANTS.STUN_MS - 200);
+  assert.equal(snapAt11200.playerStates.a2.stunRemainingMs, 0);
+  assert.equal(snapAt11200.freezeRemainingMs, 0);
 });

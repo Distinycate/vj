@@ -55,7 +55,7 @@ const groups: { label: string; items: MenuItem[] }[] = [
     { section: 'term-archive', label: 'ผลย้อนหลังและ ปพ.5', icon: Archive },
   ] },
   { label: 'กิจกรรมและการ์ด', items: [
-    { href: '/admin/battle', label: 'Live Battle (1v1)', icon: Swords },
+    { href: '/admin/battle', label: 'Live Battle Arena', icon: Swords },
     { section: 'events', label: 'กิจกรรมและแก้ 0/ร', icon: CalendarDays },
     { section: 'teams', label: 'Team Battle', icon: Trophy },
     { href: '/admin/cards', label: 'จัดการการ์ด', icon: Gift },
