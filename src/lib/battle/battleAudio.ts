@@ -640,3 +640,37 @@ export function playHeartBreakSfx() {
     osc.stop(start + 0.22);
   });
 }
+
+/** Menacing Boss Roar + Dark Curse Cast SFX (for half-screen / shrink / blur / freeze-lock) */
+export function playBossSkillSfx() {
+  const ctx = getCtx();
+  if (!ctx) return;
+  const t = ctx.currentTime;
+
+  // Deep dragon roar drop
+  playSubImpact(ctx, t, { startFreq: 135, endFreq: 28, duration: 0.55, gain: 0.48 });
+  playNoiseBurst(ctx, t + 0.04, {
+    duration: 0.42,
+    filterType: 'bandpass',
+    startFreq: 950,
+    endFreq: 260,
+    q: 2.2,
+    gain: 0.34,
+  });
+
+  // Eerie descending dark curse triad
+  [440, 311.13, 220].forEach((hz, idx) => {
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'sawtooth';
+    const start = t + 0.05 + idx * 0.09;
+    osc.frequency.setValueAtTime(hz, start);
+    osc.frequency.exponentialRampToValueAtTime(hz * 0.72, start + 0.26);
+    g.gain.setValueAtTime(0.14, start);
+    g.gain.exponentialRampToValueAtTime(0.001, start + 0.28);
+    osc.connect(g);
+    g.connect(ctx.destination);
+    osc.start(start);
+    osc.stop(start + 0.3);
+  });
+}

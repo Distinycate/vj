@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import type { BattleQuestion } from '../battle/battleTypes.ts';
 import {
+  BOSS_DIFFICULTY_CONFIGS,
   BOSS_RAID_CONSTANTS,
   applyBossRaidAnswer,
   buildBossRaidHudSnapshot,
@@ -9,6 +10,7 @@ import {
   getBossRaidMaxHp,
   getBossRaidQuestionForPlayer,
   joinBossRaidPlayer,
+  setBossRaidDifficulty,
   startBossRaid,
   tickBossRaid,
 } from './bossRaidEngine.ts';
@@ -86,4 +88,62 @@ test('2. Shield spawns periodically, breaking it triggers 2x vulnerable window, 
   const snap = buildBossRaidHudSnapshot(defeated, 10_000 + BOSS_RAID_CONSTANTS.DURATION_MS + 100);
   assert.equal(snap.timeRemainingMs, 0);
   assert.equal(snap.topPlayers[0].playerId, 'p1');
+});
+
+test('3. Boss difficulty levels (easy/normal/hard) scale HP and Boss casts disruption skills + freeze-lock blocks answers', () => {
+  let st = createInitialBossRaidState({ roomCode: 'BR9999', questions: makeQs(30) });
+  st = joinBossRaidPlayer(st, { playerId: 'p1', name: 'Hero', fighterId: 'ninja' }).state;
+
+  const easy = setBossRaidDifficulty(st, 'easy');
+  const normal = setBossRaidDifficulty(st, 'normal');
+  const hard = setBossRaidDifficulty(st, 'hard');
+  assert.ok(easy.bossMaxHp < normal.bossMaxHp);
+  assert.ok(normal.bossMaxHp < hard.bossMaxHp);
+  assert.equal(hard.bossName, BOSS_DIFFICULTY_CONFIGS.hard.bossName);
+
+  // Start Hard raid and advance clock to trigger first Boss Skill ('half-screen')
+  let playing = startBossRaid(hard, 10_000).state;
+  const firstCastAt = 10_000 + BOSS_DIFFICULTY_CONFIGS.hard.skillFirstDelayMs + 50;
+  playing = tickBossRaid(playing, firstCastAt);
+  assert.ok(playing.activeSkill);
+  assert.equal(playing.activeSkill.type, 'half-screen');
+
+  const hud1 = buildBossRaidHudSnapshot(playing, firstCastAt + 500);
+  assert.ok(hud1.activeSkill);
+  assert.equal(hud1.activeSkill.type, 'half-screen');
+  assert.ok(hud1.activeSkill.remainingMs > 0);
+
+  // Expire first skill and trigger second skill ('freeze-lock' on Hard!)
+  const afterFirstExp = playing.activeSkill.expiresAtMs + 50;
+  playing = tickBossRaid(playing, afterFirstExp);
+  assert.equal(playing.activeSkill, null);
+
+  const secondCastAt = playing.nextSkillAtMs + 50;
+  playing = tickBossRaid(playing, secondCastAt);
+  assert.ok(playing.activeSkill);
+  assert.equal(playing.activeSkill.type, 'freeze-lock');
+
+  // Attempt to answer while Boss freeze-lock is active -> rejected authoritatively!
+  const q = getBossRaidQuestionForPlayer(playing, 'p1')!;
+  const blocked = applyBossRaidAnswer(playing, {
+    playerId: 'p1',
+    questionIndex: q.questionIndex,
+    choiceIndex: playing.questions[q.questionIndex % playing.questions.length].correctIndex,
+    nowMs: secondCastAt + 300,
+  });
+  assert.equal(blocked.accepted, false);
+  assert.ok(blocked.stunRemainingMs > 0);
+
+  // After freeze-lock expires -> answer accepted cleanly!
+  const afterFreeze = playing.activeSkill.expiresAtMs + 100;
+  playing = tickBossRaid(playing, afterFreeze);
+  assert.equal(playing.activeSkill, null);
+  const okAns = applyBossRaidAnswer(playing, {
+    playerId: 'p1',
+    questionIndex: q.questionIndex,
+    choiceIndex: playing.questions[q.questionIndex % playing.questions.length].correctIndex,
+    nowMs: afterFreeze + 50,
+  });
+  assert.equal(okAns.accepted, true);
+  assert.equal(okAns.isCorrect, true);
 });

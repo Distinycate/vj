@@ -6,6 +6,8 @@ import {
 } from '../battle/battleTypes.ts';
 import { normalizeRoomCode } from '../battle/battleEngine.ts';
 import type {
+  BossDisruptionType,
+  BossRaidDifficulty,
   BossRaidHudSnapshot,
   BossRaidPlayer,
   BossRaidState,
@@ -23,15 +25,118 @@ export const BOSS_RAID_CONSTANTS = {
   MAX_PLAYERS: 40,
 } as const;
 
-export function getBossRaidMaxHp(playerCount: number): number {
-  return Math.max(
-    BOSS_RAID_CONSTANTS.MIN_BOSS_HP,
-    Math.max(1, playerCount) * BOSS_RAID_CONSTANTS.HP_PER_PLAYER,
-  );
+export interface BossDifficultyConfig {
+  id: BossRaidDifficulty;
+  labelTh: string;
+  subTh: string;
+  bossName: string;
+  bossEmoji: string;
+  minHp: number;
+  hpPerPlayer: number;
+  shieldIntervalMs: number;
+  skillFirstDelayMs: number;
+  skillIntervalMs: number;
+  skillDurationMs: number;
+  freezeDurationMs: number;
+  skillPool: readonly BossDisruptionType[];
 }
 
-export function getBossShieldMaxHp(playerCount: number): number {
-  return Math.max(400, Math.round(Math.max(1, playerCount) * 250));
+export const BOSS_DIFFICULTY_CONFIGS: Record<BossRaidDifficulty, BossDifficultyConfig> = {
+  easy: {
+    id: 'easy',
+    labelTh: 'ง่าย (Easy)',
+    subTh: 'เลือดน้อย สกิลเบา เหมาะอุ่นเครื่อง',
+    bossName: 'EMERALD WYRMLING',
+    bossEmoji: '🐲',
+    minHp: 3_200,
+    hpPerPlayer: 1_100,
+    shieldIntervalMs: 32_000,
+    skillFirstDelayMs: 14_000,
+    skillIntervalMs: 22_000,
+    skillDurationMs: 3_500,
+    freezeDurationMs: 2_000,
+    skillPool: ['blur', 'shrink'],
+  },
+  normal: {
+    id: 'normal',
+    labelTh: 'กลาง (Normal)',
+    subTh: 'สมดุล สกิลครบ 4 แบบ สนุกกำลังดี',
+    bossName: 'DARK VOCAB DRAGON',
+    bossEmoji: '🐉',
+    minHp: 4_500,
+    hpPerPlayer: 1_500,
+    shieldIntervalMs: 25_000,
+    skillFirstDelayMs: 10_000,
+    skillIntervalMs: 16_000,
+    skillDurationMs: 4_500,
+    freezeDurationMs: 2_500,
+    skillPool: ['half-screen', 'blur', 'shrink', 'freeze-lock'],
+  },
+  hard: {
+    id: 'hard',
+    labelTh: 'ยาก (Hard)',
+    subTh: 'บอสนรก! เลือดหนา สกิลรัว แรงสุดขีด',
+    bossName: 'ABYSSAL OVERLORD',
+    bossEmoji: '👹',
+    minHp: 6_500,
+    hpPerPlayer: 2_200,
+    shieldIntervalMs: 20_000,
+    skillFirstDelayMs: 7_500,
+    skillIntervalMs: 11_000,
+    skillDurationMs: 5_500,
+    freezeDurationMs: 3_000,
+    skillPool: ['half-screen', 'freeze-lock', 'shrink', 'blur'],
+  },
+};
+
+export const BOSS_DISRUPTION_META: Record<
+  BossDisruptionType,
+  { nameEn: string; nameTh: string; shortTh: string; icon: string }
+> = {
+  'half-screen': {
+    nameEn: 'DARKNESS SLASH',
+    nameTh: 'ผ่าความมืด — เหลือจอครึ่งเดียว!',
+    shortTh: 'เหลือจอครึ่งเดียว!',
+    icon: '🌑',
+  },
+  shrink: {
+    nameEn: 'MINI CURSE',
+    nameTh: 'คำสาปย่อส่วน — จอหดจิ๋ว!',
+    shortTh: 'จอเล็กลง!',
+    icon: '🔮',
+  },
+  blur: {
+    nameEn: 'SHADOW MIST',
+    nameTh: 'พ่นหมอกมืด — จอเบลอ!',
+    shortTh: 'จอเบลอ!',
+    icon: '🌫️',
+  },
+  'freeze-lock': {
+    nameEn: 'DRAGON ROAR',
+    nameTh: 'คำรามสะท้านฟ้า — ติด STUN กดตอบไม่ได้!',
+    shortTh: 'ติด STUN กดไม่ได้!',
+    icon: '⚡',
+  },
+};
+
+export function getBossDifficultyConfig(difficulty: BossRaidDifficulty): BossDifficultyConfig {
+  return BOSS_DIFFICULTY_CONFIGS[difficulty] ?? BOSS_DIFFICULTY_CONFIGS.normal;
+}
+
+export function getBossRaidMaxHp(
+  playerCount: number,
+  difficulty: BossRaidDifficulty = 'normal',
+): number {
+  const cfg = getBossDifficultyConfig(difficulty);
+  return Math.max(cfg.minHp, Math.max(1, playerCount) * cfg.hpPerPlayer);
+}
+
+export function getBossShieldMaxHp(
+  playerCount: number,
+  difficulty: BossRaidDifficulty = 'normal',
+): number {
+  const mult = difficulty === 'hard' ? 1.25 : difficulty === 'easy' ? 0.75 : 1;
+  return Math.max(350, Math.round(Math.max(1, playerCount) * 250 * mult));
 }
 
 export function getTeamUltTarget(playerCount: number): number {
@@ -41,13 +146,17 @@ export function getTeamUltTarget(playerCount: number): number {
 export function createInitialBossRaidState(params: {
   roomCode: string;
   questions: BattleQuestion[];
+  difficulty?: BossRaidDifficulty;
   bossName?: string;
 }): BossRaidState {
-  const maxHp = getBossRaidMaxHp(1);
+  const difficulty: BossRaidDifficulty = params.difficulty ?? 'normal';
+  const cfg = getBossDifficultyConfig(difficulty);
+  const maxHp = getBossRaidMaxHp(1, difficulty);
   return {
     roomCode: normalizeRoomCode(params.roomCode),
     status: 'lobby',
-    bossName: params.bossName || 'DARK VOCAB DRAGON',
+    difficulty,
+    bossName: params.bossName || cfg.bossName,
     bossHp: maxHp,
     bossMaxHp: maxHp,
     bossPhase: 1,
@@ -56,6 +165,9 @@ export function createInitialBossRaidState(params: {
     shieldExpiresAtMs: 0,
     nextShieldAtMs: 0,
     vulnerableUntilMs: 0,
+    activeSkill: null,
+    nextSkillAtMs: 0,
+    skillCursor: 0,
     teamUltHits: 0,
     teamUltTarget: getTeamUltTarget(1),
     ultimatesTriggered: 0,
@@ -64,6 +176,23 @@ export function createInitialBossRaidState(params: {
     finishedAtMs: null,
     questions: params.questions,
     players: {},
+  };
+}
+
+export function setBossRaidDifficulty(
+  state: BossRaidState,
+  difficulty: BossRaidDifficulty,
+): BossRaidState {
+  if (state.status !== 'lobby') return state;
+  const cfg = getBossDifficultyConfig(difficulty);
+  const count = Math.max(1, Object.keys(state.players).length);
+  const maxHp = getBossRaidMaxHp(count, difficulty);
+  return {
+    ...state,
+    difficulty,
+    bossName: cfg.bossName,
+    bossHp: maxHp,
+    bossMaxHp: maxHp,
   };
 }
 
@@ -114,7 +243,7 @@ export function joinBossRaidPlayer(
     },
   };
   const count = Object.keys(nextPlayers).length;
-  const maxHp = getBossRaidMaxHp(count);
+  const maxHp = getBossRaidMaxHp(count, state.difficulty);
 
   return {
     ok: true,
@@ -133,7 +262,7 @@ export function leaveBossRaidPlayer(state: BossRaidState, playerId: string): Bos
   const nextPlayers = { ...state.players };
   delete nextPlayers[playerId];
   const count = Object.keys(nextPlayers).length;
-  const maxHp = getBossRaidMaxHp(count);
+  const maxHp = getBossRaidMaxHp(count, state.difficulty);
   return {
     ...state,
     bossHp: state.status === 'lobby' ? maxHp : state.bossHp,
@@ -151,8 +280,9 @@ export function startBossRaid(
   const playerList = Object.values(state.players);
   if (playerList.length === 0) return { state, ok: false, error: 'NEED_PLAYERS' };
 
+  const cfg = getBossDifficultyConfig(state.difficulty);
   const count = playerList.length;
-  const maxHp = getBossRaidMaxHp(count);
+  const maxHp = getBossRaidMaxHp(count, state.difficulty);
   const resetPlayers: Record<string, BossRaidPlayer> = {};
   playerList.forEach((p, idx) => {
     resetPlayers[p.playerId] = {
@@ -172,14 +302,18 @@ export function startBossRaid(
     state: {
       ...state,
       status: 'playing',
+      bossName: cfg.bossName,
       bossHp: maxHp,
       bossMaxHp: maxHp,
       bossPhase: 1,
       shieldHp: 0,
       shieldMaxHp: 0,
       shieldExpiresAtMs: 0,
-      nextShieldAtMs: nowMs + BOSS_RAID_CONSTANTS.SHIELD_INTERVAL_MS,
+      nextShieldAtMs: nowMs + cfg.shieldIntervalMs,
       vulnerableUntilMs: 0,
+      activeSkill: null,
+      nextSkillAtMs: nowMs + cfg.skillFirstDelayMs,
+      skillCursor: 0,
       teamUltHits: 0,
       teamUltTarget: getTeamUltTarget(count),
       ultimatesTriggered: 0,
@@ -219,39 +353,83 @@ export function tickBossRaid(state: BossRaidState, nowMs: number): BossRaidState
     return {
       ...state,
       status: 'defeat',
+      activeSkill: null,
       finishedAtMs: nowMs,
     };
   }
 
-  // Expire active Boss Shield if players failed to break it in time (boss heals 5%!)
-  if (state.shieldHp > 0 && nowMs >= state.shieldExpiresAtMs) {
-    const heal = Math.round(state.bossMaxHp * 0.05);
-    return {
-      ...state,
-      bossHp: Math.min(state.bossMaxHp, state.bossHp + heal),
+  const cfg = getBossDifficultyConfig(state.difficulty);
+  let next = state;
+  let changed = false;
+
+  // 1. Expire active Boss Disruption Skill
+  if (next.activeSkill && nowMs >= next.activeSkill.expiresAtMs) {
+    // Phase 2 casts skills 20% faster!
+    const cooldown =
+      next.bossPhase === 2 ? Math.round(cfg.skillIntervalMs * 0.8) : cfg.skillIntervalMs;
+    next = {
+      ...next,
+      activeSkill: null,
+      nextSkillAtMs: nowMs + cooldown,
+    };
+    changed = true;
+  }
+
+  // 2. Expire active Boss Shield if players failed to break it in time (boss heals 5%!)
+  if (next.shieldHp > 0 && nowMs >= next.shieldExpiresAtMs) {
+    const heal = Math.round(next.bossMaxHp * 0.05);
+    next = {
+      ...next,
+      bossHp: Math.min(next.bossMaxHp, next.bossHp + heal),
       shieldHp: 0,
       shieldMaxHp: 0,
       shieldExpiresAtMs: 0,
-      nextShieldAtMs: nowMs + BOSS_RAID_CONSTANTS.SHIELD_INTERVAL_MS,
+      nextShieldAtMs: nowMs + cfg.shieldIntervalMs,
     };
+    changed = true;
   }
 
-  // Spawn new Boss Shield periodically (when not currently shielded or vulnerable)
+  // 3. Spawn new Boss Shield periodically (when not currently shielded or vulnerable)
   if (
-    state.shieldHp === 0 &&
-    nowMs >= state.nextShieldAtMs &&
-    nowMs >= state.vulnerableUntilMs
+    next.shieldHp === 0 &&
+    nowMs >= next.nextShieldAtMs &&
+    nowMs >= next.vulnerableUntilMs
   ) {
-    const shieldMax = getBossShieldMaxHp(Object.keys(state.players).length);
-    return {
-      ...state,
+    const shieldMax = getBossShieldMaxHp(Object.keys(next.players).length, next.difficulty);
+    next = {
+      ...next,
       shieldHp: shieldMax,
       shieldMaxHp: shieldMax,
       shieldExpiresAtMs: nowMs + BOSS_RAID_CONSTANTS.SHIELD_WINDOW_MS,
     };
+    changed = true;
   }
 
-  return state;
+  // 4. Cast Boss Disruption Skill periodically (never casts while boss is stunned/vulnerable!)
+  if (
+    !next.activeSkill &&
+    nowMs >= next.nextSkillAtMs &&
+    nowMs >= next.vulnerableUntilMs
+  ) {
+    const skillType = cfg.skillPool[next.skillCursor % cfg.skillPool.length];
+    const meta = BOSS_DISRUPTION_META[skillType];
+    const durationMs =
+      skillType === 'freeze-lock' ? cfg.freezeDurationMs : cfg.skillDurationMs;
+    next = {
+      ...next,
+      activeSkill: {
+        type: skillType,
+        nameEn: meta.nameEn,
+        nameTh: meta.nameTh,
+        startedAtMs: nowMs,
+        expiresAtMs: nowMs + durationMs,
+      },
+      skillCursor: next.skillCursor + 1,
+    };
+    changed = true;
+  }
+
+  return changed ? next : state;
 }
 
 export function applyBossRaidAnswer(
@@ -273,6 +451,21 @@ export function applyBossRaidAnswer(
 } {
   if (state.status !== 'playing' || state.questions.length === 0) {
     return { state, accepted: false, damage: 0, isShieldBreak: false, isTeamUltimate: false, stunRemainingMs: 0 };
+  }
+  // Authoritative Boss Roar Stun enforcement: reject taps during active freeze-lock
+  if (
+    state.activeSkill &&
+    state.activeSkill.type === 'freeze-lock' &&
+    input.nowMs < state.activeSkill.expiresAtMs
+  ) {
+    return {
+      state,
+      accepted: false,
+      damage: 0,
+      isShieldBreak: false,
+      isTeamUltimate: false,
+      stunRemainingMs: Math.max(0, state.activeSkill.expiresAtMs - input.nowMs),
+    };
   }
   const player = state.players[input.playerId];
   if (!player) {
@@ -314,6 +507,7 @@ export function applyBossRaidAnswer(
     };
   }
 
+  const cfg = getBossDifficultyConfig(state.difficulty);
   const elapsed = Math.max(0, input.nowMs - player.questionStartedAtMs);
   const speedBonus =
     elapsed <= BATTLE_CONSTANTS.SPEED_BONUS_FAST_MS
@@ -322,7 +516,7 @@ export function applyBossRaidAnswer(
       ? BATTLE_CONSTANTS.SPEED_BONUS_MID
       : 0;
   const isVulnerable = input.nowMs < state.vulnerableUntilMs;
-  let baseDmg =
+  const baseDmg =
     (BATTLE_CONSTANTS.BASE_DAMAGE + speedBonus) *
     (isVulnerable ? BOSS_RAID_CONSTANTS.VULNERABLE_MULTIPLIER : 1);
 
@@ -331,6 +525,7 @@ export function applyBossRaidAnswer(
   let nextShieldExpiresAtMs = state.shieldExpiresAtMs;
   let nextShieldAtMs = state.nextShieldAtMs;
   let nextVulnerableUntilMs = state.vulnerableUntilMs;
+  let nextActiveSkill = state.activeSkill;
   let isShieldBreak = false;
   let hpDamage = baseDmg;
 
@@ -341,8 +536,9 @@ export function applyBossRaidAnswer(
       isShieldBreak = true;
       nextShieldMaxHp = 0;
       nextShieldExpiresAtMs = 0;
+      nextActiveSkill = null; // Breaking Boss Shield interrupts any active Boss curse immediately!
       nextVulnerableUntilMs = input.nowMs + BOSS_RAID_CONSTANTS.SHIELD_VULNERABLE_MS;
-      nextShieldAtMs = nextVulnerableUntilMs + BOSS_RAID_CONSTANTS.SHIELD_INTERVAL_MS;
+      nextShieldAtMs = nextVulnerableUntilMs + cfg.shieldIntervalMs;
       hpDamage += Math.round(state.bossMaxHp * 0.04); // Shield Break bonus burst!
     }
   }
@@ -354,9 +550,9 @@ export function applyBossRaidAnswer(
     isTeamUltimate = true;
     nextUltHits = 0;
     nextUltimatesTriggered += 1;
+    nextActiveSkill = null; // Team Ultimate cleanses Boss curse!
     const ultBonus = Math.round(state.bossMaxHp * BOSS_RAID_CONSTANTS.TEAM_ULT_DAMAGE_RATIO);
     hpDamage += ultBonus;
-    baseDmg += ultBonus;
   }
 
   const nextBossHp = Math.max(0, state.bossHp - hpDamage);
@@ -380,6 +576,7 @@ export function applyBossRaidAnswer(
       shieldExpiresAtMs: nextShieldExpiresAtMs,
       nextShieldAtMs,
       vulnerableUntilMs: nextVulnerableUntilMs,
+      activeSkill: isVictory ? null : nextActiveSkill,
       teamUltHits: nextUltHits,
       ultimatesTriggered: nextUltimatesTriggered,
       finishedAtMs: isVictory ? input.nowMs : null,
@@ -417,9 +614,15 @@ export function buildBossRaidHudSnapshot(
     }))
     .sort((a, b) => b.totalDamage - a.totalDamage || b.correctCount - a.correctCount);
 
+  const skillRem =
+    state.activeSkill && nowMs < state.activeSkill.expiresAtMs
+      ? Math.max(0, state.activeSkill.expiresAtMs - nowMs)
+      : 0;
+
   return {
     roomCode: state.roomCode,
     status: state.status,
+    difficulty: state.difficulty,
     bossName: state.bossName,
     bossHp: state.bossHp,
     bossMaxHp: state.bossMaxHp,
@@ -428,12 +631,22 @@ export function buildBossRaidHudSnapshot(
     shieldMaxHp: state.shieldMaxHp,
     shieldRemainingMs: state.shieldHp > 0 ? Math.max(0, state.shieldExpiresAtMs - nowMs) : 0,
     vulnerableRemainingMs: Math.max(0, state.vulnerableUntilMs - nowMs),
+    activeSkill:
+      state.activeSkill && skillRem > 0
+        ? {
+            type: state.activeSkill.type,
+            nameEn: state.activeSkill.nameEn,
+            nameTh: state.activeSkill.nameTh,
+            remainingMs: skillRem,
+            durationMs: Math.max(1, state.activeSkill.expiresAtMs - state.activeSkill.startedAtMs),
+          }
+        : null,
     teamUltHits: state.teamUltHits,
     teamUltTarget: state.teamUltTarget,
     ultimatesTriggered: state.ultimatesTriggered,
     timeRemainingMs: state.endsAtMs ? Math.max(0, state.endsAtMs - nowMs) : BOSS_RAID_CONSTANTS.DURATION_MS,
     playerCount: ranked.length,
-    topPlayers: ranked.slice(0, 5),
+    topPlayers: ranked.slice(0, 8),
     allPlayersSummary: state.status === 'victory' || state.status === 'defeat' ? ranked : undefined,
   };
 }

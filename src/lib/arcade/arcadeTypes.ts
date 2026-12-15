@@ -7,6 +7,30 @@ import type {
 export type ArcadeGameMode = 'battle' | 'boss-raid' | 'bomb-pass' | 'survival';
 
 // ── 🐉 BOSS RAID (Co-op 30–40 Players vs Giant Boss) ─────────────────────────
+export type BossRaidDifficulty = 'easy' | 'normal' | 'hard';
+
+export type BossDisruptionType =
+  | 'half-screen'
+  | 'shrink'
+  | 'blur'
+  | 'freeze-lock';
+
+export interface BossActiveSkill {
+  type: BossDisruptionType;
+  nameEn: string;
+  nameTh: string;
+  startedAtMs: number;
+  expiresAtMs: number;
+}
+
+export interface BossActiveSkillSnapshot {
+  type: BossDisruptionType;
+  nameEn: string;
+  nameTh: string;
+  remainingMs: number;
+  durationMs: number;
+}
+
 export interface BossRaidPlayer {
   playerId: string;
   name: string;
@@ -23,6 +47,7 @@ export interface BossRaidPlayer {
 export interface BossRaidState {
   roomCode: string;
   status: 'lobby' | 'playing' | 'victory' | 'defeat';
+  difficulty: BossRaidDifficulty;
   bossName: string;
   bossHp: number;
   bossMaxHp: number;
@@ -34,6 +59,10 @@ export interface BossRaidState {
   nextShieldAtMs: number;
   /** 2x damage vulnerability window after breaking Boss Shield */
   vulnerableUntilMs: number;
+  /** Active Boss Disruption Skill affecting student phones (half-screen / shrink / blur / freeze-lock) */
+  activeSkill: BossActiveSkill | null;
+  nextSkillAtMs: number;
+  skillCursor: number;
   /** Team Ultimate gauge (fills with every correct answer across the whole class!) */
   teamUltHits: number;
   teamUltTarget: number;
@@ -48,6 +77,7 @@ export interface BossRaidState {
 export interface BossRaidHudSnapshot {
   roomCode: string;
   status: BossRaidState['status'];
+  difficulty: BossRaidDifficulty;
   bossName: string;
   bossHp: number;
   bossMaxHp: number;
@@ -56,6 +86,7 @@ export interface BossRaidHudSnapshot {
   shieldMaxHp: number;
   shieldRemainingMs: number;
   vulnerableRemainingMs: number;
+  activeSkill: BossActiveSkillSnapshot | null;
   teamUltHits: number;
   teamUltTarget: number;
   ultimatesTriggered: number;
