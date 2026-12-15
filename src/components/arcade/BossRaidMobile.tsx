@@ -2,18 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import {
-  CheckCircle2,
-  Flame,
-  Loader2,
-  LogOut,
-  ShieldAlert,
-  ShieldCheck,
-  Sparkles,
-  Trophy,
-  XCircle,
-  Zap,
-} from 'lucide-react';
+import { Loader2, LogOut, Trophy } from 'lucide-react';
 import {
   getFighterPreset,
   type FighterId,
@@ -57,12 +46,18 @@ interface BossRaidMobileProps {
   fighterId: FighterId;
   hud: BossRaidHudSnapshot;
   question: PublicBattleQuestion | null;
-  feedback: RaidFeedback | null;
+  feedback?: RaidFeedback | null;
   stunRemainingMs: number;
   onAnswer: (questionIndex: number, choiceIndex: number) => void;
   onLeave: () => void;
 }
 
+/**
+ * Ultra-focused Student Boss Raid Controller:
+ * - Zero audio (all BGM, SFX & Voice play strictly on the Teacher projector screen)
+ * - Zero distracting battle HUD (Boss HP, Arena & Rankings live on Teacher screen)
+ * - Student phone displays ONLY: Active Boss Skill disruption + Question + 4 Answer Buttons
+ */
 export default function BossRaidMobile({
   roomCode,
   playerId,
@@ -70,27 +65,28 @@ export default function BossRaidMobile({
   fighterId,
   hud,
   question,
-  feedback,
   stunRemainingMs,
   onAnswer,
   onLeave,
 }: BossRaidMobileProps) {
   const [pendingQIdx, setPendingQIdx] = useState<number | null>(null);
   const [skillRemainingMs, setSkillRemainingMs] = useState<number>(0);
+  const [pendingSkillRemMs, setPendingSkillRemMs] = useState<number>(0);
   const unlockRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const skillDeadlineRef = useRef<number>(0);
+  const pendingDeadlineRef = useRef<number>(0);
   const prevSkillKeyRef = useRef<string | null>(null);
 
   const preset = getFighterPreset(fighterId);
   const diffCfg = getBossDifficultyConfig(hud.difficulty);
 
-  // Sync host-relative Boss Skill duration into a smooth local 100ms countdown
   const isMeTargeted = Boolean(
     hud.activeSkill &&
       hud.activeSkill.remainingMs > 0 &&
       hud.activeSkill.targetPlayerIds.includes(playerId),
   );
 
+  // Sync host-relative Boss Skill & Telegraph countdowns smoothly at 100ms
   useEffect(() => {
     if (hud.activeSkill && hud.activeSkill.remainingMs > 0) {
       skillDeadlineRef.current = Date.now() + hud.activeSkill.remainingMs;
@@ -108,13 +104,24 @@ export default function BossRaidMobile({
   }, [hud.activeSkill, isMeTargeted]);
 
   useEffect(() => {
+    if (hud.pendingSkill && hud.pendingSkill.remainingMs > 0) {
+      pendingDeadlineRef.current = Date.now() + hud.pendingSkill.remainingMs;
+      setPendingSkillRemMs(hud.pendingSkill.remainingMs);
+    } else {
+      pendingDeadlineRef.current = 0;
+      setPendingSkillRemMs(0);
+    }
+  }, [hud.pendingSkill]);
+
+  useEffect(() => {
     const id = setInterval(() => {
-      setSkillRemainingMs(Math.max(0, skillDeadlineRef.current - Date.now()));
+      const now = Date.now();
+      setSkillRemainingMs(Math.max(0, skillDeadlineRef.current - now));
+      setPendingSkillRemMs(Math.max(0, pendingDeadlineRef.current - now));
     }, 100);
     return () => clearInterval(id);
   }, []);
 
-  // Release pending lock when question advances
   useEffect(() => {
     if (question && pendingQIdx !== null && pendingQIdx !== question.questionIndex) {
       setPendingQIdx(null);
@@ -152,21 +159,21 @@ export default function BossRaidMobile({
   // Waiting Lobby
   if (hud.status === 'lobby') {
     return (
-      <div className="min-h-[100dvh] bg-[#090714] text-white flex flex-col items-center justify-center p-5 text-center">
-        <div className="max-w-sm w-full rounded-3xl bg-slate-900 border-2 border-rose-500/60 p-6 space-y-4 shadow-2xl">
-          <div className="w-28 h-28 mx-auto rounded-2xl bg-slate-950 border border-slate-800 p-2">
+      <div className="min-h-[100dvh] bg-[#070914] text-white flex flex-col items-center justify-center p-5 text-center">
+        <div className="max-w-sm w-full rounded-3xl bg-[#0D1022] border-2 border-[#A855F7]/60 p-6 space-y-4 shadow-2xl">
+          <div className="w-24 h-24 mx-auto rounded-2xl bg-[#070914] border border-slate-800 p-2">
             <img src={preset.spriteSrc} alt={preset.name} className="w-full h-full object-contain" />
           </div>
           <div>
-            <span className="px-3 py-1 rounded-full bg-rose-500/20 text-rose-300 text-xs font-mono font-black">
-              {diffCfg.bossEmoji} BOSS RAID • {diffCfg.labelTh} • {roomCode}
+            <span className="px-3 py-1 rounded-full bg-[#A855F7]/20 text-purple-200 text-xs font-mono font-black">
+              BOSS RAID • {diffCfg.labelTh} • {roomCode}
             </span>
             <h1 className="text-2xl font-black mt-2">{name}</h1>
             <p className="text-xs text-slate-400">
-              ฮีโร่ร่วมทีมแล้ว {hud.playerCount} คน • ระวังสกิลกวนหน้าจอจากบอส!
+              ดูหน้าจอครูเพื่อชมการต่อสู้ — มือถือใช้ตอบคำถามเท่านั้น
             </p>
           </div>
-          <div className="rounded-2xl bg-slate-950 border border-slate-800 p-4 flex items-center justify-center gap-2 text-sm font-bold text-amber-300">
+          <div className="rounded-2xl bg-[#070914] border border-slate-800 p-4 flex items-center justify-center gap-2 text-sm font-bold text-[#FFD166]">
             <Loader2 className="w-4 h-4 animate-spin" />
             <span>รอคุณครูกดเริ่มปราบบอส...</span>
           </div>
@@ -183,56 +190,21 @@ export default function BossRaidMobile({
     );
   }
 
-  // Victory / Defeat Summary
+  // Finished Screen (directs attention to Projector for full results & awards)
   if (hud.status === 'victory' || hud.status === 'defeat') {
-    const all = hud.allPlayersSummary ?? hud.topPlayers;
-    const myRankIdx = all.findIndex((p) => p.playerId === playerId);
-    const myStats = myRankIdx >= 0 ? all[myRankIdx] : null;
-
     return (
-      <div className="min-h-[100dvh] bg-[#090714] text-white flex flex-col items-center justify-center p-5 text-center">
-        <div className="max-w-sm w-full rounded-3xl bg-slate-900 border-2 border-amber-400/60 p-6 space-y-4 shadow-2xl">
-          <div className="w-24 h-24 mx-auto rounded-2xl bg-slate-950 border border-slate-800 p-1">
-            <img src={preset.spriteSrc} alt={preset.name} className="w-full h-full object-contain" />
+      <div className="min-h-[100dvh] bg-[#070914] text-white flex flex-col items-center justify-center p-5 text-center">
+        <div className="max-w-sm w-full rounded-3xl bg-[#0D1022] border-2 border-[#FFD166]/60 p-6 space-y-4 shadow-2xl">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFD166]/20 text-[#FFD166] text-xs font-black">
+            <Trophy className="w-3.5 h-3.5" /> ROOM {roomCode}
           </div>
-          <div>
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/20 text-amber-300 text-xs font-black mb-1">
-              <Trophy className="w-3.5 h-3.5" /> {diffCfg.bossEmoji} {diffCfg.labelTh} • {roomCode}
-            </div>
-            <h1 className="text-3xl font-black italic text-amber-300">
-              {hud.status === 'victory' ? '🏆 VICTORY!' : '⏰ TIME UP!'}
-            </h1>
-            {myRankIdx >= 0 && (
-              <p className="text-sm font-black text-emerald-300 mt-1">
-                อันดับดาเมจของคุณ: #{myRankIdx + 1} จาก {hud.playerCount} คน
-              </p>
-            )}
-          </div>
-
-          {myStats && (
-            <div className="grid grid-cols-3 gap-2">
-              <div className="rounded-2xl bg-slate-950 border border-rose-500/30 p-2.5">
-                <div className="text-[10px] text-rose-300 font-bold">ดาเมจรวม</div>
-                <div className="text-lg font-black font-mono text-amber-300">
-                  {myStats.totalDamage}
-                </div>
-              </div>
-              <div className="rounded-2xl bg-slate-950 border border-emerald-500/30 p-2.5">
-                <div className="text-[10px] text-emerald-300 font-bold">ตอบถูก</div>
-                <div className="text-lg font-black font-mono text-emerald-400">
-                  {myStats.correctCount}/{myStats.totalAnswered}
-                </div>
-              </div>
-              <div className="rounded-2xl bg-slate-950 border border-amber-500/30 p-2.5">
-                <div className="text-[10px] text-amber-300 font-bold">แม่นยำ</div>
-                <div className="text-lg font-black font-mono text-white">
-                  {myStats.accuracyPercent}%
-                </div>
-              </div>
-            </div>
-          )}
-
-          <div className="text-xs font-bold text-sky-300 bg-sky-500/10 border border-sky-400/30 rounded-xl px-3 py-2">
+          <h1 className="text-3xl font-black italic text-white">
+            {hud.status === 'victory' ? 'VICTORY!' : 'BATTLE COMPLETE!'}
+          </h1>
+          <p className="text-sm font-bold text-[#22D3EE]">
+            เงยหน้าดูสรุปอันดับและรางวัลบนหน้าจอใหญ่ได้เลย!
+          </p>
+          <div className="text-xs font-bold text-slate-300 bg-[#070914] border border-slate-800 rounded-xl px-3 py-2.5">
             รอคุณครูกดเริ่มรอบใหม่ หรือกดออกจากห้องด้านล่าง
           </div>
           <button
@@ -248,10 +220,7 @@ export default function BossRaidMobile({
     );
   }
 
-  // Playing Controller with 5 Boss Disruption Skills!
-  const hpPct = Math.max(0, Math.min(100, (hud.bossHp / Math.max(1, hud.bossMaxHp)) * 100));
-  const isShielded = hud.shieldHp > 0;
-  const isVulnerable = hud.vulnerableRemainingMs > 0;
+  // Playing Controller — PURELY Boss Skills + Question + 4 Answer Buttons!
   const isStunned = stunRemainingMs > 0;
   const isLocked =
     isStunned ||
@@ -264,126 +233,58 @@ export default function BossRaidMobile({
   const isMovingChoices = activeSkillType === 'moving-choices';
 
   return (
-    <div className="min-h-[100dvh] bg-[#090714] text-white flex flex-col justify-between p-3 select-none relative overflow-hidden">
-      {/* Compact Boss HP Bar + Boss Skill Warning Strip */}
-      <div className="space-y-1.5 relative z-20">
-        <div className="flex items-center justify-between text-xs font-black">
-          <span className="text-rose-300 flex items-center gap-1 truncate">
-            <Flame className="w-3.5 h-3.5 shrink-0" />
-            <span className="truncate">{hud.bossName}</span>
-          </span>
-          <span className="font-mono text-amber-300 shrink-0">{Math.ceil(hpPct)}% HP</span>
+    <div className="min-h-[100dvh] bg-[#070914] text-white flex flex-col justify-between p-3 select-none relative overflow-hidden">
+      {/* ONLY Boss Skill Alert Strip (appears strictly when Boss telegraphs or casts a skill!) */}
+      {(activeSkillType || (hud.pendingSkill && pendingSkillRemMs > 0)) && (
+        <div className="relative z-20 mb-2">
+          {activeSkillType && activeSkillMeta ? (
+            <div className="rounded-xl bg-[#A855F7]/30 border-2 border-[#A855F7] px-3 py-1.5 text-xs font-black text-white flex items-center justify-between gap-2 animate-pulse shadow-lg">
+              <span>
+                {activeSkillMeta.icon} สกิลบอส: {activeSkillMeta.shortTh}
+              </span>
+              <span className="font-mono text-[#FFD166]">
+                {(skillRemainingMs / 1000).toFixed(1)}s
+              </span>
+            </div>
+          ) : hud.pendingSkill && pendingSkillRemMs > 0 ? (
+            <div className="rounded-xl bg-[#FF3158]/25 border-2 border-[#FF3158] px-3 py-1.5 text-xs font-black text-white flex items-center justify-between gap-2 animate-pulse">
+              <span>⚠ บอสกำลังออกสกิล: {hud.pendingSkill.nameEn}!</span>
+              <span className="font-mono text-[#FFD166]">
+                {(pendingSkillRemMs / 1000).toFixed(1)}s
+              </span>
+            </div>
+          ) : null}
         </div>
-        <div className="h-3 rounded-full bg-slate-900 border border-rose-500/60 overflow-hidden">
-          <div
-            className="h-full bg-gradient-to-r from-purple-500 via-rose-500 to-amber-400 transition-all duration-200"
-            style={{ width: `${hpPct}%` }}
-          />
-        </div>
+      )}
 
-        {/* Active Boss Disruption Curse Banner (or Dodged Banner!) */}
-        {activeSkillType && activeSkillMeta ? (
-          <div className="rounded-xl bg-fuchsia-600/35 border-2 border-fuchsia-400 px-2.5 py-1 text-[11px] font-black text-fuchsia-100 flex items-center justify-between gap-2 animate-pulse shadow-lg">
-            <span>
-              {activeSkillMeta.icon} โดนสกิลบอส: {activeSkillMeta.shortTh}
-            </span>
-            <span className="font-mono text-amber-300">
-              {(skillRemainingMs / 1000).toFixed(1)}s
-            </span>
-          </div>
-        ) : hasAnyBossSkill ? (
-          <div className="rounded-xl bg-emerald-500/20 border border-emerald-400 px-2.5 py-1 text-[11px] font-black text-emerald-200 flex items-center justify-center gap-1">
-            <ShieldCheck className="w-3.5 h-3.5" /> รอดจากสกิลบอส! รีบโจมตีสวนช่วยเพื่อนเลย!
-          </div>
-        ) : null}
-
-        {isShielded && (
-          <div className="rounded-xl bg-cyan-500/20 border border-cyan-400 px-2.5 py-1 text-[11px] font-black text-cyan-200 flex items-center justify-center gap-1 animate-pulse">
-            <ShieldAlert className="w-3.5 h-3.5" /> 🛡️ รุมตอบทำลายเกราะบอส!
-          </div>
-        )}
-        {!isShielded && isVulnerable && (
-          <div className="rounded-xl bg-amber-400/20 border border-amber-300 px-2.5 py-1 text-[11px] font-black text-amber-200 flex items-center justify-center gap-1">
-            <Sparkles className="w-3.5 h-3.5" /> 💥 ดาเมจ x2! รัวโจมตีเลย!
-          </div>
-        )}
-      </div>
-
-      {/* Playable Quiz Area (Affected by Half-Screen / Shrink / Blur / Moving-Choices!) */}
-      <div className="relative flex-1 flex flex-col justify-between my-1">
+      {/* Playable Question & 4 Answer Buttons (Affected ONLY by Boss Skills!) */}
+      <div className="relative flex-1 flex flex-col justify-between">
         <div
-          className={`flex-1 flex flex-col justify-between transition-all duration-300 origin-center ${
+          className={`flex-1 flex flex-col justify-between gap-3 transition-all duration-300 origin-center ${
             isHalfScreen
               ? 'w-1/2 pr-1'
               : isShrunk
-              ? 'scale-[0.58] rounded-3xl border-2 border-fuchsia-400/70 p-2 bg-slate-950/80 shadow-[0_0_30px_rgba(217,70,239,0.45)]'
+              ? 'scale-[0.58] rounded-3xl border-2 border-[#A855F7]/80 p-2 bg-[#070914]/90 shadow-[0_0_30px_rgba(168,85,247,0.45)]'
               : 'w-full'
           } ${isBlurred ? 'blur-[3.5px]' : ''}`}
         >
-          {/* Prompt Card */}
-          <div
-            className={`my-1.5 rounded-2xl border-2 p-3 text-center ${
-              question?.isUltimateCharge
-                ? 'bg-amber-950/60 border-amber-400 shadow-[0_0_20px_rgba(250,204,21,0.35)]'
-                : 'bg-slate-900/90 border-slate-700'
-            }`}
-          >
-            {question?.isUltimateCharge && (
-              <div className="inline-flex items-center gap-1 px-2 py-0.5 mb-1 rounded-full bg-amber-400 text-slate-950 text-[10px] font-black animate-bounce">
-                <Zap className="w-3 h-3" /> TEAM ULTIMATE READY! (ลุ้น CRIT 22%!)
-              </div>
-            )}
-            <div className="text-[11px] font-bold text-slate-400">
+          {/* Question Card */}
+          <div className="rounded-2xl border-2 border-slate-700 bg-[#0D1022] p-4 sm:p-5 text-center shadow-xl">
+            <div className="text-xs font-bold text-slate-400">
               {question?.promptLabel || 'รอโจทย์...'}
             </div>
             <div
-              className={`font-black text-white mt-0.5 leading-tight break-words ${
-                isHalfScreen ? 'text-lg' : 'text-2xl sm:text-3xl'
+              className={`font-black text-white mt-1 leading-tight break-words ${
+                isHalfScreen ? 'text-xl' : 'text-3xl sm:text-4xl'
               }`}
             >
               {question?.prompt || '...'}
             </div>
           </div>
 
-          {/* Feedback Strip */}
-          <div className="h-7 flex items-center justify-center mb-1">
-            {feedback && (
-              <div
-                className={`px-3 py-0.5 rounded-full text-xs font-black flex items-center gap-1.5 ${
-                  feedback.isCorrect
-                    ? feedback.isTeamUltimate || feedback.isCritical
-                      ? 'bg-amber-400 text-slate-950'
-                      : feedback.isShieldBreak
-                      ? 'bg-cyan-400 text-slate-950'
-                      : 'bg-emerald-500/20 border border-emerald-400 text-emerald-300'
-                    : 'bg-rose-500/20 border border-rose-400 text-rose-300'
-                }`}
-              >
-                {feedback.isCorrect ? (
-                  <>
-                    <CheckCircle2 className="w-4 h-4" />
-                    {feedback.isTeamUltimate
-                      ? feedback.isCritical
-                        ? `⚡💥 SUPER CRIT ULTIMATE! -${feedback.damage}`
-                        : `⚡ TEAM ULTIMATE! -${feedback.damage}`
-                      : feedback.isCritical
-                      ? `💥 CRITICAL HIT! -${feedback.damage} HP`
-                      : feedback.isShieldBreak
-                      ? `💥 SHIELD BREAK! -${feedback.damage}`
-                      : `โจมตีบอส! -${feedback.damage} HP`}
-                  </>
-                ) : (
-                  <>
-                    <XCircle className="w-4 h-4" /> ตอบผิด! ติด Stun
-                  </>
-                )}
-              </div>
-            )}
-          </div>
-
-          {/* 2x2 Kahoot Buttons (Dodge & Glide around during 'moving-choices'!) */}
+          {/* 4 Giant Tactile Answer Buttons (Glide around during 'moving-choices'!) */}
           <div
-            className={`grid gap-2 flex-1 min-h-[210px] ${
+            className={`grid gap-2.5 flex-1 min-h-[260px] ${
               isHalfScreen ? 'grid-cols-1' : 'grid-cols-2'
             }`}
           >
@@ -410,16 +311,16 @@ export default function BossRaidMobile({
                       ? { duration: chaos.duration, repeat: Infinity, ease: 'easeInOut' }
                       : { duration: 0.2 }
                   }
-                  className={`rounded-2xl border-b-4 p-2.5 flex flex-col items-center justify-center text-center gap-1 active:scale-95 cursor-pointer disabled:opacity-50 ${st.cls} ${
-                    isMovingChoices ? 'shadow-[0_0_20px_rgba(217,70,239,0.5)]' : ''
+                  className={`rounded-2xl border-b-4 p-3 flex flex-col items-center justify-center text-center gap-1.5 active:scale-95 cursor-pointer disabled:opacity-50 ${st.cls} ${
+                    isMovingChoices ? 'shadow-[0_0_20px_rgba(168,85,247,0.55)]' : ''
                   }`}
                 >
-                  <span className="text-[11px] font-black px-2 py-0.5 rounded-md bg-black/25">
+                  <span className="text-xs font-black px-2 py-0.5 rounded-md bg-black/25">
                     {st.shape} {st.label}
                   </span>
                   <span
                     className={`font-black leading-snug break-words line-clamp-3 ${
-                      isHalfScreen ? 'text-xs' : 'text-base sm:text-lg'
+                      isHalfScreen ? 'text-xs' : 'text-lg sm:text-xl'
                     }`}
                   >
                     {choice}
@@ -430,15 +331,14 @@ export default function BossRaidMobile({
           </div>
         </div>
 
-        {/* HALF-SCREEN DARKNESS CURTAIN (covers right 50% of screen!) */}
+        {/* HALF-SCREEN DARKNESS CURTAIN */}
         {isHalfScreen && (
-          <div className="absolute inset-y-0 right-0 w-1/2 z-20 rounded-2xl bg-gradient-to-b from-slate-950 via-purple-950/95 to-black border-l-4 border-fuchsia-500 flex flex-col items-center justify-center p-4 text-center shadow-2xl pointer-events-none">
-            <div className="text-5xl mb-2 animate-bounce">🌑</div>
-            <div className="text-sm font-black text-fuchsia-300">DARKNESS SLASH!</div>
+          <div className="absolute inset-y-0 right-0 w-1/2 z-20 rounded-2xl bg-gradient-to-b from-[#070914] via-[#160B2E] to-black border-l-4 border-[#A855F7] flex flex-col items-center justify-center p-4 text-center shadow-2xl pointer-events-none">
+            <div className="text-sm font-black text-[#A855F7] tracking-wider">DARKNESS SLASH</div>
             <div className="text-xs font-bold text-slate-300 mt-1">
               บอสผ่าหน้าจอเหลือครึ่งเดียว!
             </div>
-            <div className="mt-2 px-3 py-1 rounded-full bg-fuchsia-500/20 border border-fuchsia-400 font-mono text-xs font-black text-amber-300">
+            <div className="mt-2 px-3 py-1 rounded-full bg-[#A855F7]/20 border border-[#A855F7] font-mono text-xs font-black text-[#FFD166]">
               {(skillRemainingMs / 1000).toFixed(1)}s
             </div>
           </div>
@@ -446,35 +346,29 @@ export default function BossRaidMobile({
 
         {/* SHADOW MIST VEIL */}
         {isBlurred && (
-          <div className="absolute inset-0 z-10 pointer-events-none rounded-2xl bg-[radial-gradient(circle_at_center,rgba(168,85,247,0.18),rgba(15,6,30,0.55))] flex items-start justify-center pt-2">
-            <span className="px-3 py-1 rounded-full bg-slate-950/85 border border-purple-400 text-[11px] font-black text-purple-200">
-              🌫️ หมอกบอส! เพ่งตาตอบให้ถูก!
-            </span>
-          </div>
+          <div className="absolute inset-0 z-10 pointer-events-none rounded-2xl bg-[radial-gradient(circle_at_center,rgba(168,85,247,0.18),rgba(7,9,20,0.55))]" />
         )}
       </div>
 
-      {/* BOSS ROAR FREEZE-LOCK OVERLAY (Cannot tap answers!) */}
+      {/* BOSS ROAR FREEZE-LOCK OVERLAY */}
       {isBossFreezeLocked && (
-        <div className="absolute inset-0 z-40 bg-fuchsia-950/90 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center space-y-2">
-          <div className="text-6xl animate-bounce">⚡</div>
-          <div className="px-3 py-1 rounded-full bg-fuchsia-500 text-white text-xs font-black tracking-widest">
-            DRAGON ROAR • BOSS SKILL!
+        <div className="absolute inset-0 z-40 bg-[#160B2E]/92 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center space-y-2">
+          <div className="px-3 py-1 rounded-full bg-[#FF3158] text-white text-xs font-black tracking-widest">
+            DRAGON ROAR • BOSS SKILL
           </div>
-          <div className="text-2xl font-black text-amber-300">ติด STUN กดตอบไม่ได้!</div>
+          <div className="text-2xl font-black text-[#FFD166]">ติด STUN กดตอบไม่ได้!</div>
           <div className="text-sm font-mono font-bold text-white">
             ปลดล็อกใน {(skillRemainingMs / 1000).toFixed(1)} วินาที
           </div>
         </div>
       )}
 
-      {/* Wrong-Answer Personal Stun Overlay */}
+      {/* Brief Personal Cooldown on Wrong Answer (respectful, minimal) */}
       {isStunned && !isBossFreezeLocked && (
-        <div className="absolute inset-0 z-30 bg-rose-950/85 backdrop-blur-xs flex flex-col items-center justify-center p-6 text-center">
-          <div className="text-5xl mb-2">💫</div>
-          <div className="text-2xl font-black text-rose-200">ตอบผิด! ติด STUN</div>
-          <div className="text-sm font-mono font-bold text-amber-300 mt-1">
-            พร้อมโจมตีต่อใน {(stunRemainingMs / 1000).toFixed(1)} วินาที
+        <div className="absolute inset-0 z-30 bg-[#070914]/82 backdrop-blur-xs flex flex-col items-center justify-center p-6 text-center">
+          <div className="text-xl font-black text-slate-200">ลองข้อถัดไป!</div>
+          <div className="text-sm font-mono font-bold text-[#FFD166] mt-1">
+            พร้อมตอบใน {(stunRemainingMs / 1000).toFixed(1)} วินาที
           </div>
         </div>
       )}

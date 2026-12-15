@@ -11,6 +11,7 @@ import {
   Minimize2,
   RefreshCw,
   ShieldAlert,
+  Sliders,
   Users,
   Volume2,
   VolumeX,
@@ -18,28 +19,21 @@ import {
 } from 'lucide-react';
 import AdminSubpageShell from '@/components/admin/AdminSubpageShell';
 import ArcadeModeBar from '@/components/battle/ArcadeModeBar';
-import BossRaidStage, { type BossRaidHitFeedItem } from '@/components/arcade/BossRaidStage';
-import UltimateCutscene, { type UltimateCutsceneHandle } from '@/components/battle/UltimateCutscene';
+import BossRaidStage, {
+  type BossRaidHitFeedItem,
+  type BossRaidMissFeedItem,
+} from '@/components/arcade/BossRaidStage';
+import BossRaidSettingsModal from '@/components/arcade/BossRaidSettingsModal';
+import type { ActiveTeamUltCinematic } from '@/components/arcade/BossRaidCinematics';
 import {
   getFighterPreset,
-  type BattleAttackEvent,
   type BattleQuestion,
   type BattleWireEvent,
   type PublicBattleQuestion,
 } from '@/lib/battle/battleTypes';
 import { createRoomCode } from '@/lib/battle/battleEngine';
 import { createBattleChannel, type BattleChannelHandle } from '@/lib/battle/battleRealtime';
-import {
-  playBossSkillSfx,
-  playCriticalHitSfx,
-  playFighterAttackSfx,
-  playFightStartSfx,
-  playKoFinishSfx,
-  playShieldBreakSfx,
-  playStunBuzzSfx,
-} from '@/lib/battle/battleAudio';
-import { setSoundEnabled } from '@/utils/soundEffects';
-import type { BossRaidDifficulty, BossRaidState } from '@/lib/arcade/arcadeTypes';
+import type { BossPhase, BossRaidDifficulty, BossRaidState } from '@/lib/arcade/arcadeTypes';
 import {
   applyBossRaidAnswer,
   BOSS_DIFFICULTY_CONFIGS,
@@ -54,6 +48,14 @@ import {
   startBossRaid,
   tickBossRaid,
 } from '@/lib/arcade/bossRaidEngine';
+import {
+  DEFAULT_BOSS_RAID_SETTINGS,
+  loadBossRaidSettings,
+  saveBossRaidSettings,
+  type BossRaidPresentationSettings,
+} from '@/lib/arcade/bossRaidSettings';
+import { BossRaidAudioManager } from '@/lib/arcade/bossRaidAudioEngine';
+import { BossRaidEventBus } from '@/lib/arcade/bossRaidEventBus';
 
 const DIFFICULTY_LIST: BossRaidDifficulty[] = ['easy', 'normal', 'hard'];
 
@@ -64,27 +66,129 @@ export default function TeacherBossRaidPage() {
   );
   const raidStateRef = useRef<BossRaidState>(raidState);
 
+  const [settings, setSettings] = useState<BossRaidPresentationSettings>(DEFAULT_BOSS_RAID_SETTINGS);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+
   const [questionsLoading, setQuestionsLoading] = useState(true);
   const [totalStagesCovered, setTotalStagesCovered] = useState(0);
   const [rematchLoading, setRematchLoading] = useState(false);
   const [qrDataUrl, setQrDataUrl] = useState('');
   const [joinUrl, setJoinUrl] = useState('');
   const [channelStatus, setChannelStatus] = useState('CONNECTING');
-  const [soundOn, setSoundOn] = useState(true);
   const [isFullscreen, setIsFullscreen] = useState(false);
 
   const [hitFeed, setHitFeed] = useState<BossRaidHitFeedItem[]>([]);
+  const [missFeed, setMissFeed] = useState<BossRaidMissFeedItem[]>([]);
   const [bossHitTick, setBossHitTick] = useState(0);
   const [bossCritTick, setBossCritTick] = useState(0);
   const [bossCastTick, setBossCastTick] = useState(0);
-  const [teamUltAttack, setTeamUltAttack] = useState<BattleAttackEvent | null>(null);
+  const [phaseBanner, setPhaseBanner] = useState<BossPhase | null>(null);
+  const [teamUltCinematic, setTeamUltCinematic] = useState<ActiveTeamUltCinematic | null>(null);
   const [nowTick, setNowTick] = useState(() => Date.now());
 
   const channelRef = useRef<BattleChannelHandle | null>(null);
-  const cutsceneRef = useRef<UltimateCutsceneHandle | null>(null);
+  const audioRef = useRef<BossRaidAudioManager | null>(null);
+  const busRef = useRef<BossRaidEventBus | null>(null);
   const hitSeqRef = useRef(1);
   const lastHudBroadcastAtRef = useRef(0);
-  const lastNormalSfxAtRef = useRef(0);
+  const timerMilestoneRef = useRef<number>(999);
+  const ultReadyAnnouncedRef = useRef<boolean>(false);
+
+  // Hydrate presentation settings + initialize centralized AudioManager & EventBus once
+  useEffect(() => {
+    const loaded = loadBossRaidSettings();
+    setSettings(loaded);
+    const audio = new BossRaidAudioManager(loaded);
+    const bus = new BossRaidEventBus();
+    audioRef.current = audio;
+    busRef.current = bus;
+
+    const unsub = bus.subscribe((ev) => {
+      switch (ev.type) {
+        case 'BATTLE_STARTED':
+          audio.unlock();
+          audio.setMusicState('phase1');
+          audio.announce('The battle begins!', 4);
+          break;
+        case 'HERO_ATTACK':
+          if (ev.isTeamUltimate) {
+            audio.playTeamUltimateCinematic();
+          } else if (ev.isShieldBreak) {
+            audio.playShieldBreak();
+            audio.announce('Incredible teamwork!', 2);
+          } else if (ev.isCritical) {
+            audio.playCriticalHit();
+            audio.announce('Critical hit!', 1);
+          } else {
+            audio.playHeroClassAttack(ev.fighterId, ev.combo);
+            if (ev.combo === 5) {
+              audio.announce('Unstoppable!', 1);
+            }
+          }
+          break;
+        case 'ANSWER_INCORRECT':
+          audio.playSoftMiss();
+          break;
+        case 'BOSS_SKILL_WARNING':
+          audio.playBossTelegraph();
+          audio.announce('Warning! Boss attack incoming!', 3);
+          break;
+        case 'BOSS_SKILL_CAST':
+          audio.playBossSkillCast();
+          break;
+        case 'BOSS_PHASE_CHANGED':
+          audio.playPhaseTransition();
+          audio.setMusicState(ev.phase === 3 ? 'phase3' : 'phase2');
+          audio.announce(
+            ev.phase === 3 ? 'Final phase!' : 'The boss is enraged!',
+            3,
+          );
+          break;
+        case 'ULTIMATE_CHARGED':
+          audio.announce('Ultimate is ready!', 2);
+          break;
+        case 'ULTIMATE_CAST':
+          audio.announce('Unleash your power!', 3);
+          break;
+        case 'TIMER_MILESTONE':
+          if (ev.secondsLeft === 30) {
+            audio.setMusicState('countdown');
+            audio.announce('Thirty seconds remaining!', 2);
+          } else if (ev.secondsLeft === 10) {
+            audio.playCountdownTick(false);
+            audio.announce('Ten seconds remaining!', 3);
+          } else if (ev.secondsLeft <= 5) {
+            audio.playCountdownTick(true);
+            if (ev.secondsLeft === 5) {
+              audio.announce('Finish the boss!', 3);
+            }
+          }
+          break;
+        case 'BATTLE_VICTORY':
+          audio.setMusicState('victory');
+          audio.announce('Victory! You defeated the Abyssal Overlord!', 4);
+          break;
+        case 'BATTLE_DEFEAT':
+          audio.setMusicState('defeat');
+          audio.announce('Battle complete!', 4);
+          break;
+      }
+    });
+
+    return () => {
+      unsub();
+      bus.clear();
+      audio.dispose();
+      audioRef.current = null;
+      busRef.current = null;
+    };
+  }, []);
+
+  const handleUpdateSettings = useCallback((next: BossRaidPresentationSettings) => {
+    setSettings(next);
+    saveBossRaidSettings(next);
+    audioRef.current?.updateSettings(next);
+  }, []);
 
   const updateRaidState = useCallback((next: BossRaidState) => {
     raidStateRef.current = next;
@@ -152,27 +256,77 @@ export default function TeacherBossRaidPage() {
     [],
   );
 
-  // Authoritative 100ms game clock (Boss Shield + Boss Disruption Skills + 3-min timer)
+  // Authoritative 100ms game clock (Skill Telegraph -> Cast, Shield, Timer Tension Milestones, Defeat)
   useEffect(() => {
     if (raidState.status !== 'playing') return;
     const id = setInterval(() => {
       const now = Date.now();
       setNowTick(now);
       const cur = raidStateRef.current;
+
+      // Timer tension milestones (30s, 10s, 5..1s)
+      if (cur.endsAtMs) {
+        const secLeft = Math.ceil(Math.max(0, cur.endsAtMs - now) / 1000);
+        const milestones: Array<30 | 15 | 10 | 5 | 4 | 3 | 2 | 1> = [30, 15, 10, 5, 4, 3, 2, 1];
+        for (const m of milestones) {
+          if (secLeft === m && timerMilestoneRef.current > m) {
+            timerMilestoneRef.current = m;
+            busRef.current?.emit({
+              id: `timer-${cur.startedAtMs}-${m}`,
+              type: 'TIMER_MILESTONE',
+              secondsLeft: m,
+              ts: now,
+            });
+          }
+        }
+      }
+
       const next = tickBossRaid(cur, now);
       if (next !== cur) {
         updateRaidState(next);
-        // Trigger dramatic roar SFX & lunge animation when Boss casts a new disruption skill!
+
+        // Telegraph warning started!
+        if (
+          next.pendingSkill &&
+          next.pendingSkill.startedAtMs !== cur.pendingSkill?.startedAtMs
+        ) {
+          busRef.current?.emit({
+            id: `warn-${next.pendingSkill.startedAtMs}`,
+            type: 'BOSS_SKILL_WARNING',
+            skillType: next.pendingSkill.type,
+            nameEn: next.pendingSkill.nameEn,
+            nameTh: next.pendingSkill.nameTh,
+            durationMs: next.pendingSkill.firesAtMs - next.pendingSkill.startedAtMs,
+            ts: now,
+          });
+        }
+
+        // Boss Skill actually fired!
         if (
           next.activeSkill &&
           next.activeSkill.startedAtMs !== cur.activeSkill?.startedAtMs
         ) {
           setBossCastTick((t) => t + 1);
-          playBossSkillSfx();
+          busRef.current?.emit({
+            id: `cast-${next.activeSkill.startedAtMs}`,
+            type: 'BOSS_SKILL_CAST',
+            skillType: next.activeSkill.type,
+            nameEn: next.activeSkill.nameEn,
+            nameTh: next.activeSkill.nameTh,
+            targetCount: next.activeSkill.targetPlayerIds.length,
+            ts: now,
+          });
         }
+
         if (next.status === 'defeat') {
-          playKoFinishSfx();
+          busRef.current?.emit({
+            id: `defeat-${next.finishedAtMs}`,
+            type: 'BATTLE_DEFEAT',
+            bossName: next.bossName,
+            ts: now,
+          });
         }
+
         void broadcastHud(next, true);
       } else if (now - lastHudBroadcastAtRef.current >= 1000) {
         void broadcastHud(cur, true);
@@ -202,12 +356,11 @@ export default function TeacherBossRaidPage() {
           return;
         }
         updateRaidState(res.state);
-        const hud = buildBossRaidHudSnapshot(res.state, now);
         await ch?.send({
           type: 'arcade_ack',
           gameMode: 'boss-raid',
           playerId: ev.playerId,
-          raidHud: hud,
+          raidHud: buildBossRaidHudSnapshot(res.state, now),
           raidQuestion: getBossRaidQuestionForPlayer(res.state, ev.playerId),
         });
         await broadcastHud(res.state, true);
@@ -256,7 +409,7 @@ export default function TeacherBossRaidPage() {
         const player = res.state.players[ev.playerId];
         const nextQ = getBossRaidQuestionForPlayer(res.state, ev.playerId);
 
-        // Immediate targeted reply to answering student so their phone advances with 0 lag
+        // Immediate targeted ack so answering student gets 0-lag next question
         await ch?.send({
           type: 'raid_answer_ack',
           playerId: ev.playerId,
@@ -269,14 +422,16 @@ export default function TeacherBossRaidPage() {
           nextQuestion: nextQ,
         });
 
+        const seqId = hitSeqRef.current++;
+
         if (res.isCorrect && player) {
           setBossHitTick((t) => t + 1);
           if (res.isCritical || res.isTeamUltimate) {
             setBossCritTick((t) => t + 1);
           }
-          const id = hitSeqRef.current++;
+
           const feedItem: BossRaidHitFeedItem = {
-            id,
+            id: seqId,
             playerId: player.playerId,
             playerName: player.name,
             fighterId: player.fighterId,
@@ -284,54 +439,117 @@ export default function TeacherBossRaidPage() {
             isCritical: res.isCritical,
             isShieldBreak: res.isShieldBreak,
             isTeamUltimate: res.isTeamUltimate,
-            laneIndex: id % 4,
-            xPercent: 62 + ((id * 11) % 24),
-            yPercent: 20 + ((id * 13) % 36),
+            laneIndex: seqId % 4,
+            xPercent: 62 + ((seqId * 11) % 24),
+            yPercent: 20 + ((seqId * 13) % 34),
           };
-          setHitFeed((prev) => [...prev.slice(-5), feedItem]);
+          setHitFeed((prev) => [...prev.slice(-9), feedItem]);
           setTimeout(() => {
-            setHitFeed((prev) => prev.filter((item) => item.id !== id));
+            setHitFeed((prev) => prev.filter((item) => item.id !== seqId));
           }, 920);
 
+          busRef.current?.emit({
+            id: `hit-${seqId}`,
+            type: 'HERO_ATTACK',
+            playerId: player.playerId,
+            playerName: player.name,
+            fighterId: player.fighterId,
+            damage: res.damage,
+            isCritical: res.isCritical,
+            isShieldBreak: res.isShieldBreak,
+            isTeamUltimate: res.isTeamUltimate,
+            combo: player.combo,
+            ts: now,
+          });
+
+          // Announce "Ultimate is ready!" when 1 hit away from Team Ultimate
+          if (
+            !res.isTeamUltimate &&
+            res.state.teamUltHits + 1 >= res.state.teamUltTarget &&
+            !ultReadyAnnouncedRef.current
+          ) {
+            ultReadyAnnouncedRef.current = true;
+            busRef.current?.emit({
+              id: `ult-ready-${res.state.ultimatesTriggered}`,
+              type: 'ULTIMATE_CHARGED',
+              ts: now,
+            });
+          }
+
+          // Classroom Team Ultimate 3.5s Convergence Cinematic
           if (res.isTeamUltimate) {
-            if (res.isCritical) playCriticalHitSfx();
-            setTeamUltAttack({
-              id: `raid-ult-${id}`,
-              attackerSide: 'left',
-              defenderSide: 'right',
-              playerId: player.playerId,
-              playerName: res.isCritical
-                ? `💥 CRIT!! ${player.name} & CLASS`
-                : `${player.name} & CLASS`,
+            ultReadyAnnouncedRef.current = false;
+            setTeamUltCinematic({
+              id: seqId,
+              casterName: player.name,
               fighterId: player.fighterId,
               damage: res.damage,
-              speedBonus: 0,
-              combo: res.state.ultimatesTriggered,
-              isUltimate: true,
               isCritical: res.isCritical,
-              isKo: res.state.status === 'victory',
-              defenderHpAfter: res.state.bossHp,
-              timestampMs: now,
             });
-          } else if (res.isShieldBreak) {
-            playShieldBreakSfx();
-          } else if (res.state.status === 'victory') {
-            playKoFinishSfx();
-          } else if (res.isCritical) {
-            playCriticalHitSfx();
-          } else if (now - lastNormalSfxAtRef.current >= 120) {
-            lastNormalSfxAtRef.current = now;
-            playFighterAttackSfx(player.fighterId, 1);
+            setTimeout(() => {
+              setTeamUltCinematic((curUlt) => (curUlt?.id === seqId ? null : curUlt));
+            }, 3400);
+
+            busRef.current?.emit({
+              id: `ult-cast-${seqId}`,
+              type: 'ULTIMATE_CAST',
+              playerName: player.name,
+              fighterId: player.fighterId,
+              damage: res.damage,
+              isCritical: res.isCritical,
+              ts: now,
+            });
           }
-        } else {
-          if (now - lastNormalSfxAtRef.current >= 180) {
-            lastNormalSfxAtRef.current = now;
-            playStunBuzzSfx();
+
+          // Non-blocking 1.7s Boss Phase Transition Cinematic
+          if (res.phaseChangedTo) {
+            const ph = res.phaseChangedTo;
+            setPhaseBanner(ph);
+            setTimeout(() => {
+              setPhaseBanner((curPh) => (curPh === ph ? null : curPh));
+            }, 1750);
+            busRef.current?.emit({
+              id: `phase-${res.state.startedAtMs}-${ph}`,
+              type: 'BOSS_PHASE_CHANGED',
+              phase: ph,
+              ts: now,
+            });
           }
+
+          if (res.state.status === 'victory') {
+            busRef.current?.emit({
+              id: `victory-${res.state.finishedAtMs}`,
+              type: 'BATTLE_VICTORY',
+              bossName: res.state.bossName,
+              ts: now,
+            });
+          }
+        } else if (player) {
+          // Soft non-shaming miss indicator
+          const missItem: BossRaidMissFeedItem = {
+            id: seqId,
+            playerId: player.playerId,
+            playerName: player.name,
+          };
+          setMissFeed((prev) => [...prev.slice(-5), missItem]);
+          setTimeout(() => {
+            setMissFeed((prev) => prev.filter((m) => m.id !== seqId));
+          }, 900);
+          busRef.current?.emit({
+            id: `miss-${seqId}`,
+            type: 'ANSWER_INCORRECT',
+            playerId: player.playerId,
+            playerName: player.name,
+            fighterId: player.fighterId,
+            ts: now,
+          });
         }
 
         const mustForce =
-          res.isShieldBreak || res.isTeamUltimate || res.state.status === 'victory';
+          res.isShieldBreak ||
+          res.isTeamUltimate ||
+          res.phaseChangedTo !== null ||
+          res.state.status === 'victory';
         await broadcastHud(res.state, mustForce);
       }
     },
@@ -372,28 +590,47 @@ export default function TeacherBossRaidPage() {
   };
 
   const handleStartRaid = async () => {
-    cutsceneRef.current?.unlockVideoAudio();
+    audioRef.current?.unlock();
     const res = startBossRaid(raidStateRef.current, Date.now());
     if (!res.ok) {
       toast.error('ต้องมีนักเรียนเข้าร่วมอย่างน้อย 1 คนก่อนเริ่มปราบบอส');
       return;
     }
+    timerMilestoneRef.current = 999;
+    ultReadyAnnouncedRef.current = false;
+    setPhaseBanner(null);
+    setTeamUltCinematic(null);
     updateRaidState(res.state);
-    playFightStartSfx();
+    busRef.current?.emit({
+      id: `start-${res.state.startedAtMs}`,
+      type: 'BATTLE_STARTED',
+      bossName: res.state.bossName,
+      playerCount: Object.keys(res.state.players).length,
+      ts: Date.now(),
+    });
     await broadcastHud(res.state, true, buildInitialQuestionMap(res.state));
   };
 
   const handleRematch = async () => {
     setRematchLoading(true);
-    cutsceneRef.current?.unlockVideoAudio();
+    audioRef.current?.unlock();
     try {
       const fresh = await fetchMixedQuestions();
       const base: BossRaidState = { ...raidStateRef.current, questions: fresh };
       const res = startBossRaid(base, Date.now());
       if (res.ok) {
-        setTeamUltAttack(null);
+        timerMilestoneRef.current = 999;
+        ultReadyAnnouncedRef.current = false;
+        setPhaseBanner(null);
+        setTeamUltCinematic(null);
         updateRaidState(res.state);
-        playFightStartSfx();
+        busRef.current?.emit({
+          id: `start-${res.state.startedAtMs}`,
+          type: 'BATTLE_STARTED',
+          bossName: res.state.bossName,
+          playerCount: Object.keys(res.state.players).length,
+          ts: Date.now(),
+        });
         await broadcastHud(res.state, true, buildInitialQuestionMap(res.state));
       }
     } catch {
@@ -404,7 +641,9 @@ export default function TeacherBossRaidPage() {
   };
 
   const handleBackToLobby = async () => {
-    setTeamUltAttack(null);
+    setPhaseBanner(null);
+    setTeamUltCinematic(null);
+    audioRef.current?.setMusicState('silent');
     const cur = raidStateRef.current;
     let withPlayers = createInitialBossRaidState({
       roomCode: cur.roomCode,
@@ -446,13 +685,6 @@ export default function TeacherBossRaidPage() {
     await broadcastHud(next, true);
   };
 
-  const handleToggleSound = () => {
-    const next = !soundOn;
-    setSoundOn(next);
-    setSoundEnabled(next);
-    if (next) cutsceneRef.current?.unlockVideoAudio();
-  };
-
   const handleToggleFullscreen = async () => {
     if (typeof document === 'undefined') return;
     try {
@@ -472,25 +704,25 @@ export default function TeacherBossRaidPage() {
   const playerList = Object.values(raidState.players);
   const activeDiffCfg = BOSS_DIFFICULTY_CONFIGS[raidState.difficulty];
 
-  const cutsceneEl = (
-    <UltimateCutscene
-      ref={cutsceneRef}
-      attack={teamUltAttack}
-      soundOn={soundOn}
-      onComplete={() => setTeamUltAttack(null)}
+  const settingsModal = (
+    <BossRaidSettingsModal
+      open={settingsOpen}
+      settings={settings}
+      onChange={handleUpdateSettings}
+      onClose={() => setSettingsOpen(false)}
     />
   );
 
-  // Active Arena / Victory / Defeat View
+  // Active Cinematic Arena / Victory / Defeat View
   if (raidState.status !== 'lobby') {
     return (
       <>
-        <div className="min-h-screen w-full bg-[#090714] text-slate-100 flex flex-col relative overflow-hidden">
-          <div className="z-30 flex items-center justify-between px-4 py-1.5 bg-slate-950/90 border-b border-slate-800 text-xs">
+        <div className="min-h-screen w-full bg-[#070914] text-slate-100 flex flex-col relative overflow-hidden">
+          <div className="z-40 flex items-center justify-between px-4 py-1.5 bg-[#070914]/95 border-b border-[#A855F7]/25 text-xs">
             <div className="flex items-center gap-2 font-mono font-bold text-slate-300">
-              <Flame className="w-4 h-4 text-rose-400" />
+              <Flame className="w-4 h-4 text-[#FF3158]" />
               <span>
-                BOSS RAID ({activeDiffCfg.labelTh}) • ROOM {roomCode}
+                ABYSSAL BOSS RAID • ROOM {roomCode}
               </span>
               <span className="text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300">
                 {channelStatus === 'SUBSCRIBED' ? '● LIVE' : channelStatus}
@@ -499,18 +731,34 @@ export default function TeacherBossRaidPage() {
             <div className="flex items-center gap-2">
               <button
                 type="button"
-                onClick={handleToggleSound}
+                onClick={() => handleUpdateSettings({ ...settings, muted: !settings.muted })}
                 className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 font-bold cursor-pointer"
               >
-                {soundOn ? <Volume2 className="w-3.5 h-3.5 text-amber-400" /> : <VolumeX className="w-3.5 h-3.5 text-slate-500" />}
-                <span className="hidden sm:inline">{soundOn ? 'เสียง: เปิด' : 'เสียง: ปิด'}</span>
+                {settings.muted ? (
+                  <VolumeX className="w-3.5 h-3.5 text-slate-500" />
+                ) : (
+                  <Volume2 className="w-3.5 h-3.5 text-[#FFD166]" />
+                )}
+                <span className="hidden sm:inline">{settings.muted ? 'ปิดเสียง' : 'เปิดเสียง'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setSettingsOpen(true)}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-[#A855F7]/50 text-purple-200 font-bold cursor-pointer"
+              >
+                <Sliders className="w-3.5 h-3.5 text-[#22D3EE]" />
+                <span className="hidden sm:inline">ตั้งค่า</span>
               </button>
               <button
                 type="button"
                 onClick={handleToggleFullscreen}
                 className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 font-bold cursor-pointer"
               >
-                {isFullscreen ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
+                {isFullscreen ? (
+                  <Minimize2 className="w-3.5 h-3.5" />
+                ) : (
+                  <Maximize2 className="w-3.5 h-3.5" />
+                )}
                 <span className="hidden sm:inline">เต็มจอ</span>
               </button>
               <button
@@ -525,16 +773,20 @@ export default function TeacherBossRaidPage() {
 
           <BossRaidStage
             hud={hud}
+            settings={settings}
             hitFeed={hitFeed}
+            missFeed={missFeed}
             bossHitTick={bossHitTick}
             bossCritTick={bossCritTick}
             bossCastTick={bossCastTick}
+            phaseBanner={phaseBanner}
+            teamUltCinematic={teamUltCinematic}
             isLoadingRematch={rematchLoading}
             onRematch={handleRematch}
             onBackToLobby={handleBackToLobby}
           />
         </div>
-        {cutsceneEl}
+        {settingsModal}
       </>
     );
   }
@@ -542,49 +794,55 @@ export default function TeacherBossRaidPage() {
   // Teacher Lobby View
   return (
     <>
-      <AdminSubpageShell activeHref="/admin/battle" pageTitle="Boss Raid — Co-op Classroom">
+      <AdminSubpageShell activeHref="/admin/battle" pageTitle="Abyssal Overlord — Cinematic Boss Raid">
         <div className="max-w-6xl mx-auto px-4 py-6 space-y-6">
           <ArcadeModeBar activeMode="boss-raid" />
 
-          {/* Hero Banner + Boss Level Picker + Room QR */}
-          <div className="relative rounded-3xl overflow-hidden border-2 border-rose-500/60 bg-[#090714] shadow-2xl">
-            <img
-              src="/images/battle/stage-dojo.jpg"
-              alt="Boss Raid Banner"
-              className="absolute inset-0 w-full h-full object-cover opacity-30"
-            />
-            <div className="relative z-10 p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6 bg-gradient-to-r from-slate-950/95 via-rose-950/70 to-slate-950/75">
+          {/* Dark Fantasy Hero Banner + Boss Level Picker + Room QR */}
+          <div className="relative rounded-3xl overflow-hidden border-2 border-[#A855F7]/60 bg-gradient-to-br from-[#160B2E] via-[#070914] to-[#1A0818] shadow-2xl">
+            <div className="relative z-10 p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
               <div className="space-y-3 max-w-xl">
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-500/20 border border-rose-400/60 text-rose-200 text-xs font-black tracking-wider">
-                  <Flame className="w-3.5 h-3.5" />
-                  CO-OP CLASSROOM BOSS RAID • สูงสุด {BOSS_RAID_CONSTANTS.MAX_PLAYERS} คน
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#A855F7]/20 border border-[#A855F7]/60 text-purple-200 text-xs font-black tracking-wider">
+                    <Flame className="w-3.5 h-3.5 text-[#FF3158]" />
+                    CINEMATIC MULTIPLAYER BOSS RAID • สูงสุด {BOSS_RAID_CONSTANTS.MAX_PLAYERS} คน
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setSettingsOpen(true)}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-[#22D3EE] text-[11px] font-black cursor-pointer"
+                  >
+                    <Sliders className="w-3 h-3" />
+                    <span>กราฟิก: {settings.graphics.toUpperCase()}</span>
+                  </button>
                 </div>
+
                 <h1 className="text-2xl sm:text-4xl font-black text-white tracking-tight">
-                  {activeDiffCfg.bossEmoji} Boss Raid — ทั้งห้องช่วยกันรุมปราบบอส!
+                  ABYSSAL OVERLORD — รุมปราบบอสทั้งห้อง!
                 </h1>
                 <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                  ตัวละครของนักเรียนยืนตั้งแถวแบบเกม <span className="text-sky-300 font-black">JRPG Turn-Based</span> และวิ่งพุ่งเข้าฟาดบอสเมื่อตอบถูก!
-                  ระวัง <span className="text-fuchsia-300 font-black">สกิลบอสโดนหลายคนพร้อมกัน</span>{' '}
-                  (ตัวเลือกวิ่งหนีไปมา, เหลือจอครึ่งเดียว, จอหดจิ๋ว, จอเบลอ, ติด Stun) และลุ้น{' '}
-                  <span className="text-amber-300 font-black">💥 SUPER CRIT ULTIMATE</span> พลิกเกม!
+                  สนามรบ <span className="text-[#22D3EE] font-black">Dark Fantasy RPG 3 เฟส</span>{' '}
+                  พร้อมเพลงประกอบดุดัน + เสียงผู้ประกาศอังกฤษ ตัวละครนักเรียนพุ่งโจมตีตามคลาส,
+                  บอสเตือนล่วงหน้า 2.2 วินาทีก่อนปล่อย <span className="text-[#FF3158] font-black">5 สกิลกวนจอ</span>{' '}
+                  และปล่อย <span className="text-[#FFD166] font-black">TEAM ULTIMATE CONVERGENCE</span> พลิกเกม!
                 </p>
 
-                {/* 3-Level Boss Difficulty Selector */}
+                {/* 3-Level Boss Difficulty Selector with Real Anime Boss Portraits */}
                 <div className="pt-1 space-y-1.5">
-                  <div className="text-[11px] font-black text-amber-300 flex items-center gap-1.5">
+                  <div className="text-[11px] font-black text-[#FFD166] flex items-center gap-1.5">
                     <ShieldAlert className="w-3.5 h-3.5" />
-                    <span>เลือกระดับความยากของบอส (Boss Level):</span>
+                    <span>เลือกระดับบอส (Boss Difficulty):</span>
                   </div>
-                  <div className="grid grid-cols-3 gap-2">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                     {DIFFICULTY_LIST.map((diff) => {
                       const cfg = BOSS_DIFFICULTY_CONFIGS[diff];
                       const selected = raidState.difficulty === diff;
                       const activeCls =
                         diff === 'easy'
-                          ? 'bg-emerald-500 text-slate-950 border-emerald-200 shadow-emerald-500/25'
+                          ? 'bg-emerald-500/25 text-white border-emerald-400 shadow-emerald-500/20'
                           : diff === 'normal'
-                          ? 'bg-amber-400 text-slate-950 border-amber-200 shadow-amber-500/25'
-                          : 'bg-rose-600 text-white border-rose-300 shadow-rose-500/30';
+                          ? 'bg-[#A855F7]/25 text-white border-[#A855F7] shadow-purple-500/25'
+                          : 'bg-[#FF3158]/25 text-white border-[#FF3158] shadow-rose-500/30';
                       return (
                         <button
                           key={diff}
@@ -593,24 +851,20 @@ export default function TeacherBossRaidPage() {
                           className={`rounded-2xl border-2 p-2.5 text-left transition-all cursor-pointer ${
                             selected
                               ? `${activeCls} shadow-lg`
-                              : 'bg-slate-900/90 hover:bg-slate-800 border-slate-700 text-slate-200'
+                              : 'bg-[#070914]/90 hover:bg-slate-900 border-slate-800 text-slate-300'
                           }`}
                         >
                           <div className="flex items-center gap-2">
                             <img
                               src={cfg.bossSpriteSrc}
                               alt={cfg.bossName}
-                              className="w-10 h-10 object-contain shrink-0 drop-shadow"
+                              className="w-11 h-11 object-contain shrink-0 drop-shadow"
                             />
                             <div className="min-w-0">
                               <div className="text-xs sm:text-sm font-black truncate">
                                 {cfg.labelTh}
                               </div>
-                              <div
-                                className={`text-[10px] leading-snug line-clamp-2 ${
-                                  selected ? 'opacity-90 font-bold' : 'text-slate-400'
-                                }`}
-                              >
+                              <div className="text-[10px] leading-snug text-slate-300/90 line-clamp-2">
                                 {cfg.subTh}
                               </div>
                             </div>
@@ -623,20 +877,20 @@ export default function TeacherBossRaidPage() {
 
                 {/* Live Boss Stats Preview */}
                 <div className="flex flex-wrap gap-2 pt-1 text-xs font-bold">
-                  <span className="px-3 py-1 rounded-xl bg-slate-900/90 border border-rose-500/40 text-rose-200">
-                    {activeDiffCfg.bossEmoji} {raidState.bossName}: {raidState.bossMaxHp.toLocaleString()} HP
+                  <span className="px-3 py-1 rounded-xl bg-[#070914]/90 border border-[#FF3158]/40 text-rose-200">
+                    {raidState.bossName}: {raidState.bossMaxHp.toLocaleString()} HP
                   </span>
-                  <span className="px-3 py-1 rounded-xl bg-slate-900/90 border border-fuchsia-500/40 text-fuchsia-200">
+                  <span className="px-3 py-1 rounded-xl bg-[#070914]/90 border border-[#A855F7]/40 text-purple-200">
                     สกิลบอส: {activeDiffCfg.skillPool.map((s) => BOSS_DISRUPTION_META[s].icon).join(' ')} (ทุก {(activeDiffCfg.skillIntervalMs / 1000).toFixed(0)}s)
                   </span>
-                  <span className="px-3 py-1 rounded-xl bg-slate-900/90 border border-slate-700 text-slate-300">
-                    📚 {raidState.questions.length} ข้อ ({totalStagesCovered} ด่าน)
+                  <span className="px-3 py-1 rounded-xl bg-[#070914]/90 border border-slate-700 text-slate-300">
+                    คลังคำศัพท์ {raidState.questions.length} ข้อ ({totalStagesCovered} ด่าน)
                   </span>
                 </div>
               </div>
 
               {/* Room Code + QR */}
-              <div className="shrink-0 rounded-3xl bg-slate-900/95 border-2 border-rose-400/60 p-4 sm:p-5 flex flex-col sm:flex-row items-center gap-4 shadow-2xl">
+              <div className="shrink-0 rounded-3xl bg-[#0D1022]/95 border-2 border-[#22D3EE]/60 p-4 sm:p-5 flex flex-col sm:flex-row items-center gap-4 shadow-2xl">
                 <div className="w-36 h-36 rounded-2xl bg-white p-2 flex items-center justify-center shrink-0">
                   {qrDataUrl ? (
                     <img src={qrDataUrl} alt={`QR Room ${roomCode}`} className="w-full h-full" />
@@ -645,7 +899,7 @@ export default function TeacherBossRaidPage() {
                   )}
                 </div>
                 <div className="text-center sm:text-left space-y-2">
-                  <div className="text-[11px] font-black uppercase tracking-widest text-rose-300">
+                  <div className="text-[11px] font-black uppercase tracking-widest text-[#22D3EE]">
                     รหัสห้อง (ROOM CODE)
                   </div>
                   <div className="text-4xl font-mono font-black tracking-[0.2em] text-white">
@@ -693,10 +947,10 @@ export default function TeacherBossRaidPage() {
           </div>
 
           {/* Joined Heroes Roster + Start Button */}
-          <div className="rounded-3xl bg-slate-900/95 border border-slate-800 p-5 sm:p-6 space-y-5">
+          <div className="rounded-3xl bg-[#0D1022]/95 border border-slate-800 p-5 sm:p-6 space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2.5">
-                <Users className="w-5 h-5 text-rose-400" />
+                <Users className="w-5 h-5 text-[#22D3EE]" />
                 <h2 className="text-lg font-black text-white">
                   ฮีโร่ที่พร้อมลุย ({playerList.length}/{BOSS_RAID_CONSTANTS.MAX_PLAYERS} คน)
                 </h2>
@@ -709,26 +963,25 @@ export default function TeacherBossRaidPage() {
                 type="button"
                 disabled={playerList.length < 1 || questionsLoading || raidState.questions.length < 4}
                 onClick={handleStartRaid}
-                className="px-7 py-3 rounded-2xl bg-gradient-to-r from-rose-500 via-orange-500 to-amber-400 hover:brightness-110 text-slate-950 font-black text-base shadow-xl shadow-rose-500/25 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-2"
+                className="px-7 py-3 rounded-2xl bg-gradient-to-r from-[#FF3158] via-[#A855F7] to-[#22D3EE] hover:brightness-110 text-white font-black text-base shadow-xl shadow-purple-500/30 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-2"
               >
                 <Flame className="w-5 h-5" />
                 <span>
                   {questionsLoading
                     ? 'กำลังโหลดคลังศัพท์...'
-                    : `${activeDiffCfg.bossEmoji} START BOSS RAID (${activeDiffCfg.labelTh})!`}
+                    : `START BOSS RAID (${activeDiffCfg.labelTh})`}
                 </span>
               </button>
             </div>
 
             {playerList.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-slate-700 bg-slate-950/60 py-12 text-center space-y-1">
-                <div className="text-3xl">📱</div>
+              <div className="rounded-2xl border border-dashed border-slate-700 bg-[#070914]/70 py-12 text-center space-y-1">
                 <div className="text-sm font-bold text-slate-300">
-                  ให้นักเรียนสแกน QR หรือเข้า <span className="text-amber-300 font-mono">/battle</span> แล้วกรอกรหัส{' '}
+                  ให้นักเรียนสแกน QR หรือเข้า <span className="text-[#FFD166] font-mono">/battle</span> แล้วกรอกรหัส{' '}
                   <span className="text-white font-mono">{roomCode}</span>
                 </div>
                 <div className="text-xs text-slate-500">
-                  เมื่อนักเรียนเข้าห้องครบแล้ว เลือกระดับบอสและกด START BOSS RAID! ได้เลย
+                  เมื่อนักเรียนเข้าห้องครบแล้ว เลือกระดับบอสและกด START BOSS RAID ได้เลย (เข้าคนเดียวเพื่อทดลองเล่นได้ด้วย!)
                 </div>
               </div>
             ) : (
@@ -738,7 +991,7 @@ export default function TeacherBossRaidPage() {
                   return (
                     <div
                       key={p.playerId}
-                      className="rounded-2xl bg-slate-950 border border-slate-800 p-2.5 flex items-center gap-2"
+                      className="rounded-2xl bg-[#070914] border border-slate-800 p-2.5 flex items-center gap-2"
                     >
                       <img
                         src={preset.spriteSrc}
@@ -765,7 +1018,7 @@ export default function TeacherBossRaidPage() {
           </div>
         </div>
       </AdminSubpageShell>
-      {cutsceneEl}
+      {settingsModal}
     </>
   );
 }

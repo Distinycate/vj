@@ -35,12 +35,6 @@ import BombPassMobile from '@/components/arcade/BombPassMobile';
 import SurvivalMobile from '@/components/arcade/SurvivalMobile';
 import { normalizeRoomCode } from '@/lib/battle/battleEngine';
 import { createBattleChannel, type BattleChannelHandle } from '@/lib/battle/battleRealtime';
-import {
-  playCriticalHitSfx,
-  playFighterAttackSfx,
-  playShieldBreakSfx,
-  playStunBuzzSfx,
-} from '@/lib/battle/battleAudio';
 import { triggerHaptic } from '@/utils/soundEffects';
 
 const SESSION_KEY = 'vj_live_battle_session';
@@ -326,35 +320,16 @@ function BattleStudentControllerInner() {
 
         if (ev.type === 'raid_answer_ack' && ev.playerId === playerIdRef.current) {
           setRaidQuestion(ev.nextQuestion);
+          // Sound & combat visuals play on Teacher projector only; phone stays silent with gentle haptic
           if (ev.isCorrect) {
-            if (ev.isCritical) {
-              playCriticalHitSfx();
-              triggerHaptic('heavy');
-            } else if (ev.isShieldBreak) {
-              playShieldBreakSfx();
-              triggerHaptic('heavy');
-            } else {
-              playFighterAttackSfx(fighterIdRef.current, ev.isTeamUltimate ? 6 : 1);
-              triggerHaptic(ev.isTeamUltimate ? 'heavy' : 'success');
-            }
+            triggerHaptic(ev.isCritical || ev.isTeamUltimate ? 'heavy' : 'success');
           } else {
-            playStunBuzzSfx();
             triggerHaptic('error');
             if (ev.stunRemainingMs > 0) {
               stunUntilRef.current = Date.now() + ev.stunRemainingMs;
               setStunRemainingMs(ev.stunRemainingMs);
             }
           }
-          setRaidFeedback({
-            isCorrect: ev.isCorrect,
-            damage: ev.damage,
-            isCritical: ev.isCritical,
-            isShieldBreak: ev.isShieldBreak,
-            isTeamUltimate: ev.isTeamUltimate,
-            ts: Date.now(),
-          });
-          if (feedbackTimerRef.current) clearTimeout(feedbackTimerRef.current);
-          feedbackTimerRef.current = setTimeout(() => setRaidFeedback(null), 950);
           return;
         }
 
@@ -398,16 +373,10 @@ function BattleStudentControllerInner() {
             pendingUnlockTimerRef.current = null;
           }
 
+          // Sound plays on Teacher projector only; phone stays silent with tactile haptic feedback
           if (ev.isCorrect) {
-            if (ev.isCritical) {
-              playCriticalHitSfx();
-              triggerHaptic('heavy');
-            } else {
-              playFighterAttackSfx(fighterIdRef.current, ev.isUltimate ? 6 : 1);
-              triggerHaptic(ev.isUltimate ? 'heavy' : 'success');
-            }
+            triggerHaptic(ev.isCritical || ev.isUltimate ? 'heavy' : 'success');
           } else {
-            playStunBuzzSfx();
             triggerHaptic('error');
             if (ev.stunMs > 0) {
               stunUntilRef.current = Date.now() + ev.stunMs;

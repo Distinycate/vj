@@ -8,6 +8,7 @@ export type ArcadeGameMode = 'battle' | 'boss-raid' | 'bomb-pass' | 'survival';
 
 // ── 🐉 BOSS RAID (Co-op 30–40 Players vs Giant Boss) ─────────────────────────
 export type BossRaidDifficulty = 'easy' | 'normal' | 'hard';
+export type BossPhase = 1 | 2 | 3;
 
 export type BossDisruptionType =
   | 'half-screen'
@@ -15,6 +16,22 @@ export type BossDisruptionType =
   | 'blur'
   | 'freeze-lock'
   | 'moving-choices';
+
+export interface BossPendingSkill {
+  type: BossDisruptionType;
+  nameEn: string;
+  nameTh: string;
+  startedAtMs: number;
+  firesAtMs: number;
+}
+
+export interface BossPendingSkillSnapshot {
+  type: BossDisruptionType;
+  nameEn: string;
+  nameTh: string;
+  remainingMs: number;
+  durationMs: number;
+}
 
 export interface BossActiveSkill {
   type: BossDisruptionType;
@@ -36,6 +53,16 @@ export interface BossActiveSkillSnapshot {
   durationMs: number;
 }
 
+export interface BossRaidAward {
+  id: 'mvp' | 'sharpshooter' | 'combo_master' | 'team_guardian' | 'ultimate_hero';
+  titleEn: string;
+  titleTh: string;
+  playerId: string;
+  playerName: string;
+  fighterId: FighterId;
+  statLabel: string;
+}
+
 export interface BossRaidPlayer {
   playerId: string;
   name: string;
@@ -44,6 +71,9 @@ export interface BossRaidPlayer {
   correctCount: number;
   totalDamage: number;
   shieldHits: number;
+  combo: number;
+  maxCombo: number;
+  ultContributions: number;
   currentQuestionIndex: number;
   questionStartedAtMs: number;
   stunUntilMs: number;
@@ -56,7 +86,7 @@ export interface BossRaidState {
   bossName: string;
   bossHp: number;
   bossMaxHp: number;
-  bossPhase: 1 | 2;
+  bossPhase: BossPhase;
   /** Active Boss Shield (>0 means boss is shielded; breaking it stuns boss for 2x damage!) */
   shieldHp: number;
   shieldMaxHp: number;
@@ -64,10 +94,15 @@ export interface BossRaidState {
   nextShieldAtMs: number;
   /** 2x damage vulnerability window after breaking Boss Shield */
   vulnerableUntilMs: number;
-  /** Active Boss Disruption Skill affecting student phones (half-screen / shrink / blur / freeze-lock) */
+  /** 2.2s Boss Skill Telegraph before activeSkill triggers */
+  pendingSkill: BossPendingSkill | null;
+  /** Active Boss Disruption Skill affecting student phones (half-screen / shrink / blur / freeze-lock / moving-choices) */
   activeSkill: BossActiveSkill | null;
   nextSkillAtMs: number;
   skillCursor: number;
+  /** Classroom-wide consecutive hit streak */
+  classCombo: number;
+  maxClassCombo: number;
   /** Team Ultimate gauge (fills with every correct answer across the whole class!) */
   teamUltHits: number;
   teamUltTarget: number;
@@ -79,6 +114,20 @@ export interface BossRaidState {
   players: Record<string, BossRaidPlayer>;
 }
 
+export interface BossRaidLeaderboardEntry {
+  playerId: string;
+  name: string;
+  fighterId: FighterId;
+  totalDamage: number;
+  correctCount: number;
+  totalAnswered: number;
+  accuracyPercent: number;
+  combo: number;
+  maxCombo: number;
+  shieldHits: number;
+  ultContributions: number;
+}
+
 export interface BossRaidHudSnapshot {
   roomCode: string;
   status: BossRaidState['status'];
@@ -86,35 +135,23 @@ export interface BossRaidHudSnapshot {
   bossName: string;
   bossHp: number;
   bossMaxHp: number;
-  bossPhase: 1 | 2;
+  bossPhase: BossPhase;
   shieldHp: number;
   shieldMaxHp: number;
   shieldRemainingMs: number;
   vulnerableRemainingMs: number;
+  pendingSkill: BossPendingSkillSnapshot | null;
   activeSkill: BossActiveSkillSnapshot | null;
+  classCombo: number;
+  maxClassCombo: number;
   teamUltHits: number;
   teamUltTarget: number;
   ultimatesTriggered: number;
   timeRemainingMs: number;
   playerCount: number;
-  topPlayers: Array<{
-    playerId: string;
-    name: string;
-    fighterId: FighterId;
-    totalDamage: number;
-    correctCount: number;
-    totalAnswered: number;
-    accuracyPercent: number;
-  }>;
-  allPlayersSummary?: Array<{
-    playerId: string;
-    name: string;
-    fighterId: FighterId;
-    totalDamage: number;
-    correctCount: number;
-    totalAnswered: number;
-    accuracyPercent: number;
-  }>;
+  topPlayers: BossRaidLeaderboardEntry[];
+  allPlayersSummary?: BossRaidLeaderboardEntry[];
+  awards?: BossRaidAward[];
 }
 
 // ── 💣 BOMB PASS (Hot Potato Time-Bomb Survival) ─────────────────────────────

@@ -7,8 +7,11 @@ import {
 import { normalizeRoomCode } from '../battle/battleEngine.ts';
 import type {
   BossDisruptionType,
+  BossPhase,
+  BossRaidAward,
   BossRaidDifficulty,
   BossRaidHudSnapshot,
+  BossRaidLeaderboardEntry,
   BossRaidPlayer,
   BossRaidState,
 } from './arcadeTypes.ts';
@@ -20,15 +23,53 @@ export const BOSS_RAID_CONSTANTS = {
   SHIELD_INTERVAL_MS: 25_000,
   SHIELD_WINDOW_MS: 12_000,
   SHIELD_VULNERABLE_MS: 8_000,
+  SKILL_TELEGRAPH_MS: 2_200, // 2.2s dramatic warning telegraph before boss casts skill
   VULNERABLE_MULTIPLIER: 2,
   TEAM_ULT_DAMAGE_RATIO: 0.12, // Team Ultimate blasts 12% of Boss Max HP!
   TEAM_ULT_CRIT_DAMAGE_RATIO: 0.22, // Critical Team Ultimate blasts 22% of Boss Max HP!
   TEAM_ULT_CRIT_CHANCE: 0.4,
-  TEAM_ULT_DESPERATION_CRIT_CHANCE: 0.65, // Under 60s or Phase 2 Enraged!
+  TEAM_ULT_DESPERATION_CRIT_CHANCE: 0.65, // Under 60s or Phase 2/3!
   NORMAL_CRIT_CHANCE: 0.15,
   NORMAL_CRIT_MULTIPLIER: 1.6,
   MAX_PLAYERS: 40,
 } as const;
+
+/** Configurable Boss Phase thresholds (presentation + skill intensity — zero change to damage math) */
+export const BOSS_PHASE_THRESHOLDS = {
+  PHASE_2_RATIO: 0.6, // <= 60% HP -> PHASE II: THE RAGE
+  PHASE_3_RATIO: 0.25, // <= 25% HP -> PHASE III: THE APOCALYPSE
+} as const;
+
+export const BOSS_PHASE_META: Record<
+  BossPhase,
+  { roman: string; titleEn: string; titleTh: string; accentHex: string }
+> = {
+  1: {
+    roman: 'I',
+    titleEn: 'THE AWAKENING',
+    titleTh: 'ปฐมบทแห่งความมืด',
+    accentHex: '#A855F7',
+  },
+  2: {
+    roman: 'II',
+    titleEn: 'THE RAGE',
+    titleTh: 'เพลิงพิโรธ',
+    accentHex: '#FF3158',
+  },
+  3: {
+    roman: 'III',
+    titleEn: 'THE APOCALYPSE',
+    titleTh: 'มหาวิบัติขั้นสุด',
+    accentHex: '#22D3EE',
+  },
+};
+
+export function resolveBossPhase(bossHp: number, bossMaxHp: number): BossPhase {
+  const ratio = bossHp / Math.max(1, bossMaxHp);
+  if (ratio <= BOSS_PHASE_THRESHOLDS.PHASE_3_RATIO) return 3;
+  if (ratio <= BOSS_PHASE_THRESHOLDS.PHASE_2_RATIO) return 2;
+  return 1;
+}
 
 export interface BossDifficultyConfig {
   id: BossRaidDifficulty;
@@ -105,37 +146,42 @@ export const BOSS_DIFFICULTY_CONFIGS: Record<BossRaidDifficulty, BossDifficultyC
 
 export const BOSS_DISRUPTION_META: Record<
   BossDisruptionType,
-  { nameEn: string; nameTh: string; shortTh: string; icon: string }
+  { nameEn: string; nameTh: string; shortTh: string; icon: string; accentHex: string }
 > = {
   'half-screen': {
     nameEn: 'DARKNESS SLASH',
     nameTh: 'ผ่าความมืด — เหลือจอครึ่งเดียว!',
     shortTh: 'เหลือจอครึ่งเดียว!',
-    icon: '🌑',
+    icon: '⚔',
+    accentHex: '#A855F7',
   },
   shrink: {
     nameEn: 'MINI CURSE',
     nameTh: 'คำสาปย่อส่วน — จอหดจิ๋ว!',
     shortTh: 'จอเล็กลง!',
-    icon: '🔮',
+    icon: '◈',
+    accentHex: '#C084FC',
   },
   blur: {
     nameEn: 'SHADOW MIST',
     nameTh: 'พ่นหมอกมืด — จอเบลอ!',
     shortTh: 'จอเบลอ!',
-    icon: '🌫️',
+    icon: '☁',
+    accentHex: '#818CF8',
   },
   'freeze-lock': {
     nameEn: 'DRAGON ROAR',
     nameTh: 'คำรามสะท้านฟ้า — ติด STUN กดตอบไม่ได้!',
     shortTh: 'ติด STUN กดไม่ได้!',
     icon: '⚡',
+    accentHex: '#FF3158',
   },
   'moving-choices': {
     nameEn: 'CHAOS SHUFFLE',
     nameTh: 'มนต์สลับร่าง — ตัวเลือกวิ่งหนีไปมา!',
     shortTh: 'ตัวเลือกวิ่งไปมา!',
-    icon: '🌀',
+    icon: '✦',
+    accentHex: '#22D3EE',
   },
 };
 
@@ -185,9 +231,12 @@ export function createInitialBossRaidState(params: {
     shieldExpiresAtMs: 0,
     nextShieldAtMs: 0,
     vulnerableUntilMs: 0,
+    pendingSkill: null,
     activeSkill: null,
     nextSkillAtMs: 0,
     skillCursor: 0,
+    classCombo: 0,
+    maxClassCombo: 0,
     teamUltHits: 0,
     teamUltTarget: getTeamUltTarget(1),
     ultimatesTriggered: 0,
@@ -257,6 +306,9 @@ export function joinBossRaidPlayer(
       correctCount: 0,
       totalDamage: 0,
       shieldHits: 0,
+      combo: 0,
+      maxCombo: 0,
+      ultContributions: 0,
       currentQuestionIndex: 0,
       questionStartedAtMs: 0,
       stunUntilMs: 0,
@@ -311,7 +363,10 @@ export function startBossRaid(
       correctCount: 0,
       totalDamage: 0,
       shieldHits: 0,
-      currentQuestionIndex: idx * 5, // stagger questions across class
+      combo: 0,
+      maxCombo: 0,
+      ultContributions: 0,
+      currentQuestionIndex: idx * 5,
       questionStartedAtMs: nowMs,
       stunUntilMs: 0,
     };
@@ -331,9 +386,12 @@ export function startBossRaid(
       shieldExpiresAtMs: 0,
       nextShieldAtMs: nowMs + cfg.shieldIntervalMs,
       vulnerableUntilMs: 0,
+      pendingSkill: null,
       activeSkill: null,
       nextSkillAtMs: nowMs + cfg.skillFirstDelayMs,
       skillCursor: 0,
+      classCombo: 0,
+      maxClassCombo: 0,
       teamUltHits: 0,
       teamUltTarget: getTeamUltTarget(count),
       ultimatesTriggered: 0,
@@ -377,6 +435,7 @@ export function tickBossRaid(
     return {
       ...state,
       status: 'defeat',
+      pendingSkill: null,
       activeSkill: null,
       finishedAtMs: nowMs,
     };
@@ -388,9 +447,8 @@ export function tickBossRaid(
 
   // 1. Expire active Boss Disruption Skill
   if (next.activeSkill && nowMs >= next.activeSkill.expiresAtMs) {
-    // Phase 2 casts skills 20% faster!
-    const cooldown =
-      next.bossPhase === 2 ? Math.round(cfg.skillIntervalMs * 0.8) : cfg.skillIntervalMs;
+    const phaseMult = next.bossPhase === 3 ? 0.72 : next.bossPhase === 2 ? 0.85 : 1;
+    const cooldown = Math.round(cfg.skillIntervalMs * phaseMult);
     next = {
       ...next,
       activeSkill: null,
@@ -429,18 +487,13 @@ export function tickBossRaid(
     changed = true;
   }
 
-  // 4. Cast Boss Disruption Skill periodically hitting multiple players (never casts while boss is stunned/vulnerable!)
-  if (
-    !next.activeSkill &&
-    nowMs >= next.nextSkillAtMs &&
-    nowMs >= next.vulnerableUntilMs
-  ) {
-    const skillType = cfg.skillPool[next.skillCursor % cfg.skillPool.length];
+  // 4A. Fire pending Boss Skill once its 2.2s Warning Telegraph completes!
+  if (next.pendingSkill && nowMs >= next.pendingSkill.firesAtMs) {
+    const skillType = next.pendingSkill.type;
     const meta = BOSS_DISRUPTION_META[skillType];
     const durationMs =
       skillType === 'freeze-lock' ? cfg.freezeDurationMs : cfg.skillDurationMs;
 
-    // Pick multi-target subset (60% on Easy, 80% on Normal, 100% on Hard, always >= 1 player)
     const allPlayers = Object.values(next.players);
     const targetCount = Math.max(
       1,
@@ -457,6 +510,7 @@ export function tickBossRaid(
 
     next = {
       ...next,
+      pendingSkill: null,
       activeSkill: {
         type: skillType,
         nameEn: meta.nameEn,
@@ -467,6 +521,28 @@ export function tickBossRaid(
         expiresAtMs: nowMs + durationMs,
       },
       skillCursor: next.skillCursor + 1,
+    };
+    changed = true;
+  }
+
+  // 4B. Begin 2.2s Boss Skill Telegraph when cooldown is ready (never while stunned/vulnerable!)
+  if (
+    !next.activeSkill &&
+    !next.pendingSkill &&
+    nowMs >= next.nextSkillAtMs &&
+    nowMs >= next.vulnerableUntilMs
+  ) {
+    const skillType = cfg.skillPool[next.skillCursor % cfg.skillPool.length];
+    const meta = BOSS_DISRUPTION_META[skillType];
+    next = {
+      ...next,
+      pendingSkill: {
+        type: skillType,
+        nameEn: meta.nameEn,
+        nameTh: meta.nameTh,
+        startedAtMs: nowMs,
+        firesAtMs: nowMs + BOSS_RAID_CONSTANTS.SKILL_TELEGRAPH_MS,
+      },
     };
     changed = true;
   }
@@ -491,11 +567,22 @@ export function applyBossRaidAnswer(
   isCritical: boolean;
   isShieldBreak: boolean;
   isTeamUltimate: boolean;
+  phaseChangedTo: BossPhase | null;
   stunRemainingMs: number;
 } {
-  if (state.status !== 'playing' || state.questions.length === 0) {
-    return { state, accepted: false, damage: 0, isCritical: false, isShieldBreak: false, isTeamUltimate: false, stunRemainingMs: 0 };
-  }
+  const reject = (stunRem = 0) => ({
+    state,
+    accepted: false,
+    damage: 0,
+    isCritical: false,
+    isShieldBreak: false,
+    isTeamUltimate: false,
+    phaseChangedTo: null,
+    stunRemainingMs: stunRem,
+  });
+
+  if (state.status !== 'playing' || state.questions.length === 0) return reject();
+
   // Authoritative Boss Roar Stun enforcement: reject taps from targeted players during active freeze-lock
   if (
     state.activeSkill &&
@@ -503,25 +590,16 @@ export function applyBossRaidAnswer(
     input.nowMs < state.activeSkill.expiresAtMs &&
     state.activeSkill.targetPlayerIds.includes(input.playerId)
   ) {
-    return {
-      state,
-      accepted: false,
-      damage: 0,
-      isCritical: false,
-      isShieldBreak: false,
-      isTeamUltimate: false,
-      stunRemainingMs: Math.max(0, state.activeSkill.expiresAtMs - input.nowMs),
-    };
+    return reject(Math.max(0, state.activeSkill.expiresAtMs - input.nowMs));
   }
+
   const player = state.players[input.playerId];
-  if (!player) {
-    return { state, accepted: false, damage: 0, isCritical: false, isShieldBreak: false, isTeamUltimate: false, stunRemainingMs: 0 };
-  }
+  if (!player) return reject();
   if (input.questionIndex !== player.currentQuestionIndex || input.nowMs < player.stunUntilMs) {
-    return { state, accepted: false, damage: 0, isCritical: false, isShieldBreak: false, isTeamUltimate: false, stunRemainingMs: 0 };
+    return reject();
   }
   if (!Number.isInteger(input.choiceIndex) || input.choiceIndex < 0 || input.choiceIndex > 3) {
-    return { state, accepted: false, damage: 0, isCritical: false, isShieldBreak: false, isTeamUltimate: false, stunRemainingMs: 0 };
+    return reject();
   }
 
   const q = state.questions[player.currentQuestionIndex % state.questions.length];
@@ -537,6 +615,7 @@ export function applyBossRaidAnswer(
       isCritical: false,
       isShieldBreak: false,
       isTeamUltimate: false,
+      phaseChangedTo: null,
       stunRemainingMs: BATTLE_CONSTANTS.STUN_MS,
       state: {
         ...state,
@@ -545,6 +624,7 @@ export function applyBossRaidAnswer(
           [player.playerId]: {
             ...player,
             totalAnswered: player.totalAnswered + 1,
+            combo: 0,
             currentQuestionIndex: nextQIdx,
             questionStartedAtMs: stunUntil,
             stunUntilMs: stunUntil,
@@ -577,7 +657,7 @@ export function applyBossRaidAnswer(
     nextUltimatesTriggered += 1;
   }
 
-  // Normal hit 15% Critical Hit; Team Ultimate 40% (65% desperation comeback in last 60s or Phase 2!)
+  // Normal hit 15% Critical Hit; Team Ultimate 40% (65% desperation comeback in last 60s or Phase 2/3!)
   if (!isTeamUltimate && rng() < BOSS_RAID_CONSTANTS.NORMAL_CRIT_CHANCE) {
     isCritical = true;
     baseDmg = Math.round(baseDmg * BOSS_RAID_CONSTANTS.NORMAL_CRIT_MULTIPLIER);
@@ -588,29 +668,32 @@ export function applyBossRaidAnswer(
   let nextShieldExpiresAtMs = state.shieldExpiresAtMs;
   let nextShieldAtMs = state.nextShieldAtMs;
   let nextVulnerableUntilMs = state.vulnerableUntilMs;
+  let nextPendingSkill = state.pendingSkill;
   let nextActiveSkill = state.activeSkill;
   let isShieldBreak = false;
   let hpDamage = baseDmg;
 
   if (state.shieldHp > 0) {
     nextShieldHp = Math.max(0, state.shieldHp - baseDmg);
-    hpDamage = Math.round(baseDmg * 0.35); // Reduced HP damage while shielded
+    hpDamage = Math.round(baseDmg * 0.35);
     if (nextShieldHp === 0) {
       isShieldBreak = true;
       nextShieldMaxHp = 0;
       nextShieldExpiresAtMs = 0;
-      nextActiveSkill = null; // Breaking Boss Shield interrupts any active Boss curse immediately!
+      nextPendingSkill = null;
+      nextActiveSkill = null;
       nextVulnerableUntilMs = input.nowMs + BOSS_RAID_CONSTANTS.SHIELD_VULNERABLE_MS;
       nextShieldAtMs = nextVulnerableUntilMs + cfg.shieldIntervalMs;
-      hpDamage += Math.round(state.bossMaxHp * 0.04); // Shield Break bonus burst!
+      hpDamage += Math.round(state.bossMaxHp * 0.04);
     }
   }
 
   if (isTeamUltimate) {
-    nextActiveSkill = null; // Team Ultimate cleanses Boss curse!
+    nextPendingSkill = null;
+    nextActiveSkill = null;
     const timeRem = state.endsAtMs ? Math.max(0, state.endsAtMs - input.nowMs) : 999_999;
     const critChance =
-      state.bossPhase === 2 || timeRem <= 60_000
+      state.bossPhase >= 2 || timeRem <= 60_000
         ? BOSS_RAID_CONSTANTS.TEAM_ULT_DESPERATION_CRIT_CHANCE
         : BOSS_RAID_CONSTANTS.TEAM_ULT_CRIT_CHANCE;
     if (rng() < critChance) {
@@ -619,13 +702,17 @@ export function applyBossRaidAnswer(
     const ultRatio = isCritical
       ? BOSS_RAID_CONSTANTS.TEAM_ULT_CRIT_DAMAGE_RATIO
       : BOSS_RAID_CONSTANTS.TEAM_ULT_DAMAGE_RATIO;
-    const ultBonus = Math.round(state.bossMaxHp * ultRatio);
-    hpDamage += ultBonus;
+    hpDamage += Math.round(state.bossMaxHp * ultRatio);
   }
 
   const nextBossHp = Math.max(0, state.bossHp - hpDamage);
   const isVictory = nextBossHp === 0;
-  const nextBossPhase: 1 | 2 = nextBossHp <= state.bossMaxHp * 0.5 ? 2 : 1;
+  const nextBossPhase = resolveBossPhase(nextBossHp, state.bossMaxHp);
+  const phaseChangedTo: BossPhase | null =
+    !isVictory && nextBossPhase > state.bossPhase ? nextBossPhase : null;
+
+  const nextPlayerCombo = player.combo + 1;
+  const nextClassCombo = state.classCombo + 1;
 
   return {
     accepted: true,
@@ -634,6 +721,7 @@ export function applyBossRaidAnswer(
     isCritical,
     isShieldBreak,
     isTeamUltimate,
+    phaseChangedTo,
     stunRemainingMs: 0,
     state: {
       ...state,
@@ -645,7 +733,10 @@ export function applyBossRaidAnswer(
       shieldExpiresAtMs: nextShieldExpiresAtMs,
       nextShieldAtMs,
       vulnerableUntilMs: nextVulnerableUntilMs,
+      pendingSkill: isVictory ? null : nextPendingSkill,
       activeSkill: isVictory ? null : nextActiveSkill,
+      classCombo: nextClassCombo,
+      maxClassCombo: Math.max(state.maxClassCombo, nextClassCombo),
       teamUltHits: nextUltHits,
       ultimatesTriggered: nextUltimatesTriggered,
       finishedAtMs: isVictory ? input.nowMs : null,
@@ -657,6 +748,9 @@ export function applyBossRaidAnswer(
           correctCount: player.correctCount + 1,
           totalDamage: player.totalDamage + hpDamage,
           shieldHits: player.shieldHits + (state.shieldHp > 0 ? 1 : 0),
+          combo: nextPlayerCombo,
+          maxCombo: Math.max(player.maxCombo, nextPlayerCombo),
+          ultContributions: player.ultContributions + 1,
           currentQuestionIndex: nextQIdx,
           questionStartedAtMs: input.nowMs,
           stunUntilMs: 0,
@@ -666,11 +760,111 @@ export function applyBossRaidAnswer(
   };
 }
 
+/**
+ * Diverse classroom recognition awards computed strictly from authoritative match stats.
+ * Celebrates damage, accuracy, streaks, shield teamwork, and ultimate energy contribution.
+ */
+export function computeBossRaidAwards(
+  ranked: BossRaidLeaderboardEntry[],
+): BossRaidAward[] {
+  if (ranked.length === 0) return [];
+  const awards: BossRaidAward[] = [];
+  const usedIds = new Set<string>();
+
+  const pickBest = (
+    candidates: BossRaidLeaderboardEntry[],
+    scoreFn: (p: BossRaidLeaderboardEntry) => number,
+    preferUnused = true,
+  ): BossRaidLeaderboardEntry | null => {
+    const filtered = candidates.filter((c) => scoreFn(c) > 0);
+    if (filtered.length === 0) return null;
+    const pool =
+      preferUnused && filtered.some((c) => !usedIds.has(c.playerId))
+        ? filtered.filter((c) => !usedIds.has(c.playerId))
+        : filtered;
+    return pool.sort((a, b) => scoreFn(b) - scoreFn(a))[0] ?? null;
+  };
+
+  const mvp = pickBest(ranked, (p) => p.totalDamage, false);
+  if (mvp) {
+    usedIds.add(mvp.playerId);
+    awards.push({
+      id: 'mvp',
+      titleEn: 'MVP — HIGHEST DAMAGE',
+      titleTh: 'ดาเมจสูงสุด',
+      playerId: mvp.playerId,
+      playerName: mvp.name,
+      fighterId: mvp.fighterId,
+      statLabel: `${mvp.totalDamage.toLocaleString()} DMG`,
+    });
+  }
+
+  const sharp = pickBest(
+    ranked.filter((p) => p.totalAnswered >= 3),
+    (p) => p.accuracyPercent * 100 + p.correctCount,
+  );
+  if (sharp) {
+    usedIds.add(sharp.playerId);
+    awards.push({
+      id: 'sharpshooter',
+      titleEn: 'SHARPSHOOTER',
+      titleTh: 'แม่นยำระดับเทพ',
+      playerId: sharp.playerId,
+      playerName: sharp.name,
+      fighterId: sharp.fighterId,
+      statLabel: `${sharp.accuracyPercent}% (${sharp.correctCount}/${sharp.totalAnswered})`,
+    });
+  }
+
+  const comboHero = pickBest(ranked, (p) => p.maxCombo);
+  if (comboHero && comboHero.maxCombo >= 2) {
+    usedIds.add(comboHero.playerId);
+    awards.push({
+      id: 'combo_master',
+      titleEn: 'COMBO MASTER',
+      titleTh: 'คอมโบต่อเนื่องสูงสุด',
+      playerId: comboHero.playerId,
+      playerName: comboHero.name,
+      fighterId: comboHero.fighterId,
+      statLabel: `${comboHero.maxCombo}x STREAK`,
+    });
+  }
+
+  const guardian = pickBest(ranked, (p) => p.shieldHits);
+  if (guardian) {
+    usedIds.add(guardian.playerId);
+    awards.push({
+      id: 'team_guardian',
+      titleEn: 'SHIELD BREAKER',
+      titleTh: 'ผู้พิทักษ์ทลายเกราะ',
+      playerId: guardian.playerId,
+      playerName: guardian.name,
+      fighterId: guardian.fighterId,
+      statLabel: `${guardian.shieldHits} SHIELD HITS`,
+    });
+  }
+
+  const ultHero = pickBest(ranked, (p) => p.ultContributions);
+  if (ultHero && awards.length < 4) {
+    awards.push({
+      id: 'ultimate_hero',
+      titleEn: 'ULTIMATE HERO',
+      titleTh: 'พลังอัลติเมตทีม',
+      playerId: ultHero.playerId,
+      playerName: ultHero.name,
+      fighterId: ultHero.fighterId,
+      statLabel: `${ultHero.ultContributions} ULT CHARGES`,
+    });
+  }
+
+  return awards.slice(0, 4);
+}
+
 export function buildBossRaidHudSnapshot(
   state: BossRaidState,
   nowMs: number = Date.now(),
 ): BossRaidHudSnapshot {
-  const ranked = Object.values(state.players)
+  const ranked: BossRaidLeaderboardEntry[] = Object.values(state.players)
     .map((p) => ({
       playerId: p.playerId,
       name: p.name,
@@ -680,13 +874,24 @@ export function buildBossRaidHudSnapshot(
       totalAnswered: p.totalAnswered,
       accuracyPercent:
         p.totalAnswered > 0 ? Math.round((p.correctCount / p.totalAnswered) * 100) : 0,
+      combo: p.combo,
+      maxCombo: p.maxCombo,
+      shieldHits: p.shieldHits,
+      ultContributions: p.ultContributions,
     }))
     .sort((a, b) => b.totalDamage - a.totalDamage || b.correctCount - a.correctCount);
+
+  const pendingRem =
+    state.pendingSkill && nowMs < state.pendingSkill.firesAtMs
+      ? Math.max(0, state.pendingSkill.firesAtMs - nowMs)
+      : 0;
 
   const skillRem =
     state.activeSkill && nowMs < state.activeSkill.expiresAtMs
       ? Math.max(0, state.activeSkill.expiresAtMs - nowMs)
       : 0;
+
+  const isFinished = state.status === 'victory' || state.status === 'defeat';
 
   return {
     roomCode: state.roomCode,
@@ -700,6 +905,16 @@ export function buildBossRaidHudSnapshot(
     shieldMaxHp: state.shieldMaxHp,
     shieldRemainingMs: state.shieldHp > 0 ? Math.max(0, state.shieldExpiresAtMs - nowMs) : 0,
     vulnerableRemainingMs: Math.max(0, state.vulnerableUntilMs - nowMs),
+    pendingSkill:
+      state.pendingSkill && pendingRem > 0
+        ? {
+            type: state.pendingSkill.type,
+            nameEn: state.pendingSkill.nameEn,
+            nameTh: state.pendingSkill.nameTh,
+            remainingMs: pendingRem,
+            durationMs: Math.max(1, state.pendingSkill.firesAtMs - state.pendingSkill.startedAtMs),
+          }
+        : null,
     activeSkill:
       state.activeSkill && skillRem > 0
         ? {
@@ -712,12 +927,17 @@ export function buildBossRaidHudSnapshot(
             durationMs: Math.max(1, state.activeSkill.expiresAtMs - state.activeSkill.startedAtMs),
           }
         : null,
+    classCombo: state.classCombo,
+    maxClassCombo: state.maxClassCombo,
     teamUltHits: state.teamUltHits,
     teamUltTarget: state.teamUltTarget,
     ultimatesTriggered: state.ultimatesTriggered,
-    timeRemainingMs: state.endsAtMs ? Math.max(0, state.endsAtMs - nowMs) : BOSS_RAID_CONSTANTS.DURATION_MS,
+    timeRemainingMs: state.endsAtMs
+      ? Math.max(0, state.endsAtMs - nowMs)
+      : BOSS_RAID_CONSTANTS.DURATION_MS,
     playerCount: ranked.length,
-    topPlayers: ranked.slice(0, 8),
-    allPlayersSummary: state.status === 'victory' || state.status === 'defeat' ? ranked : undefined,
+    topPlayers: ranked.slice(0, 10),
+    allPlayersSummary: isFinished ? ranked : undefined,
+    awards: isFinished ? computeBossRaidAwards(ranked) : undefined,
   };
 }
