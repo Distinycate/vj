@@ -185,6 +185,17 @@ export default function SurvivalStage({
               })}
             </div>
 
+            {/* Critical Miracle Comeback Heart Revive Banner! */}
+            {isReveal && snap.lastRoundMiracleNames.length > 0 && (
+              <div className="rounded-2xl px-4 py-2.5 bg-amber-400 text-slate-950 border-2 border-white text-sm font-black flex items-center justify-center gap-2 shadow-[0_0_25px_rgba(250,204,21,0.6)] animate-bounce">
+                <Zap className="w-5 h-5" />
+                <span>
+                  💥 CRITICAL MIRACLE! ฟื้นคืน +1 ❤️ จากสตรีคสุดโหด:{' '}
+                  {snap.lastRoundMiracleNames.join(', ')}!
+                </span>
+              </div>
+            )}
+
             {/* Reveal Outcome Banner */}
             {isReveal && (
               <div

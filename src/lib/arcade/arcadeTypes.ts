@@ -13,12 +13,15 @@ export type BossDisruptionType =
   | 'half-screen'
   | 'shrink'
   | 'blur'
-  | 'freeze-lock';
+  | 'freeze-lock'
+  | 'moving-choices';
 
 export interface BossActiveSkill {
   type: BossDisruptionType;
   nameEn: string;
   nameTh: string;
+  targetPlayerIds: string[];
+  targetPlayerNames: string[];
   startedAtMs: number;
   expiresAtMs: number;
 }
@@ -27,6 +30,8 @@ export interface BossActiveSkillSnapshot {
   type: BossDisruptionType;
   nameEn: string;
   nameTh: string;
+  targetPlayerIds: string[];
+  targetPlayerNames: string[];
   remainingMs: number;
   durationMs: number;
 }
@@ -134,6 +139,7 @@ export interface BombPassState {
   currentQuestionIndex: number;
   winnerPlayerId: string | null;
   lastEventText: string;
+  lastThrowWasCritical?: boolean;
   questions: BattleQuestion[];
   players: Record<string, BombPassPlayer>;
 }
@@ -151,6 +157,7 @@ export interface BombPassSnapshot {
   winnerPlayerId: string | null;
   winnerName: string | null;
   lastEventText: string;
+  lastThrowWasCritical?: boolean;
   activeQuestion: PublicBattleQuestion | null;
   players: Array<BombPassPlayer & { accuracyPercent: number }>;
 }
@@ -164,6 +171,7 @@ export interface SurvivalPlayer {
   maxHearts: number;
   alive: boolean;
   eliminatedAtRound: number | null;
+  streak: number;
   totalAnswered: number;
   correctCount: number;
 }
@@ -178,6 +186,7 @@ export interface SurvivalState {
   answersThisRound: Record<string, number>;
   lastRoundCorrectIndex: 0 | 1 | 2 | 3 | null;
   lastRoundEliminatedNames: string[];
+  lastRoundMiracleNames: string[];
   lastRoundRevivedAll: boolean;
   championPlayerIds: string[];
   questions: BattleQuestion[];
@@ -197,6 +206,7 @@ export interface SurvivalSnapshot {
   lastRoundCorrectIndex: 0 | 1 | 2 | 3 | null;
   lastRoundCorrectText: string | null;
   lastRoundEliminatedNames: string[];
+  lastRoundMiracleNames: string[];
   lastRoundRevivedAll: boolean;
   championPlayerIds: string[];
   players: Array<SurvivalPlayer & { accuracyPercent: number }>;
@@ -224,6 +234,7 @@ export type ArcadeWireEvent =
       playerId: string;
       isCorrect: boolean;
       damage: number;
+      isCritical?: boolean;
       isShieldBreak: boolean;
       isTeamUltimate: boolean;
       stunRemainingMs: number;

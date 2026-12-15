@@ -15,6 +15,7 @@ import { isSoundEnabled } from '../../utils/soundEffects';
 
 let battleAudioCtx: AudioContext | null = null;
 let cachedNoiseBuffer: AudioBuffer | null = null;
+let masterBus: GainNode | null = null;
 
 function getCtx(): AudioContext | null {
   if (typeof window === 'undefined' || !isSoundEnabled()) return null;
@@ -25,6 +26,18 @@ function getCtx(): AudioContext | null {
     if (!AudioContextClass) return null;
     if (!battleAudioCtx) {
       battleAudioCtx = new AudioContextClass();
+      // Punchy arcade master compressor bus so hits sound fierce & loud without digital clipping
+      const comp = battleAudioCtx.createDynamicsCompressor();
+      comp.threshold.setValueAtTime(-14, battleAudioCtx.currentTime);
+      comp.knee.setValueAtTime(12, battleAudioCtx.currentTime);
+      comp.ratio.setValueAtTime(6, battleAudioCtx.currentTime);
+      comp.attack.setValueAtTime(0.003, battleAudioCtx.currentTime);
+      comp.release.setValueAtTime(0.14, battleAudioCtx.currentTime);
+      const bus = battleAudioCtx.createGain();
+      bus.gain.setValueAtTime(1.32, battleAudioCtx.currentTime);
+      bus.connect(comp);
+      comp.connect(battleAudioCtx.destination);
+      masterBus = bus;
     }
     if (battleAudioCtx.state === 'suspended') {
       battleAudioCtx.resume().catch(() => {});
@@ -33,6 +46,10 @@ function getCtx(): AudioContext | null {
   } catch {
     return null;
   }
+}
+
+function getMasterOut(ctx: AudioContext): AudioNode {
+  return masterBus ?? ctx.destination;
 }
 
 function getNoiseBuffer(ctx: AudioContext): AudioBuffer {
@@ -65,16 +82,20 @@ function playSubImpact(
   startTime: number,
   options: { startFreq?: number; endFreq?: number; duration?: number; gain?: number },
 ) {
-  const { startFreq = 160, endFreq = 32, duration = 0.28, gain = 0.42 } = options;
+  const { startFreq = 185, endFreq = 28, duration = 0.3, gain = 0.52 } = options;
+  const out = getMasterOut(ctx);
   const osc = ctx.createOscillator();
+  const shaper = ctx.createWaveShaper();
+  shaper.curve = makeDistortionCurve(28);
   const g = ctx.createGain();
-  osc.type = 'sine';
+  osc.type = 'triangle';
   osc.frequency.setValueAtTime(startFreq, startTime);
   osc.frequency.exponentialRampToValueAtTime(endFreq, startTime + duration);
   g.gain.setValueAtTime(gain, startTime);
   g.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
-  osc.connect(g);
-  g.connect(ctx.destination);
+  osc.connect(shaper);
+  shaper.connect(g);
+  g.connect(out);
   osc.start(startTime);
   osc.stop(startTime + duration + 0.02);
 }
@@ -91,6 +112,7 @@ function playNoiseBurst(
     gain?: number;
   },
 ) {
+  const out = getMasterOut(ctx);
   const src = ctx.createBufferSource();
   src.buffer = getNoiseBuffer(ctx);
   const filter = ctx.createBiquadFilter();
@@ -102,11 +124,11 @@ function playNoiseBurst(
     startTime + options.duration,
   );
   const g = ctx.createGain();
-  g.gain.setValueAtTime(options.gain ?? 0.3, startTime);
+  g.gain.setValueAtTime((options.gain ?? 0.34) * 1.15, startTime);
   g.gain.exponentialRampToValueAtTime(0.001, startTime + options.duration);
   src.connect(filter);
   filter.connect(g);
-  g.connect(ctx.destination);
+  g.connect(out);
   src.start(startTime);
   src.stop(startTime + options.duration + 0.02);
 }
@@ -641,36 +663,114 @@ export function playHeartBreakSfx() {
   });
 }
 
-/** Menacing Boss Roar + Dark Curse Cast SFX (for half-screen / shrink / blur / freeze-lock) */
+/** Menacing Boss Roar + Dark Curse Cast SFX (for half-screen / shrink / blur / freeze-lock / moving-choices) */
 export function playBossSkillSfx() {
   const ctx = getCtx();
   if (!ctx) return;
   const t = ctx.currentTime;
+  const out = getMasterOut(ctx);
 
-  // Deep dragon roar drop
-  playSubImpact(ctx, t, { startFreq: 135, endFreq: 28, duration: 0.55, gain: 0.48 });
-  playNoiseBurst(ctx, t + 0.04, {
-    duration: 0.42,
+  // Colossal demonic dragon roar drop + distortion growl
+  playSubImpact(ctx, t, { startFreq: 165, endFreq: 22, duration: 0.72, gain: 0.65 });
+  playNoiseBurst(ctx, t + 0.02, {
+    duration: 0.58,
     filterType: 'bandpass',
-    startFreq: 950,
-    endFreq: 260,
-    q: 2.2,
-    gain: 0.34,
+    startFreq: 1350,
+    endFreq: 210,
+    q: 2.0,
+    gain: 0.45,
   });
 
-  // Eerie descending dark curse triad
-  [440, 311.13, 220].forEach((hz, idx) => {
+  // Eerie descending dark curse chord with overdrive bite
+  const shaper = ctx.createWaveShaper();
+  shaper.curve = makeDistortionCurve(65);
+  shaper.connect(out);
+  [523.25, 369.99, 261.63, 185].forEach((hz, idx) => {
     const osc = ctx.createOscillator();
     const g = ctx.createGain();
     osc.type = 'sawtooth';
-    const start = t + 0.05 + idx * 0.09;
+    const start = t + 0.04 + idx * 0.075;
     osc.frequency.setValueAtTime(hz, start);
-    osc.frequency.exponentialRampToValueAtTime(hz * 0.72, start + 0.26);
-    g.gain.setValueAtTime(0.14, start);
-    g.gain.exponentialRampToValueAtTime(0.001, start + 0.28);
+    osc.frequency.exponentialRampToValueAtTime(hz * 0.65, start + 0.32);
+    g.gain.setValueAtTime(0.18, start);
+    g.gain.exponentialRampToValueAtTime(0.001, start + 0.34);
     osc.connect(g);
-    g.connect(ctx.destination);
+    g.connect(shaper);
     osc.start(start);
-    osc.stop(start + 0.3);
+    osc.stop(start + 0.36);
+  });
+}
+
+/** MASSIVE Anime Critical Hit SFX (thunder slam + razor metallic flash + overdrive burst) */
+export function playCriticalHitSfx() {
+  const ctx = getCtx();
+  if (!ctx) return;
+  const t = ctx.currentTime;
+  const out = getMasterOut(ctx);
+
+  // 1. Razor metallic crit flash chime ("SHING!!")
+  [1760, 2637, 3520].forEach((hz, i) => {
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = i === 0 ? 'triangle' : 'sine';
+    osc.frequency.setValueAtTime(hz, t);
+    osc.frequency.exponentialRampToValueAtTime(hz * 0.78, t + 0.38);
+    g.gain.setValueAtTime(i === 0 ? 0.22 : 0.13, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.42);
+    osc.connect(g);
+    g.connect(out);
+    osc.start(t);
+    osc.stop(t + 0.44);
+  });
+
+  // 2. Massive sub-bass thunder slam + white-hot crunch
+  playSubImpact(ctx, t + 0.02, { startFreq: 240, endFreq: 22, duration: 0.52, gain: 0.68 });
+  playNoiseBurst(ctx, t + 0.02, {
+    duration: 0.44,
+    filterType: 'lowpass',
+    startFreq: 5200,
+    endFreq: 220,
+    q: 1.4,
+    gain: 0.48,
+  });
+
+  // 3. Heroic overdrive power chord tail
+  const shaper = ctx.createWaveShaper();
+  shaper.curve = makeDistortionCurve(50);
+  shaper.connect(out);
+  [329.63, 493.88, 659.25].forEach((hz) => {
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(hz, t + 0.08);
+    g.gain.setValueAtTime(0.11, t + 0.08);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.5);
+    osc.connect(g);
+    g.connect(shaper);
+    osc.start(t + 0.08);
+    osc.stop(t + 0.52);
+  });
+}
+
+/** Comeback Miracle / Critical Twist Fanfare (Survival Heart Revive & Bomb Pass Critical Throw) */
+export function playMiracleCritSfx() {
+  const ctx = getCtx();
+  if (!ctx) return;
+  const t = ctx.currentTime;
+  const out = getMasterOut(ctx);
+
+  playSubImpact(ctx, t, { startFreq: 190, endFreq: 42, duration: 0.28, gain: 0.45 });
+  [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((hz, idx) => {
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = idx >= 3 ? 'triangle' : 'sawtooth';
+    const start = t + idx * 0.055;
+    osc.frequency.setValueAtTime(hz, start);
+    g.gain.setValueAtTime(0.18, start);
+    g.gain.exponentialRampToValueAtTime(0.001, start + 0.34);
+    osc.connect(g);
+    g.connect(out);
+    osc.start(start);
+    osc.stop(start + 0.36);
   });
 }

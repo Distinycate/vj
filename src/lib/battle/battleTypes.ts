@@ -15,6 +15,9 @@ export const BATTLE_CONSTANTS = {
   SPEED_BONUS_MID_MS: 4000,
   SPEED_BONUS_MID: 10,
   ULTIMATE_MULTIPLIER: 3,
+  ULTIMATE_CRIT_CHANCE: 0.35,
+  ULTIMATE_COMEBACK_CRIT_CHANCE: 0.55,
+  ULTIMATE_CRIT_MULTIPLIER: 1.8,
   ULTIMATE_MILESTONES: [10, 20] as const,
   ULTIMATE_CUTSCENE_MS: 6700,
   STUN_MS: 1500,
@@ -164,6 +167,7 @@ export interface BattleAttackEvent {
   speedBonus: number;
   combo: number;
   isUltimate: boolean;
+  isCritical?: boolean;
   isKo: boolean;
   defenderHpAfter: number;
   timestampMs: number;
@@ -175,6 +179,7 @@ export interface ActiveUltimateBanner {
   playerName: string;
   fighterId: FighterId;
   damage: number;
+  isCritical?: boolean;
 }
 
 export interface BattleMatchState {
@@ -300,6 +305,7 @@ export type BattleWireEvent =
       correctIndex: 0 | 1 | 2 | 3;
       damage: number;
       isUltimate: boolean;
+      isCritical?: boolean;
       stunMs: number;
       snapshot: PlayerSyncSnapshot;
     }

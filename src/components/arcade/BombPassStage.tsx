@@ -72,9 +72,15 @@ export default function BombPassStage({
         )}
       </div>
 
-      {/* Live Event Banner */}
+      {/* Live Event Banner (Flashes Gold on Critical Throw!) */}
       <div className="relative z-20 max-w-4xl w-full mx-auto px-4 py-1 text-center">
-        <div className="inline-block px-4 py-1.5 rounded-full bg-slate-900/90 border border-orange-400/40 text-sm font-black text-amber-200 shadow">
+        <div
+          className={`inline-block px-4 py-1.5 rounded-full text-sm font-black shadow transition-all ${
+            snap.lastThrowWasCritical
+              ? 'bg-amber-400 text-slate-950 border-2 border-white animate-bounce shadow-[0_0_25px_rgba(250,204,21,0.7)]'
+              : 'bg-slate-900/90 border border-orange-400/40 text-amber-200'
+          }`}
+        >
           {snap.lastEventText}
         </div>
       </div>

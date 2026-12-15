@@ -29,6 +29,7 @@ import {
   playFightStartSfx,
   playHeartBreakSfx,
   playKoFinishSfx,
+  playMiracleCritSfx,
 } from '@/lib/battle/battleAudio';
 import { setSoundEnabled } from '@/utils/soundEffects';
 import type { SurvivalState } from '@/lib/arcade/arcadeTypes';
@@ -128,6 +129,8 @@ export default function TeacherSurvivalPage() {
 
     if (resolved.status === 'finished') {
       playKoFinishSfx();
+    } else if (resolved.lastRoundMiracleNames.length > 0) {
+      playMiracleCritSfx();
     } else {
       const anyLostHeart = Object.values(resolved.players).some(
         (p) => p.hearts < (cur.players[p.playerId]?.hearts ?? p.hearts),

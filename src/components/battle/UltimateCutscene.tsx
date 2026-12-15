@@ -290,11 +290,26 @@ const UltimateCutscene = forwardRef<UltimateCutsceneHandle, UltimateCutsceneProp
                   transition={{ duration: 0.4, delay: 3.6, ease: 'easeOut' }}
                   className="absolute inset-x-0 top-1/2 -translate-y-1/2 z-30 text-center px-4"
                 >
-                  <div className="inline-block px-6 py-3 rounded-2xl bg-black/70 border-2 border-amber-300 backdrop-blur-xs shadow-[0_0_50px_rgba(250,204,21,0.75)]">
-                    <div className="text-xs sm:text-sm font-black tracking-[0.25em] text-amber-200 uppercase">
-                      {attack.isKo ? '🏆 FINAL K.O. BLOW!' : '⚡ ULTIMATE IMPACT!'}
+                  <div
+                    className={`inline-block px-6 py-3 rounded-2xl border-2 backdrop-blur-xs ${
+                      attack.isCritical
+                        ? 'bg-gradient-to-r from-amber-500/90 via-orange-500/90 to-rose-600/90 border-white shadow-[0_0_70px_rgba(250,204,21,0.95)]'
+                        : 'bg-black/70 border-amber-300 shadow-[0_0_50px_rgba(250,204,21,0.75)]'
+                    }`}
+                  >
+                    {attack.isCritical && (
+                      <div className="inline-block px-3 py-0.5 mb-1 rounded-full bg-white text-slate-950 text-xs sm:text-sm font-black tracking-widest animate-bounce">
+                        💥 SUPER CRITICAL!! 1.8x DAMAGE!
+                      </div>
+                    )}
+                    <div className="text-xs sm:text-sm font-black tracking-[0.25em] text-amber-100 uppercase">
+                      {attack.isKo
+                        ? '🏆 FINAL K.O. BLOW!'
+                        : attack.isCritical
+                        ? '⚡ CRITICAL ULTIMATE IMPACT!'
+                        : '⚡ ULTIMATE IMPACT!'}
                     </div>
-                    <div className="text-4xl sm:text-6xl font-black italic text-amber-300 drop-shadow-[0_4px_0_#000]">
+                    <div className="text-4xl sm:text-6xl font-black italic text-white drop-shadow-[0_4px_0_#000]">
                       -{attack.damage} HP!
                     </div>
                   </div>

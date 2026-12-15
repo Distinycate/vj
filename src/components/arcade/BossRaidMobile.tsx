@@ -1,12 +1,14 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { motion } from 'framer-motion';
 import {
   CheckCircle2,
   Flame,
   Loader2,
   LogOut,
   ShieldAlert,
+  ShieldCheck,
   Sparkles,
   Trophy,
   XCircle,
@@ -31,9 +33,18 @@ const CHOICE_STYLES = [
   { label: 'D', shape: '■', cls: 'bg-emerald-600 active:bg-emerald-500 border-emerald-400 text-white' },
 ] as const;
 
+// Smooth playful dodge trajectories for each of the 4 choices during 'moving-choices' Boss Skill!
+const CHAOS_MOVE_PATTERNS = [
+  { x: [0, 38, -14, 24, 0], y: [0, 26, -12, 18, 0], rotate: [0, 4, -4, 2, 0], duration: 1.55 },
+  { x: [0, -36, 16, -24, 0], y: [0, 24, 14, -12, 0], rotate: [0, -5, 3, -3, 0], duration: 1.45 },
+  { x: [0, 34, -18, 28, 0], y: [0, -28, 12, -16, 0], rotate: [0, -4, 5, -2, 0], duration: 1.6 },
+  { x: [0, -34, 14, -28, 0], y: [0, -24, -14, 16, 0], rotate: [0, 5, -3, 4, 0], duration: 1.5 },
+] as const;
+
 export interface RaidFeedback {
   isCorrect: boolean;
   damage: number;
+  isCritical?: boolean;
   isShieldBreak: boolean;
   isTeamUltimate: boolean;
   ts: number;
@@ -68,26 +79,33 @@ export default function BossRaidMobile({
   const [skillRemainingMs, setSkillRemainingMs] = useState<number>(0);
   const unlockRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const skillDeadlineRef = useRef<number>(0);
-  const prevSkillTypeRef = useRef<BossDisruptionType | null>(null);
+  const prevSkillKeyRef = useRef<string | null>(null);
 
   const preset = getFighterPreset(fighterId);
   const diffCfg = getBossDifficultyConfig(hud.difficulty);
 
   // Sync host-relative Boss Skill duration into a smooth local 100ms countdown
+  const isMeTargeted = Boolean(
+    hud.activeSkill &&
+      hud.activeSkill.remainingMs > 0 &&
+      hud.activeSkill.targetPlayerIds.includes(playerId),
+  );
+
   useEffect(() => {
     if (hud.activeSkill && hud.activeSkill.remainingMs > 0) {
       skillDeadlineRef.current = Date.now() + hud.activeSkill.remainingMs;
       setSkillRemainingMs(hud.activeSkill.remainingMs);
-      if (prevSkillTypeRef.current !== hud.activeSkill.type) {
+      const skillKey = `${hud.activeSkill.type}-${hud.activeSkill.targetPlayerIds.join(',')}`;
+      if (isMeTargeted && prevSkillKeyRef.current !== skillKey) {
         triggerHaptic('heavy');
-        prevSkillTypeRef.current = hud.activeSkill.type;
+        prevSkillKeyRef.current = skillKey;
       }
     } else {
       skillDeadlineRef.current = 0;
       setSkillRemainingMs(0);
-      prevSkillTypeRef.current = null;
+      prevSkillKeyRef.current = null;
     }
-  }, [hud.activeSkill]);
+  }, [hud.activeSkill, isMeTargeted]);
 
   useEffect(() => {
     const id = setInterval(() => {
@@ -113,8 +131,9 @@ export default function BossRaidMobile({
     };
   }, []);
 
-  const activeSkillType =
-    hud.activeSkill && skillRemainingMs > 0 ? hud.activeSkill.type : null;
+  const hasAnyBossSkill = Boolean(hud.activeSkill && skillRemainingMs > 0);
+  const activeSkillType: BossDisruptionType | null =
+    hasAnyBossSkill && isMeTargeted && hud.activeSkill ? hud.activeSkill.type : null;
   const activeSkillMeta = activeSkillType ? BOSS_DISRUPTION_META[activeSkillType] : null;
   const isBossFreezeLocked = activeSkillType === 'freeze-lock';
 
@@ -229,7 +248,7 @@ export default function BossRaidMobile({
     );
   }
 
-  // Playing Controller with Boss Disruption Skills!
+  // Playing Controller with 5 Boss Disruption Skills!
   const hpPct = Math.max(0, Math.min(100, (hud.bossHp / Math.max(1, hud.bossMaxHp)) * 100));
   const isShielded = hud.shieldHp > 0;
   const isVulnerable = hud.vulnerableRemainingMs > 0;
@@ -242,6 +261,7 @@ export default function BossRaidMobile({
   const isHalfScreen = activeSkillType === 'half-screen';
   const isShrunk = activeSkillType === 'shrink';
   const isBlurred = activeSkillType === 'blur';
+  const isMovingChoices = activeSkillType === 'moving-choices';
 
   return (
     <div className="min-h-[100dvh] bg-[#090714] text-white flex flex-col justify-between p-3 select-none relative overflow-hidden">
@@ -261,17 +281,21 @@ export default function BossRaidMobile({
           />
         </div>
 
-        {/* Active Boss Disruption Curse Banner */}
-        {activeSkillType && activeSkillMeta && (
+        {/* Active Boss Disruption Curse Banner (or Dodged Banner!) */}
+        {activeSkillType && activeSkillMeta ? (
           <div className="rounded-xl bg-fuchsia-600/35 border-2 border-fuchsia-400 px-2.5 py-1 text-[11px] font-black text-fuchsia-100 flex items-center justify-between gap-2 animate-pulse shadow-lg">
             <span>
-              {activeSkillMeta.icon} บอสใช้สกิล: {activeSkillMeta.shortTh}
+              {activeSkillMeta.icon} โดนสกิลบอส: {activeSkillMeta.shortTh}
             </span>
             <span className="font-mono text-amber-300">
               {(skillRemainingMs / 1000).toFixed(1)}s
             </span>
           </div>
-        )}
+        ) : hasAnyBossSkill ? (
+          <div className="rounded-xl bg-emerald-500/20 border border-emerald-400 px-2.5 py-1 text-[11px] font-black text-emerald-200 flex items-center justify-center gap-1">
+            <ShieldCheck className="w-3.5 h-3.5" /> รอดจากสกิลบอส! รีบโจมตีสวนช่วยเพื่อนเลย!
+          </div>
+        ) : null}
 
         {isShielded && (
           <div className="rounded-xl bg-cyan-500/20 border border-cyan-400 px-2.5 py-1 text-[11px] font-black text-cyan-200 flex items-center justify-center gap-1 animate-pulse">
@@ -285,7 +309,7 @@ export default function BossRaidMobile({
         )}
       </div>
 
-      {/* Playable Quiz Area (Affected by Half-Screen / Shrink / Blur Boss Skills!) */}
+      {/* Playable Quiz Area (Affected by Half-Screen / Shrink / Blur / Moving-Choices!) */}
       <div className="relative flex-1 flex flex-col justify-between my-1">
         <div
           className={`flex-1 flex flex-col justify-between transition-all duration-300 origin-center ${
@@ -306,7 +330,7 @@ export default function BossRaidMobile({
           >
             {question?.isUltimateCharge && (
               <div className="inline-flex items-center gap-1 px-2 py-0.5 mb-1 rounded-full bg-amber-400 text-slate-950 text-[10px] font-black animate-bounce">
-                <Zap className="w-3 h-3" /> TEAM ULTIMATE READY!
+                <Zap className="w-3 h-3" /> TEAM ULTIMATE READY! (ลุ้น CRIT 22%!)
               </div>
             )}
             <div className="text-[11px] font-bold text-slate-400">
@@ -327,7 +351,7 @@ export default function BossRaidMobile({
               <div
                 className={`px-3 py-0.5 rounded-full text-xs font-black flex items-center gap-1.5 ${
                   feedback.isCorrect
-                    ? feedback.isTeamUltimate
+                    ? feedback.isTeamUltimate || feedback.isCritical
                       ? 'bg-amber-400 text-slate-950'
                       : feedback.isShieldBreak
                       ? 'bg-cyan-400 text-slate-950'
@@ -339,7 +363,11 @@ export default function BossRaidMobile({
                   <>
                     <CheckCircle2 className="w-4 h-4" />
                     {feedback.isTeamUltimate
-                      ? `⚡ TEAM ULTIMATE! -${feedback.damage}`
+                      ? feedback.isCritical
+                        ? `⚡💥 SUPER CRIT ULTIMATE! -${feedback.damage}`
+                        : `⚡ TEAM ULTIMATE! -${feedback.damage}`
+                      : feedback.isCritical
+                      ? `💥 CRITICAL HIT! -${feedback.damage} HP`
                       : feedback.isShieldBreak
                       ? `💥 SHIELD BREAK! -${feedback.damage}`
                       : `โจมตีบอส! -${feedback.damage} HP`}
@@ -353,7 +381,7 @@ export default function BossRaidMobile({
             )}
           </div>
 
-          {/* 2x2 Kahoot Buttons */}
+          {/* 2x2 Kahoot Buttons (Dodge & Glide around during 'moving-choices'!) */}
           <div
             className={`grid gap-2 flex-1 min-h-[210px] ${
               isHalfScreen ? 'grid-cols-1' : 'grid-cols-2'
@@ -361,13 +389,30 @@ export default function BossRaidMobile({
           >
             {(question?.choices || ['', '', '', '']).map((choice, idx) => {
               const st = CHOICE_STYLES[idx];
+              const chaos = CHAOS_MOVE_PATTERNS[idx % CHAOS_MOVE_PATTERNS.length];
               return (
-                <button
+                <motion.button
                   key={`${question?.id || 'rq'}-${idx}`}
                   type="button"
                   disabled={isLocked || !choice}
                   onClick={() => handleTap(idx)}
-                  className={`rounded-2xl border-b-4 p-2.5 flex flex-col items-center justify-center text-center gap-1 transition-transform active:scale-95 cursor-pointer disabled:opacity-50 ${st.cls}`}
+                  animate={
+                    isMovingChoices
+                      ? {
+                          x: [...chaos.x],
+                          y: [...chaos.y],
+                          rotate: [...chaos.rotate],
+                        }
+                      : { x: 0, y: 0, rotate: 0 }
+                  }
+                  transition={
+                    isMovingChoices
+                      ? { duration: chaos.duration, repeat: Infinity, ease: 'easeInOut' }
+                      : { duration: 0.2 }
+                  }
+                  className={`rounded-2xl border-b-4 p-2.5 flex flex-col items-center justify-center text-center gap-1 active:scale-95 cursor-pointer disabled:opacity-50 ${st.cls} ${
+                    isMovingChoices ? 'shadow-[0_0_20px_rgba(217,70,239,0.5)]' : ''
+                  }`}
                 >
                   <span className="text-[11px] font-black px-2 py-0.5 rounded-md bg-black/25">
                     {st.shape} {st.label}
@@ -379,7 +424,7 @@ export default function BossRaidMobile({
                   >
                     {choice}
                   </span>
-                </button>
+                </motion.button>
               );
             })}
           </div>

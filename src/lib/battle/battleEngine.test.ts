@@ -171,12 +171,16 @@ test('4. 10th and 20th correct hits unleash Ultimate (3x damage) and KO at 20 sl
 
     clock += 6_000; // slow answer => 0 speed bonus (also clears 5s Super Freeze after hit 10)
     const q = state.questions[i];
-    const res = applyAnswer(state, {
-      playerId: 'p1',
-      questionIndex: i,
-      choiceIndex: q.correctIndex,
-      nowMs: clock,
-    });
+    const res = applyAnswer(
+      state,
+      {
+        playerId: 'p1',
+        questionIndex: i,
+        choiceIndex: q.correctIndex,
+        nowMs: clock,
+      },
+      () => 0.99,
+    );
     assert.equal(res.accepted, true);
     assert.equal(res.isCorrect, true);
 
@@ -430,4 +434,38 @@ test('9. Regression guard: Battle stage & sprites never key-remount on hits and 
   assert.doesNotMatch(spriteSrc, /filter:\s*\[/);
   assert.match(cutsceneSrc, /min-h-0/);
   assert.match(cutsceneSrc, /absolute inset-0 w-full h-full object-cover/);
+});
+
+test('10. Ultimate Critical Hit deals 1.8x damage and grants higher 55% comeback crit rate when trailing', () => {
+  let state = makePlaying1v1(makeSampleQuestions(25), 10_000);
+  let clock = 10_000;
+  // Advance p1 to 9 hits (non-crit rng)
+  for (let i = 0; i < 9; i++) {
+    clock += 6_000;
+    const q = state.questions[i];
+    state = applyAnswer(
+      state,
+      { playerId: 'p1', questionIndex: i, choiceIndex: q.correctIndex, nowMs: clock },
+      () => 0.99,
+    ).state;
+  }
+  // Force p1 to have lower HP than p2 (comeback scenario!) and roll rng = 0.50 (between 0.35 and 0.55)
+  state = {
+    ...state,
+    sides: {
+      ...state.sides,
+      left: { ...state.sides.left, hp: 500 },
+      right: { ...state.sides.right, hp: 1500 },
+    },
+  };
+  clock += 6_000;
+  const q9 = state.questions[9];
+  const critUlt = applyAnswer(
+    state,
+    { playerId: 'p1', questionIndex: 9, choiceIndex: q9.correctIndex, nowMs: clock },
+    () => 0.5, // triggers 55% comeback crit!
+  );
+  assert.equal(critUlt.attackEvent?.isUltimate, true);
+  assert.equal(critUlt.attackEvent?.isCritical, true);
+  assert.equal(critUlt.attackEvent?.damage, Math.round(300 * BATTLE_CONSTANTS.ULTIMATE_CRIT_MULTIPLIER));
 });

@@ -168,7 +168,7 @@ export function applyBombPassAnswer(
     nowMs: number;
   },
   rng: () => number = Math.random,
-): { state: BombPassState; accepted: boolean; isCorrect?: boolean } {
+): { state: BombPassState; accepted: boolean; isCorrect?: boolean; isCritical?: boolean } {
   if (state.status !== 'playing' || state.questions.length === 0) {
     return { state, accepted: false };
   }
@@ -213,26 +213,39 @@ export function applyBombPassAnswer(
     };
   }
 
-  // Correct answer -> Pass bomb to another random alive player with a fresh fuse!
+  // Correct answer -> Pass bomb to another random alive player!
+  // ⚡ CRITICAL THROW: every 3rd pass OR 28% crit chance on a super-fast throw shaves 1.2s off next fuse!
   const alive = getAlivePlayers(state);
   const nextHolder = pickRandomOtherAlive(alive, holder.playerId, rng)!;
-  const fuse = getFuseDurationForRound(state.roundNumber);
+  const baseFuse = getFuseDurationForRound(state.roundNumber);
+  const nextPasses = holder.passesMade + 1;
+  const remRatio =
+    state.bombDurationMs > 0
+      ? Math.max(0, state.bombExpiresAtMs - input.nowMs) / state.bombDurationMs
+      : 0;
+  const isCriticalThrow =
+    nextPasses % 3 === 0 || (remRatio >= 0.65 && rng() < 0.28);
+  const fuse = isCriticalThrow ? Math.max(3_800, baseFuse - 1_200) : baseFuse;
 
   return {
     accepted: true,
     isCorrect: true,
+    isCritical: isCriticalThrow,
     state: {
       ...state,
       holderPlayerId: nextHolder.playerId,
       bombDurationMs: fuse,
       bombExpiresAtMs: input.nowMs + fuse,
       currentQuestionIndex: nextQIdx,
-      lastEventText: `🔥 ${holder.name} โยนระเบิดใส่ ${nextHolder.name}!`,
+      lastThrowWasCritical: isCriticalThrow,
+      lastEventText: isCriticalThrow
+        ? `⚡ CRITICAL THROW! ${holder.name} ซัดระเบิดสายฟ้าใส่ ${nextHolder.name} (ชนวนสั้นลง 1.2s!)`
+        : `🔥 ${holder.name} โยนระเบิดใส่ ${nextHolder.name}!`,
       players: {
         ...state.players,
         [holder.playerId]: {
           ...holder,
-          passesMade: holder.passesMade + 1,
+          passesMade: nextPasses,
           totalAnswered: holder.totalAnswered + 1,
           correctCount: holder.correctCount + 1,
         },
@@ -374,6 +387,7 @@ export function buildBombPassSnapshot(
     winnerPlayerId: state.winnerPlayerId,
     winnerName: winner?.name ?? null,
     lastEventText: state.lastEventText,
+    lastThrowWasCritical: Boolean(state.lastThrowWasCritical),
     activeQuestion: getBombPassActiveQuestion(state),
     players,
   };

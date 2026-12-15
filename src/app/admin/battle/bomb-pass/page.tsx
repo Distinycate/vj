@@ -31,6 +31,7 @@ import {
   playBombTickSfx,
   playFightStartSfx,
   playKoFinishSfx,
+  playMiracleCritSfx,
   playStunBuzzSfx,
 } from '@/lib/battle/battleAudio';
 import { setSoundEnabled } from '@/utils/soundEffects';
@@ -243,7 +244,11 @@ export default function TeacherBombPassPage() {
         if (!res.accepted) return;
         updateBombState(res.state);
         if (res.isCorrect) {
-          playBombThrowSfx();
+          if (res.isCritical) {
+            playMiracleCritSfx();
+          } else {
+            playBombThrowSfx();
+          }
           await broadcastSnap(res.state, 'pass');
         } else {
           playStunBuzzSfx();

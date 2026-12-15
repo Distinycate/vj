@@ -35,7 +35,12 @@ import BombPassMobile from '@/components/arcade/BombPassMobile';
 import SurvivalMobile from '@/components/arcade/SurvivalMobile';
 import { normalizeRoomCode } from '@/lib/battle/battleEngine';
 import { createBattleChannel, type BattleChannelHandle } from '@/lib/battle/battleRealtime';
-import { playFighterAttackSfx, playShieldBreakSfx, playStunBuzzSfx } from '@/lib/battle/battleAudio';
+import {
+  playCriticalHitSfx,
+  playFighterAttackSfx,
+  playShieldBreakSfx,
+  playStunBuzzSfx,
+} from '@/lib/battle/battleAudio';
 import { triggerHaptic } from '@/utils/soundEffects';
 
 const SESSION_KEY = 'vj_live_battle_session';
@@ -81,6 +86,7 @@ function BattleStudentControllerInner() {
     isCorrect: boolean;
     damage: number;
     isUltimate: boolean;
+    isCritical?: boolean;
     ts: number;
   } | null>(null);
   const [stunRemainingMs, setStunRemainingMs] = useState<number>(0);
@@ -321,7 +327,10 @@ function BattleStudentControllerInner() {
         if (ev.type === 'raid_answer_ack' && ev.playerId === playerIdRef.current) {
           setRaidQuestion(ev.nextQuestion);
           if (ev.isCorrect) {
-            if (ev.isShieldBreak) {
+            if (ev.isCritical) {
+              playCriticalHitSfx();
+              triggerHaptic('heavy');
+            } else if (ev.isShieldBreak) {
               playShieldBreakSfx();
               triggerHaptic('heavy');
             } else {
@@ -339,6 +348,7 @@ function BattleStudentControllerInner() {
           setRaidFeedback({
             isCorrect: ev.isCorrect,
             damage: ev.damage,
+            isCritical: ev.isCritical,
             isShieldBreak: ev.isShieldBreak,
             isTeamUltimate: ev.isTeamUltimate,
             ts: Date.now(),
@@ -389,8 +399,13 @@ function BattleStudentControllerInner() {
           }
 
           if (ev.isCorrect) {
-            playFighterAttackSfx(fighterIdRef.current, ev.isUltimate ? 6 : 1);
-            triggerHaptic(ev.isUltimate ? 'heavy' : 'success');
+            if (ev.isCritical) {
+              playCriticalHitSfx();
+              triggerHaptic('heavy');
+            } else {
+              playFighterAttackSfx(fighterIdRef.current, ev.isUltimate ? 6 : 1);
+              triggerHaptic(ev.isUltimate ? 'heavy' : 'success');
+            }
           } else {
             playStunBuzzSfx();
             triggerHaptic('error');
@@ -404,6 +419,7 @@ function BattleStudentControllerInner() {
             isCorrect: ev.isCorrect,
             damage: ev.damage,
             isUltimate: ev.isUltimate,
+            isCritical: ev.isCritical,
             ts: Date.now(),
           });
           if (feedbackTimerRef.current) clearTimeout(feedbackTimerRef.current);
@@ -671,7 +687,9 @@ function BattleStudentControllerInner() {
                 <>
                   <CheckCircle2 className="w-4 h-4" />
                   {feedback.isUltimate
-                    ? `⚡ ULTIMATE HIT! -${feedback.damage} HP`
+                    ? feedback.isCritical
+                      ? `💥 SUPER CRIT ULTIMATE!! -${feedback.damage} HP`
+                      : `⚡ ULTIMATE HIT! -${feedback.damage} HP`
                     : `โจมตีสำเร็จ! -${feedback.damage} HP`}
                 </>
               ) : (
@@ -726,7 +744,7 @@ function BattleStudentControllerInner() {
             </div>
             <div className="text-sm font-bold text-white">
               {snapshot.lastUltimate
-                ? `${snapshot.lastUltimate.playerName} ปล่อยท่าไม้ตาย (-${snapshot.lastUltimate.damage} HP)!`
+                ? `${snapshot.lastUltimate.isCritical ? '💥 SUPER CRIT! ' : ''}${snapshot.lastUltimate.playerName} ปล่อยท่าไม้ตาย (-${snapshot.lastUltimate.damage} HP)!`
                 : 'กำลังเล่นคัตซีนท่าไม้ตาย!'}
             </div>
             <div className="text-xs font-bold text-sky-300 bg-sky-500/15 border border-sky-400/40 rounded-xl px-4 py-2">

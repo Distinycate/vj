@@ -31,6 +31,7 @@ import { createRoomCode } from '@/lib/battle/battleEngine';
 import { createBattleChannel, type BattleChannelHandle } from '@/lib/battle/battleRealtime';
 import {
   playBossSkillSfx,
+  playCriticalHitSfx,
   playFighterAttackSfx,
   playFightStartSfx,
   playKoFinishSfx,
@@ -74,6 +75,7 @@ export default function TeacherBossRaidPage() {
 
   const [hitFeed, setHitFeed] = useState<BossRaidHitFeedItem[]>([]);
   const [bossHitTick, setBossHitTick] = useState(0);
+  const [bossCritTick, setBossCritTick] = useState(0);
   const [bossCastTick, setBossCastTick] = useState(0);
   const [teamUltAttack, setTeamUltAttack] = useState<BattleAttackEvent | null>(null);
   const [nowTick, setNowTick] = useState(() => Date.now());
@@ -260,6 +262,7 @@ export default function TeacherBossRaidPage() {
           playerId: ev.playerId,
           isCorrect: Boolean(res.isCorrect),
           damage: res.damage,
+          isCritical: res.isCritical,
           isShieldBreak: res.isShieldBreak,
           isTeamUltimate: res.isTeamUltimate,
           stunRemainingMs: res.stunRemainingMs,
@@ -268,6 +271,9 @@ export default function TeacherBossRaidPage() {
 
         if (res.isCorrect && player) {
           setBossHitTick((t) => t + 1);
+          if (res.isCritical || res.isTeamUltimate) {
+            setBossCritTick((t) => t + 1);
+          }
           const id = hitSeqRef.current++;
           const feedItem: BossRaidHitFeedItem = {
             id,
@@ -275,29 +281,34 @@ export default function TeacherBossRaidPage() {
             playerName: player.name,
             fighterId: player.fighterId,
             damage: res.damage,
+            isCritical: res.isCritical,
             isShieldBreak: res.isShieldBreak,
             isTeamUltimate: res.isTeamUltimate,
             laneIndex: id % 4,
-            xPercent: 64 + ((id * 11) % 24),
-            yPercent: 22 + ((id * 13) % 36),
+            xPercent: 62 + ((id * 11) % 24),
+            yPercent: 20 + ((id * 13) % 36),
           };
           setHitFeed((prev) => [...prev.slice(-5), feedItem]);
           setTimeout(() => {
             setHitFeed((prev) => prev.filter((item) => item.id !== id));
-          }, 880);
+          }, 920);
 
           if (res.isTeamUltimate) {
+            if (res.isCritical) playCriticalHitSfx();
             setTeamUltAttack({
               id: `raid-ult-${id}`,
               attackerSide: 'left',
               defenderSide: 'right',
               playerId: player.playerId,
-              playerName: `${player.name} & CLASS`,
+              playerName: res.isCritical
+                ? `💥 CRIT!! ${player.name} & CLASS`
+                : `${player.name} & CLASS`,
               fighterId: player.fighterId,
               damage: res.damage,
               speedBonus: 0,
               combo: res.state.ultimatesTriggered,
               isUltimate: true,
+              isCritical: res.isCritical,
               isKo: res.state.status === 'victory',
               defenderHpAfter: res.state.bossHp,
               timestampMs: now,
@@ -306,6 +317,8 @@ export default function TeacherBossRaidPage() {
             playShieldBreakSfx();
           } else if (res.state.status === 'victory') {
             playKoFinishSfx();
+          } else if (res.isCritical) {
+            playCriticalHitSfx();
           } else if (now - lastNormalSfxAtRef.current >= 120) {
             lastNormalSfxAtRef.current = now;
             playFighterAttackSfx(player.fighterId, 1);
@@ -514,6 +527,7 @@ export default function TeacherBossRaidPage() {
             hud={hud}
             hitFeed={hitFeed}
             bossHitTick={bossHitTick}
+            bossCritTick={bossCritTick}
             bossCastTick={bossCastTick}
             isLoadingRematch={rematchLoading}
             onRematch={handleRematch}
@@ -549,10 +563,10 @@ export default function TeacherBossRaidPage() {
                   {activeDiffCfg.bossEmoji} Boss Raid — ทั้งห้องช่วยกันรุมปราบบอส!
                 </h1>
                 <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                  ตัวละครของนักเรียนจะวิ่งพุ่งเข้าโจมตีบอสบนหน้าจอใหญ่เมื่อตอบถูก!
-                  ระวัง <span className="text-fuchsia-300 font-black">สกิลรบกวนจากบอส</span>{' '}
-                  (ผ่าจอเหลือครึ่งเดียว, จอหดจิ๋ว, จอเบลอ, ติด Stun กดไม่ได้) และรุมทำลาย{' '}
-                  <span className="text-cyan-300 font-black">🛡️ Boss Shield</span> เพื่อล้างคำสาป!
+                  ตัวละครของนักเรียนยืนตั้งแถวแบบเกม <span className="text-sky-300 font-black">JRPG Turn-Based</span> และวิ่งพุ่งเข้าฟาดบอสเมื่อตอบถูก!
+                  ระวัง <span className="text-fuchsia-300 font-black">สกิลบอสโดนหลายคนพร้อมกัน</span>{' '}
+                  (ตัวเลือกวิ่งหนีไปมา, เหลือจอครึ่งเดียว, จอหดจิ๋ว, จอเบลอ, ติด Stun) และลุ้น{' '}
+                  <span className="text-amber-300 font-black">💥 SUPER CRIT ULTIMATE</span> พลิกเกม!
                 </p>
 
                 {/* 3-Level Boss Difficulty Selector */}
@@ -582,16 +596,24 @@ export default function TeacherBossRaidPage() {
                               : 'bg-slate-900/90 hover:bg-slate-800 border-slate-700 text-slate-200'
                           }`}
                         >
-                          <div className="text-xs sm:text-sm font-black flex items-center gap-1">
-                            <span>{cfg.bossEmoji}</span>
-                            <span>{cfg.labelTh}</span>
-                          </div>
-                          <div
-                            className={`text-[10px] mt-0.5 leading-snug ${
-                              selected ? 'opacity-90 font-bold' : 'text-slate-400'
-                            }`}
-                          >
-                            {cfg.subTh}
+                          <div className="flex items-center gap-2">
+                            <img
+                              src={cfg.bossSpriteSrc}
+                              alt={cfg.bossName}
+                              className="w-10 h-10 object-contain shrink-0 drop-shadow"
+                            />
+                            <div className="min-w-0">
+                              <div className="text-xs sm:text-sm font-black truncate">
+                                {cfg.labelTh}
+                              </div>
+                              <div
+                                className={`text-[10px] leading-snug line-clamp-2 ${
+                                  selected ? 'opacity-90 font-bold' : 'text-slate-400'
+                                }`}
+                              >
+                                {cfg.subTh}
+                              </div>
+                            </div>
                           </div>
                         </button>
                       );

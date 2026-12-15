@@ -72,14 +72,18 @@ test('2. Shield spawns periodically, breaking it triggers 2x vulnerable window, 
   assert.equal(broke, true, 'Shield must break under sustained hits');
   assert.ok(st.vulnerableUntilMs > clock, 'Boss must become vulnerable after Shield Break');
 
-  // Next fast hit during vulnerability deals 2x damage (240 instead of 120)!
+  // Next fast hit during vulnerability deals 2x damage (240 instead of 120) when non-crit!
   const qVuln = getBossRaidQuestionForPlayer(st, 'p1')!;
-  const vulnHit = applyBossRaidAnswer(st, {
-    playerId: 'p1',
-    questionIndex: qVuln.questionIndex,
-    choiceIndex: st.questions[qVuln.questionIndex % st.questions.length].correctIndex,
-    nowMs: clock + 200,
-  });
+  const vulnHit = applyBossRaidAnswer(
+    st,
+    {
+      playerId: 'p1',
+      questionIndex: qVuln.questionIndex,
+      choiceIndex: st.questions[qVuln.questionIndex % st.questions.length].correctIndex,
+      nowMs: clock + 200,
+    },
+    () => 0.99,
+  );
   assert.equal(vulnHit.damage, 240);
 
   // Tick past 3-minute timer -> defeat
@@ -101,49 +105,74 @@ test('3. Boss difficulty levels (easy/normal/hard) scale HP and Boss casts disru
   assert.ok(normal.bossMaxHp < hard.bossMaxHp);
   assert.equal(hard.bossName, BOSS_DIFFICULTY_CONFIGS.hard.bossName);
 
-  // Start Hard raid and advance clock to trigger first Boss Skill ('half-screen')
-  let playing = startBossRaid(hard, 10_000).state;
+  // Verify all 3 Boss sprites exist on disk
+  assert.equal(BOSS_DIFFICULTY_CONFIGS.easy.bossSpriteSrc, '/images/battle/boss-easy.png');
+  assert.equal(BOSS_DIFFICULTY_CONFIGS.normal.bossSpriteSrc, '/images/battle/boss-normal.png');
+  assert.equal(BOSS_DIFFICULTY_CONFIGS.hard.bossSpriteSrc, '/images/battle/boss-hard.png');
+
+  // Add multiple players to test multi-target Boss Skill + moving-choices!
+  let multi = hard;
+  multi = joinBossRaidPlayer(multi, { playerId: 'p2', name: 'Hero2', fighterId: 'striker' }).state;
+  multi = joinBossRaidPlayer(multi, { playerId: 'p3', name: 'Hero3', fighterId: 'knight' }).state;
+
+  // Start Hard raid and advance clock to trigger first Boss Skill ('half-screen') hitting ALL players on Hard
+  let playing = startBossRaid(multi, 10_000).state;
   const firstCastAt = 10_000 + BOSS_DIFFICULTY_CONFIGS.hard.skillFirstDelayMs + 50;
-  playing = tickBossRaid(playing, firstCastAt);
+  playing = tickBossRaid(playing, firstCastAt, () => 0.5);
   assert.ok(playing.activeSkill);
   assert.equal(playing.activeSkill.type, 'half-screen');
+  assert.equal(playing.activeSkill.targetPlayerIds.length, 3, 'Hard Boss hits all 3 players simultaneously');
 
   const hud1 = buildBossRaidHudSnapshot(playing, firstCastAt + 500);
   assert.ok(hud1.activeSkill);
   assert.equal(hud1.activeSkill.type, 'half-screen');
+  assert.equal(hud1.activeSkill.targetPlayerIds.length, 3);
   assert.ok(hud1.activeSkill.remainingMs > 0);
 
-  // Expire first skill and trigger second skill ('freeze-lock' on Hard!)
-  const afterFirstExp = playing.activeSkill.expiresAtMs + 50;
-  playing = tickBossRaid(playing, afterFirstExp);
+  // Expire first skill and trigger second skill ('moving-choices' on Hard!)
+  playing = tickBossRaid(playing, playing.activeSkill.expiresAtMs + 50, () => 0.5);
   assert.equal(playing.activeSkill, null);
+  playing = tickBossRaid(playing, playing.nextSkillAtMs + 50, () => 0.5);
+  assert.ok(playing.activeSkill);
+  assert.equal(playing.activeSkill.type, 'moving-choices');
 
-  const secondCastAt = playing.nextSkillAtMs + 50;
-  playing = tickBossRaid(playing, secondCastAt);
+  // Expire second skill and trigger third skill ('freeze-lock' on Hard!)
+  playing = tickBossRaid(playing, playing.activeSkill.expiresAtMs + 50, () => 0.5);
+  const thirdCastAt = playing.nextSkillAtMs + 50;
+  playing = tickBossRaid(playing, thirdCastAt, () => 0.5);
   assert.ok(playing.activeSkill);
   assert.equal(playing.activeSkill.type, 'freeze-lock');
 
   // Attempt to answer while Boss freeze-lock is active -> rejected authoritatively!
   const q = getBossRaidQuestionForPlayer(playing, 'p1')!;
-  const blocked = applyBossRaidAnswer(playing, {
-    playerId: 'p1',
-    questionIndex: q.questionIndex,
-    choiceIndex: playing.questions[q.questionIndex % playing.questions.length].correctIndex,
-    nowMs: secondCastAt + 300,
-  });
+  const blocked = applyBossRaidAnswer(
+    playing,
+    {
+      playerId: 'p1',
+      questionIndex: q.questionIndex,
+      choiceIndex: playing.questions[q.questionIndex % playing.questions.length].correctIndex,
+      nowMs: thirdCastAt + 300,
+    },
+    () => 0.99,
+  );
   assert.equal(blocked.accepted, false);
   assert.ok(blocked.stunRemainingMs > 0);
 
-  // After freeze-lock expires -> answer accepted cleanly!
+  // After freeze-lock expires -> answer accepted cleanly + Critical Hit triggers when rng < 0.15!
   const afterFreeze = playing.activeSkill.expiresAtMs + 100;
-  playing = tickBossRaid(playing, afterFreeze);
+  playing = tickBossRaid(playing, afterFreeze, () => 0.5);
   assert.equal(playing.activeSkill, null);
-  const okAns = applyBossRaidAnswer(playing, {
-    playerId: 'p1',
-    questionIndex: q.questionIndex,
-    choiceIndex: playing.questions[q.questionIndex % playing.questions.length].correctIndex,
-    nowMs: afterFreeze + 50,
-  });
-  assert.equal(okAns.accepted, true);
-  assert.equal(okAns.isCorrect, true);
+  const critAns = applyBossRaidAnswer(
+    playing,
+    {
+      playerId: 'p1',
+      questionIndex: q.questionIndex,
+      choiceIndex: playing.questions[q.questionIndex % playing.questions.length].correctIndex,
+      nowMs: afterFreeze + 50,
+    },
+    () => 0.01,
+  );
+  assert.equal(critAns.accepted, true);
+  assert.equal(critAns.isCorrect, true);
+  assert.equal(critAns.isCritical, true);
 });

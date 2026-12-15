@@ -377,6 +377,7 @@ export function applyAnswer(
     choiceIndex: number;
     nowMs: number;
   },
+  rng: () => number = Math.random,
 ): {
   state: BattleMatchState;
   accepted: boolean;
@@ -466,7 +467,19 @@ export function applyAnswer(
   const isUltimate = isUltimateHitNumber(nextCorrectCount, state.teamSize);
   // Ultimate scales cleanly with teamSize (1v1 => 3x = 300, 10v10 => 30x = 3000 = ~16.7% of 18,000 HP!)
   const multiplier = isUltimate ? BATTLE_CONSTANTS.ULTIMATE_MULTIPLIER * state.teamSize : 1;
-  const damage = (BATTLE_CONSTANTS.BASE_DAMAGE + speedBonus) * multiplier;
+  let damage = (BATTLE_CONSTANTS.BASE_DAMAGE + speedBonus) * multiplier;
+  // Ultimate Critical Hit! Higher comeback rate (55% vs 35%) when trailing in HP so a losing team can flip the game!
+  let isCritical = false;
+  if (isUltimate) {
+    const critChance =
+      sideState.hp < oppState.hp
+        ? BATTLE_CONSTANTS.ULTIMATE_COMEBACK_CRIT_CHANCE
+        : BATTLE_CONSTANTS.ULTIMATE_CRIT_CHANCE;
+    if (rng() < critChance) {
+      isCritical = true;
+      damage = Math.round(damage * BATTLE_CONSTANTS.ULTIMATE_CRIT_MULTIPLIER);
+    }
+  }
   const defenderHpAfter = Math.max(0, oppState.hp - damage);
   const isKo = defenderHpAfter === 0;
 
@@ -532,6 +545,7 @@ export function applyAnswer(
     speedBonus,
     combo: nextCombo,
     isUltimate,
+    isCritical,
     isKo,
     defenderHpAfter,
     timestampMs: input.nowMs,
@@ -555,6 +569,7 @@ export function applyAnswer(
             playerName: player.name,
             fighterId: player.fighterId,
             damage,
+            isCritical,
           }
         : state.lastUltimate,
       players: nextPlayers,

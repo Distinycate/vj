@@ -37,6 +37,7 @@ export function createInitialSurvivalState(params: {
     answersThisRound: {},
     lastRoundCorrectIndex: null,
     lastRoundEliminatedNames: [],
+    lastRoundMiracleNames: [],
     lastRoundRevivedAll: false,
     championPlayerIds: [],
     questions: params.questions,
@@ -87,6 +88,7 @@ export function joinSurvivalPlayer(
           maxHearts: SURVIVAL_CONSTANTS.STARTING_HEARTS,
           alive: true,
           eliminatedAtRound: null,
+          streak: 0,
           totalAnswered: 0,
           correctCount: 0,
         },
@@ -118,6 +120,7 @@ export function startSurvival(
       maxHearts: SURVIVAL_CONSTANTS.STARTING_HEARTS,
       alive: true,
       eliminatedAtRound: null,
+      streak: 0,
       totalAnswered: 0,
       correctCount: 0,
     };
@@ -136,6 +139,7 @@ export function startSurvival(
       answersThisRound: {},
       lastRoundCorrectIndex: null,
       lastRoundEliminatedNames: [],
+      lastRoundMiracleNames: [],
       lastRoundRevivedAll: false,
       championPlayerIds: [],
       players: resetPlayers,
@@ -179,18 +183,35 @@ export function submitSurvivalAnswer(
   };
 }
 
-export function resolveSurvivalRound(state: SurvivalState): SurvivalState {
+export function resolveSurvivalRound(
+  state: SurvivalState,
+  rng: () => number = Math.random,
+): SurvivalState {
   if (state.status !== 'question' || state.questions.length === 0) return state;
   const q = state.questions[state.currentQuestionIndex % state.questions.length];
   const aliveBefore = Object.values(state.players).filter((p) => p.alive);
 
   const tentativePlayers: Record<string, SurvivalPlayer> = { ...state.players };
   const eliminatedNames: string[] = [];
+  const miracleNames: string[] = [];
 
   for (const p of aliveBefore) {
     const choice = state.answersThisRound[p.playerId];
     const isCorrect = choice === q.correctIndex;
-    const nextHearts = isCorrect ? p.hearts : Math.max(0, p.hearts - 1);
+    const nextStreak = isCorrect ? p.streak + 1 : 0;
+    let nextHearts = isCorrect ? p.hearts : Math.max(0, p.hearts - 1);
+
+    // ⚡ CRITICAL MIRACLE REVIVE: Player on their last heart (1❤) hitting a 3+ correct streak can recover +1❤!
+    if (
+      isCorrect &&
+      p.hearts === 1 &&
+      nextStreak >= 3 &&
+      (nextStreak >= 4 || rng() < 0.5)
+    ) {
+      nextHearts = Math.min(p.maxHearts, p.hearts + 1);
+      miracleNames.push(p.name);
+    }
+
     const stillAlive = nextHearts > 0;
     if (!stillAlive) eliminatedNames.push(p.name);
 
@@ -198,6 +219,7 @@ export function resolveSurvivalRound(state: SurvivalState): SurvivalState {
       ...p,
       hearts: nextHearts,
       alive: stillAlive,
+      streak: nextStreak,
       eliminatedAtRound: stillAlive ? null : state.roundNumber,
       totalAnswered: p.totalAnswered + (choice !== undefined ? 1 : 0),
       correctCount: p.correctCount + (isCorrect ? 1 : 0),
@@ -232,6 +254,7 @@ export function resolveSurvivalRound(state: SurvivalState): SurvivalState {
     status: isFinished ? 'finished' : 'reveal',
     lastRoundCorrectIndex: q.correctIndex,
     lastRoundEliminatedNames: revivedAll ? [] : eliminatedNames,
+    lastRoundMiracleNames: miracleNames,
     lastRoundRevivedAll: revivedAll,
     championPlayerIds: isFinished ? aliveAfter.map((p) => p.playerId) : [],
     players: tentativePlayers,
@@ -252,6 +275,7 @@ export function advanceSurvivalRound(state: SurvivalState, nowMs: number): Survi
     answersThisRound: {},
     lastRoundCorrectIndex: null,
     lastRoundEliminatedNames: [],
+    lastRoundMiracleNames: [],
     lastRoundRevivedAll: false,
   };
 }
@@ -312,6 +336,7 @@ export function buildSurvivalSnapshot(
     lastRoundCorrectText:
       state.lastRoundCorrectIndex !== null && q ? q.choices[state.lastRoundCorrectIndex] : null,
     lastRoundEliminatedNames: state.lastRoundEliminatedNames,
+    lastRoundMiracleNames: state.lastRoundMiracleNames,
     lastRoundRevivedAll: state.lastRoundRevivedAll,
     championPlayerIds: state.championPlayerIds,
     players,

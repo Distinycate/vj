@@ -59,6 +59,7 @@ import {
 } from '@/lib/battle/battleEngine';
 import { createBattleChannel, type BattleChannelHandle } from '@/lib/battle/battleRealtime';
 import {
+  playCriticalHitSfx,
   playFightStartSfx,
   playKoFinishSfx,
   playSkillMultiHitSfx,
@@ -554,6 +555,9 @@ export default function AdminBattleHostPage() {
         const snapshot = buildSyncSnapshot(result.state, nowMs);
 
         if (result.isCorrect && result.attackEvent) {
+          if (result.attackEvent.isCritical) {
+            playCriticalHitSfx();
+          }
           triggerAttackFx(result.attackEvent);
         } else {
           playStunBuzzSfx();
@@ -569,6 +573,7 @@ export default function AdminBattleHostPage() {
           correctIndex: result.correctIndex ?? 0,
           damage: result.attackEvent?.damage ?? 0,
           isUltimate: Boolean(result.attackEvent?.isUltimate),
+          isCritical: Boolean(result.attackEvent?.isCritical),
           stunMs: result.isCorrect ? 0 : BATTLE_CONSTANTS.STUN_MS,
           snapshot,
         });
