@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
 import type { BattleQuestion } from '../battle/battleTypes.ts';
 import {
   BOSS_DIFFICULTY_CONFIGS,
@@ -236,4 +238,20 @@ test('4. Boss 3-Phase resolution, diverse classroom awards, and Combat EventBus 
   assert.equal(bus.emit({ id: 'evt-1', type: 'ULTIMATE_CHARGED', ts: 1000 }), true);
   assert.equal(bus.emit({ id: 'evt-1', type: 'ULTIMATE_CHARGED', ts: 1001 }), false);
   assert.equal(count, 1);
+});
+
+test('5. Regression guard: Boss sprites exist, Boss never mounts stuck at opacity:0, and all heroes dash-attack with moveControls', () => {
+  for (const cfg of Object.values(BOSS_DIFFICULTY_CONFIGS)) {
+    const abs = path.resolve(process.cwd(), 'public', cfg.bossSpriteSrc.replace(/^\//, ''));
+    assert.equal(fs.existsSync(abs), true, `Missing Boss sprite asset: ${abs}`);
+    assert.ok(fs.statSync(abs).size > 10_000, `Boss sprite asset looks empty: ${abs}`);
+  }
+  const stageSrc = fs.readFileSync(
+    path.resolve(process.cwd(), 'src/components/arcade/BossRaidStage.tsx'),
+    'utf8',
+  );
+  assert.doesNotMatch(stageSrc, /initial=\{allowMotion\s*\?\s*\{[^}]*opacity:\s*0/);
+  assert.match(stageSrc, /initial=\{false\}/);
+  assert.match(stageSrc, /function RaidHeroFighter/);
+  assert.match(stageSrc, /moveControls\.start/);
 });

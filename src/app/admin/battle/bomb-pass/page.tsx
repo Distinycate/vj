@@ -39,11 +39,13 @@ import type { BombPassState } from '@/lib/arcade/arcadeTypes';
 import {
   applyBombPassAnswer,
   BOMB_PASS_CONSTANTS,
+  BOMB_PASS_FUSE_OPTIONS_MS,
   buildBombPassSnapshot,
   createInitialBombPassState,
   forcePassBomb,
   joinBombPassPlayer,
   leaveBombPassPlayer,
+  setBombPassInitialFuse,
   startBombPass,
   tickBombPass,
 } from '@/lib/arcade/bombPassEngine';
@@ -313,9 +315,19 @@ export default function TeacherBombPassPage() {
     }
   };
 
+  const handleSelectInitialFuse = async (ms: number) => {
+    const next = setBombPassInitialFuse(bombStateRef.current, ms);
+    updateBombState(next);
+    await broadcastSnap(next);
+  };
+
   const handleBackToLobby = async () => {
     const cur = bombStateRef.current;
-    let reset = createInitialBombPassState({ roomCode: cur.roomCode, questions: cur.questions });
+    let reset = createInitialBombPassState({
+      roomCode: cur.roomCode,
+      questions: cur.questions,
+      initialFuseMs: cur.initialFuseMs,
+    });
     for (const p of Object.values(cur.players)) {
       reset = joinBombPassPlayer(reset, {
         playerId: p.playerId,
@@ -334,6 +346,7 @@ export default function TeacherBombPassPage() {
       createInitialBombPassState({
         roomCode: code,
         questions: bombStateRef.current.questions,
+        initialFuseMs: bombStateRef.current.initialFuseMs,
       }),
     );
     toast.success(`สร้างห้อง Bomb Pass ใหม่: ${code}`);
@@ -444,9 +457,36 @@ export default function TeacherBombPassPage() {
                 ตอบผิดเวลาลดทันที <span className="text-rose-300 font-black">1.5 วินาที</span>
                 หมดเวลาระเบิดตูมตกรอบ ชนวนจะสั้นลงเรื่อยๆ จนเหลือผู้รอดชีวิตคนสุดท้าย!
               </p>
+              {/* Configurable Initial Bomb Timer Selector */}
+              <div className="pt-1 space-y-1.5">
+                <div className="text-[11px] font-black text-amber-300">
+                  กำหนดเวลาชนวนระเบิดเริ่มต้น (Initial Fuse Timer):
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {BOMB_PASS_FUSE_OPTIONS_MS.map((ms) => {
+                    const sec = Math.round(ms / 1000);
+                    const active = bombState.initialFuseMs === ms;
+                    return (
+                      <button
+                        key={ms}
+                        type="button"
+                        onClick={() => handleSelectInitialFuse(ms)}
+                        className={`px-3 py-1.5 rounded-xl text-xs font-black border transition-all cursor-pointer ${
+                          active
+                            ? 'bg-orange-400 text-slate-950 border-white shadow-md'
+                            : 'bg-slate-900/90 hover:bg-slate-800 border-slate-700 text-slate-300'
+                        }`}
+                      >
+                        {sec} วินาที
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
               <div className="flex flex-wrap gap-2 pt-1 text-xs font-bold">
                 <span className="px-3 py-1 rounded-xl bg-slate-900/90 border border-orange-500/40 text-orange-200">
-                  ⏱️ ชนวนเริ่ม 10s → ลดเหลือ 5.5s
+                  ⏱️ ชนวนเริ่ม {Math.round(bombState.initialFuseMs / 1000)}s → ลดเหลือ 5.5s
                 </span>
                 <span className="px-3 py-1 rounded-xl bg-slate-900/90 border border-slate-700 text-slate-300">
                   📚 {bombState.questions.length} ข้อ ({totalStagesCovered} ด่าน)

@@ -71,3 +71,35 @@ test('3. Battle questions API enforces teacher/admin auth, CSRF same-origin, and
   assert.doesNotMatch(routeSrc, /\.upsert\(/);
   assert.doesNotMatch(routeSrc, /\.rpc\(/);
 });
+
+test('4. buildMixedBattleQuestions strips invisible chars, deduplicates words, and blocks synonym distractors', () => {
+  const tricky: RawBattleVocabRow[] = [
+    { id: 's1', word: 'big\u200B ', meaning_th: 'ใหญ่', stage_number: 1 },
+    { id: 's2', word: 'large', meaning_th: 'ใหญ่', stage_number: 2 }, // synonym of big!
+    { id: 's3', word: 'BIG', meaning_th: 'ใหญ่โต', stage_number: 3 }, // duplicate word (case-insensitive)
+    { id: 's4', word: 'run', meaning_th: 'วิ่ง / แล่น', stage_number: 4 },
+    { id: 's5', word: 'jog', meaning_th: 'วิ่ง', stage_number: 5 }, // overlaps slash meaning with run!
+    { id: 's6', word: 'water', meaning_th: 'น้ำ', stage_number: 6 },
+    { id: 's7', word: 'fire', meaning_th: 'ไฟ', stage_number: 7 },
+    { id: 's8', word: 'stone', meaning_th: 'หิน', stage_number: 8 },
+    { id: 's9', word: 'wind', meaning_th: 'ลม', stage_number: 9 },
+  ];
+  let seed = 7;
+  const rng = () => {
+    seed = (seed * 1664525 + 1013904223) % 4294967296;
+    return seed / 4294967296;
+  };
+  const qs = buildMixedBattleQuestions(tricky, 20, rng);
+  assert.ok(qs.length >= 4);
+  for (const q of qs) {
+    assert.equal(q.prompt.includes('\u200B'), false, 'No zero-width chars in prompt');
+    assert.equal(new Set(q.choices.map((c) => c.trim().toLowerCase())).size, 4);
+    // If prompt is "ใหญ่", "big" and "large" must NEVER appear together as choices!
+    if (q.prompt === 'ใหญ่') {
+      const lower = q.choices.map((c) => c.toLowerCase());
+      assert.equal(lower.includes('big') && lower.includes('large'), false);
+    }
+    // "วิ่ง / แล่น" and "วิ่ง" must NEVER appear together!
+    assert.equal(q.choices.includes('วิ่ง / แล่น') && q.choices.includes('วิ่ง'), false);
+  }
+});

@@ -8,6 +8,7 @@ import {
   getSurvivalRoundDurationMs,
   joinSurvivalPlayer,
   resolveSurvivalRound,
+  setSurvivalConfig,
   startSurvival,
   submitSurvivalAnswer,
 } from './survivalEngine.ts';
@@ -90,4 +91,21 @@ test('2. Sudden Death Revive prevents 0-winner wipeout when all finalists miss s
   assert.equal(st.players.p2.alive, true);
   assert.equal(st.players.p1.hearts, 1);
   assert.equal(st.players.p2.hearts, 1);
+});
+
+test('3. Survival supports configurable starting hearts (3/5/10) and base round timer (10s/15s/20s/30s)', () => {
+  let st = createInitialSurvivalState({ roomCode: 'SV5555', questions: makeQs() });
+  st = joinSurvivalPlayer(st, { playerId: 'p1', name: 'A', fighterId: 'striker' }).state;
+  st = setSurvivalConfig(st, { startingHearts: 10, baseRoundDurationMs: 20_000 });
+  assert.equal(st.startingHearts, 10);
+  assert.equal(st.players.p1.hearts, 10);
+  assert.equal(st.players.p1.maxHearts, 10);
+  assert.equal(st.baseRoundDurationMs, 20_000);
+  assert.equal(getSurvivalRoundDurationMs(1, 20_000), 20_000);
+  assert.equal(getSurvivalRoundDurationMs(4, 20_000), 14_000);
+  assert.equal(getSurvivalRoundDurationMs(7, 20_000), 10_000);
+
+  const started = startSurvival(st, 5_000).state;
+  assert.equal(started.roundDurationMs, 20_000);
+  assert.equal(started.players.p1.hearts, 10);
 });

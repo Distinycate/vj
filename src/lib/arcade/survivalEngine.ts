@@ -5,33 +5,50 @@ import type {
 } from '../battle/battleTypes.ts';
 import { normalizeRoomCode } from '../battle/battleEngine.ts';
 import type {
+  SurvivalHeartPreset,
   SurvivalPlayer,
   SurvivalSnapshot,
   SurvivalState,
 } from './arcadeTypes.ts';
 
 export const SURVIVAL_CONSTANTS = {
-  STARTING_HEARTS: 3,
+  STARTING_HEARTS: 3 as SurvivalHeartPreset,
+  BASE_ROUND_MS: 10_000,
   GRACE_MS: 300,
   MAX_PLAYERS: 40,
 } as const;
 
-/** Shrinking timer tiers: Rounds 1-3 = 10s, Rounds 4-6 = 7s, Rounds 7+ = 5s Sudden Death! */
-export function getSurvivalRoundDurationMs(roundNumber: number): number {
-  if (roundNumber <= 3) return 10_000;
-  if (roundNumber <= 6) return 7_000;
-  return 5_000;
+export const SURVIVAL_HEART_OPTIONS: readonly SurvivalHeartPreset[] = [3, 5, 10] as const;
+export const SURVIVAL_TIMER_OPTIONS_MS = [10_000, 15_000, 20_000, 30_000] as const;
+
+/** Shrinking timer tiers based on configurable baseRoundDurationMs: R1-3 = 100%, R4-6 = 70%, R7+ = 50% (min 5s) */
+export function getSurvivalRoundDurationMs(
+  roundNumber: number,
+  baseRoundDurationMs: number = SURVIVAL_CONSTANTS.BASE_ROUND_MS,
+): number {
+  if (roundNumber <= 3) return baseRoundDurationMs;
+  if (roundNumber <= 6) return Math.max(5_000, Math.round((baseRoundDurationMs * 0.7) / 1000) * 1000);
+  return Math.max(5_000, Math.round((baseRoundDurationMs * 0.5) / 1000) * 1000);
 }
 
 export function createInitialSurvivalState(params: {
   roomCode: string;
   questions: BattleQuestion[];
+  startingHearts?: SurvivalHeartPreset;
+  baseRoundDurationMs?: number;
 }): SurvivalState {
+  const startingHearts: SurvivalHeartPreset = params.startingHearts ?? 3;
+  const baseRoundDurationMs = Math.max(
+    5_000,
+    Math.min(60_000, params.baseRoundDurationMs ?? SURVIVAL_CONSTANTS.BASE_ROUND_MS),
+  );
   return {
     roomCode: normalizeRoomCode(params.roomCode),
     status: 'lobby',
+    startingHearts,
+    baseRoundDurationMs,
     roundNumber: 0,
-    roundDurationMs: 10_000,
+    roundDurationMs: baseRoundDurationMs,
     roundEndsAtMs: 0,
     currentQuestionIndex: 0,
     answersThisRound: {},
@@ -42,6 +59,35 @@ export function createInitialSurvivalState(params: {
     championPlayerIds: [],
     questions: params.questions,
     players: {},
+  };
+}
+
+export function setSurvivalConfig(
+  state: SurvivalState,
+  config: { startingHearts?: SurvivalHeartPreset; baseRoundDurationMs?: number },
+): SurvivalState {
+  if (state.status !== 'lobby') return state;
+  const startingHearts = config.startingHearts ?? state.startingHearts;
+  const baseRoundDurationMs =
+    config.baseRoundDurationMs !== undefined
+      ? Math.max(5_000, Math.min(60_000, Math.round(config.baseRoundDurationMs)))
+      : state.baseRoundDurationMs;
+
+  const updatedPlayers: Record<string, SurvivalPlayer> = {};
+  for (const [id, p] of Object.entries(state.players)) {
+    updatedPlayers[id] = {
+      ...p,
+      hearts: startingHearts,
+      maxHearts: startingHearts,
+    };
+  }
+
+  return {
+    ...state,
+    startingHearts,
+    baseRoundDurationMs,
+    roundDurationMs: baseRoundDurationMs,
+    players: updatedPlayers,
   };
 }
 
@@ -84,8 +130,8 @@ export function joinSurvivalPlayer(
           playerId: input.playerId,
           name: cleanName,
           fighterId: input.fighterId,
-          hearts: SURVIVAL_CONSTANTS.STARTING_HEARTS,
-          maxHearts: SURVIVAL_CONSTANTS.STARTING_HEARTS,
+          hearts: state.startingHearts,
+          maxHearts: state.startingHearts,
           alive: true,
           eliminatedAtRound: null,
           streak: 0,
@@ -116,8 +162,8 @@ export function startSurvival(
   for (const p of all) {
     resetPlayers[p.playerId] = {
       ...p,
-      hearts: SURVIVAL_CONSTANTS.STARTING_HEARTS,
-      maxHearts: SURVIVAL_CONSTANTS.STARTING_HEARTS,
+      hearts: state.startingHearts,
+      maxHearts: state.startingHearts,
       alive: true,
       eliminatedAtRound: null,
       streak: 0,
@@ -126,7 +172,7 @@ export function startSurvival(
     };
   }
 
-  const dur = getSurvivalRoundDurationMs(1);
+  const dur = getSurvivalRoundDurationMs(1, state.baseRoundDurationMs);
   return {
     ok: true,
     state: {
@@ -264,7 +310,7 @@ export function resolveSurvivalRound(
 export function advanceSurvivalRound(state: SurvivalState, nowMs: number): SurvivalState {
   if (state.status !== 'reveal') return state;
   const nextRound = state.roundNumber + 1;
-  const dur = getSurvivalRoundDurationMs(nextRound);
+  const dur = getSurvivalRoundDurationMs(nextRound, state.baseRoundDurationMs);
   return {
     ...state,
     status: 'question',
@@ -324,6 +370,8 @@ export function buildSurvivalSnapshot(
   return {
     roomCode: state.roomCode,
     status: state.status,
+    startingHearts: state.startingHearts,
+    baseRoundDurationMs: state.baseRoundDurationMs,
     roundNumber: state.roundNumber,
     roundDurationMs: state.roundDurationMs,
     roundRemainingMs:

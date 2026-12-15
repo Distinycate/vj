@@ -209,19 +209,30 @@ export function getTeamUltTarget(playerCount: number): number {
   return Math.max(12, Math.round(Math.max(1, playerCount) * 6));
 }
 
+export const BOSS_RAID_DURATION_OPTIONS_MS = [
+  60_000,
+  120_000,
+  180_000,
+  300_000,
+  600_000,
+] as const;
+
 export function createInitialBossRaidState(params: {
   roomCode: string;
   questions: BattleQuestion[];
   difficulty?: BossRaidDifficulty;
+  durationMs?: number;
   bossName?: string;
 }): BossRaidState {
   const difficulty: BossRaidDifficulty = params.difficulty ?? 'normal';
+  const durationMs = Math.max(30_000, Math.min(900_000, params.durationMs ?? BOSS_RAID_CONSTANTS.DURATION_MS));
   const cfg = getBossDifficultyConfig(difficulty);
   const maxHp = getBossRaidMaxHp(1, difficulty);
   return {
     roomCode: normalizeRoomCode(params.roomCode),
     status: 'lobby',
     difficulty,
+    durationMs,
     bossName: params.bossName || cfg.bossName,
     bossHp: maxHp,
     bossMaxHp: maxHp,
@@ -245,6 +256,18 @@ export function createInitialBossRaidState(params: {
     finishedAtMs: null,
     questions: params.questions,
     players: {},
+  };
+}
+
+export function setBossRaidDuration(
+  state: BossRaidState,
+  durationMs: number,
+): BossRaidState {
+  if (state.status !== 'lobby') return state;
+  const clamped = Math.max(30_000, Math.min(900_000, Math.round(durationMs)));
+  return {
+    ...state,
+    durationMs: clamped,
   };
 }
 
@@ -396,7 +419,7 @@ export function startBossRaid(
       teamUltTarget: getTeamUltTarget(count),
       ultimatesTriggered: 0,
       startedAtMs: nowMs,
-      endsAtMs: nowMs + BOSS_RAID_CONSTANTS.DURATION_MS,
+      endsAtMs: nowMs + state.durationMs,
       finishedAtMs: null,
       players: resetPlayers,
     },
@@ -863,23 +886,29 @@ export function computeBossRaidAwards(
 export function buildBossRaidHudSnapshot(
   state: BossRaidState,
   nowMs: number = Date.now(),
+  options?: { lightForMobile?: boolean },
 ): BossRaidHudSnapshot {
-  const ranked: BossRaidLeaderboardEntry[] = Object.values(state.players)
-    .map((p) => ({
-      playerId: p.playerId,
-      name: p.name,
-      fighterId: p.fighterId,
-      totalDamage: p.totalDamage,
-      correctCount: p.correctCount,
-      totalAnswered: p.totalAnswered,
-      accuracyPercent:
-        p.totalAnswered > 0 ? Math.round((p.correctCount / p.totalAnswered) * 100) : 0,
-      combo: p.combo,
-      maxCombo: p.maxCombo,
-      shieldHits: p.shieldHits,
-      ultContributions: p.ultContributions,
-    }))
-    .sort((a, b) => b.totalDamage - a.totalDamage || b.correctCount - a.correctCount);
+  const isFinished = state.status === 'victory' || state.status === 'defeat';
+  const skipRanking = Boolean(options?.lightForMobile && !isFinished);
+
+  const ranked: BossRaidLeaderboardEntry[] = skipRanking
+    ? []
+    : Object.values(state.players)
+        .map((p) => ({
+          playerId: p.playerId,
+          name: p.name,
+          fighterId: p.fighterId,
+          totalDamage: p.totalDamage,
+          correctCount: p.correctCount,
+          totalAnswered: p.totalAnswered,
+          accuracyPercent:
+            p.totalAnswered > 0 ? Math.round((p.correctCount / p.totalAnswered) * 100) : 0,
+          combo: p.combo,
+          maxCombo: p.maxCombo,
+          shieldHits: p.shieldHits,
+          ultContributions: p.ultContributions,
+        }))
+        .sort((a, b) => b.totalDamage - a.totalDamage || b.correctCount - a.correctCount);
 
   const pendingRem =
     state.pendingSkill && nowMs < state.pendingSkill.firesAtMs
@@ -890,8 +919,6 @@ export function buildBossRaidHudSnapshot(
     state.activeSkill && nowMs < state.activeSkill.expiresAtMs
       ? Math.max(0, state.activeSkill.expiresAtMs - nowMs)
       : 0;
-
-  const isFinished = state.status === 'victory' || state.status === 'defeat';
 
   return {
     roomCode: state.roomCode,
@@ -934,10 +961,10 @@ export function buildBossRaidHudSnapshot(
     ultimatesTriggered: state.ultimatesTriggered,
     timeRemainingMs: state.endsAtMs
       ? Math.max(0, state.endsAtMs - nowMs)
-      : BOSS_RAID_CONSTANTS.DURATION_MS,
-    playerCount: ranked.length,
+      : state.durationMs,
+    playerCount: Object.keys(state.players).length,
     topPlayers: ranked.slice(0, 10),
-    allPlayersSummary: isFinished ? ranked : undefined,
-    awards: isFinished ? computeBossRaidAwards(ranked) : undefined,
+    allPlayersSummary: isFinished && !options?.lightForMobile ? ranked : undefined,
+    awards: isFinished && !options?.lightForMobile ? computeBossRaidAwards(ranked) : undefined,
   };
 }

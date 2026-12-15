@@ -230,11 +230,21 @@ const BossRaidVfxCanvas = forwardRef<BossRaidVfxCanvasHandle, Props>(function Bo
     },
   }));
 
+  const isCanvasActive =
+    settings.particles &&
+    !settings.reducedMotion &&
+    GRAPHICS_PROFILES[settings.graphics].enableCanvasVfx;
+
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
+
+    if (!isCanvasActive) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      return;
+    }
 
     let rafId = 0;
     let lastTs = performance.now();
@@ -332,9 +342,13 @@ const BossRaidVfxCanvas = forwardRef<BossRaidVfxCanvasHandle, Props>(function Bo
         } else if (p.kind === 'converge') {
           p.x += (p.tx - p.x) * Math.min(1, dt * 4.5);
           p.y += (p.ty - p.y) * Math.min(1, dt * 4.5);
+          // Fast GPU-friendly soft halo without expensive per-particle ctx.shadowBlur
           ctx.fillStyle = p.color;
-          ctx.shadowColor = p.color;
-          ctx.shadowBlur = 12;
+          ctx.globalAlpha = Math.max(0, Math.min(1, alpha * 0.35));
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size * 1.9, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
           ctx.beginPath();
           ctx.arc(p.x, p.y, p.size * (1 - progress * 0.4), 0, Math.PI * 2);
           ctx.fill();
@@ -365,7 +379,7 @@ const BossRaidVfxCanvas = forwardRef<BossRaidVfxCanvasHandle, Props>(function Bo
       cancelAnimationFrame(rafId);
       ro?.disconnect();
     };
-  }, []);
+  }, [isCanvasActive]);
 
   return (
     <canvas

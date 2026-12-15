@@ -69,10 +69,10 @@ import { resolveFighterSkill, type FighterSkillSpec } from '@/lib/battle/battleS
 import { isSoundEnabled, setSoundEnabled } from '@/utils/soundEffects';
 
 const CHOICE_STYLES = [
-  { label: 'A', bg: 'bg-rose-600/90 border-rose-400/70 text-white' },
-  { label: 'B', bg: 'bg-sky-600/90 border-sky-400/70 text-white' },
-  { label: 'C', bg: 'bg-amber-500/95 border-amber-300/80 text-slate-950' },
-  { label: 'D', bg: 'bg-emerald-600/90 border-emerald-400/70 text-white' },
+  { label: 'A', bg: 'bg-rose-600 border-rose-400 text-white', badge: 'bg-black/30 text-white' },
+  { label: 'B', bg: 'bg-sky-600 border-sky-400 text-white', badge: 'bg-black/30 text-white' },
+  { label: 'C', bg: 'bg-amber-400 border-amber-200 text-slate-950', badge: 'bg-slate-950/85 text-amber-300' },
+  { label: 'D', bg: 'bg-emerald-600 border-emerald-400 text-white', badge: 'bg-black/30 text-white' },
 ] as const;
 
 function ProjectorQuestionPanel({
@@ -143,10 +143,10 @@ function ProjectorQuestionPanel({
                   key={`${question.id}-${idx}`}
                   className={`rounded-xl border px-2.5 py-2 flex items-center gap-2 shadow-sm ${style.bg}`}
                 >
-                  <span className="w-6 h-6 rounded-lg bg-black/25 flex items-center justify-center text-xs font-black shrink-0">
+                  <span className={`w-6 h-6 rounded-lg flex items-center justify-center text-xs font-black shrink-0 ${style.badge}`}>
                     {style.label}
                   </span>
-                  <span className="text-xs sm:text-sm font-extrabold leading-tight line-clamp-2">
+                  <span className="text-xs sm:text-sm font-black leading-snug break-words whitespace-normal">
                     {choice}
                   </span>
                 </div>

@@ -7,10 +7,10 @@ import type { BombPassSnapshot } from '@/lib/arcade/arcadeTypes';
 import { triggerHaptic } from '@/utils/soundEffects';
 
 const CHOICE_STYLES = [
-  { label: 'A', shape: '▲', cls: 'bg-rose-600 active:bg-rose-500 border-rose-400 text-white' },
-  { label: 'B', shape: '◆', cls: 'bg-sky-600 active:bg-sky-500 border-sky-400 text-white' },
-  { label: 'C', shape: '●', cls: 'bg-amber-500 active:bg-amber-400 border-amber-300 text-slate-950' },
-  { label: 'D', shape: '■', cls: 'bg-emerald-600 active:bg-emerald-500 border-emerald-400 text-white' },
+  { label: 'A', shape: '▲', cls: 'bg-rose-600 active:bg-rose-500 border-rose-400 text-white', badge: 'bg-black/30 text-white' },
+  { label: 'B', shape: '◆', cls: 'bg-sky-600 active:bg-sky-500 border-sky-400 text-white', badge: 'bg-black/30 text-white' },
+  { label: 'C', shape: '●', cls: 'bg-amber-400 active:bg-amber-300 border-amber-200 text-slate-950', badge: 'bg-slate-950/85 text-amber-300' },
+  { label: 'D', shape: '■', cls: 'bg-emerald-600 active:bg-emerald-500 border-emerald-400 text-white', badge: 'bg-black/30 text-white' },
 ] as const;
 
 interface BombPassMobileProps {
@@ -278,10 +278,14 @@ export default function BombPassMobile({
               onClick={() => handleTap(idx)}
               className={`rounded-2xl border-b-4 p-3 flex flex-col items-center justify-center text-center gap-1.5 transition-transform active:scale-95 cursor-pointer disabled:opacity-50 ${st.cls}`}
             >
-              <span className="text-xs font-black px-2 py-0.5 rounded-md bg-black/25">
+              <span className={`text-xs font-black px-2 py-0.5 rounded-md ${st.badge}`}>
                 {st.shape} {st.label}
               </span>
-              <span className="text-base sm:text-lg font-black leading-snug break-words line-clamp-3">
+              <span
+                className={`font-black leading-snug break-words whitespace-normal ${
+                  choice.length > 26 ? 'text-sm sm:text-base' : 'text-lg sm:text-xl'
+                }`}
+              >
                 {choice}
               </span>
             </button>

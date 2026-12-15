@@ -32,7 +32,7 @@ import {
   playMiracleCritSfx,
 } from '@/lib/battle/battleAudio';
 import { setSoundEnabled } from '@/utils/soundEffects';
-import type { SurvivalState } from '@/lib/arcade/arcadeTypes';
+import type { SurvivalHeartPreset, SurvivalState } from '@/lib/arcade/arcadeTypes';
 import {
   advanceSurvivalRound,
   buildSurvivalSnapshot,
@@ -40,9 +40,12 @@ import {
   joinSurvivalPlayer,
   leaveSurvivalPlayer,
   resolveSurvivalRound,
+  setSurvivalConfig,
   startSurvival,
   submitSurvivalAnswer,
   SURVIVAL_CONSTANTS,
+  SURVIVAL_HEART_OPTIONS,
+  SURVIVAL_TIMER_OPTIONS_MS,
 } from '@/lib/arcade/survivalEngine';
 
 export default function TeacherSurvivalPage() {
@@ -304,13 +307,30 @@ export default function TeacherSurvivalPage() {
     }
   };
 
+  const handleSelectHearts = async (hearts: SurvivalHeartPreset) => {
+    const next = setSurvivalConfig(survStateRef.current, { startingHearts: hearts });
+    updateSurvState(next);
+    await broadcastSnap(next);
+  };
+
+  const handleSelectBaseTimer = async (ms: number) => {
+    const next = setSurvivalConfig(survStateRef.current, { baseRoundDurationMs: ms });
+    updateSurvState(next);
+    await broadcastSnap(next);
+  };
+
   const handleBackToLobby = async () => {
     if (autoAdvanceTimerRef.current) {
       clearTimeout(autoAdvanceTimerRef.current);
       autoAdvanceTimerRef.current = null;
     }
     const cur = survStateRef.current;
-    let reset = createInitialSurvivalState({ roomCode: cur.roomCode, questions: cur.questions });
+    let reset = createInitialSurvivalState({
+      roomCode: cur.roomCode,
+      questions: cur.questions,
+      startingHearts: cur.startingHearts,
+      baseRoundDurationMs: cur.baseRoundDurationMs,
+    });
     for (const p of Object.values(cur.players)) {
       reset = joinSurvivalPlayer(reset, {
         playerId: p.playerId,
@@ -329,6 +349,8 @@ export default function TeacherSurvivalPage() {
       createInitialSurvivalState({
         roomCode: code,
         questions: survStateRef.current.questions,
+        startingHearts: survStateRef.current.startingHearts,
+        baseRoundDurationMs: survStateRef.current.baseRoundDurationMs,
       }),
     );
     toast.success(`สร้างห้อง Survival ใหม่: ${code}`);
@@ -437,10 +459,63 @@ export default function TeacherSurvivalPage() {
                 ❤️ Survival 3❤ — ตอบพร้อมกัน คัดออกทีละรอบ!
               </h1>
               <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                ทุกคนเริ่มด้วย <span className="text-rose-400 font-black">❤️❤️❤️ 3 หัวใจ</span> และตอบโจทย์เดียวกันพร้อมกัน!
-                ตอบผิดหรือตอบไม่ทันเสีย 1 หัวใจ เวลาจะหดสั้นลงจาก <span className="text-emerald-300 font-black">10s → 7s → 5s Sudden Death</span>
-                จนเหลือแชมป์ผู้รอดชีวิตคนสุดท้าย!
+                ทุกคนเริ่มด้วย <span className="text-rose-400 font-black">❤️ {survState.startingHearts} หัวใจ</span> และตอบโจทย์เดียวกันพร้อมกัน!
+                ตอบผิดหรือตอบไม่ทันเสีย 1 หัวใจ เวลาจะหดสั้นลงเรื่อยๆ จนเหลือแชมป์ผู้รอดชีวิตคนสุดท้าย!
               </p>
+
+              {/* Configurable Starting Hearts (3 / 5 / 10) + Round Timer (10s / 15s / 20s / 30s) */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                <div className="space-y-1.5">
+                  <div className="text-[11px] font-black text-rose-300">
+                    กำหนดจำนวนหัวใจเริ่มต้น (Hearts):
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {SURVIVAL_HEART_OPTIONS.map((hearts) => {
+                      const active = survState.startingHearts === hearts;
+                      return (
+                        <button
+                          key={hearts}
+                          type="button"
+                          onClick={() => handleSelectHearts(hearts)}
+                          className={`px-3.5 py-1.5 rounded-xl text-xs font-black border transition-all cursor-pointer ${
+                            active
+                              ? 'bg-rose-500 text-white border-rose-200 shadow-md'
+                              : 'bg-slate-900/90 hover:bg-slate-800 border-slate-700 text-slate-300'
+                          }`}
+                        >
+                          ❤️ {hearts} หัวใจ
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  <div className="text-[11px] font-black text-emerald-300">
+                    กำหนดเวลาต่อข้อเริ่มต้น (Timer):
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {SURVIVAL_TIMER_OPTIONS_MS.map((ms) => {
+                      const sec = Math.round(ms / 1000);
+                      const active = survState.baseRoundDurationMs === ms;
+                      return (
+                        <button
+                          key={ms}
+                          type="button"
+                          onClick={() => handleSelectBaseTimer(ms)}
+                          className={`px-3 py-1.5 rounded-xl text-xs font-black border transition-all cursor-pointer ${
+                            active
+                              ? 'bg-emerald-400 text-slate-950 border-white shadow-md'
+                              : 'bg-slate-900/90 hover:bg-slate-800 border-slate-700 text-slate-300'
+                          }`}
+                        >
+                          {sec} วิ
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
               <div className="flex flex-wrap gap-2 pt-1 text-xs font-bold">
                 <span className="px-3 py-1 rounded-xl bg-slate-900/90 border border-emerald-500/40 text-emerald-200">
                   ⚡ Sudden Death Revive ถ้าพลาดพร้อมกัน!

@@ -83,6 +83,7 @@ export interface BossRaidState {
   roomCode: string;
   status: 'lobby' | 'playing' | 'victory' | 'defeat';
   difficulty: BossRaidDifficulty;
+  durationMs: number;
   bossName: string;
   bossHp: number;
   bossMaxHp: number;
@@ -169,6 +170,7 @@ export interface BombPassPlayer {
 export interface BombPassState {
   roomCode: string;
   status: 'lobby' | 'playing' | 'finished';
+  initialFuseMs: number;
   roundNumber: number;
   holderPlayerId: string | null;
   bombDurationMs: number;
@@ -184,6 +186,7 @@ export interface BombPassState {
 export interface BombPassSnapshot {
   roomCode: string;
   status: BombPassState['status'];
+  initialFuseMs: number;
   roundNumber: number;
   holderPlayerId: string | null;
   holderName: string | null;
@@ -213,9 +216,13 @@ export interface SurvivalPlayer {
   correctCount: number;
 }
 
+export type SurvivalHeartPreset = 3 | 5 | 10;
+
 export interface SurvivalState {
   roomCode: string;
   status: 'lobby' | 'question' | 'reveal' | 'finished';
+  startingHearts: SurvivalHeartPreset;
+  baseRoundDurationMs: number;
   roundNumber: number;
   roundDurationMs: number;
   roundEndsAtMs: number;
@@ -233,6 +240,8 @@ export interface SurvivalState {
 export interface SurvivalSnapshot {
   roomCode: string;
   status: SurvivalState['status'];
+  startingHearts: SurvivalHeartPreset;
+  baseRoundDurationMs: number;
   roundNumber: number;
   roundDurationMs: number;
   roundRemainingMs: number;

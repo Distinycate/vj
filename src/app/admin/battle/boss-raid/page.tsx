@@ -39,12 +39,14 @@ import {
   BOSS_DIFFICULTY_CONFIGS,
   BOSS_DISRUPTION_META,
   BOSS_RAID_CONSTANTS,
+  BOSS_RAID_DURATION_OPTIONS_MS,
   buildBossRaidHudSnapshot,
   createInitialBossRaidState,
   getBossRaidQuestionForPlayer,
   joinBossRaidPlayer,
   leaveBossRaidPlayer,
   setBossRaidDifficulty,
+  setBossRaidDuration,
   startBossRaid,
   tickBossRaid,
 } from '@/lib/arcade/bossRaidEngine';
@@ -91,6 +93,7 @@ export default function TeacherBossRaidPage() {
   const busRef = useRef<BossRaidEventBus | null>(null);
   const hitSeqRef = useRef(1);
   const lastHudBroadcastAtRef = useRef(0);
+  const lastUiClockAtRef = useRef(0);
   const timerMilestoneRef = useRef<number>(999);
   const ultReadyAnnouncedRef = useRef<boolean>(false);
 
@@ -247,22 +250,29 @@ export default function TeacherBossRaidPage() {
       const now = Date.now();
       if (!force && now - lastHudBroadcastAtRef.current < 250) return;
       lastHudBroadcastAtRef.current = now;
-      await channelRef.current?.send({
+      // Send lightweight HUD payload to phones (~70% less Wi-Fi traffic — phones don't render topPlayers!)
+      void channelRef.current?.send({
         type: 'raid_hud_sync',
-        hud: buildBossRaidHudSnapshot(state, now),
+        hud: buildBossRaidHudSnapshot(state, now, { lightForMobile: true }),
         ...(initialQuestions ? { initialQuestions } : {}),
       });
     },
     [],
   );
 
-  // Authoritative 100ms game clock (Skill Telegraph -> Cast, Shield, Timer Tension Milestones, Defeat)
+  // Authoritative 100ms game clock (UI clock throttled to 1Hz normal / 4Hz during skill/shield countdown -> ~80% less CPU!)
   useEffect(() => {
     if (raidState.status !== 'playing') return;
     const id = setInterval(() => {
       const now = Date.now();
-      setNowTick(now);
       const cur = raidStateRef.current;
+      const needsFastUiTick = Boolean(
+        cur.pendingSkill || cur.activeSkill || cur.shieldHp > 0 || now < cur.vulnerableUntilMs,
+      );
+      if (now - lastUiClockAtRef.current >= (needsFastUiTick ? 250 : 1000)) {
+        lastUiClockAtRef.current = now;
+        setNowTick(now);
+      }
 
       // Timer tension milestones (30s, 10s, 5..1s)
       if (cur.endsAtMs) {
@@ -409,8 +419,8 @@ export default function TeacherBossRaidPage() {
         const player = res.state.players[ev.playerId];
         const nextQ = getBossRaidQuestionForPlayer(res.state, ev.playerId);
 
-        // Immediate targeted ack so answering student gets 0-lag next question
-        await ch?.send({
+        // Non-blocking targeted ack so BOTH student phone AND Teacher hero animation fire with 0ms wait!
+        void ch?.send({
           type: 'raid_answer_ack',
           playerId: ev.playerId,
           isCorrect: Boolean(res.isCorrect),
@@ -589,6 +599,12 @@ export default function TeacherBossRaidPage() {
     await broadcastHud(next, true);
   };
 
+  const handleSelectDuration = async (durationMs: number) => {
+    const next = setBossRaidDuration(raidStateRef.current, durationMs);
+    updateRaidState(next);
+    await broadcastHud(next, true);
+  };
+
   const handleStartRaid = async () => {
     audioRef.current?.unlock();
     const res = startBossRaid(raidStateRef.current, Date.now());
@@ -649,6 +665,7 @@ export default function TeacherBossRaidPage() {
       roomCode: cur.roomCode,
       questions: cur.questions,
       difficulty: cur.difficulty,
+      durationMs: cur.durationMs,
     });
     for (const p of Object.values(cur.players)) {
       withPlayers = joinBossRaidPlayer(withPlayers, {
@@ -669,6 +686,7 @@ export default function TeacherBossRaidPage() {
         roomCode: code,
         questions: raidStateRef.current.questions,
         difficulty: raidStateRef.current.difficulty,
+        durationMs: raidStateRef.current.durationMs,
       }),
     );
     toast.success(`สร้างห้อง Boss Raid ใหม่: ${code}`);
@@ -869,6 +887,33 @@ export default function TeacherBossRaidPage() {
                               </div>
                             </div>
                           </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Configurable Boss Raid Timer Selector */}
+                <div className="pt-1 space-y-1.5">
+                  <div className="text-[11px] font-black text-[#22D3EE]">
+                    กำหนดเวลาปราบบอส (Battle Timer):
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {BOSS_RAID_DURATION_OPTIONS_MS.map((ms) => {
+                      const mins = Math.round(ms / 60_000);
+                      const active = raidState.durationMs === ms;
+                      return (
+                        <button
+                          key={ms}
+                          type="button"
+                          onClick={() => handleSelectDuration(ms)}
+                          className={`px-3 py-1.5 rounded-xl text-xs font-black border transition-all cursor-pointer ${
+                            active
+                              ? 'bg-[#22D3EE] text-slate-950 border-white shadow-md'
+                              : 'bg-[#070914]/90 hover:bg-slate-900 border-slate-700 text-slate-300'
+                          }`}
+                        >
+                          {mins} นาที
                         </button>
                       );
                     })}

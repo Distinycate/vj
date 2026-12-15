@@ -9,6 +9,7 @@ import {
   forcePassBomb,
   getFuseDurationForRound,
   joinBombPassPlayer,
+  setBombPassInitialFuse,
   startBombPass,
   tickBombPass,
 } from './bombPassEngine.ts';
@@ -85,4 +86,15 @@ test('1. Bomb Pass never passes to self, shaves 1.5s on wrong answer, and explod
   const snap = buildBombPassSnapshot(boom2.state, boom2.state.bombExpiresAtMs + 20);
   assert.equal(snap.aliveCount, 1);
   assert.equal(snap.winnerPlayerId, boom2.state.winnerPlayerId);
+});
+
+test('2. Bomb Pass supports configurable initial fuse timer', () => {
+  let st = createInitialBombPassState({ roomCode: 'BM7777', questions: makeQs() });
+  st = setBombPassInitialFuse(st, 15_000);
+  st = joinBombPassPlayer(st, { playerId: 'p1', name: 'A', fighterId: 'striker' }).state;
+  st = joinBombPassPlayer(st, { playerId: 'p2', name: 'B', fighterId: 'ninja' }).state;
+  const started = startBombPass(st, 10_000, () => 0).state;
+  assert.equal(started.initialFuseMs, 15_000);
+  assert.equal(started.bombDurationMs, 15_000);
+  assert.equal(started.bombExpiresAtMs, 25_000);
 });

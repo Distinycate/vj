@@ -18,30 +18,51 @@ export const BOMB_PASS_CONSTANTS = {
   MAX_PLAYERS: 40,
 } as const;
 
-export function getFuseDurationForRound(roundNumber: number): number {
+export const BOMB_PASS_FUSE_OPTIONS_MS = [8_000, 10_000, 15_000, 20_000] as const;
+
+export function getFuseDurationForRound(
+  roundNumber: number,
+  initialFuseMs: number = BOMB_PASS_CONSTANTS.INITIAL_FUSE_MS,
+): number {
   const drop = Math.max(0, roundNumber - 1) * BOMB_PASS_CONSTANTS.FUSE_STEP_MS;
-  return Math.max(
-    BOMB_PASS_CONSTANTS.MIN_FUSE_MS,
-    BOMB_PASS_CONSTANTS.INITIAL_FUSE_MS - drop,
-  );
+  return Math.max(BOMB_PASS_CONSTANTS.MIN_FUSE_MS, initialFuseMs - drop);
 }
 
 export function createInitialBombPassState(params: {
   roomCode: string;
   questions: BattleQuestion[];
+  initialFuseMs?: number;
 }): BombPassState {
+  const initialFuseMs = Math.max(
+    6_000,
+    Math.min(30_000, params.initialFuseMs ?? BOMB_PASS_CONSTANTS.INITIAL_FUSE_MS),
+  );
   return {
     roomCode: normalizeRoomCode(params.roomCode),
     status: 'lobby',
+    initialFuseMs,
     roundNumber: 0,
     holderPlayerId: null,
-    bombDurationMs: BOMB_PASS_CONSTANTS.INITIAL_FUSE_MS,
+    bombDurationMs: initialFuseMs,
     bombExpiresAtMs: 0,
     currentQuestionIndex: 0,
     winnerPlayerId: null,
     lastEventText: 'รอผู้เล่นเข้าห้อง...',
     questions: params.questions,
     players: {},
+  };
+}
+
+export function setBombPassInitialFuse(
+  state: BombPassState,
+  initialFuseMs: number,
+): BombPassState {
+  if (state.status !== 'lobby') return state;
+  const clamped = Math.max(6_000, Math.min(30_000, Math.round(initialFuseMs)));
+  return {
+    ...state,
+    initialFuseMs: clamped,
+    bombDurationMs: clamped,
   };
 }
 
@@ -140,7 +161,7 @@ export function startBombPass(
   }
 
   const firstHolder = pickRandomOtherAlive(Object.values(resetPlayers), null, rng)!;
-  const fuse = getFuseDurationForRound(1);
+  const fuse = getFuseDurationForRound(1, state.initialFuseMs);
 
   return {
     ok: true,
@@ -217,7 +238,7 @@ export function applyBombPassAnswer(
   // ⚡ CRITICAL THROW: every 3rd pass OR 28% crit chance on a super-fast throw shaves 1.2s off next fuse!
   const alive = getAlivePlayers(state);
   const nextHolder = pickRandomOtherAlive(alive, holder.playerId, rng)!;
-  const baseFuse = getFuseDurationForRound(state.roundNumber);
+  const baseFuse = getFuseDurationForRound(state.roundNumber, state.initialFuseMs);
   const nextPasses = holder.passesMade + 1;
   const remRatio =
     state.bombDurationMs > 0
@@ -263,7 +284,7 @@ export function forcePassBomb(
   const alive = getAlivePlayers(state);
   const nextHolder = pickRandomOtherAlive(alive, state.holderPlayerId, rng);
   if (!nextHolder) return state;
-  const fuse = getFuseDurationForRound(state.roundNumber);
+  const fuse = getFuseDurationForRound(state.roundNumber, state.initialFuseMs);
   return {
     ...state,
     holderPlayerId: nextHolder.playerId,
@@ -322,7 +343,7 @@ export function tickBombPass(
 
   const nextRound = state.roundNumber + 1;
   const nextHolder = pickRandomOtherAlive(remainingAlive, null, rng)!;
-  const nextFuse = getFuseDurationForRound(nextRound);
+  const nextFuse = getFuseDurationForRound(nextRound, state.initialFuseMs);
 
   return {
     exploded: true,
@@ -376,6 +397,7 @@ export function buildBombPassSnapshot(
   return {
     roomCode: state.roomCode,
     status: state.status,
+    initialFuseMs: state.initialFuseMs,
     roundNumber: state.roundNumber,
     holderPlayerId: state.holderPlayerId,
     holderName: holder?.name ?? null,

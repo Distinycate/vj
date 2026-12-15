@@ -4,7 +4,11 @@ import { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence, useAnimationControls } from 'framer-motion';
 import { Flame, Shield, Zap } from 'lucide-react';
 import { getFighterPreset, type FighterId } from '@/lib/battle/battleTypes';
-import type { BossPhase, BossRaidHudSnapshot } from '@/lib/arcade/arcadeTypes';
+import type {
+  BossPhase,
+  BossRaidHudSnapshot,
+  BossRaidLeaderboardEntry,
+} from '@/lib/arcade/arcadeTypes';
 import {
   BOSS_DISRUPTION_META,
   getBossDifficultyConfig,
@@ -22,7 +26,6 @@ import BossRaidCinematics, {
 } from '@/components/arcade/BossRaidCinematics';
 
 export type BossAnimState =
-  | 'spawn'
   | 'idle'
   | 'charging'
   | 'attacking'
@@ -68,26 +71,238 @@ interface BossRaidStageProps {
   onBackToLobby: () => void;
 }
 
-// Non-overlapping staggered JRPG Battle Formation slots (scales cleanly 1..10 visible heroes)
+// Staggered JRPG Battle Formation slots on the left floor (1..10 heroes)
+// dashPx scales cleanly by slot column so every hero runs right up to the Boss's face!
 const FORMATION_SLOTS = [
-  { left: '6%', bottom: '49%', z: 10 },
-  { left: '19%', bottom: '53%', z: 11 },
-  { left: '31%', bottom: '47%', z: 12 },
-  { left: '4%', bottom: '30%', z: 14 },
-  { left: '17%', bottom: '33%', z: 15 },
-  { left: '30%', bottom: '28%', z: 16 },
-  { left: '8%', bottom: '12%', z: 18 },
-  { left: '21%', bottom: '15%', z: 19 },
-  { left: '33%', bottom: '10%', z: 20 },
-  { left: '13%', bottom: '4%', z: 21 },
+  { left: '6%', bottom: '46%', z: 12, dashX: 340 },
+  { left: '18%', bottom: '50%', z: 11, dashX: 255 },
+  { left: '28%', bottom: '42%', z: 13, dashX: 185 },
+  { left: '5%', bottom: '25%', z: 15, dashX: 350 },
+  { left: '17%', bottom: '28%', z: 14, dashX: 260 },
+  { left: '28%', bottom: '22%', z: 16, dashX: 185 },
+  { left: '8%', bottom: '8%', z: 18, dashX: 325 },
+  { left: '20%', bottom: '10%', z: 17, dashX: 240 },
+  { left: '31%', bottom: '6%', z: 19, dashX: 165 },
+  { left: '13%', bottom: '36%', z: 13, dashX: 295 },
 ] as const;
 
-const CLASS_ROLE_LABEL: Record<FighterId, { role: string; kind: 'melee' | 'ranged' | 'magic' }> = {
-  ninja: { role: 'ASSASSIN', kind: 'melee' },
-  brawler: { role: 'FIGHTER', kind: 'melee' },
-  striker: { role: 'RANGER', kind: 'ranged' },
-  knight: { role: 'MAGE', kind: 'magic' },
-};
+interface RaidHeroFighterProps {
+  hero: BossRaidLeaderboardEntry;
+  slotIndex: number;
+  sizeCls: string;
+  latestHit: BossRaidHitFeedItem | null;
+  missItem: BossRaidMissFeedItem | null;
+  isCursed: boolean;
+  isVictory: boolean;
+  allowMotion: boolean;
+  enableMagicCircles: boolean;
+}
+
+/**
+ * Individual Animated RPG Hero on the Battleground.
+ * Uses imperative `useAnimationControls()` on the ACTUAL character sprite so every hero
+ * physically runs/leaps from their formation slot right up to the Boss, executes a
+ * class-specific multi-motion close-combat strike, and back-hops cleanly to Idle!
+ */
+function RaidHeroFighter({
+  hero,
+  slotIndex,
+  sizeCls,
+  latestHit,
+  missItem,
+  isCursed,
+  isVictory,
+  allowMotion,
+  enableMagicCircles,
+}: RaidHeroFighterProps) {
+  const moveControls = useAnimationControls();
+  const lastPlayedHitIdRef = useRef<number>(0);
+  const [striking, setStriking] = useState(false);
+
+  const preset = getFighterPreset(hero.fighterId);
+  const slot = FORMATION_SLOTS[slotIndex % FORMATION_SLOTS.length];
+
+  // Trigger real Dash-In -> Class Multi-Motion Strike -> Leap-Back whenever THIS hero attacks!
+  useEffect(() => {
+    if (!latestHit || latestHit.id === lastPlayedHitIdRef.current) return;
+    lastPlayedHitIdRef.current = latestHit.id;
+
+    if (!allowMotion) return;
+
+    let active = true;
+    setStriking(true);
+    const d = slot.dashX;
+    const isCrit = latestHit.isCritical;
+
+    const runAttackSequence = async () => {
+      try {
+        if (hero.fighterId === 'ninja') {
+          // ASSASSIN: Lightning shadow-step -> rapid zigzag triple-slash across Boss -> backflip home!
+          await moveControls.start({
+            x: [0, d * 0.55, d, d + 28, d - 18, d + 20, 0],
+            y: [0, -18, -32, -8, -38, -14, 0],
+            rotate: [0, 14, -12, 18, -14, 8, 0],
+            scale: [1, 1.08, isCrit ? 1.32 : 1.2, 1.24, 1.22, 1.05, 1],
+            transition: {
+              duration: 0.78,
+              times: [0, 0.16, 0.34, 0.5, 0.64, 0.78, 1],
+              ease: 'easeInOut',
+            },
+          });
+        } else if (hero.fighterId === 'brawler') {
+          // FIGHTER: Heavy sprint -> jab-cross -> soaring Flame Uppercut -> land back in formation!
+          await moveControls.start({
+            x: [0, d * 0.65, d, d + 14, d + 22, d * 0.4, 0],
+            y: [0, -8, 4, -12, -62, -20, 0],
+            rotate: [0, 12, 16, -8, -18, -6, 0],
+            scale: [1, 1.08, 1.18, 1.2, isCrit ? 1.38 : 1.28, 1.05, 1],
+            transition: {
+              duration: 0.82,
+              times: [0, 0.2, 0.34, 0.48, 0.66, 0.84, 1],
+              ease: 'easeOut',
+            },
+          });
+        } else if (hero.fighterId === 'knight') {
+          // KNIGHT / PALADIN: Heroic high leap -> overhead Spinning Emerald Cleave slam -> jump back!
+          await moveControls.start({
+            x: [0, d * 0.5, d * 0.92, d + 16, d + 6, d * 0.45, 0],
+            y: [0, -56, -74, 8, -10, -28, 0],
+            rotate: [0, -10, 22, 14, 4, -8, 0],
+            scale: [1, 1.12, 1.24, isCrit ? 1.36 : 1.26, 1.12, 1.05, 1],
+            transition: {
+              duration: 0.84,
+              times: [0, 0.22, 0.42, 0.58, 0.7, 0.86, 1],
+              ease: 'easeInOut',
+            },
+          });
+        } else {
+          // STRIKER (default fighter!): Rapid dash-in -> flying jump-kick + point-blank plasma burst -> back-hop!
+          await moveControls.start({
+            x: [0, d * 0.6, d, d + 18, d - 12, d * 0.45, 0],
+            y: [0, -24, -44, -18, -28, -18, 0],
+            rotate: [0, 14, 18, -10, 6, -6, 0],
+            scale: [1, 1.1, isCrit ? 1.34 : 1.24, 1.22, 1.14, 1.04, 1],
+            transition: {
+              duration: 0.78,
+              times: [0, 0.2, 0.38, 0.54, 0.68, 0.84, 1],
+              ease: 'easeInOut',
+            },
+          });
+        }
+      } finally {
+        if (active) setStriking(false);
+      }
+    };
+
+    void runAttackSequence();
+    return () => {
+      active = false;
+    };
+  }, [latestHit, allowMotion, hero.fighterId, moveControls, slot.dashX]);
+
+  return (
+    <motion.div
+      animate={moveControls}
+      style={{
+        left: slot.left,
+        bottom: slot.bottom,
+        zIndex: striking ? 38 : slot.z,
+      }}
+      className="absolute flex flex-col items-center pointer-events-none will-change-transform"
+    >
+      {/* Subtle Breathing / Victory / Cursed Idle Layer (nested so it never fights dash controls!) */}
+      <motion.div
+        animate={
+          isVictory && allowMotion
+            ? { y: [0, -16, 0] }
+            : isCursed && allowMotion
+            ? { x: [0, -4, 4, -2, 0], y: [0, -4, 3, 0] }
+            : allowMotion && !striking
+            ? { y: [0, -5, 0] }
+            : { x: 0, y: 0 }
+        }
+        transition={{
+          duration: isVictory ? 0.7 : isCursed ? 0.35 : 1.8 + (slotIndex % 3) * 0.25,
+          repeat: Infinity,
+          ease: 'easeInOut',
+        }}
+        className="relative flex flex-col items-center"
+      >
+        {/* Soft Non-Shaming Miss Indicator */}
+        {missItem && (
+          <motion.div
+            key={`miss-${missItem.id}`}
+            initial={{ opacity: 0, y: 4 }}
+            animate={{ opacity: [0, 0.95, 0], y: -26 }}
+            transition={{ duration: 0.8 }}
+            className="absolute -top-6 px-2 py-0.5 rounded-full bg-slate-900/90 border border-slate-600 text-[10px] font-black text-slate-400 tracking-wider"
+          >
+            MISS
+          </motion.div>
+        )}
+
+        {/* Boss Curse Energy Pillar on Cursed Hero */}
+        {isCursed && !striking && (
+          <div className="absolute -inset-x-2 -top-24 bottom-0 bg-gradient-to-b from-transparent via-[#A855F7]/35 to-[#FF3158]/50 blur-[2px] rounded-full animate-pulse" />
+        )}
+
+        {/* Speed Dash Trail behind Hero while charging across the stage! */}
+        {striking && (
+          <div
+            className="absolute -left-16 top-1/2 -translate-y-1/2 w-24 h-5 rounded-full blur-sm opacity-90"
+            style={{
+              background: latestHit?.isCritical
+                ? 'linear-gradient(90deg, transparent, #FFD166, #F8FAFC)'
+                : `linear-gradient(90deg, transparent, ${preset.accentHex}, ${preset.glowHex})`,
+            }}
+          />
+        )}
+
+        {/* Strike Impact Burst Aura around Hero weapon on strike! */}
+        {striking && (
+          <div
+            className="absolute -right-6 top-1/2 -translate-y-1/2 w-14 h-14 rounded-full blur-md opacity-85"
+            style={{ backgroundColor: latestHit?.isCritical ? '#FFD166' : preset.glowHex }}
+          />
+        )}
+
+        {/* Actual Hero Character Sprite (ALWAYS opacity: 1!) */}
+        <img
+          src={preset.spriteSrc}
+          alt={preset.name}
+          className={`${sizeCls} object-contain relative z-10`}
+        />
+
+        {/* Ground Shadow & Class Aura Ring */}
+        <div
+          className="w-16 h-4 -mt-3 rounded-full border-2 transition-colors"
+          style={{
+            backgroundColor: isCursed ? 'rgba(255,49,88,0.35)' : 'rgba(7,9,20,0.75)',
+            borderColor: striking
+              ? '#FFD166'
+              : isCursed
+              ? '#FF3158'
+              : `${preset.glowHex}99`,
+            boxShadow: enableMagicCircles
+              ? `0 0 14px ${striking ? '#FFD166' : isCursed ? '#FF3158' : preset.glowHex}66`
+              : undefined,
+          }}
+        />
+
+        {/* High-Contrast Projector Nameplate */}
+        <div
+          className={`mt-0.5 px-2 py-0.5 rounded-md border text-[10px] sm:text-[11px] font-black max-w-[106px] truncate shadow ${
+            striking
+              ? 'bg-[#FFD166] text-slate-950 border-white'
+              : 'bg-[#070914]/92 text-[#F8FAFC] border-white/15'
+          }`}
+        >
+          {hero.name}
+        </div>
+      </motion.div>
+    </motion.div>
+  );
+}
 
 export default function BossRaidStage({
   hud,
@@ -110,7 +325,6 @@ export default function BossRaidStage({
   const [bossFlashOn, setBossFlashOn] = useState(false);
   const [critFlashOn, setCritFlashOn] = useState(false);
   const [castWaveTick, setCastWaveTick] = useState(0);
-  const [spawnIntroDone, setSpawnIntroDone] = useState(false);
 
   const diffCfg = getBossDifficultyConfig(hud.difficulty);
   const profile = GRAPHICS_PROFILES[settings.graphics];
@@ -143,17 +357,9 @@ export default function BossRaidStage({
       ? 'critical'
       : bossFlashOn
       ? 'hit'
-      : !spawnIntroDone
-      ? 'spawn'
       : hud.bossPhase >= 2
       ? 'enraged'
       : 'idle';
-
-  // Spawn entrance animation once on battle start
-  useEffect(() => {
-    const id = setTimeout(() => setSpawnIntroDone(true), 850);
-    return () => clearTimeout(id);
-  }, []);
 
   const latestHitRef = useRef<BossRaidHitFeedItem | null>(null);
   const activeSkillTypeRef = useRef(hud.activeSkill?.type ?? null);
@@ -167,45 +373,61 @@ export default function BossRaidStage({
     allowShakeRef.current = allowShake;
   }, [hitFeed, hud.activeSkill, allowMotion, allowShake]);
 
-  // Boss Hit Recoil + Canvas Burst + Micro Screen Shake
+  // Boss Hit Recoil + Canvas Spark Burst + Micro Screen Shake (timed to hero arrival!)
   useEffect(() => {
     if (bossHitTick === 0) return;
-    setBossFlashOn(true);
-    const t = setTimeout(() => setBossFlashOn(false), 130);
     const latest = latestHitRef.current;
     const burstColor = latest ? getFighterPreset(latest.fighterId).glowHex : '#22D3EE';
-    vfxCanvasRef.current?.spawnHitBurst(0.74, 0.44, burstColor, Boolean(latest?.isCritical));
 
-    if (allowMotionRef.current) {
-      void bossControls.start({
-        x: [0, 22, -10, 6, 0],
-        scale: [1, 0.93, 1.04, 1],
-        transition: { duration: 0.24, ease: 'easeOut' },
-      });
-    }
-    if (allowShakeRef.current) {
-      void arenaShakeControls.start({
-        x: [0, -4, 4, -2, 0],
-        y: [0, 2, -2, 0],
-        transition: { duration: 0.18 },
-      });
-    }
-    return () => clearTimeout(t);
+    // Delay impact recoil 220ms so it syncs with the charging hero's strike connecting!
+    let flashTimer: ReturnType<typeof setTimeout> | null = null;
+    const impactTimer = setTimeout(() => {
+      setBossFlashOn(true);
+      flashTimer = setTimeout(() => setBossFlashOn(false), 150);
+      vfxCanvasRef.current?.spawnHitBurst(0.73, 0.46, burstColor, Boolean(latest?.isCritical));
+
+      if (allowMotionRef.current) {
+        void bossControls.start({
+          x: [0, 28, -10, 8, 0],
+          rotate: [0, 7, -3, 0],
+          scale: [1, 0.93, 1.05, 1],
+          transition: { duration: 0.28, ease: 'easeOut' },
+        });
+      }
+      if (allowShakeRef.current) {
+        void arenaShakeControls.start({
+          x: [0, -5, 5, -3, 0],
+          y: [0, 3, -3, 0],
+          transition: { duration: 0.2 },
+        });
+      }
+    }, 220);
+
+    return () => {
+      clearTimeout(impactTimer);
+      if (flashTimer) clearTimeout(flashTimer);
+    };
   }, [bossHitTick, bossControls, arenaShakeControls]);
 
   // Heavy Golden Critical Hit Shake + Flash
   useEffect(() => {
     if (bossCritTick === 0) return;
-    setCritFlashOn(true);
-    const t = setTimeout(() => setCritFlashOn(false), 240);
-    if (allowShakeRef.current) {
-      void arenaShakeControls.start({
-        x: [0, -13, 13, -8, 6, 0],
-        y: [0, 7, -7, 4, 0],
-        transition: { duration: 0.34 },
-      });
-    }
-    return () => clearTimeout(t);
+    let offTimer: ReturnType<typeof setTimeout> | null = null;
+    const delayTimer = setTimeout(() => {
+      setCritFlashOn(true);
+      offTimer = setTimeout(() => setCritFlashOn(false), 240);
+      if (allowShakeRef.current) {
+        void arenaShakeControls.start({
+          x: [0, -14, 14, -9, 6, 0],
+          y: [0, 8, -8, 4, 0],
+          transition: { duration: 0.34 },
+        });
+      }
+    }, 220);
+    return () => {
+      clearTimeout(delayTimer);
+      if (offTimer) clearTimeout(offTimer);
+    };
   }, [bossCritTick, arenaShakeControls]);
 
   // Boss Skill Cast Lunge + Multi-Target Shockwave
@@ -218,22 +440,22 @@ export default function BossRaidStage({
 
     if (allowMotionRef.current) {
       void bossControls.start({
-        x: [0, -46, -16, 10, 0],
-        y: [0, -16, 4, 0],
-        scale: [1, 1.16, 1.06, 1],
-        transition: { duration: 0.52, ease: 'easeOut' },
+        x: [0, -80, -30, 12, 0],
+        y: [0, -22, 6, 0],
+        rotate: [0, -8, -3, 0],
+        scale: [1, 1.18, 1.06, 1],
+        transition: { duration: 0.6, ease: 'easeOut' },
       });
     }
     if (allowShakeRef.current) {
       void arenaShakeControls.start({
-        x: [0, 11, -11, 7, -5, 0],
-        y: [0, -5, 5, -3, 0],
-        transition: { duration: 0.4 },
+        x: [0, 12, -12, 8, -5, 0],
+        y: [0, -6, 6, -3, 0],
+        transition: { duration: 0.42 },
       });
     }
   }, [bossCastTick, bossControls, arenaShakeControls]);
 
-  // Trigger Canvas Energy Convergence on Team Ultimate & Dissolve on Victory
   useEffect(() => {
     if (teamUltCinematic) {
       vfxCanvasRef.current?.spawnUltimateConvergence(teamUltCinematic.isCritical);
@@ -246,13 +468,43 @@ export default function BossRaidStage({
     }
   }, [hud.status]);
 
-  const stageSquad = hud.topPlayers.slice(0, 10);
-  const activeAttackerIds = new Set(hitFeed.map((h) => h.playerId));
+  // Build latest hit lookup per playerId so each HeroFighter animates when its student scores!
+  const latestHitByPlayer = new Map<string, BossRaidHitFeedItem>();
+  for (const h of hitFeed) {
+    latestHitByPlayer.set(h.playerId, h);
+  }
   const missPlayerMap = new Map(missFeed.map((m) => [m.playerId, m]));
   const cursedIdSet = new Set(hud.activeSkill?.targetPlayerIds ?? []);
   const cappedHits = hitFeed.slice(-profile.maxConcurrentDamageNumbers);
 
-  // Dynamic Phase Sky Gradient
+  // Visible stage squad (up to 10 heroes; if an attacker outside top 10 strikes, swap them into slot 10!)
+  const stageSquad = [...hud.topPlayers.slice(0, 10)];
+  const latestHitOverall = hitFeed[hitFeed.length - 1];
+  if (
+    latestHitOverall &&
+    stageSquad.length > 0 &&
+    !stageSquad.some((p) => p.playerId === latestHitOverall.playerId)
+  ) {
+    const fallbackHero: BossRaidLeaderboardEntry = {
+      playerId: latestHitOverall.playerId,
+      name: latestHitOverall.playerName,
+      fighterId: latestHitOverall.fighterId,
+      totalDamage: latestHitOverall.damage,
+      correctCount: 1,
+      totalAnswered: 1,
+      accuracyPercent: 100,
+      combo: 1,
+      maxCombo: 1,
+      shieldHits: 0,
+      ultContributions: 1,
+    };
+    if (stageSquad.length < 10) {
+      stageSquad.push(fallbackHero);
+    } else {
+      stageSquad[9] = fallbackHero;
+    }
+  }
+
   const skyGradient =
     hud.status === 'victory'
       ? 'from-[#2A1E05] via-[#120D1F] to-[#070914]'
@@ -279,8 +531,8 @@ export default function BossRaidStage({
 
   const heroSizeCls =
     stageSquad.length > 6
-      ? 'w-14 h-14 sm:w-20 sm:h-20'
-      : 'w-16 h-16 sm:w-24 sm:h-24';
+      ? 'w-16 h-16 sm:w-20 sm:h-20'
+      : 'w-20 h-20 sm:w-24 sm:h-24';
 
   return (
     <motion.div
@@ -306,12 +558,10 @@ export default function BossRaidStage({
           </radialGradient>
         </defs>
         <rect width="1440" height="520" fill="url(#abyssMoon)" />
-        {/* Distant jagged obsidian citadel spires */}
         <path
           d="M0 520 L0 330 L70 250 L110 310 L170 165 L215 290 L290 240 L345 330 L440 280 L500 185 L555 295 L660 330 L760 220 L820 110 L875 235 L960 155 L1035 280 L1140 120 L1210 265 L1295 190 L1365 290 L1440 230 L1440 520 Z"
           fill="#070914"
         />
-        {/* Glowing Phase 3 / Phase 2 Sky Lightning Rift */}
         {hud.bossPhase >= 2 && (
           <path
             d="M920 0 L890 85 L930 120 L875 215 L910 230 L850 340"
@@ -366,7 +616,6 @@ export default function BossRaidStage({
         />
       )}
 
-      {/* Golden Critical Hit Full-Arena Flash */}
       {critFlashOn && allowMotion && (
         <div className="absolute inset-0 z-35 bg-[#FFD166]/20 pointer-events-none" />
       )}
@@ -378,17 +627,17 @@ export default function BossRaidStage({
       <div className="relative z-20 flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-7 pb-3 grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch min-h-0">
         {/* LEFT/CENTER (9 cols): CINEMATIC BATTLEGROUND + TEAM ULTIMATE GAUGE */}
         <div className="lg:col-span-9 flex flex-col justify-between gap-2.5 min-h-0">
-          <div className="relative flex-1 min-h-[360px] sm:min-h-[430px] rounded-3xl border border-[#A855F7]/25 bg-[#070914]/55 overflow-hidden shadow-[0_0_50px_rgba(7,9,20,0.9)]">
-            {/* Perspective Stone Battle Floor + Energy Fissure Cracks */}
+          <div className="relative flex-1 min-h-[380px] sm:min-h-[450px] rounded-3xl border border-[#A855F7]/25 bg-[#070914]/55 overflow-hidden shadow-[0_0_50px_rgba(7,9,20,0.9)]">
+            {/* Perspective Stone Battle Floor */}
             <div
               className="absolute inset-x-0 bottom-0 h-[52%] pointer-events-none z-0"
               style={{
                 background:
                   hud.bossPhase === 3
-                    ? 'radial-gradient(ellipse at 65% 85%, rgba(34,211,238,0.22) 0%, rgba(22,11,46,0.92) 55%, rgba(7,9,20,0.98) 100%)'
+                    ? 'radial-gradient(ellipse at 68% 85%, rgba(34,211,238,0.22) 0%, rgba(22,11,46,0.92) 55%, rgba(7,9,20,0.98) 100%)'
                     : hud.bossPhase === 2
-                    ? 'radial-gradient(ellipse at 65% 85%, rgba(255,49,88,0.25) 0%, rgba(22,11,46,0.92) 55%, rgba(7,9,20,0.98) 100%)'
-                    : 'radial-gradient(ellipse at 65% 85%, rgba(168,85,247,0.26) 0%, rgba(15,10,34,0.92) 55%, rgba(7,9,20,0.98) 100%)',
+                    ? 'radial-gradient(ellipse at 68% 85%, rgba(255,49,88,0.25) 0%, rgba(22,11,46,0.92) 55%, rgba(7,9,20,0.98) 100%)'
+                    : 'radial-gradient(ellipse at 68% 85%, rgba(168,85,247,0.26) 0%, rgba(15,10,34,0.92) 55%, rgba(7,9,20,0.98) 100%)',
               }}
             />
             <div className="absolute inset-x-0 bottom-[52%] h-[1px] bg-gradient-to-r from-transparent via-[#A855F7]/50 to-transparent pointer-events-none z-0" />
@@ -423,235 +672,29 @@ export default function BossRaidStage({
               settings={settings}
             />
 
-            {/* ── LEFT SIDE: AUTO-SCALING JRPG HERO BATTLE FORMATION ── */}
+            {/* ── LEFT SIDE: REAL ANIMATED JRPG HERO SQUAD (EACH HERO PHYSICALLY RUNS TO STRIKE BOSS!) ── */}
             {stageSquad.length === 0 ? (
               <div className="absolute left-12 top-1/2 -translate-y-1/2 z-10 text-sm font-bold text-slate-400">
                 รอฮีโร่เข้าสู่สนามรบ...
               </div>
             ) : (
-              stageSquad.map((hero, idx) => {
-                const preset = getFighterPreset(hero.fighterId);
-                const role = CLASS_ROLE_LABEL[hero.fighterId];
-                const slot = FORMATION_SLOTS[idx % FORMATION_SLOTS.length];
-                const isChargingMelee =
-                  activeAttackerIds.has(hero.playerId) && role.kind === 'melee';
-                const isCastingRanged =
-                  activeAttackerIds.has(hero.playerId) && role.kind !== 'melee';
-                const isCursed = cursedIdSet.has(hero.playerId);
-                const missItem = missPlayerMap.get(hero.playerId);
-
-                return (
-                  <motion.div
-                    key={hero.playerId}
-                    animate={
-                      hud.status === 'victory' && allowMotion
-                        ? { y: [0, -16, 0], scale: 1.05 }
-                        : isCursed && allowMotion
-                        ? { y: [0, -5, 4, 0], x: [0, -4, 4, 0] }
-                        : isCastingRanged && allowMotion
-                        ? { x: [0, 14, 0], scale: [1, 1.12, 1] }
-                        : allowMotion
-                        ? {
-                            y: [0, -5, 0],
-                            opacity: isChargingMelee ? 0.2 : 1,
-                            scale: isChargingMelee ? 0.9 : 1,
-                          }
-                        : { opacity: isChargingMelee ? 0.25 : 1 }
-                    }
-                    transition={{
-                      y: {
-                        duration:
-                          hud.status === 'victory'
-                            ? 0.75
-                            : isCursed
-                            ? 0.35
-                            : 1.9 + (idx % 3) * 0.25,
-                        repeat: Infinity,
-                        ease: 'easeInOut',
-                      },
-                      x: { duration: 0.28 },
-                      opacity: { duration: 0.14 },
-                    }}
-                    style={{ left: slot.left, bottom: slot.bottom, zIndex: slot.z }}
-                    className="absolute flex flex-col items-center pointer-events-none"
-                  >
-                    {/* Soft Non-Shaming Miss Indicator */}
-                    {missItem && (
-                      <motion.div
-                        key={`miss-${missItem.id}`}
-                        initial={{ opacity: 0, y: 4 }}
-                        animate={{ opacity: [0, 0.9, 0], y: -26 }}
-                        transition={{ duration: 0.85 }}
-                        className="absolute -top-6 px-2 py-0.5 rounded-full bg-slate-900/90 border border-slate-600 text-[10px] font-black text-slate-400 tracking-wider"
-                      >
-                        MISS
-                      </motion.div>
-                    )}
-
-                    {/* Boss Curse Energy Pillar on Cursed Hero */}
-                    {isCursed && (
-                      <div className="absolute -inset-x-2 -top-24 bottom-0 bg-gradient-to-b from-transparent via-[#A855F7]/35 to-[#FF3158]/50 blur-[2px] rounded-full animate-pulse" />
-                    )}
-
-                    {/* Mage / Ranger Cast Glow Circle */}
-                    {isCastingRanged && (
-                      <div
-                        className="absolute inset-0 rounded-full blur-md opacity-70"
-                        style={{ backgroundColor: preset.glowHex }}
-                      />
-                    )}
-
-                    {/* Hero Sprite */}
-                    <img
-                      src={preset.spriteSrc}
-                      alt={preset.name}
-                      className={`${heroSizeCls} object-contain drop-shadow-[0_10px_14px_rgba(0,0,0,0.92)] relative z-10`}
-                    />
-
-                    {/* Ground Shadow & Class Aura Ring */}
-                    <div
-                      className="w-16 h-4 -mt-3 rounded-full border-2 transition-colors"
-                      style={{
-                        backgroundColor: isCursed ? 'rgba(255,49,88,0.35)' : 'rgba(7,9,20,0.75)',
-                        borderColor: isCursed ? '#FF3158' : `${preset.glowHex}99`,
-                        boxShadow: profile.enableMagicCircles
-                          ? `0 0 14px ${isCursed ? '#FF3158' : preset.glowHex}66`
-                          : undefined,
-                      }}
-                    />
-
-                    {/* High-Contrast Projector Nameplate (compact so it never obscures combat) */}
-                    <div className="mt-0.5 px-2 py-0.5 rounded-md bg-[#070914]/92 border border-white/15 text-[10px] sm:text-[11px] font-black text-[#F8FAFC] max-w-[104px] truncate shadow">
-                      {hero.name}
-                    </div>
-                  </motion.div>
-                );
-              })
+              stageSquad.map((hero, idx) => (
+                <RaidHeroFighter
+                  key={hero.playerId}
+                  hero={hero}
+                  slotIndex={idx}
+                  sizeCls={heroSizeCls}
+                  latestHit={latestHitByPlayer.get(hero.playerId) ?? null}
+                  missItem={missPlayerMap.get(hero.playerId) ?? null}
+                  isCursed={cursedIdSet.has(hero.playerId)}
+                  isVictory={hud.status === 'victory'}
+                  allowMotion={allowMotion}
+                  enableMagicCircles={profile.enableMagicCircles}
+                />
+              ))
             )}
 
-            {/* ── CLASS-SPECIFIC HERO ATTACK ANIMATIONS (MELEE DASH / RANGER BEAM / MAGE ARCANE BLAST) ── */}
-            <AnimatePresence>
-              {cappedHits.map((hit) => {
-                const preset = getFighterPreset(hit.fighterId);
-                const role = CLASS_ROLE_LABEL[hit.fighterId];
-                const topPct = 18 + (hit.laneIndex % 4) * 16;
-
-                if (role.kind === 'ranged') {
-                  // RANGER (Cyber Striker): Spinning Cyan Target Lock Reticle + High-Velocity Energy Bolt!
-                  return (
-                    <div key={`ranger-${hit.id}`} className="pointer-events-none">
-                      <motion.div
-                        initial={{ left: '22%', top: `${topPct + 6}%`, scaleX: 0.25, opacity: 1 }}
-                        animate={{
-                          left: ['22%', '62%'],
-                          scaleX: [0.35, 1.45, 0.7],
-                          opacity: [1, 1, 0],
-                        }}
-                        exit={{ opacity: 0 }}
-                        transition={{ duration: 0.36, ease: 'easeOut' }}
-                        style={{ transformOrigin: 'left center' }}
-                        className="absolute z-30 flex items-center"
-                      >
-                        <div
-                          className="w-40 sm:w-56 h-3 rounded-full shadow-[0_0_24px_#22D3EE]"
-                          style={{
-                            background: hit.isCritical
-                              ? 'linear-gradient(90deg, transparent, #FFD166, #FFFFFF)'
-                              : 'linear-gradient(90deg, transparent, #0EA5E9, #22D3EE, #FFFFFF)',
-                          }}
-                        />
-                      </motion.div>
-                      <motion.div
-                        initial={{ scale: 1.8, opacity: 0.9, rotate: 0 }}
-                        animate={{ scale: 0.8, opacity: 0, rotate: 180 }}
-                        transition={{ duration: 0.45 }}
-                        style={{ left: `${hit.xPercent}%`, top: `${hit.yPercent}%` }}
-                        className="absolute z-35 -translate-x-1/2 -translate-y-1/2 w-16 h-16 rounded-full border-2 border-dashed border-[#22D3EE]"
-                      />
-                    </div>
-                  );
-                }
-
-                if (role.kind === 'magic') {
-                  // MAGE / KNIGHT (Emerald Striker): Arcane Casting Circle + Thick Radiant Energy Wave!
-                  return (
-                    <div key={`mage-${hit.id}`} className="pointer-events-none">
-                      <motion.div
-                        initial={{ scale: 0.3, opacity: 0.95, rotate: 0 }}
-                        animate={{ scale: 1.4, opacity: 0, rotate: 120 }}
-                        transition={{ duration: 0.52 }}
-                        style={{ left: '22%', top: `${topPct + 2}%` }}
-                        className="absolute z-25 w-20 h-20 rounded-full border-4 border-emerald-300 shadow-[0_0_25px_#34D399]"
-                      />
-                      <motion.div
-                        initial={{ left: '24%', top: `${topPct + 3}%`, scaleX: 0.2, opacity: 1 }}
-                        animate={{
-                          left: ['24%', '56%'],
-                          scaleX: [0.3, 1.5, 1],
-                          opacity: [1, 1, 0],
-                        }}
-                        exit={{ opacity: 0 }}
-                        transition={{ duration: 0.48, ease: 'easeOut' }}
-                        style={{ transformOrigin: 'left center' }}
-                        className="absolute z-30 flex items-center"
-                      >
-                        <div
-                          className="w-44 sm:w-64 h-8 rounded-full blur-[1px] shadow-[0_0_32px_#34D399]"
-                          style={{
-                            background: hit.isCritical
-                              ? 'linear-gradient(90deg, transparent, #FFD166, #22D3EE, #FFFFFF)'
-                              : 'linear-gradient(90deg, transparent, #10B981, #34D399, #FFFFFF)',
-                          }}
-                        />
-                      </motion.div>
-                    </div>
-                  );
-                }
-
-                // Assassin (Shadow Dash + Afterimage) & Fighter (Flame Rush Impact)
-                return (
-                  <motion.div
-                    key={`charge-${hit.id}`}
-                    initial={{ left: '14%', top: `${topPct}%`, scale: 0.9, opacity: 0.95 }}
-                    animate={
-                      allowMotion
-                        ? {
-                            left: ['14%', '56%', '51%', '18%'],
-                            top: [
-                              `${topPct}%`,
-                              `${Math.max(10, topPct - 10)}%`,
-                              `${topPct}%`,
-                              `${topPct}%`,
-                            ],
-                            scale: hit.isCritical ? [1, 1.48, 1.2, 0.85] : [0.95, 1.3, 1.1, 0.85],
-                            opacity: [0.95, 1, 1, 0],
-                          }
-                        : { left: '42%', opacity: [1, 0] }
-                    }
-                    exit={{ opacity: 0 }}
-                    transition={{ duration: 0.68, times: [0, 0.4, 0.68, 1], ease: 'easeOut' }}
-                    className="absolute z-30 pointer-events-none flex flex-col items-center"
-                  >
-                    {/* Assassin / Fighter Afterimage Trail */}
-                    <div
-                      className="absolute -left-16 top-1/2 -translate-y-1/2 w-24 h-4 rounded-full blur-sm opacity-85"
-                      style={{
-                        background: hit.isCritical
-                          ? 'linear-gradient(90deg, transparent, #FFD166, #F8FAFC)'
-                          : `linear-gradient(90deg, transparent, ${preset.glowHex})`,
-                      }}
-                    />
-                    <img
-                      src={preset.spriteSrc}
-                      alt={preset.name}
-                      className="w-24 h-24 sm:w-28 sm:h-28 object-contain drop-shadow-[0_0_18px_rgba(255,209,102,0.75)]"
-                    />
-                  </motion.div>
-                );
-              })}
-            </AnimatePresence>
-
-            {/* ── ANTI-OVERLAP FLOATING DAMAGE NUMBERS (White=Normal, Gold=Crit, Gold+Cyan=Ult) ── */}
+            {/* ── IMPACT X-SLASH & ANTI-OVERLAP FLOATING DAMAGE NUMBERS ON BOSS (synced to hero strike!) ── */}
             <AnimatePresence>
               {cappedHits.map((hit) => {
                 const preset = getFighterPreset(hit.fighterId);
@@ -663,25 +706,24 @@ export default function BossRaidStage({
                 return (
                   <motion.div
                     key={`dmg-${hit.id}`}
-                    initial={{ opacity: 0, scale: 0.45, y: 14 }}
+                    initial={{ opacity: 0, scale: 0.45, y: 12 }}
                     animate={{
                       opacity: [0, 1, 1, 0],
-                      scale: hit.isCritical ? [0.6, 1.38, 1.12, 0.96] : [0.65, 1.1, 1, 0.92],
+                      scale: hit.isCritical ? [0.6, 1.4, 1.14, 0.96] : [0.65, 1.12, 1, 0.92],
                       y: -64,
                     }}
                     exit={{ opacity: 0 }}
-                    transition={{ duration: 0.9, ease: 'easeOut' }}
+                    transition={{ delay: 0.2, duration: 0.85, ease: 'easeOut' }}
                     style={{ left: `${hit.xPercent}%`, top: `${hit.yPercent}%` }}
                     className="absolute z-40 -translate-x-1/2 pointer-events-none flex flex-col items-center"
                   >
-                    {/* Anime X-Slash Cross on Impact */}
                     <div className="relative w-16 h-16 -mb-9 flex items-center justify-center">
                       <div
-                        className="absolute w-20 h-1.5 rounded-full rotate-45 shadow-[0_0_14px_white]"
+                        className="absolute w-24 h-1.5 rounded-full rotate-45 shadow-[0_0_16px_white]"
                         style={{ backgroundColor: slashColor }}
                       />
                       <div
-                        className="absolute w-20 h-1.5 rounded-full -rotate-45 shadow-[0_0_14px_white]"
+                        className="absolute w-24 h-1.5 rounded-full -rotate-45 shadow-[0_0_16px_white]"
                         style={{ backgroundColor: '#F8FAFC' }}
                       />
                     </div>
@@ -713,7 +755,7 @@ export default function BossRaidStage({
               })}
             </AnimatePresence>
 
-            {/* ── BOSS TELEGRAPH TARGETING LINE & SKILL SWEEP BEAM ── */}
+            {/* ── BOSS TELEGRAPH DANGER ZONE ── */}
             {hud.pendingSkill && (
               <div className="absolute right-[26%] left-[6%] top-[44%] h-20 z-15 pointer-events-none border-y-2 border-dashed border-[#FF3158]/80 bg-[#FF3158]/10 animate-pulse flex items-center justify-center">
                 <span className="px-3 py-0.5 rounded bg-[#070914]/90 text-[11px] font-black tracking-widest text-[#FF3158]">
@@ -722,11 +764,10 @@ export default function BossRaidStage({
               </div>
             )}
 
-            {/* DISTINCT BOSS SKILL VISUAL CINEMATICS BY SKILL TYPE */}
+            {/* ── DISTINCT BOSS SKILL VISUAL CINEMATICS BY SKILL TYPE ── */}
             <AnimatePresence>
               {castWaveTick > 0 && hud.activeSkill && allowMotion && (
                 hud.activeSkill.type === 'half-screen' ? (
-                  /* DARKNESS SLASH: Giant Diagonal Violet-Crimson Energy Cleave! */
                   <motion.div
                     key={`boss-slash-${castWaveTick}`}
                     initial={{ scaleX: 0, opacity: 1 }}
@@ -736,7 +777,6 @@ export default function BossRaidStage({
                     className="absolute inset-x-[-10%] top-[44%] h-14 -rotate-12 z-30 pointer-events-none bg-gradient-to-l from-white via-[#A855F7] to-[#FF3158] shadow-[0_0_55px_#A855F7]"
                   />
                 ) : hud.activeSkill.type === 'moving-choices' ? (
-                  /* CHAOS SHUFFLE: Spinning Cyan-Violet Vortex Rings over Hero Squad! */
                   <motion.div
                     key={`boss-chaos-${castWaveTick}`}
                     initial={{ scale: 0.3, rotate: 0, opacity: 0.95 }}
@@ -746,7 +786,6 @@ export default function BossRaidStage({
                     className="absolute left-[18%] top-[36%] w-44 h-44 rounded-full border-8 border-dashed border-[#22D3EE] shadow-[0_0_50px_#A855F7] z-30 pointer-events-none"
                   />
                 ) : hud.activeSkill.type === 'blur' ? (
-                  /* SHADOW MIST: Rolling Dense Dark-Indigo Mist Cloud sweeping left! */
                   <motion.div
                     key={`boss-mist-${castWaveTick}`}
                     initial={{ x: '45%', opacity: 0.9 }}
@@ -756,7 +795,6 @@ export default function BossRaidStage({
                     className="absolute inset-y-[12%] inset-x-0 z-30 pointer-events-none bg-[radial-gradient(ellipse_at_center,rgba(129,140,248,0.55),rgba(22,11,46,0.75)_60%,transparent_80%)] blur-xl"
                   />
                 ) : hud.activeSkill.type === 'freeze-lock' ? (
-                  /* DRAGON ROAR: Expanding Crimson-Gold Sonic Shockwave Rings! */
                   <motion.div
                     key={`boss-roar-${castWaveTick}`}
                     initial={{ scale: 0.25, opacity: 1 }}
@@ -766,7 +804,6 @@ export default function BossRaidStage({
                     className="absolute right-[18%] top-[34%] w-48 h-48 rounded-full border-[10px] border-[#FF3158] shadow-[0_0_65px_#FFD166] z-30 pointer-events-none"
                   />
                 ) : (
-                  /* MINI CURSE: Arcane Purple Beam Sweep! */
                   <motion.div
                     key={`boss-beam-${castWaveTick}`}
                     initial={{ scaleX: 0, opacity: 0.95 }}
@@ -780,9 +817,8 @@ export default function BossRaidStage({
               )}
             </AnimatePresence>
 
-            {/* ── RIGHT SIDE: COLOSSAL ANIMATED BOSS ENTITY (FSM DRIVEN, ZERO BOXES!) ── */}
-            <div className="absolute right-[2%] sm:right-[5%] bottom-[8%] w-[48%] sm:w-[46%] h-[86%] z-20 flex flex-col items-center justify-end pointer-events-none">
-              {/* Rotating Arcane Magic Floor Sigil */}
+            {/* ── RIGHT SIDE: COLOSSAL ANIMATED BOSS ENTITY (ALWAYS VISIBLE, opacity: 1 GUARANTEED!) ── */}
+            <div className="absolute right-[2%] sm:right-[4%] bottom-[8%] w-[48%] sm:w-[46%] h-[86%] z-20 flex flex-col items-center justify-end pointer-events-none">
               {profile.enableMagicCircles && (
                 <motion.div
                   animate={allowMotion ? { rotate: 360 } : undefined}
@@ -803,33 +839,33 @@ export default function BossRaidStage({
                 />
               )}
 
-              {/* Ground Contact Shadow */}
               <div className="absolute bottom-3 w-56 h-8 rounded-full bg-black/80 blur-md" />
 
-              {/* Volumetric Boss Aura Glow */}
               <div
                 className={`absolute w-72 h-72 sm:w-96 sm:h-96 rounded-full blur-3xl transition-colors duration-500 ${bossAuraColor}`}
               />
 
-              {/* Boss FSM Container */}
-              <motion.div animate={bossControls} className="relative z-10 flex flex-col items-center">
+              {/* Boss FSM Container: initial={false} so Boss is NEVER stuck at opacity: 0! */}
+              <motion.div animate={bossControls} className="relative z-10 flex flex-col items-center will-change-transform">
                 <motion.div
-                  initial={allowMotion ? { scale: 0.72, y: -35, opacity: 0 } : false}
+                  initial={false}
                   animate={
                     bossAnimState === 'defeated'
-                      ? { y: 36, opacity: 0.12, scale: 0.82, rotate: 14 }
+                      ? { y: 36, opacity: 0.14, scale: 0.82, rotate: 14 }
                       : bossAnimState === 'stagger' && allowMotion
-                      ? { rotate: [-6, 6, -6], y: [0, 8, 0] }
+                      ? { opacity: 1, scale: 1, rotate: [-6, 6, -6], y: [0, 8, 0] }
                       : bossAnimState === 'charging' && allowMotion
-                      ? { scale: [1, 1.09, 1.02], y: [0, -18, -10] }
+                      ? { opacity: 1, scale: [1, 1.1, 1.02], y: [0, -18, -10] }
                       : allowMotion
                       ? {
+                          opacity: 1,
+                          scale: 1,
                           y: [0, -14, 0],
-                          scaleY: [1, 1.025, 1],
+                          scaleY: [1, 1.03, 1],
                           rotate:
-                            hud.bossPhase === 3 ? [-2.5, 2.5, -2.5] : [0, 1.2, -1.2, 0],
+                            hud.bossPhase === 3 ? [-2.5, 2.5, -2.5] : [0, 1.4, -1.4, 0],
                         }
-                      : { opacity: 1 }
+                      : { opacity: 1, scale: 1, y: 0, rotate: 0 }
                   }
                   transition={
                     bossAnimState === 'defeated'
@@ -844,28 +880,26 @@ export default function BossRaidStage({
                               ? 1.15
                               : hud.bossPhase === 2
                               ? 1.5
-                              : 2.5,
+                              : 2.4,
                           repeat: Infinity,
                           ease: 'easeInOut',
                         }
                   }
                   className="relative"
                 >
-                  {/* Shield Hex Barrier Dome */}
                   {isShielded && (
                     <div className="absolute -inset-4 rounded-full border-4 border-[#22D3EE]/90 bg-[#22D3EE]/12 shadow-[0_0_55px_rgba(34,211,238,0.6)] animate-pulse flex items-start justify-center pt-2 z-20">
                       <Shield className="w-8 h-8 text-[#22D3EE]" />
                     </div>
                   )}
 
-                  {/* Colossal Transparent 2D Anime Dragon Boss Asset (2.5-3x Hero Scale!) */}
+                  {/* Colossal Transparent 2D Anime Dragon Boss Sprite */}
                   <img
                     src={diffCfg.bossSpriteSrc}
                     alt={hud.bossName}
-                    className="w-64 h-64 sm:w-80 sm:h-80 lg:w-[370px] lg:h-[370px] object-contain drop-shadow-[0_18px_36px_rgba(0,0,0,0.95)]"
+                    className="w-64 h-64 sm:w-80 sm:h-80 lg:w-[380px] lg:h-[380px] object-contain"
                   />
 
-                  {/* GPU-safe White Hit-Flash Bloom */}
                   {bossFlashOn && (
                     <div className="absolute inset-8 rounded-full bg-white/55 blur-xl pointer-events-none z-20" />
                   )}
@@ -873,7 +907,7 @@ export default function BossRaidStage({
               </motion.div>
             </div>
 
-            {/* ── CINEMATIC OVERLAYS (TELEGRAPH / PHASE TRANSITION / TEAM ULTIMATE / VICTORY-DEFEAT) ── */}
+            {/* ── CINEMATIC OVERLAYS ── */}
             <BossRaidCinematics
               hud={hud}
               phaseBanner={phaseBanner}
@@ -948,7 +982,6 @@ export default function BossRaidStage({
                         : 'bg-[#070914]/90 border-slate-800'
                     }`}
                   >
-                    {/* Class Color Left Accent Bar */}
                     <div
                       className="absolute inset-y-0 left-0 w-1"
                       style={{ backgroundColor: preset.accentHex }}

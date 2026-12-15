@@ -7,10 +7,10 @@ import type { SurvivalSnapshot } from '@/lib/arcade/arcadeTypes';
 import { triggerHaptic } from '@/utils/soundEffects';
 
 const CHOICE_STYLES = [
-  { label: 'A', shape: '▲', cls: 'bg-rose-600 active:bg-rose-500 border-rose-400 text-white' },
-  { label: 'B', shape: '◆', cls: 'bg-sky-600 active:bg-sky-500 border-sky-400 text-white' },
-  { label: 'C', shape: '●', cls: 'bg-amber-500 active:bg-amber-400 border-amber-300 text-slate-950' },
-  { label: 'D', shape: '■', cls: 'bg-emerald-600 active:bg-emerald-500 border-emerald-400 text-white' },
+  { label: 'A', shape: '▲', cls: 'bg-rose-600 active:bg-rose-500 border-rose-400 text-white', badge: 'bg-black/30 text-white' },
+  { label: 'B', shape: '◆', cls: 'bg-sky-600 active:bg-sky-500 border-sky-400 text-white', badge: 'bg-black/30 text-white' },
+  { label: 'C', shape: '●', cls: 'bg-amber-400 active:bg-amber-300 border-amber-200 text-slate-950', badge: 'bg-slate-950/85 text-amber-300' },
+  { label: 'D', shape: '■', cls: 'bg-emerald-600 active:bg-emerald-500 border-emerald-400 text-white', badge: 'bg-black/30 text-white' },
 ] as const;
 
 interface SurvivalMobileProps {
@@ -86,7 +86,7 @@ export default function SurvivalMobile({
             </span>
             <h1 className="text-2xl font-black mt-2">{name}</h1>
             <p className="text-xs text-slate-400">
-              ผู้เข้าแข่งขัน {snap.totalCount} คน • คุณมี 3 หัวใจ ตอบผิดหรือหมดเวลาเสีย 1 ดวง!
+              ผู้เข้าแข่งขัน {snap.totalCount} คน • คุณมี {snap.startingHearts} หัวใจ (ข้อละ {Math.round(snap.baseRoundDurationMs / 1000)} วินาที) ตอบผิดหรือหมดเวลาเสีย 1 ดวง!
             </p>
           </div>
           <div className="rounded-2xl bg-slate-950 border border-slate-800 p-4 flex items-center justify-center gap-2 text-sm font-bold text-emerald-300">
@@ -206,17 +206,26 @@ export default function SurvivalMobile({
       {/* Top Hearts & Timer Strip */}
       <div className="space-y-1.5">
         <div className="flex items-center justify-between text-xs font-black">
-          <div className="flex items-center gap-1">
-            {Array.from({ length: me?.maxHearts ?? 3 }).map((_, idx) => (
-              <Heart
-                key={idx}
-                className={`w-5 h-5 ${
-                  idx < (me?.hearts ?? 0)
-                    ? 'text-rose-500 fill-rose-500'
-                    : 'text-slate-700'
-                }`}
-              />
-            ))}
+          <div className="flex items-center gap-1 flex-wrap">
+            {(me?.maxHearts ?? snap.startingHearts) <= 5 ? (
+              Array.from({ length: me?.maxHearts ?? snap.startingHearts }).map((_, idx) => (
+                <Heart
+                  key={idx}
+                  className={`w-5 h-5 ${
+                    idx < (me?.hearts ?? 0)
+                      ? 'text-rose-500 fill-rose-500'
+                      : 'text-slate-700'
+                  }`}
+                />
+              ))
+            ) : (
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-500/20 border border-rose-400/50 text-rose-300 font-mono text-xs font-black">
+                <Heart className="w-4 h-4 text-rose-500 fill-rose-500" />
+                <span>
+                  {me?.hearts ?? 0} / {me?.maxHearts ?? snap.startingHearts}
+                </span>
+              </span>
+            )}
             <span className="ml-1 text-slate-300">R{snap.roundNumber}</span>
           </div>
           <span className="font-mono text-amber-300">
@@ -306,10 +315,14 @@ export default function SurvivalMobile({
                   : `${st.cls} disabled:opacity-40`
               }`}
             >
-              <span className="text-xs font-black px-2 py-0.5 rounded-md bg-black/25">
+              <span className={`text-xs font-black px-2 py-0.5 rounded-md ${st.badge}`}>
                 {st.shape} {st.label}
               </span>
-              <span className="text-base sm:text-lg font-black leading-snug break-words line-clamp-3">
+              <span
+                className={`font-black leading-snug break-words whitespace-normal ${
+                  choice.length > 26 ? 'text-sm sm:text-base' : 'text-lg sm:text-xl'
+                }`}
+              >
                 {choice}
               </span>
             </button>

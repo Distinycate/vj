@@ -16,10 +16,10 @@ import {
 import { triggerHaptic } from '@/utils/soundEffects';
 
 const CHOICE_STYLES = [
-  { label: 'A', shape: '▲', cls: 'bg-rose-600 active:bg-rose-500 border-rose-400 text-white' },
-  { label: 'B', shape: '◆', cls: 'bg-sky-600 active:bg-sky-500 border-sky-400 text-white' },
-  { label: 'C', shape: '●', cls: 'bg-amber-500 active:bg-amber-400 border-amber-300 text-slate-950' },
-  { label: 'D', shape: '■', cls: 'bg-emerald-600 active:bg-emerald-500 border-emerald-400 text-white' },
+  { label: 'A', shape: '▲', cls: 'bg-rose-600 active:bg-rose-500 border-rose-400 text-white', badge: 'bg-black/30 text-white' },
+  { label: 'B', shape: '◆', cls: 'bg-sky-600 active:bg-sky-500 border-sky-400 text-white', badge: 'bg-black/30 text-white' },
+  { label: 'C', shape: '●', cls: 'bg-amber-400 active:bg-amber-300 border-amber-200 text-slate-950', badge: 'bg-slate-950/85 text-amber-300' },
+  { label: 'D', shape: '■', cls: 'bg-emerald-600 active:bg-emerald-500 border-emerald-400 text-white', badge: 'bg-black/30 text-white' },
 ] as const;
 
 // Smooth playful dodge trajectories for each of the 4 choices during 'moving-choices' Boss Skill!
@@ -113,14 +113,17 @@ export default function BossRaidMobile({
     }
   }, [hud.pendingSkill]);
 
+  // Only run 100ms countdown interval when a Boss Skill or Telegraph is actually active (0 idle CPU/battery drain!)
+  const hasSkillTimers = Boolean(hud.activeSkill || hud.pendingSkill);
   useEffect(() => {
+    if (!hasSkillTimers) return;
     const id = setInterval(() => {
       const now = Date.now();
       setSkillRemainingMs(Math.max(0, skillDeadlineRef.current - now));
       setPendingSkillRemMs(Math.max(0, pendingDeadlineRef.current - now));
     }, 100);
     return () => clearInterval(id);
-  }, []);
+  }, [hasSkillTimers]);
 
   useEffect(() => {
     if (question && pendingQIdx !== null && pendingQIdx !== question.questionIndex) {
@@ -315,12 +318,16 @@ export default function BossRaidMobile({
                     isMovingChoices ? 'shadow-[0_0_20px_rgba(168,85,247,0.55)]' : ''
                   }`}
                 >
-                  <span className="text-xs font-black px-2 py-0.5 rounded-md bg-black/25">
+                  <span className={`text-xs font-black px-2 py-0.5 rounded-md ${st.badge}`}>
                     {st.shape} {st.label}
                   </span>
                   <span
-                    className={`font-black leading-snug break-words line-clamp-3 ${
-                      isHalfScreen ? 'text-xs' : 'text-lg sm:text-xl'
+                    className={`font-black leading-snug break-words whitespace-normal ${
+                      isHalfScreen
+                        ? 'text-xs'
+                        : choice.length > 26
+                        ? 'text-sm sm:text-base'
+                        : 'text-lg sm:text-xl'
                     }`}
                   >
                     {choice}

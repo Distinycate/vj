@@ -5,10 +5,10 @@ import { getFighterPreset } from '@/lib/battle/battleTypes';
 import type { SurvivalSnapshot } from '@/lib/arcade/arcadeTypes';
 
 const CHOICE_META = [
-  { label: 'A', shape: '▲', cls: 'border-rose-500/50 bg-rose-950/35 text-rose-100' },
-  { label: 'B', shape: '◆', cls: 'border-sky-500/50 bg-sky-950/35 text-sky-100' },
-  { label: 'C', shape: '●', cls: 'border-amber-500/50 bg-amber-950/35 text-amber-100' },
-  { label: 'D', shape: '■', cls: 'border-emerald-500/50 bg-emerald-950/35 text-emerald-100' },
+  { label: 'A', shape: '▲', cls: 'border-rose-400/80 bg-rose-900/65 text-white', badge: 'bg-rose-600 text-white' },
+  { label: 'B', shape: '◆', cls: 'border-sky-400/80 bg-sky-900/65 text-white', badge: 'bg-sky-600 text-white' },
+  { label: 'C', shape: '●', cls: 'border-amber-300/80 bg-amber-900/60 text-white', badge: 'bg-amber-400 text-slate-950' },
+  { label: 'D', shape: '■', cls: 'border-emerald-400/80 bg-emerald-900/65 text-white', badge: 'bg-emerald-600 text-white' },
 ] as const;
 
 interface SurvivalStageProps {
@@ -171,10 +171,10 @@ export default function SurvivalStage({
                         : meta.cls
                     }`}
                   >
-                    <span className="px-2.5 py-1 rounded-lg bg-black/35 text-xs font-black shrink-0">
+                    <span className={`px-2.5 py-1 rounded-lg text-xs font-black shrink-0 ${meta.badge}`}>
                       {meta.shape} {meta.label}
                     </span>
-                    <span className="text-lg sm:text-xl font-black leading-snug flex-1">
+                    <span className="text-lg sm:text-xl font-black leading-snug break-words whitespace-normal flex-1">
                       {choice}
                     </span>
                     {isCorrectChoice && (
@@ -265,16 +265,25 @@ export default function SurvivalStage({
                 <div className="min-w-0 flex-1">
                   <div className="text-xs font-black text-white truncate">{p.name}</div>
                   <div className="flex items-center gap-0.5 mt-0.5">
-                    {Array.from({ length: p.maxHearts }).map((_, i) => (
-                      <Heart
-                        key={i}
-                        className={`w-3.5 h-3.5 ${
-                          i < p.hearts
-                            ? 'text-rose-500 fill-rose-500'
-                            : 'text-slate-700'
-                        }`}
-                      />
-                    ))}
+                    {p.maxHearts <= 5 ? (
+                      Array.from({ length: p.maxHearts }).map((_, i) => (
+                        <Heart
+                          key={i}
+                          className={`w-3.5 h-3.5 ${
+                            i < p.hearts
+                              ? 'text-rose-500 fill-rose-500'
+                              : 'text-slate-700'
+                          }`}
+                        />
+                      ))
+                    ) : (
+                      <span className="inline-flex items-center gap-1 text-[11px] font-mono font-black text-rose-400">
+                        <Heart className="w-3.5 h-3.5 fill-rose-500 text-rose-500" />
+                        <span>
+                          {p.hearts}/{p.maxHearts}
+                        </span>
+                      </span>
+                    )}
                   </div>
                 </div>
               </div>
