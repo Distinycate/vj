@@ -1,0 +1,209 @@
+import type {
+  BattleQuestion,
+  FighterId,
+  PublicBattleQuestion,
+} from '../battle/battleTypes.ts';
+
+export type ArcadeGameMode = 'battle' | 'boss-raid' | 'bomb-pass' | 'survival';
+
+// ── 🐉 BOSS RAID (Co-op 30–40 Players vs Giant Boss) ─────────────────────────
+export interface BossRaidPlayer {
+  playerId: string;
+  name: string;
+  fighterId: FighterId;
+  totalAnswered: number;
+  correctCount: number;
+  totalDamage: number;
+  shieldHits: number;
+  currentQuestionIndex: number;
+  questionStartedAtMs: number;
+  stunUntilMs: number;
+}
+
+export interface BossRaidState {
+  roomCode: string;
+  status: 'lobby' | 'playing' | 'victory' | 'defeat';
+  bossName: string;
+  bossHp: number;
+  bossMaxHp: number;
+  bossPhase: 1 | 2;
+  /** Active Boss Shield (>0 means boss is shielded; breaking it stuns boss for 2x damage!) */
+  shieldHp: number;
+  shieldMaxHp: number;
+  shieldExpiresAtMs: number;
+  nextShieldAtMs: number;
+  /** 2x damage vulnerability window after breaking Boss Shield */
+  vulnerableUntilMs: number;
+  /** Team Ultimate gauge (fills with every correct answer across the whole class!) */
+  teamUltHits: number;
+  teamUltTarget: number;
+  ultimatesTriggered: number;
+  startedAtMs: number | null;
+  endsAtMs: number | null;
+  finishedAtMs: number | null;
+  questions: BattleQuestion[];
+  players: Record<string, BossRaidPlayer>;
+}
+
+export interface BossRaidHudSnapshot {
+  roomCode: string;
+  status: BossRaidState['status'];
+  bossName: string;
+  bossHp: number;
+  bossMaxHp: number;
+  bossPhase: 1 | 2;
+  shieldHp: number;
+  shieldMaxHp: number;
+  shieldRemainingMs: number;
+  vulnerableRemainingMs: number;
+  teamUltHits: number;
+  teamUltTarget: number;
+  ultimatesTriggered: number;
+  timeRemainingMs: number;
+  playerCount: number;
+  topPlayers: Array<{
+    playerId: string;
+    name: string;
+    fighterId: FighterId;
+    totalDamage: number;
+    correctCount: number;
+    totalAnswered: number;
+    accuracyPercent: number;
+  }>;
+  allPlayersSummary?: Array<{
+    playerId: string;
+    name: string;
+    fighterId: FighterId;
+    totalDamage: number;
+    correctCount: number;
+    totalAnswered: number;
+    accuracyPercent: number;
+  }>;
+}
+
+// ── 💣 BOMB PASS (Hot Potato Time-Bomb Survival) ─────────────────────────────
+export interface BombPassPlayer {
+  playerId: string;
+  name: string;
+  fighterId: FighterId;
+  alive: boolean;
+  eliminatedOrder: number | null;
+  passesMade: number;
+  totalAnswered: number;
+  correctCount: number;
+}
+
+export interface BombPassState {
+  roomCode: string;
+  status: 'lobby' | 'playing' | 'finished';
+  roundNumber: number;
+  holderPlayerId: string | null;
+  bombDurationMs: number;
+  bombExpiresAtMs: number;
+  currentQuestionIndex: number;
+  winnerPlayerId: string | null;
+  lastEventText: string;
+  questions: BattleQuestion[];
+  players: Record<string, BombPassPlayer>;
+}
+
+export interface BombPassSnapshot {
+  roomCode: string;
+  status: BombPassState['status'];
+  roundNumber: number;
+  holderPlayerId: string | null;
+  holderName: string | null;
+  bombDurationMs: number;
+  bombRemainingMs: number;
+  aliveCount: number;
+  totalCount: number;
+  winnerPlayerId: string | null;
+  winnerName: string | null;
+  lastEventText: string;
+  activeQuestion: PublicBattleQuestion | null;
+  players: Array<BombPassPlayer & { accuracyPercent: number }>;
+}
+
+// ── ❤️ SURVIVAL KNOCKOUT (Squid Game 3-Heart Sync Quiz) ──────────────────────
+export interface SurvivalPlayer {
+  playerId: string;
+  name: string;
+  fighterId: FighterId;
+  hearts: number;
+  maxHearts: number;
+  alive: boolean;
+  eliminatedAtRound: number | null;
+  totalAnswered: number;
+  correctCount: number;
+}
+
+export interface SurvivalState {
+  roomCode: string;
+  status: 'lobby' | 'question' | 'reveal' | 'finished';
+  roundNumber: number;
+  roundDurationMs: number;
+  roundEndsAtMs: number;
+  currentQuestionIndex: number;
+  answersThisRound: Record<string, number>;
+  lastRoundCorrectIndex: 0 | 1 | 2 | 3 | null;
+  lastRoundEliminatedNames: string[];
+  lastRoundRevivedAll: boolean;
+  championPlayerIds: string[];
+  questions: BattleQuestion[];
+  players: Record<string, SurvivalPlayer>;
+}
+
+export interface SurvivalSnapshot {
+  roomCode: string;
+  status: SurvivalState['status'];
+  roundNumber: number;
+  roundDurationMs: number;
+  roundRemainingMs: number;
+  aliveCount: number;
+  totalCount: number;
+  answeredCount: number;
+  currentQuestion: PublicBattleQuestion | null;
+  lastRoundCorrectIndex: 0 | 1 | 2 | 3 | null;
+  lastRoundCorrectText: string | null;
+  lastRoundEliminatedNames: string[];
+  lastRoundRevivedAll: boolean;
+  championPlayerIds: string[];
+  players: Array<SurvivalPlayer & { accuracyPercent: number }>;
+}
+
+// ── Unified Arcade Wire Events (sent over the same live-battle:<ROOM> channel) ──
+export type ArcadeWireEvent =
+  | {
+      type: 'arcade_ack';
+      gameMode: Exclude<ArcadeGameMode, 'battle'>;
+      playerId: string;
+      raidHud?: BossRaidHudSnapshot;
+      raidQuestion?: PublicBattleQuestion | null;
+      bombSnap?: BombPassSnapshot;
+      survivalSnap?: SurvivalSnapshot;
+    }
+  | {
+      type: 'raid_hud_sync';
+      hud: BossRaidHudSnapshot;
+      /** Initial question map sent once on match start so all phones get their opening prompt immediately */
+      initialQuestions?: Record<string, PublicBattleQuestion>;
+    }
+  | {
+      type: 'raid_answer_ack';
+      playerId: string;
+      isCorrect: boolean;
+      damage: number;
+      isShieldBreak: boolean;
+      isTeamUltimate: boolean;
+      stunRemainingMs: number;
+      nextQuestion: PublicBattleQuestion | null;
+    }
+  | {
+      type: 'bomb_sync';
+      snap: BombPassSnapshot;
+      eventKind?: 'pass' | 'wrong' | 'explode' | 'start' | 'end';
+    }
+  | {
+      type: 'survival_sync';
+      snap: SurvivalSnapshot;
+    };

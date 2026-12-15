@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useAnimationControls } from 'framer-motion';
 import QRCode from 'qrcode';
 import { toast } from 'sonner';
 import {
@@ -19,6 +19,7 @@ import {
   Flag,
 } from 'lucide-react';
 import AdminSubpageShell from '@/components/admin/AdminSubpageShell';
+import ArcadeModeBar from '@/components/battle/ArcadeModeBar';
 import BattleHud from '@/components/battle/BattleHud';
 import BattleVfxLayer from '@/components/battle/BattleVfxLayer';
 import BattleVictoryOverlay from '@/components/battle/BattleVictoryOverlay';
@@ -308,7 +309,7 @@ export default function AdminBattleHostPage() {
   const [recentFeed, setRecentFeed] = useState<
     Array<{ id: string; side: BattleSide; playerId: string; playerName: string; skillName: string; damage: number; isUltimate: boolean }>
   >([]);
-  const [shakeKey, setShakeKey] = useState<number>(0);
+  const stageShakeControls = useAnimationControls();
   const [nowTick, setNowTick] = useState<number>(() => Date.now());
   const fxTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastNormalFxAtRef = useRef<number>(0);
@@ -423,7 +424,14 @@ export default function AdminBattleHostPage() {
 
     setActiveAttack(atk);
     setActiveSkill(skill);
-    setShakeKey((k) => k + 1);
+    // Imperative stage shake (never remounts the stage or FighterSprite <img> DOM nodes!)
+    void stageShakeControls.start({
+      x: atk.isUltimate
+        ? [0, -14, 14, -10, 10, -5, 0]
+        : [0, -6, 6, -9, 9, -12, 8, -4, 0],
+      y: atk.isUltimate ? [0, -6, 6, -3, 0] : [0, -3, 3, -4, 3, -2, 0],
+      transition: { duration: atk.isUltimate ? 0.5 : 0.56, delay: 0.14 },
+    });
 
     const attackerPose: FighterPose = atk.isUltimate ? 'ultimate' : 'attack';
     const defenderPose: FighterPose = atk.isKo ? 'ko' : 'hit';
@@ -462,7 +470,7 @@ export default function AdminBattleHostPage() {
         setRightPose('idle');
       }
     }, duration);
-  }, []);
+  }, [stageShakeControls]);
 
   // Handle incoming Realtime events from student phones
   const handleWireEvent = useCallback(
@@ -878,20 +886,9 @@ export default function AdminBattleHostPage() {
           <BattleHud state={matchState} />
         </div>
 
-        {/* Street Fighter Stage + Animated Fighters */}
+        {/* Street Fighter Stage + Animated Fighters (never key-remounted so sprites never vanish!) */}
         <motion.div
-          key={shakeKey}
-          animate={
-            shakeKey > 0
-              ? {
-                  x: activeAttack?.isUltimate
-                    ? [0, -16, 16, -12, 12, -6, 0]
-                    : [0, -7, 7, -10, 10, -14, 10, -5, 0],
-                  y: activeAttack?.isUltimate ? [0, -8, 8, -4, 0] : [0, -3, 3, -5, 4, -2, 0],
-                }
-              : {}
-          }
-          transition={{ duration: activeAttack?.isUltimate ? 0.5 : 0.58, delay: 0.16 }}
+          animate={stageShakeControls}
           className="relative w-full h-[250px] sm:h-[300px] lg:h-[340px] shrink-0 overflow-hidden border-y-2 border-amber-400/30"
         >
           {/* 2D Anime Rooftop Dojo Background */}
@@ -997,6 +994,7 @@ export default function AdminBattleHostPage() {
     <>
     <AdminSubpageShell activeHref="/admin/battle" pageTitle="Live Battle Arena">
       <div className="max-w-6xl mx-auto px-4 py-6 space-y-6">
+        <ArcadeModeBar activeMode="battle" />
         {/* Hero Arena Banner */}
         <div className="relative rounded-3xl overflow-hidden border-2 border-amber-400/50 bg-[#090B16] shadow-2xl">
           <img

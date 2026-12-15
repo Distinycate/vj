@@ -8,11 +8,12 @@ import {
   FIGHTER_ROSTER,
   getFighterPreset,
   type BattleAttackEvent,
+  type FighterId,
 } from '@/lib/battle/battleTypes';
 import { playUltimateCutsceneSfx } from '@/lib/battle/battleAudio';
 
 export interface UltimateCutsceneHandle {
-  /** Call synchronously inside a teacher click handler ("FIGHT!") to unlock unmuted video audio on Safari/Chrome */
+  /** Call synchronously inside a teacher click handler ("FIGHT!") to unlock unmuted audio on all 4 preloaded <video> elements */
   unlockVideoAudio: () => void;
 }
 
@@ -24,41 +25,42 @@ interface UltimateCutsceneProps {
 
 /**
  * Persistent Full-Screen Cinema Video Ultimate Cutscene Player.
- * Keeps a single <video> element mounted so browser user-gesture audio unlock
- * (from clicking "FIGHT!") persists when Ultimates trigger via Realtime WebSocket events.
+ * Pre-mounts all 4 fighter <video> elements with `preload="auto"` and absolute positioning
+ * so every Ultimate starts at frame 0 with 0ms buffering delay and full stereo audio.
  */
 const UltimateCutscene = forwardRef<UltimateCutsceneHandle, UltimateCutsceneProps>(
   function UltimateCutscene({ attack, soundOn = true, onComplete }, ref) {
-    const videoRef = useRef<HTMLVideoElement | null>(null);
+    const videoRefs = useRef<Partial<Record<FighterId, HTMLVideoElement | null>>>({});
     const soundOnRef = useRef<boolean>(soundOn);
-    const [videoFailed, setVideoFailed] = useState(false);
+    const [failedMap, setFailedMap] = useState<Partial<Record<FighterId, boolean>>>({});
     const [needsManualUnmute, setNeedsManualUnmute] = useState(false);
 
     const isVisible = Boolean(attack?.isUltimate);
-    const preset = attack ? getFighterPreset(attack.fighterId) : FIGHTER_ROSTER[0];
+    const activeFighterId: FighterId = attack?.fighterId ?? 'striker';
+    const preset = getFighterPreset(activeFighterId);
     const isRight = attack?.attackerSide === 'right';
+    const activeVideoFailed = Boolean(failedMap[activeFighterId]);
 
     useImperativeHandle(ref, () => ({
       unlockVideoAudio() {
-        const vid = videoRef.current;
-        if (!vid) return;
-        try {
-          if (!vid.src) {
-            vid.src = FIGHTER_ROSTER[0].ultimateVideoSrc;
+        for (const f of FIGHTER_ROSTER) {
+          const vid = videoRefs.current[f.id];
+          if (!vid) continue;
+          try {
+            vid.muted = false;
+            vid.volume = 1;
+            const p = vid.play();
+            if (p && typeof p.then === 'function') {
+              p.then(() => {
+                vid.pause();
+                vid.currentTime = 0;
+              }).catch(() => {
+                // Ignore silent pre-warm failures
+              });
+            }
+          } catch {
+            // Ignore unlock errors
           }
-          vid.muted = false;
-          vid.volume = 1;
-          const p = vid.play();
-          if (p && typeof p.then === 'function') {
-            p.then(() => {
-              vid.pause();
-              vid.currentTime = 0;
-            }).catch(() => {
-              // Ignore if blocked during silent pre-warm
-            });
-          }
-        } catch {
-          // Ignore unlock errors
         }
       },
     }));
@@ -66,39 +68,41 @@ const UltimateCutscene = forwardRef<UltimateCutsceneHandle, UltimateCutsceneProp
     // Keep volume/mute synced if teacher toggles sound mid-cutscene (without restarting playback!)
     useEffect(() => {
       soundOnRef.current = soundOn;
-      const vid = videoRef.current;
-      if (!vid) return;
-      vid.muted = !soundOn;
-      vid.volume = 1;
+      for (const f of FIGHTER_ROSTER) {
+        const vid = videoRefs.current[f.id];
+        if (!vid) continue;
+        vid.muted = !soundOn;
+        vid.volume = 1;
+      }
       if (soundOn) setNeedsManualUnmute(false);
     }, [soundOn]);
 
     // Trigger playback cleanly whenever a new Ultimate attack starts
     useEffect(() => {
-      const vid = videoRef.current;
+      // Pause all videos first
+      for (const f of FIGHTER_ROSTER) {
+        const v = videoRefs.current[f.id];
+        if (v && (!attack || !attack.isUltimate || f.id !== attack.fighterId)) {
+          v.pause();
+          v.currentTime = 0;
+        }
+      }
+
+      if (!attack || !attack.isUltimate) return;
+
+      const vid = videoRefs.current[attack.fighterId];
       if (!vid) return;
 
-      if (!attack || !attack.isUltimate) {
-        vid.pause();
-        return;
-      }
-
       let cancelled = false;
-      setVideoFailed(false);
       setNeedsManualUnmute(false);
+      setFailedMap((prev) => ({ ...prev, [attack.fighterId]: false }));
 
-      const targetSrc = getFighterPreset(attack.fighterId).ultimateVideoSrc;
-      const absoluteTarget =
-        typeof window !== 'undefined' ? new URL(targetSrc, window.location.origin).href : targetSrc;
-
-      if (vid.src !== absoluteTarget) {
-        vid.src = targetSrc;
-        vid.load();
+      try {
+        vid.currentTime = 0;
+      } catch {
+        // Ignore if metadata not yet loaded
       }
-
-      vid.currentTime = 0;
-      const isSoundActive = soundOnRef.current;
-      vid.muted = !isSoundActive;
+      vid.muted = !soundOnRef.current;
       vid.volume = 1;
 
       const startPlayback = () => {
@@ -108,19 +112,19 @@ const UltimateCutscene = forwardRef<UltimateCutsceneHandle, UltimateCutsceneProp
           p.catch((err: unknown) => {
             if (cancelled) return;
             const errName = (err as { name?: string })?.name || '';
-            // Never mute on AbortError (e.g. fast source switch) — wait for canplay instead
             if (errName === 'AbortError') return;
             if (errName === 'NotAllowedError') {
-              // Browser strictly blocked unmuted autoplay -> play muted + show unmute button + Web Audio fallback
               vid.muted = true;
               setNeedsManualUnmute(true);
-              vid.play().catch(() => setVideoFailed(true));
+              vid.play().catch(() => {
+                setFailedMap((prev) => ({ ...prev, [attack.fighterId]: true }));
+              });
               if (soundOnRef.current) {
                 playUltimateCutsceneSfx(attack.fighterId);
               }
               return;
             }
-            setVideoFailed(true);
+            setFailedMap((prev) => ({ ...prev, [attack.fighterId]: true }));
             if (soundOnRef.current) playUltimateCutsceneSfx(attack.fighterId);
           });
         }
@@ -134,6 +138,7 @@ const UltimateCutscene = forwardRef<UltimateCutsceneHandle, UltimateCutsceneProp
           startPlayback();
         };
         vid.addEventListener('canplay', onCanPlay);
+        vid.load();
         startPlayback();
         return () => {
           cancelled = true;
@@ -147,7 +152,7 @@ const UltimateCutscene = forwardRef<UltimateCutsceneHandle, UltimateCutsceneProp
     }, [attack]);
 
     const handleManualUnmute = () => {
-      const vid = videoRef.current;
+      const vid = videoRefs.current[activeFighterId];
       if (!vid) return;
       vid.muted = false;
       vid.volume = 1;
@@ -157,15 +162,15 @@ const UltimateCutscene = forwardRef<UltimateCutsceneHandle, UltimateCutsceneProp
 
     return (
       <div
-        className={`fixed inset-0 z-50 bg-black flex flex-col justify-between overflow-hidden transition-opacity duration-150 ${
+        className={`fixed inset-0 bg-black flex flex-col justify-between overflow-hidden transition-opacity duration-150 ${
           isVisible
-            ? 'opacity-100 pointer-events-auto'
-            : 'opacity-0 pointer-events-none -z-10'
+            ? 'z-50 opacity-100 visible pointer-events-auto'
+            : '-z-10 opacity-0 invisible pointer-events-none'
         }`}
         aria-hidden={!isVisible}
       >
         {/* Top Cinema Letterbox Bar */}
-        <div className="h-12 sm:h-16 bg-black z-30 border-b-2 border-amber-400/80 flex items-center justify-between px-4 sm:px-6">
+        <div className="h-12 sm:h-16 bg-black z-30 border-b-2 border-amber-400/80 flex items-center justify-between px-4 sm:px-6 shrink-0">
           <span className="text-xs sm:text-sm font-black tracking-[0.25em] text-amber-300 uppercase truncate">
             ⚡ SUPER ART VIDEO • {attack?.playerName || ''}
           </span>
@@ -186,42 +191,65 @@ const UltimateCutscene = forwardRef<UltimateCutsceneHandle, UltimateCutsceneProp
           </div>
         </div>
 
-        {/* Center 16:9 Widescreen Video Stage (always mounted so audio unlock persists!) */}
-        <div className="relative flex-1 w-full overflow-hidden bg-black flex items-center justify-center">
-          <video
-            ref={videoRef}
-            poster={preset.ultimateArtSrc}
-            playsInline
-            preload="auto"
-            onEnded={() => {
-              if (isVisible) onComplete?.();
-            }}
-            onError={() => {
-              if (isVisible && attack) {
-                setVideoFailed(true);
-                if (soundOn) playUltimateCutsceneSfx(attack.fighterId);
-              }
-            }}
-            className={`w-full h-full object-cover ${videoFailed ? 'hidden' : ''}`}
-          />
+        {/* Center 16:9 Widescreen Video Stage (min-h-0 + absolute inset-0 prevents 0px collapse!) */}
+        <div className="relative flex-1 min-h-0 w-full overflow-hidden bg-black">
+          {/* Anime Poster Backdrop underneath so there is NEVER a black screen even during buffering */}
+          {isVisible && (
+            <img
+              src={preset.ultimateArtSrc}
+              alt={preset.energyName}
+              className="absolute inset-0 w-full h-full object-cover z-0"
+            />
+          )}
 
-          {videoFailed && isVisible && (
+          {/* All 4 Preloaded Fighter Videos mounted permanently with absolute inset-0 */}
+          {FIGHTER_ROSTER.map((f) => {
+            const isActiveVideo = isVisible && activeFighterId === f.id && !failedMap[f.id];
+            return (
+              <video
+                key={f.id}
+                ref={(el) => {
+                  videoRefs.current[f.id] = el;
+                }}
+                src={f.ultimateVideoSrc}
+                poster={f.ultimateArtSrc}
+                playsInline
+                preload="auto"
+                onEnded={() => {
+                  if (isVisible && activeFighterId === f.id) {
+                    onComplete?.();
+                  }
+                }}
+                onError={() => {
+                  setFailedMap((prev) => ({ ...prev, [f.id]: true }));
+                  if (isVisible && activeFighterId === f.id && soundOnRef.current) {
+                    playUltimateCutsceneSfx(f.id);
+                  }
+                }}
+                className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-100 ${
+                  isActiveVideo ? 'z-10 opacity-100' : 'z-0 opacity-0 pointer-events-none'
+                }`}
+              />
+            );
+          })}
+
+          {activeVideoFailed && isVisible && (
             <motion.img
               src={preset.ultimateArtSrc}
               alt={preset.energyName}
-              initial={{ scale: 1.35 }}
-              animate={{ scale: [1.35, 1.06, 1.18] }}
+              initial={{ scale: 1.3 }}
+              animate={{ scale: [1.3, 1.06, 1.16] }}
               transition={{
                 duration: BATTLE_CONSTANTS.ULTIMATE_CUTSCENE_MS / 1000,
                 ease: 'easeOut',
               }}
-              className="w-full h-full object-cover"
+              className="absolute inset-0 z-10 w-full h-full object-cover"
             />
           )}
 
           {/* Subtle Edge Vignette */}
           <div
-            className="absolute inset-0 pointer-events-none"
+            className="absolute inset-0 z-20 pointer-events-none"
             style={{
               background: `radial-gradient(circle at center, transparent 45%, ${preset.accentHex}44 88%, #000000b3 100%)`,
             }}
@@ -229,7 +257,7 @@ const UltimateCutscene = forwardRef<UltimateCutsceneHandle, UltimateCutsceneProp
 
           <AnimatePresence>
             {isVisible && attack && (
-              <div key={attack.id} className="pointer-events-none absolute inset-0">
+              <div key={attack.id} className="pointer-events-none absolute inset-0 z-20">
                 {/* Animated Technique Title Slam */}
                 <motion.div
                   initial={{ x: isRight ? 260 : -260, opacity: 0, skewX: -12 }}
@@ -237,7 +265,7 @@ const UltimateCutscene = forwardRef<UltimateCutsceneHandle, UltimateCutsceneProp
                   transition={{ duration: 3.6, times: [0, 0.1, 0.85, 1], delay: 0.3 }}
                   className={`absolute bottom-8 sm:bottom-12 ${
                     isRight ? 'right-6 sm:right-14 text-right' : 'left-6 sm:left-14 text-left'
-                  } z-20 max-w-3xl`}
+                  } max-w-3xl`}
                 >
                   <div
                     className="inline-block px-4 py-1 rounded-md text-xs sm:text-sm font-black tracking-[0.2em] text-slate-950 mb-2 shadow-xl"
@@ -277,7 +305,7 @@ const UltimateCutscene = forwardRef<UltimateCutsceneHandle, UltimateCutsceneProp
         </div>
 
         {/* Bottom Cinema Letterbox Bar with Progress Strip */}
-        <div className="h-12 sm:h-16 bg-black z-30 border-t-2 border-amber-400/80 flex flex-col justify-center px-6 gap-1.5">
+        <div className="h-12 sm:h-16 bg-black z-30 border-t-2 border-amber-400/80 flex flex-col justify-center px-6 gap-1.5 shrink-0">
           <div className="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
             {isVisible && attack && (
               <motion.div

@@ -1,3 +1,5 @@
+import type { ArcadeWireEvent } from '../arcade/arcadeTypes.ts';
+
 export const BATTLE_TEAM_SIZES = [1, 2, 4, 6, 8, 10] as const;
 export type BattleTeamSize = (typeof BATTLE_TEAM_SIZES)[number];
 
@@ -308,4 +310,5 @@ export type BattleWireEvent =
   | {
       type: 'host_closed';
       roomCode: string;
-    };
+    }
+  | ArcadeWireEvent;

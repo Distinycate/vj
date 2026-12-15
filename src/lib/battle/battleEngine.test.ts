@@ -419,3 +419,15 @@ test('8. Squad Rush (2v2..10v10): auto-balance, independent per-player queues, s
   assert.equal(snapAt11200.playerStates.a2.stunRemainingMs, 0);
   assert.equal(snapAt11200.freezeRemainingMs, 0);
 });
+
+test('9. Regression guard: Battle stage & sprites never key-remount on hits and Ultimate video pre-mounts cleanly', () => {
+  const hostSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/app/admin/battle/page.tsx'), 'utf8');
+  const spriteSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/components/battle/FighterSprite.tsx'), 'utf8');
+  const cutsceneSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/components/battle/UltimateCutscene.tsx'), 'utf8');
+
+  assert.doesNotMatch(hostSrc, /key=\{shakeKey\}/);
+  assert.match(spriteSrc, /useAnimationControls/);
+  assert.doesNotMatch(spriteSrc, /filter:\s*\[/);
+  assert.match(cutsceneSrc, /min-h-0/);
+  assert.match(cutsceneSrc, /absolute inset-0 w-full h-full object-cover/);
+});

@@ -22,10 +22,20 @@ import {
   type BattleWireEvent,
   type FighterId,
   type PlayerSyncSnapshot,
+  type PublicBattleQuestion,
 } from '@/lib/battle/battleTypes';
+import type {
+  ArcadeGameMode,
+  BombPassSnapshot,
+  BossRaidHudSnapshot,
+  SurvivalSnapshot,
+} from '@/lib/arcade/arcadeTypes';
+import BossRaidMobile, { type RaidFeedback } from '@/components/arcade/BossRaidMobile';
+import BombPassMobile from '@/components/arcade/BombPassMobile';
+import SurvivalMobile from '@/components/arcade/SurvivalMobile';
 import { normalizeRoomCode } from '@/lib/battle/battleEngine';
 import { createBattleChannel, type BattleChannelHandle } from '@/lib/battle/battleRealtime';
-import { playFighterAttackSfx, playStunBuzzSfx } from '@/lib/battle/battleAudio';
+import { playFighterAttackSfx, playShieldBreakSfx, playStunBuzzSfx } from '@/lib/battle/battleAudio';
 import { triggerHaptic } from '@/utils/soundEffects';
 
 const SESSION_KEY = 'vj_live_battle_session';
@@ -76,6 +86,15 @@ function BattleStudentControllerInner() {
   const [stunRemainingMs, setStunRemainingMs] = useState<number>(0);
   const [freezeRemainingMs, setFreezeRemainingMs] = useState<number>(0);
 
+  // Unified Classroom Arcade mode state (auto-detected via arcade_ack from teacher room)
+  const [activeMode, setActiveMode] = useState<ArcadeGameMode>('battle');
+  const [raidHud, setRaidHud] = useState<BossRaidHudSnapshot | null>(null);
+  const [raidQuestion, setRaidQuestion] = useState<PublicBattleQuestion | null>(null);
+  const [raidFeedback, setRaidFeedback] = useState<RaidFeedback | null>(null);
+  const [bombSnap, setBombSnap] = useState<BombPassSnapshot | null>(null);
+  const [survivalSnap, setSurvivalSnap] = useState<SurvivalSnapshot | null>(null);
+  const [arcadeCountdownMs, setArcadeCountdownMs] = useState<number>(0);
+
   const [playerId, setPlayerId] = useState<string>(() => makePlayerId());
   const playerIdRef = useRef<string>(playerId);
   const sideRef = useRef<BattleSide>(side);
@@ -86,6 +105,7 @@ function BattleStudentControllerInner() {
   const pendingUnlockTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const stunUntilRef = useRef<number>(0);
   const freezeUntilRef = useRef<number>(0);
+  const arcadeDeadlineRef = useRef<number>(0);
 
   useEffect(() => {
     sideRef.current = side;
@@ -130,12 +150,13 @@ function BattleStudentControllerInner() {
     [clearTimers],
   );
 
-  // Stun & 5-second Super Freeze countdown ticker
+  // Stun, 5-second Super Freeze & Arcade Countdown ticker (host-relative, clock-skew safe)
   useEffect(() => {
     const id = setInterval(() => {
       const now = Date.now();
       setStunRemainingMs(Math.max(0, stunUntilRef.current - now));
       setFreezeRemainingMs(Math.max(0, freezeUntilRef.current - now));
+      setArcadeCountdownMs(Math.max(0, arcadeDeadlineRef.current - now));
     }, 100);
     return () => clearInterval(id);
   }, []);
@@ -229,6 +250,7 @@ function BattleStudentControllerInner() {
             clearTimeout(joinTimerRef.current);
             joinTimerRef.current = null;
           }
+          setActiveMode('battle');
           sideRef.current = ev.side;
           setSide(ev.side);
           fighterIdRef.current = ev.fighterId;
@@ -246,6 +268,97 @@ function BattleStudentControllerInner() {
             // ignore
           }
           applySnapshot(ev.snapshot);
+          return;
+        }
+
+        if (ev.type === 'arcade_ack' && ev.playerId === playerIdRef.current) {
+          if (joinTimerRef.current) {
+            clearTimeout(joinTimerRef.current);
+            joinTimerRef.current = null;
+          }
+          setActiveMode(ev.gameMode);
+          setPhase('playing');
+          try {
+            const toSave: SavedSession = {
+              roomCode: cleanCode,
+              playerId: playerIdRef.current,
+              name: params.name.trim().slice(0, 20),
+              side: params.side,
+              fighterId: params.fighterId,
+            };
+            sessionStorage.setItem(SESSION_KEY, JSON.stringify(toSave));
+          } catch {
+            // ignore
+          }
+          if (ev.gameMode === 'boss-raid' && ev.raidHud) {
+            setRaidHud(ev.raidHud);
+            if (ev.raidQuestion !== undefined) setRaidQuestion(ev.raidQuestion);
+          } else if (ev.gameMode === 'bomb-pass' && ev.bombSnap) {
+            setBombSnap(ev.bombSnap);
+            arcadeDeadlineRef.current = Date.now() + ev.bombSnap.bombRemainingMs;
+            setArcadeCountdownMs(ev.bombSnap.bombRemainingMs);
+          } else if (ev.gameMode === 'survival' && ev.survivalSnap) {
+            setSurvivalSnap(ev.survivalSnap);
+            arcadeDeadlineRef.current = Date.now() + ev.survivalSnap.roundRemainingMs;
+            setArcadeCountdownMs(ev.survivalSnap.roundRemainingMs);
+          }
+          return;
+        }
+
+        if (ev.type === 'raid_hud_sync') {
+          setRaidHud(ev.hud);
+          const initQ = ev.initialQuestions?.[playerIdRef.current];
+          if (initQ) setRaidQuestion(initQ);
+          if (ev.hud.status === 'lobby') {
+            setRaidQuestion(null);
+            setRaidFeedback(null);
+            stunUntilRef.current = 0;
+            setStunRemainingMs(0);
+          }
+          return;
+        }
+
+        if (ev.type === 'raid_answer_ack' && ev.playerId === playerIdRef.current) {
+          setRaidQuestion(ev.nextQuestion);
+          if (ev.isCorrect) {
+            if (ev.isShieldBreak) {
+              playShieldBreakSfx();
+              triggerHaptic('heavy');
+            } else {
+              playFighterAttackSfx(fighterIdRef.current, ev.isTeamUltimate ? 6 : 1);
+              triggerHaptic(ev.isTeamUltimate ? 'heavy' : 'success');
+            }
+          } else {
+            playStunBuzzSfx();
+            triggerHaptic('error');
+            if (ev.stunRemainingMs > 0) {
+              stunUntilRef.current = Date.now() + ev.stunRemainingMs;
+              setStunRemainingMs(ev.stunRemainingMs);
+            }
+          }
+          setRaidFeedback({
+            isCorrect: ev.isCorrect,
+            damage: ev.damage,
+            isShieldBreak: ev.isShieldBreak,
+            isTeamUltimate: ev.isTeamUltimate,
+            ts: Date.now(),
+          });
+          if (feedbackTimerRef.current) clearTimeout(feedbackTimerRef.current);
+          feedbackTimerRef.current = setTimeout(() => setRaidFeedback(null), 950);
+          return;
+        }
+
+        if (ev.type === 'bomb_sync') {
+          setBombSnap(ev.snap);
+          arcadeDeadlineRef.current = Date.now() + ev.snap.bombRemainingMs;
+          setArcadeCountdownMs(ev.snap.bombRemainingMs);
+          return;
+        }
+
+        if (ev.type === 'survival_sync') {
+          setSurvivalSnap(ev.snap);
+          arcadeDeadlineRef.current = Date.now() + ev.snap.roundRemainingMs;
+          setArcadeCountdownMs(ev.snap.roundRemainingMs);
           return;
         }
 
@@ -398,14 +511,79 @@ function BattleStudentControllerInner() {
     });
   };
 
+  const handleArcadeAnswer = (questionIndex: number, choiceIndex: number) => {
+    void channelRef.current?.send({
+      type: 'player_answer',
+      playerId: playerIdRef.current,
+      questionIndex,
+      choiceIndex,
+    });
+  };
+
   const handleLeave = async () => {
     await disconnect(true);
+    setActiveMode('battle');
     setSnapshot(null);
     setSummary(null);
+    setRaidHud(null);
+    setRaidQuestion(null);
+    setRaidFeedback(null);
+    setBombSnap(null);
+    setSurvivalSnap(null);
     setPhase('join');
   };
 
   const myPreset = getFighterPreset(fighterId);
+
+  // ── UNIFIED CLASSROOM ARCADE CONTROLLERS (Boss Raid / Bomb Pass / Survival) ─
+  if (phase !== 'join' && phase !== 'connecting') {
+    if (activeMode === 'boss-raid' && raidHud) {
+      return (
+        <BossRaidMobile
+          roomCode={roomCode}
+          playerId={playerId}
+          name={name}
+          fighterId={fighterId}
+          hud={raidHud}
+          question={raidQuestion}
+          feedback={raidFeedback}
+          stunRemainingMs={stunRemainingMs}
+          onAnswer={handleArcadeAnswer}
+          onLeave={handleLeave}
+        />
+      );
+    }
+
+    if (activeMode === 'bomb-pass' && bombSnap) {
+      return (
+        <BombPassMobile
+          roomCode={roomCode}
+          playerId={playerId}
+          name={name}
+          fighterId={fighterId}
+          snap={bombSnap}
+          localRemainingMs={arcadeCountdownMs}
+          onAnswer={handleArcadeAnswer}
+          onLeave={handleLeave}
+        />
+      );
+    }
+
+    if (activeMode === 'survival' && survivalSnap) {
+      return (
+        <SurvivalMobile
+          roomCode={roomCode}
+          playerId={playerId}
+          name={name}
+          fighterId={fighterId}
+          snap={survivalSnap}
+          localRemainingMs={arcadeCountdownMs}
+          onAnswer={handleArcadeAnswer}
+          onLeave={handleLeave}
+        />
+      );
+    }
+  }
 
   // ── PLAYING VIEW (Zero-scroll 100dvh Kahoot tactile controller) ────────────
   if (phase === 'playing' && snapshot) {
@@ -696,7 +874,7 @@ function BattleStudentControllerInner() {
             <ArrowLeft className="w-4 h-4" /> หน้าแรก VJ
           </Link>
           <span className="text-[11px] font-black tracking-wider text-amber-300">
-            ⚔️ LIVE BATTLE CONTROLLER
+            🎮 CLASSROOM ARCADE CONTROLLER
           </span>
         </div>
 
@@ -705,9 +883,9 @@ function BattleStudentControllerInner() {
           className="rounded-3xl bg-slate-900 border-2 border-amber-400/50 p-5 space-y-4 shadow-2xl"
         >
           <div className="text-center">
-            <h1 className="text-2xl font-black text-white">เข้าห้องดวลคำศัพท์!</h1>
+            <h1 className="text-2xl font-black text-white">เข้าห้องเกมคำศัพท์!</h1>
             <p className="text-xs text-slate-400 mt-0.5">
-              กรอกรหัส 6 หลักจากหน้าจอครู เลือกตัวละครและฝั่งที่ต้องการ
+              รองรับทั้ง Live Battle, Boss Raid, Bomb Pass และ Survival อัตโนมัติจากรหัสห้อง
             </p>
           </div>
 

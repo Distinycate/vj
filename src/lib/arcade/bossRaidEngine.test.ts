@@ -1,0 +1,89 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import type { BattleQuestion } from '../battle/battleTypes.ts';
+import {
+  BOSS_RAID_CONSTANTS,
+  applyBossRaidAnswer,
+  buildBossRaidHudSnapshot,
+  createInitialBossRaidState,
+  getBossRaidMaxHp,
+  getBossRaidQuestionForPlayer,
+  joinBossRaidPlayer,
+  startBossRaid,
+  tickBossRaid,
+} from './bossRaidEngine.ts';
+
+function makeQs(n = 20): BattleQuestion[] {
+  return Array.from({ length: n }, (_, i) => ({
+    id: `rq-${i}`,
+    prompt: `word_${i}`,
+    promptLabel: 'แปลความหมายคำนี้',
+    stageNumber: (i % 10) + 1,
+    choices: ['a', 'b', 'c', 'd'] as [string, string, string, string],
+    correctIndex: (i % 4) as 0 | 1 | 2 | 3,
+  }));
+}
+
+test('1. Boss Raid scales Boss HP dynamically with player count and staggers questions', () => {
+  let st = createInitialBossRaidState({ roomCode: 'BR1234', questions: makeQs(30) });
+  for (let i = 1; i <= 10; i++) {
+    const r = joinBossRaidPlayer(st, { playerId: `p${i}`, name: `Kid ${i}`, fighterId: 'striker' });
+    assert.equal(r.ok, true);
+    st = r.state;
+  }
+  assert.equal(st.bossMaxHp, getBossRaidMaxHp(10));
+  assert.equal(st.bossMaxHp, 15_000);
+
+  const started = startBossRaid(st, 10_000);
+  assert.equal(started.ok, true);
+  const q1 = getBossRaidQuestionForPlayer(started.state, 'p1');
+  const q2 = getBossRaidQuestionForPlayer(started.state, 'p2');
+  assert.ok(q1 && q2);
+  assert.notEqual(q1.questionIndex, q2.questionIndex);
+});
+
+test('2. Shield spawns periodically, breaking it triggers 2x vulnerable window, and timeout triggers defeat', () => {
+  let st = createInitialBossRaidState({ roomCode: 'BR1234', questions: makeQs(30) });
+  st = joinBossRaidPlayer(st, { playerId: 'p1', name: 'Hero', fighterId: 'brawler' }).state;
+  st = startBossRaid(st, 10_000).state;
+
+  // Tick past SHIELD_INTERVAL_MS -> Boss Shield spawns
+  st = tickBossRaid(st, 10_000 + BOSS_RAID_CONSTANTS.SHIELD_INTERVAL_MS + 100);
+  assert.ok(st.shieldHp > 0);
+
+  // Break shield with consecutive fast correct answers
+  let clock = 10_000 + BOSS_RAID_CONSTANTS.SHIELD_INTERVAL_MS + 500;
+  let broke = false;
+  for (let i = 0; i < 6 && !broke; i++) {
+    const q = getBossRaidQuestionForPlayer(st, 'p1')!;
+    const ans = applyBossRaidAnswer(st, {
+      playerId: 'p1',
+      questionIndex: q.questionIndex,
+      choiceIndex: st.questions[q.questionIndex % st.questions.length].correctIndex,
+      nowMs: clock,
+    });
+    assert.equal(ans.accepted, true);
+    st = ans.state;
+    if (ans.isShieldBreak) broke = true;
+    clock += 500;
+  }
+  assert.equal(broke, true, 'Shield must break under sustained hits');
+  assert.ok(st.vulnerableUntilMs > clock, 'Boss must become vulnerable after Shield Break');
+
+  // Next fast hit during vulnerability deals 2x damage (240 instead of 120)!
+  const qVuln = getBossRaidQuestionForPlayer(st, 'p1')!;
+  const vulnHit = applyBossRaidAnswer(st, {
+    playerId: 'p1',
+    questionIndex: qVuln.questionIndex,
+    choiceIndex: st.questions[qVuln.questionIndex % st.questions.length].correctIndex,
+    nowMs: clock + 200,
+  });
+  assert.equal(vulnHit.damage, 240);
+
+  // Tick past 3-minute timer -> defeat
+  const defeated = tickBossRaid(vulnHit.state, 10_000 + BOSS_RAID_CONSTANTS.DURATION_MS + 100);
+  assert.equal(defeated.status, 'defeat');
+  const snap = buildBossRaidHudSnapshot(defeated, 10_000 + BOSS_RAID_CONSTANTS.DURATION_MS + 100);
+  assert.equal(snap.timeRemainingMs, 0);
+  assert.equal(snap.topPlayers[0].playerId, 'p1');
+});

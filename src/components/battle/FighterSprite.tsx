@@ -1,6 +1,7 @@
 'use client';
 
-import { motion, AnimatePresence } from 'framer-motion';
+import { useEffect } from 'react';
+import { motion, AnimatePresence, useAnimationControls } from 'framer-motion';
 import { getFighterPreset, type BattleSide, type FighterId } from '@/lib/battle/battleTypes';
 import type { DefenderReactionKind, SkillMotionKind } from '@/lib/battle/battleSkills';
 
@@ -10,7 +11,7 @@ interface FighterSpriteProps {
   fighterId: FighterId;
   side: BattleSide;
   pose: FighterPose;
-  /** Unique key per attack event so consecutive hits always replay full dash-in choreography */
+  /** Unique key per attack event so consecutive hits replay smoothly without unmounting the <img> */
   actionKey?: string;
   skillMotion?: SkillMotionKind;
   defenderReaction?: DefenderReactionKind;
@@ -28,156 +29,156 @@ export function FighterSprite({
 }: FighterSpriteProps) {
   const preset = getFighterPreset(fighterId);
   const dir = side === 'left' ? 1 : -1;
-  const pct = (val: number) => `${dir * val}%`;
+  const controls = useAnimationControls();
 
-  const animateByPose = (() => {
-    switch (pose) {
-      case 'attack': {
-        // True cross-stage close-combat dash choreography!
-        if (skillMotion === 'spin_rush') {
-          // Spinning Hurricane Kick / Valkyrie Spiral Drill dashing right across the opponent!
-          return {
-            x: ['0%', pct(110), pct(195), pct(225), pct(190), '0%'],
-            y: [0, -28, -32, -26, -14, 0],
-            rotate: [0, dir * 180, dir * 540, dir * 720, dir * 720, dir * 720],
-            scale: [1, 1.12, 1.16, 1.18, 1.08, 1],
-          };
-        }
-        if (skillMotion === 'rising_uppercut') {
-          // Dash right up to opponent -> crouch -> SKYROCKETING RISING DRAGON UPPERCUT -> backflip return!
-          return {
-            x: ['0%', pct(185), pct(195), pct(210), pct(200), '0%'],
-            y: [0, 14, -18, -118, -82, 0],
-            rotate: [0, dir * 10, dir * 6, -dir * 12, -dir * 4, 0],
-            scale: [1, 0.94, 1.12, 1.24, 1.14, 1],
-          };
-        }
-        if (skillMotion === 'flying_dive') {
-          // High parabolic leap across the dojo -> meteor knee/cleave slam right onto opponent -> bounce back!
-          return {
-            x: ['0%', pct(95), pct(185), pct(215), pct(175), '0%'],
-            y: [0, -115, -55, 8, -22, 0],
-            rotate: [0, dir * 14, dir * 24, dir * 8, -dir * 8, 0],
-            scale: [1, 1.1, 1.18, 1.22, 1.06, 1],
-          };
-        }
-        if (skillMotion === 'shadow_blitz') {
-          // Vanish -> teleport behind opponent -> rapid multi-angle blitz strikes -> blink back!
-          return {
-            x: ['0%', pct(60), pct(255), pct(175), pct(235), pct(185), '0%'],
-            y: [0, -10, -24, 0, -34, -8, 0],
-            opacity: [1, 0.15, 0.95, 0.25, 1, 0.35, 1],
-            scale: [1, 0.9, 1.16, 1.08, 1.2, 1.1, 1],
-            rotate: [0, dir * 12, -dir * 16, dir * 14, -dir * 10, dir * 6, 0],
-          };
-        }
-        // Default 'dash_flurry': Dash across stage into opponent's face -> rapid 3-4 hit close flurry -> hop back!
-        return {
-          x: ['0%', pct(185), pct(215), pct(190), pct(225), pct(195), '0%'],
-          y: [0, -12, 0, -18, -6, -24, 0],
-          scale: [1, 1.08, 1.15, 1.1, 1.2, 1.06, 1],
-          rotate: [0, dir * 10, dir * 14, -dir * 6, dir * 16, -dir * 8, 0],
-        };
+  // Imperatively drive GPU-safe transform animations (x/y/scale/rotate/opacity only — never CSS filter keyframes
+  // and never key-remounting the <img>!) so fighters NEVER flicker or disappear on Safari/Chrome!
+  useEffect(() => {
+    const pct = (val: number) => `${dir * val}%`;
+    controls.stop();
+
+    if (pose === 'attack') {
+      if (skillMotion === 'spin_rush') {
+        void controls.start({
+          x: ['0%', pct(75), pct(125), pct(135), pct(105), '0%'],
+          y: [0, -22, -26, -20, -10, 0],
+          rotate: [0, dir * 180, dir * 540, dir * 720, dir * 720, dir * 720],
+          scale: [1, 1.1, 1.14, 1.16, 1.06, 1],
+          opacity: 1,
+          transition: { duration: 0.86, ease: 'easeInOut' },
+        });
+      } else if (skillMotion === 'rising_uppercut') {
+        void controls.start({
+          x: ['0%', pct(110), pct(125), pct(130), pct(115), '0%'],
+          y: [0, 10, -14, -68, -42, 0],
+          rotate: [0, dir * 8, dir * 5, -dir * 10, -dir * 4, 0],
+          scale: [1, 0.96, 1.1, 1.18, 1.1, 1],
+          opacity: 1,
+          transition: { duration: 0.88, ease: 'easeInOut' },
+        });
+      } else if (skillMotion === 'flying_dive') {
+        void controls.start({
+          x: ['0%', pct(65), pct(120), pct(135), pct(105), '0%'],
+          y: [0, -68, -32, 8, -14, 0],
+          rotate: [0, dir * 12, dir * 20, dir * 8, -dir * 6, 0],
+          scale: [1, 1.08, 1.14, 1.18, 1.05, 1],
+          opacity: 1,
+          transition: { duration: 0.88, ease: 'easeInOut' },
+        });
+      } else if (skillMotion === 'shadow_blitz') {
+        void controls.start({
+          x: ['0%', pct(55), pct(138), pct(105), pct(135), pct(110), '0%'],
+          y: [0, -8, -18, 0, -24, -6, 0],
+          opacity: [1, 0.45, 1, 0.55, 1, 0.65, 1],
+          scale: [1, 0.94, 1.14, 1.08, 1.16, 1.08, 1],
+          rotate: [0, dir * 10, -dir * 12, dir * 10, -dir * 8, dir * 5, 0],
+          transition: { duration: 0.88, ease: 'easeInOut' },
+        });
+      } else {
+        // Default 'dash_flurry'
+        void controls.start({
+          x: ['0%', pct(115), pct(132), pct(112), pct(136), pct(115), '0%'],
+          y: [0, -10, 0, -14, -4, -18, 0],
+          scale: [1, 1.08, 1.14, 1.1, 1.18, 1.06, 1],
+          rotate: [0, dir * 8, dir * 12, -dir * 5, dir * 14, -dir * 6, 0],
+          opacity: 1,
+          transition: { duration: 0.86, ease: 'easeInOut' },
+        });
       }
-      case 'ultimate':
-        return {
-          x: ['0%', pct(-15), pct(140), pct(60), '0%'],
-          scale: [1, 1.18, 1.3, 1.1, 1],
-          rotate: [0, -dir * 6, dir * 8, 0, 0],
-        };
-      case 'hit': {
-        // Synchronized multi-hit defender reaction!
-        if (defenderReaction === 'air_launch') {
-          // Knocked straight up into the air by Rising Uppercut, then tumbles down!
-          return {
-            x: [0, -dir * 14, -dir * 28, -dir * 42, -dir * 26, 0],
-            y: [0, -14, -95, -110, -25, 0],
-            rotate: [0, -dir * 10, -dir * 28, -dir * 38, -dir * 16, 0],
-            filter: [
-              'brightness(1)',
-              'brightness(2.3) drop-shadow(0 0 18px #ef4444)',
-              'brightness(1.2)',
-              'brightness(2.5) drop-shadow(0 0 24px #facc15)',
-              'brightness(1)',
-              'brightness(1)',
-            ],
-          };
-        }
-        if (defenderReaction === 'heavy_slam') {
-          // Crushed downward on diving slam -> bounces up -> recovers!
-          return {
-            x: [0, -dir * 18, -dir * 44, -dir * 32, -dir * 12, 0],
-            y: [0, 14, 24, -22, 6, 0],
-            scaleY: [1, 0.85, 0.78, 1.06, 0.96, 1],
-            rotate: [0, -dir * 8, -dir * 18, -dir * 10, 0, 0],
-            filter: [
-              'brightness(1)',
-              'brightness(2.2) drop-shadow(0 0 16px #f97316)',
-              'brightness(2.6) drop-shadow(0 0 26px #ef4444)',
-              'brightness(1.2)',
-              'brightness(1)',
-              'brightness(1)',
-            ],
-          };
-        }
-        // 'multi_jolt': Rapid 4-beat shudder matching 3-5 hit combo flurry!
-        return {
-          x: [0, -dir * 18, -dir * 8, -dir * 26, -dir * 10, -dir * 38, 0],
-          y: [0, -4, 2, -10, 0, -16, 0],
-          rotate: [0, -dir * 7, -dir * 3, -dir * 11, -dir * 4, -dir * 16, 0],
-          filter: [
-            'brightness(1)',
-            'brightness(2.2) drop-shadow(0 0 16px #ef4444)',
-            'brightness(1.1)',
-            'brightness(2.3) drop-shadow(0 0 18px #facc15)',
-            'brightness(1.1)',
-            'brightness(2.6) drop-shadow(0 0 24px #ef4444)',
-            'brightness(1)',
-          ],
-        };
-      }
-      case 'stunned':
-        return {
-          x: [-4, 4, -4, 4, 0],
-          rotate: [-3, 3, -3, 3, 0],
-          filter: 'saturate(0.55) brightness(0.85)',
-        };
-      case 'ko':
-        return {
-          x: -dir * 48,
-          y: 36,
-          rotate: -dir * 78,
-          opacity: 0.65,
-          filter: 'grayscale(0.75) brightness(0.75)',
-        };
-      case 'victory':
-        return {
-          y: [0, -18, 0],
-          scale: [1, 1.07, 1],
-        };
-      case 'idle':
-      default:
-        return {
-          y: [0, -6, 0],
-          scale: [1, 1.015, 1],
-        };
+      return;
     }
-  })();
 
-  const transitionByPose =
-    pose === 'idle' || pose === 'victory'
-      ? { duration: pose === 'victory' ? 0.9 : 1.8, repeat: Infinity, ease: 'easeInOut' as const }
-      : pose === 'stunned'
-      ? { duration: 0.45, repeat: Infinity, ease: 'easeInOut' as const }
-      : pose === 'attack'
-      ? { duration: 0.88, ease: 'easeInOut' as const }
-      : pose === 'hit'
-      ? { duration: 0.72, delay: 0.14, ease: 'easeOut' as const }
-      : pose === 'ultimate'
-      ? { duration: 0.72, ease: 'easeOut' as const }
-      : pose === 'ko'
-      ? { duration: 0.55, ease: 'easeOut' as const }
-      : { duration: 0.36, ease: 'easeOut' as const };
+    if (pose === 'ultimate') {
+      void controls.start({
+        x: ['0%', pct(-12), pct(95), pct(40), '0%'],
+        y: 0,
+        scale: [1, 1.15, 1.24, 1.08, 1],
+        rotate: [0, -dir * 5, dir * 6, 0, 0],
+        opacity: 1,
+        transition: { duration: 0.72, ease: 'easeOut' },
+      });
+      return;
+    }
+
+    if (pose === 'hit') {
+      if (defenderReaction === 'air_launch') {
+        void controls.start({
+          x: [0, -dir * 12, -dir * 24, -dir * 34, -dir * 20, 0],
+          y: [0, -12, -64, -72, -18, 0],
+          rotate: [0, -dir * 8, -dir * 22, -dir * 30, -dir * 12, 0],
+          scale: 1,
+          opacity: 1,
+          transition: { duration: 0.72, delay: 0.12, ease: 'easeOut' },
+        });
+      } else if (defenderReaction === 'heavy_slam') {
+        void controls.start({
+          x: [0, -dir * 16, -dir * 36, -dir * 24, -dir * 10, 0],
+          y: [0, 12, 20, -16, 4, 0],
+          scaleY: [1, 0.88, 0.82, 1.05, 0.97, 1],
+          rotate: [0, -dir * 8, -dir * 16, -dir * 8, 0, 0],
+          opacity: 1,
+          transition: { duration: 0.72, delay: 0.12, ease: 'easeOut' },
+        });
+      } else {
+        void controls.start({
+          x: [0, -dir * 16, -dir * 6, -dir * 22, -dir * 8, -dir * 30, 0],
+          y: [0, -4, 2, -8, 0, -12, 0],
+          rotate: [0, -dir * 6, -dir * 3, -dir * 10, -dir * 4, -dir * 14, 0],
+          scale: 1,
+          opacity: 1,
+          transition: { duration: 0.7, delay: 0.12, ease: 'easeOut' },
+        });
+      }
+      return;
+    }
+
+    if (pose === 'stunned') {
+      void controls.start({
+        x: [-4, 4, -4, 4, 0],
+        y: 0,
+        rotate: [-3, 3, -3, 3, 0],
+        scale: 1,
+        opacity: 0.85,
+        transition: { duration: 0.45, repeat: Infinity, ease: 'easeInOut' },
+      });
+      return;
+    }
+
+    if (pose === 'ko') {
+      void controls.start({
+        x: -dir * 36,
+        y: 30,
+        rotate: -dir * 72,
+        scale: 1,
+        opacity: 0.65,
+        transition: { duration: 0.55, ease: 'easeOut' },
+      });
+      return;
+    }
+
+    if (pose === 'victory') {
+      void controls.start({
+        x: 0,
+        y: [0, -16, 0],
+        rotate: 0,
+        scale: [1, 1.06, 1],
+        opacity: 1,
+        transition: { duration: 0.9, repeat: Infinity, ease: 'easeInOut' },
+      });
+      return;
+    }
+
+    // Idle breathing
+    void controls.start({
+      x: 0,
+      y: [0, -6, 0],
+      rotate: 0,
+      scale: [1, 1.015, 1],
+      scaleY: 1,
+      opacity: 1,
+      transition: { duration: 1.8, repeat: Infinity, ease: 'easeInOut' },
+    });
+  }, [pose, actionKey, skillMotion, defenderReaction, dir, controls]);
 
   return (
     <div
@@ -204,26 +205,21 @@ export function FighterSprite({
             src={preset.spriteSrc}
             alt=""
             aria-hidden="true"
-            initial={{ x: '0%', opacity: 0.65, scale: 1 }}
-            animate={{ x: [pct(40), pct(145), pct(175)], opacity: [0.55, 0.25, 0] }}
+            initial={{ x: '0%', opacity: 0.55, scale: 1 }}
+            animate={{ x: [`${dir * 30}%`, `${dir * 95}%`, `${dir * 115}%`], opacity: [0.5, 0.22, 0] }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.55, ease: 'easeOut' }}
+            transition={{ duration: 0.5, ease: 'easeOut' }}
             className={`pointer-events-none absolute inset-0 w-full h-full object-contain blur-[1px] ${
               side === 'right' ? '-scale-x-100' : ''
             }`}
-            style={{
-              filter: `drop-shadow(0 0 18px ${preset.glowHex}) brightness(1.6) saturate(2)`,
-            }}
           />
         )}
       </AnimatePresence>
 
-      {/* Fighter Sprite (keyed on actionKey during attack/hit so back-to-back combos always replay!) */}
+      {/* Permanently Mounted Fighter Sprite (never key-remounted, never CSS-filter-animated!) */}
       <motion.div
-        key={pose === 'attack' || pose === 'hit' ? `${pose}-${actionKey}` : pose}
-        animate={animateByPose}
-        transition={transitionByPose}
-        className="relative w-full h-full flex items-end justify-center will-change-transform"
+        animate={controls}
+        className="relative w-full h-full flex items-end justify-center"
       >
         <img
           src={preset.spriteSrc}
@@ -233,6 +229,20 @@ export function FighterSprite({
             side === 'right' ? '-scale-x-100' : ''
           }`}
         />
+
+        {/* GPU-safe Red Impact Hit-Flash Ring (replaces WebKit-buggy CSS filter keyframes) */}
+        <AnimatePresence>
+          {pose === 'hit' && (
+            <motion.div
+              key={`hitflash-${actionKey}`}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: [0, 0.75, 0.15, 0.85, 0] }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.55, delay: 0.12 }}
+              className="pointer-events-none absolute inset-4 rounded-full bg-rose-500/50 blur-xl mix-blend-screen"
+            />
+          )}
+        </AnimatePresence>
       </motion.div>
 
       {/* Stunned Arcade Ring */}

@@ -538,3 +538,105 @@ export function playStunBuzzSfx() {
   osc.start(t);
   osc.stop(t + 0.32);
 }
+
+/** Dramatic Boss Shield Break shatter + fanfare chime */
+export function playShieldBreakSfx() {
+  const ctx = getCtx();
+  if (!ctx) return;
+  const t = ctx.currentTime;
+  playNoiseBurst(ctx, t, {
+    duration: 0.32,
+    filterType: 'highpass',
+    startFreq: 4200,
+    endFreq: 900,
+    q: 2.5,
+    gain: 0.38,
+  });
+  playSubImpact(ctx, t + 0.03, { startFreq: 190, endFreq: 28, duration: 0.38, gain: 0.48 });
+  [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'triangle';
+    const start = t + idx * 0.045;
+    osc.frequency.setValueAtTime(f, start);
+    g.gain.setValueAtTime(0.2, start);
+    g.gain.exponentialRampToValueAtTime(0.001, start + 0.28);
+    osc.connect(g);
+    g.connect(ctx.destination);
+    osc.start(start);
+    osc.stop(start + 0.3);
+  });
+}
+
+/** Bomb Pass urgent tick (urgency 0..1 raises pitch & volume as fuse runs out) */
+export function playBombTickSfx(urgency = 0.5) {
+  const ctx = getCtx();
+  if (!ctx) return;
+  const t = ctx.currentTime;
+  const osc = ctx.createOscillator();
+  const g = ctx.createGain();
+  osc.type = 'square';
+  const freq = 620 + Math.min(1, Math.max(0, urgency)) * 780;
+  osc.frequency.setValueAtTime(freq, t);
+  osc.frequency.exponentialRampToValueAtTime(freq * 0.7, t + 0.06);
+  g.gain.setValueAtTime(0.12 + urgency * 0.14, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + 0.07);
+  osc.connect(g);
+  g.connect(ctx.destination);
+  osc.start(t);
+  osc.stop(t + 0.08);
+}
+
+/** Crisp Bomb Throw whoosh */
+export function playBombThrowSfx() {
+  const ctx = getCtx();
+  if (!ctx) return;
+  const t = ctx.currentTime;
+  const osc = ctx.createOscillator();
+  const g = ctx.createGain();
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(320, t);
+  osc.frequency.exponentialRampToValueAtTime(980, t + 0.14);
+  g.gain.setValueAtTime(0.2, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+  osc.connect(g);
+  g.connect(ctx.destination);
+  osc.start(t);
+  osc.stop(t + 0.18);
+}
+
+/** Huge Bomb Explosion BOOM! */
+export function playBombExplodeSfx() {
+  const ctx = getCtx();
+  if (!ctx) return;
+  const t = ctx.currentTime;
+  playSubImpact(ctx, t, { startFreq: 160, endFreq: 20, duration: 0.75, gain: 0.62 });
+  playNoiseBurst(ctx, t, {
+    duration: 0.68,
+    filterType: 'lowpass',
+    startFreq: 3800,
+    endFreq: 140,
+    q: 1.2,
+    gain: 0.5,
+  });
+}
+
+/** Survival heart-break / round reveal chime */
+export function playHeartBreakSfx() {
+  const ctx = getCtx();
+  if (!ctx) return;
+  const t = ctx.currentTime;
+  [330, 246.94, 185].forEach((f, idx) => {
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'sawtooth';
+    const start = t + idx * 0.08;
+    osc.frequency.setValueAtTime(f, start);
+    g.gain.setValueAtTime(0.18, start);
+    g.gain.exponentialRampToValueAtTime(0.001, start + 0.2);
+    osc.connect(g);
+    g.connect(ctx.destination);
+    osc.start(start);
+    osc.stop(start + 0.22);
+  });
+}
