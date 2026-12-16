@@ -49,6 +49,7 @@ const groups: { label: string; items: MenuItem[] }[] = [
   ] },
   { label: 'การสอนและวัดผล', items: [
     { href: '/admin/teach', label: 'โหมดสอน Grammar และ O-NET', icon: GraduationCap },
+    { href: '/admin/grammar', label: 'Grammar Knowledge Base', icon: BookOpen },
     { href: '/admin/worksheets', label: 'แบบฝึกหัดคำศัพท์', icon: BookOpen },
     { section: 'onet', label: 'วิเคราะห์ผล O-NET', icon: Target },
     { section: 'pre-post', label: 'คะแนนก่อน–หลังเรียน', icon: Activity },

@@ -1,0 +1,4901 @@
+import { createFullLesson } from '../lessonFactory.ts';
+import type { GrammarLesson } from '../../../../lib/grammar/types.ts';
+
+export const F_M09_LESSONS: GrammarLesson[] = [
+  // =========================================================================
+  // F-M09-L01: Adj modifying Noun (a beautiful house)
+  // =========================================================================
+  createFullLesson({
+    id: 'F-M09-L01',
+    titleEn: 'Adjective Modifying a Noun',
+    titleTh: 'คำคุณศัพท์ขยายคำนาม (a beautiful house)',
+    difficulty: 'beginner',
+    gradeLevels: [7, 8, 9],
+    estimatedMinutes: 15,
+    prerequisites: ['F-M01-L01', 'F-M03-L01'],
+    objectives: [
+      {
+        th: 'ระบุคำคุณศัพท์ (Adjective) ที่ทำหน้าที่ขยายคำนามในนามวลีได้ถูกต้อง',
+        en: 'Identify adjectives functioning as noun modifiers within noun phrases.',
+        bloom: 'recognition',
+      },
+      {
+        th: 'อธิบายตำแหน่งของคำคุณศัพท์หน้าคำนามหลักและหลัง Determiner ได้',
+        en: 'Explain the position of attributive adjectives between determiners and head nouns.',
+        bloom: 'understanding',
+      },
+      {
+        th: 'เรียงลำดับ Determiner + Adjective + Noun และคำคุณศัพท์หลายตัวได้ถูกต้อง',
+        en: 'Order determiners, multiple adjectives, and head nouns accurately in sentences.',
+        bloom: 'application',
+      },
+    ],
+    definition: {
+      th: 'คำคุณศัพท์ขยายคำนาม (Attributive Adjective) คือคำคุณศัพท์ (Adj) ที่วางหน้าคำนามหลัก (Head Noun) เพื่อบรรยายลักษณะ ขนาด สี อายุ หรือคุณสมบัติ เช่น a beautiful house โดยคำคุณศัพท์ทำหน้าที่เป็นส่วนขยาย (Modifier: M) ภายในนามวลี (NP)',
+      en: 'An attributive adjective (Adj) precedes a head noun (N) inside a noun phrase (NP) to describe its qualities, size, color, or attributes, as in "a beautiful house".',
+      altNoteTh: 'ในไวยากรณ์บางสำนักอาจเรียกนามวลีที่มี Adj ขยายว่ามีโครงสร้าง [NP Det [N\' Adj N]] แต่ในระดับพื้นฐานสามารถวิเคราะห์เป็น [NP Det Adj N] ได้อย่างชัดเจน',
+    },
+    concepts: [
+      {
+        headingTh: '1. ตำแหน่งมาตรฐาน: Determiner + Adjective + Noun',
+        explanationTh: 'ในภาษาอังกฤษ คำคุณศัพท์ที่ขยายคำนามโดยตรง (Attributive Position) จะวางไว้หน้าคำนามเสมอ ต่างจากภาษาไทยที่วางคำคุณศัพท์ไว้หลังคำนาม (บ้านสวย → a beautiful house) และหากมีคำกำหนดนาม (Determiner เช่น a, an, the, my, this) จะต้องวาง Determiner ไว้หน้าสุดเสมอ',
+        whyItMattersTh: 'ผู้เรียนไทยมักเผลอเรียงคำแบบภาษาไทย เช่น "house beautiful" หรือวาง a ไว้ผิดตำแหน่ง การจำลำดับ Det + Adj + N ช่วยให้สร้างนามวลีได้ถูกต้องทันที',
+      },
+      {
+        headingTh: '2. การใช้คำคุณศัพท์รูปเดียวและการใช้ a/an ตามเสียงของ Adj',
+        explanationTh: 'คำคุณศัพท์ในภาษาอังกฤษไม่เปลี่ยนรูปตามพจน์ของคำนาม (ไม่เติม -s แม้คำนามจะเป็นพหูพจน์ เช่น two big houses ไม่ใช่ two bigs houses) และหากใช้ a หรือ an หน้าวลีที่มี Adj จะต้องเลือก a/an ตามเสียงพยัญชนะหรือเสียงสระของ Adj ที่อยู่ถัดไปทันที เช่น an old house, a useful book',
+        whyItMattersTh: 'ช่วยป้องกันข้อผิดพลาดยอดนิยมเรื่องการเติม -s ให้ Adjective และการเลือก a/an ผิดเมื่อมี Adjective คั่นกลาง',
+      },
+    ],
+    rules: [
+      {
+        ruleTh: 'วางคำคุณศัพท์ไว้หน้าคำนามที่ขยาย และหลัง Determiner เสมอ: Det + (Adj) + N',
+        scopeTh: 'ใช้กับคำคุณศัพท์ทั่วไปในตำแหน่งขยายคำนาม (Attributive Position)',
+      },
+      {
+        ruleTh: 'คำคุณศัพท์ไม่เติม -s/-es เมื่อขยายคำนามพหูพจน์',
+        scopeTh: 'ใช้กับคำคุณศัพท์ทุกคำในภาษาอังกฤษ',
+      },
+      {
+        ruleTh: 'เมื่อมีคำคุณศัพท์หลายคำเรียงหน้าคำนามเดียว ให้เรียงตามลำดับความหมายทั่วไป: Opinion → Size → Age → Color → Origin → Material (เช่น a nice small old house)',
+        scopeTh: 'ใช้เมื่อมีคำคุณศัพท์ 2 คำขึ้นไปขยายคำนามเดียวกันโดยไม่คั่นด้วย and',
+      },
+    ],
+    patterns: [
+      {
+        formula: '(Det) + Adj (+ Adj) + N',
+        symbols: [
+          { symbol: 'Det', meaningTh: 'คำกำหนดนาม เช่น a, an, the, my, two (ใส่เมื่อจำเป็น)' },
+          { symbol: 'Adj', meaningTh: 'คำคุณศัพท์ทำหน้าที่ขยาย (Modifier)' },
+          { symbol: 'N', meaningTh: 'คำนามหลัก (Head Noun)' },
+        ],
+        usageNoteTh: 'ทั้งก้อน (Det) + Adj + N รวมกันเป็น 1 นามวลี (NP) สามารถทำหน้าที่เป็นประธาน (S) หรือกรรม (O) ของประโยคได้',
+      },
+    ],
+    examples: [
+      {
+        level: 'easy',
+        sentence: 'They bought a beautiful house.',
+        translationTh: 'พวกเขาซื้อบ้านที่สวยงามหลังหนึ่ง',
+        analysisTh: 'beautiful (Adj) วางหลัง a (Det) และหน้า house (N) เพื่อขยายคำว่า house ทั้งก้อน a beautiful house เป็น NP ทำหน้าที่กรรม (O)',
+        tokens: [
+          { text: 'They', wordClass: 'Pron', phraseCategory: 'NP', grammaticalFunction: 'S', noteTh: 'ประธานพหูพจน์' },
+          { text: 'bought', wordClass: 'V', phraseCategory: 'VP', grammaticalFunction: 'V', noteTh: 'กริยาหลักรูปอดีต' },
+          { text: 'a', wordClass: 'Det', phraseCategory: 'NP', grammaticalFunction: 'M', noteTh: 'คำนำหน้านามไม่ชี้เฉพาะ' },
+          { text: 'beautiful', wordClass: 'Adj', phraseCategory: 'NP', grammaticalFunction: 'M', noteTh: 'คำคุณศัพท์ขยาย house' },
+          { text: 'house', wordClass: 'N', phraseCategory: 'NP', grammaticalFunction: 'O', noteTh: 'คำนามหลักของกรรม' },
+        ],
+      },
+      {
+        level: 'easy',
+        sentence: 'The tall boy plays basketball.',
+        translationTh: 'เด็กชายตัวสูงเล่นบาสเกตบอล',
+        analysisTh: 'tall (Adj) ขยาย boy (N) ภายในนามวลีประธาน The tall boy',
+        tokens: [
+          { text: 'The', wordClass: 'Det', phraseCategory: 'NP', grammaticalFunction: 'M', noteTh: 'คำนำหน้านามชี้เฉพาะ' },
+          { text: 'tall', wordClass: 'Adj', phraseCategory: 'NP', grammaticalFunction: 'M', noteTh: 'คำคุณศัพท์ขยาย boy' },
+          { text: 'boy', wordClass: 'N', phraseCategory: 'NP', grammaticalFunction: 'S', noteTh: 'คำนามหลักของประธาน' },
+          { text: 'plays', wordClass: 'V', phraseCategory: 'VP', grammaticalFunction: 'V', noteTh: 'กริยาหลัก' },
+          { text: 'basketball', wordClass: 'N', phraseCategory: 'NP', grammaticalFunction: 'O', noteTh: 'คำนามทำหน้าที่กรรม' },
+        ],
+      },
+      {
+        level: 'medium',
+        sentence: 'She wore an old red jacket.',
+        translationTh: 'เธอสวมเสื้อแจ็กเก็ตสีแดงตัวเก่าตัวหนึ่ง',
+        analysisTh: 'ใช้ an เพราะ old ขึ้นต้นด้วยเสียงสระ และเรียง Age (old) ก่อน Color (red) หน้าคำนาม jacket',
+        tokens: [
+          { text: 'She', wordClass: 'Pron', phraseCategory: 'NP', grammaticalFunction: 'S', noteTh: 'ประธานเอกพจน์' },
+          { text: 'wore', wordClass: 'V', phraseCategory: 'VP', grammaticalFunction: 'V', noteTh: 'กริยาหลักรูปอดีต' },
+          { text: 'an', wordClass: 'Det', phraseCategory: 'NP', grammaticalFunction: 'M', noteTh: 'ใช้ an ตามเสียงสระของ old' },
+          { text: 'old', wordClass: 'Adj', phraseCategory: 'NP', grammaticalFunction: 'M', noteTh: 'คุณศัพท์บอกอายุ' },
+          { text: 'red', wordClass: 'Adj', phraseCategory: 'NP', grammaticalFunction: 'M', noteTh: 'คุณศัพท์บอกสี' },
+          { text: 'jacket', wordClass: 'N', phraseCategory: 'NP', grammaticalFunction: 'O', noteTh: 'คำนามหลัก' },
+        ],
+      },
+      {
+        level: 'medium',
+        sentence: 'Two hungry cats ate fresh fish.',
+        translationTh: 'แมวหิวสองตัวกินปลาสด',
+        analysisTh: 'hungry ไม่เติม -s แม้ขยาย cats พหูพจน์ ส่วน fresh ขยายนามนับไม่ได้ fish',
+        tokens: [
+          { text: 'Two', wordClass: 'Det', phraseCategory: 'NP', grammaticalFunction: 'M', noteTh: 'ตัวเลขระบุจำนวน' },
+          { text: 'hungry', wordClass: 'Adj', phraseCategory: 'NP', grammaticalFunction: 'M', noteTh: 'คุณศัพท์ไม่เปลี่ยนรูปพหูพจน์' },
+          { text: 'cats', wordClass: 'N', phraseCategory: 'NP', grammaticalFunction: 'S', noteTh: 'คำนามพหูพจน์' },
+          { text: 'ate', wordClass: 'V', phraseCategory: 'VP', grammaticalFunction: 'V', noteTh: 'กริยาหลักรูปอดีต' },
+          { text: 'fresh', wordClass: 'Adj', phraseCategory: 'NP', grammaticalFunction: 'M', noteTh: 'คุณศัพท์ขยาย fish' },
+          { text: 'fish', wordClass: 'N', phraseCategory: 'NP', grammaticalFunction: 'O', noteTh: 'คำนามหลัก' },
+        ],
+      },
+      {
+        level: 'hard',
+        sentence: 'My younger brother loves spicy Thai food.',
+        translationTh: 'น้องชายของฉันชอบอาหารไทยรสเผ็ด',
+        analysisTh: 'มี Adj ขยายนามทั้งในตำแหน่งประธาน (younger ขยาย brother) และตำแหน่งกรรม (spicy, Thai ขยาย food โดยเรียง Opinion/Quality ก่อน Origin)',
+        tokens: [
+          { text: 'My', wordClass: 'Det', phraseCategory: 'NP', grammaticalFunction: 'M', noteTh: 'คำแสดงความเป็นเจ้าของ' },
+          { text: 'younger', wordClass: 'Adj', phraseCategory: 'NP', grammaticalFunction: 'M', noteTh: 'คุณศัพท์ขยาย brother' },
+          { text: 'brother', wordClass: 'N', phraseCategory: 'NP', grammaticalFunction: 'S', noteTh: 'คำนามหลักของประธาน' },
+          { text: 'loves', wordClass: 'V', phraseCategory: 'VP', grammaticalFunction: 'V', noteTh: 'กริยาหลัก' },
+          { text: 'spicy', wordClass: 'Adj', phraseCategory: 'NP', grammaticalFunction: 'M', noteTh: 'คุณศัพท์บอกรสชาติ/ลักษณะ' },
+          { text: 'Thai', wordClass: 'Adj', phraseCategory: 'NP', grammaticalFunction: 'M', noteTh: 'คุณศัพท์บอกที่มา/สัญชาติ' },
+          { text: 'food', wordClass: 'N', phraseCategory: 'NP', grammaticalFunction: 'O', noteTh: 'คำนามหลักของกรรม' },
+        ],
+      },
+    ],
+    tree: {
+      titleTh: 'โครงสร้างนามวลีที่มี Adjective ขยาย Noun',
+      sentence: 'They bought a beautiful house.',
+      translationTh: 'พวกเขาซื้อบ้านที่สวยงามหลังหนึ่ง',
+      mode: 'simplified',
+      bracketNotation: '[S [NP [Pron They]] [VP [V bought] [NP [Det a] [AdjP [Adj beautiful]] [N house]]]]',
+    },
+    comparisons: [
+      {
+        structureA: 'Attributive Adjective (Adj หน้า N)',
+        structureB: 'Predicative Adjective (Adj หลัง Linking Verb)',
+        differenceTh: 'Attributive Adj วางหน้าคำนามเพื่อขยายใน NP (a beautiful house) ส่วน Predicative Adj วางหลัง Linking Verb (be, seem, look) เพื่อเป็นส่วนเติมเต็มประธาน (The house is beautiful.)',
+        exampleA: 'She lives in a quiet village.',
+        exampleB: 'The village is very quiet.',
+      },
+      {
+        structureA: 'Adjective + Noun',
+        structureB: 'ลำดับคำแบบภาษาไทย (Noun + Adj)',
+        differenceTh: 'ภาษาไทยวางคำขยายไว้หลังคำนาม แต่ภาษาอังกฤษต้องวางคำคุณศัพท์ไว้หน้าคำนามเสมอ',
+        exampleA: 'I want cold water.',
+        exampleB: 'ฉันต้องการน้ำเย็น (water cold ❌)',
+      },
+    ],
+    exceptions: [
+      {
+        titleTh: 'คำคุณศัพท์ที่วางหลังคำสรรพนามไม่ชี้เฉพาะ (something, anyone, nothing)',
+        detailTh: 'เมื่อขยายคำสรรพนามกลุ่ม -thing, -one, -body เช่น something, anyone, nothing คำคุณศัพท์ต้องวางไว้ข้างหลังคำเหล่านั้นเสมอ ไม่วางไว้ข้างหน้า',
+        registerNoteTh: 'เป็นกฎตายตัวในภาษาอังกฤษทุกระดับ',
+        example: 'I want to eat something sweet. (ไม่ใช่ sweet something)',
+      },
+      {
+        titleTh: 'คำคุณศัพท์บางคำที่ใช้ได้เฉพาะหน้าคำนามเท่านั้น',
+        detailTh: 'คำอย่าง main, only, former, indoor, wooden มักใช้ขยายหน้าคำนามโดยตรง ไม่นิยมวางหลัง linking verb แบบเดี่ยว ๆ',
+        example: 'This is the main reason. (ไม่ใช้ The reason is main.)',
+      },
+    ],
+    commonErrors: [
+      {
+        incorrect: 'We stayed in a hotel expensive.',
+        corrected: 'We stayed in an expensive hotel.',
+        whyTh: 'คำคุณศัพท์ต้องวางหน้าคำนาม (expensive hotel) ไม่วางหลังคำนามแบบภาษาไทย และต้องเปลี่ยน a เป็น an หน้าเสียงสระของ expensive',
+      },
+      {
+        incorrect: 'She has three reds apples.',
+        corrected: 'She has three red apples.',
+        whyTh: 'คำคุณศัพท์ (red) ห้ามเติม -s แม้จะขยายคำนามพหูพจน์ (apples)',
+      },
+      {
+        incorrect: 'He is a boy smart.',
+        corrected: 'He is a smart boy.',
+        whyTh: 'ต้องวาง smart หน้า boy ไม่ใช่วางตามหลังคำนาม',
+      },
+    ],
+    guidedPractice: [
+      {
+        promptTh: 'ข้อใดเรียงลำดับคำในนามวลีได้ถูกต้อง?',
+        options: [
+          { id: 'A', text: 'a car red' },
+          { id: 'B', text: 'red a car' },
+          { id: 'C', text: 'a red car' },
+          { id: 'D', text: 'a reds car' },
+        ],
+        acceptedAnswers: ['C'],
+        explanationTh: 'ต้องเรียงตามลำดับ Determiner (a) + Adjective (red) + Noun (car)',
+        hints: ['จำสูตร Det + Adj + N'],
+      },
+      {
+        promptTh: 'เลือกคำนำหน้านามที่ถูกต้อง: "He lives in ____ old house."',
+        options: [
+          { id: 'A', text: 'a' },
+          { id: 'B', text: 'an' },
+          { id: 'C', text: 'two' },
+          { id: 'D', text: 'many' },
+        ],
+        acceptedAnswers: ['B'],
+        explanationTh: 'house เป็นเอกพจน์ และคำถัดไปคือ old ซึ่งขึ้นต้นด้วยเสียงสระ จึงต้องใช้ an',
+        hints: ['ดูเสียงพยัญชนะหรือเสียงสระของคำว่า old'],
+      },
+      {
+        promptTh: 'เรียงคำต่อไปนี้ให้เป็นนามวลีที่ถูกต้อง: [dog / cute / a]',
+        acceptedAnswers: ['a cute dog'],
+        explanationTh: 'เรียง Determiner (a) + Adjective (cute) + Noun (dog) ได้เป็น a cute dog',
+        hints: ['วาง a ไว้หน้าสุด ตามด้วยคำคุณศัพท์และคำนาม'],
+      },
+      {
+        promptTh: 'ในประโยค "The cold wind blew softly." คำใดเป็น Adjective ขยายคำนาม?',
+        options: [
+          { id: 'A', text: 'The' },
+          { id: 'B', text: 'cold' },
+          { id: 'C', text: 'wind' },
+          { id: 'D', text: 'softly' },
+        ],
+        acceptedAnswers: ['B'],
+        explanationTh: 'cold เป็น Adjective วางหน้าคำนาม wind เพื่อบอกลักษณะของลม ส่วน softly เป็น Adverb',
+        hints: ['มองหาคำที่อยู่หน้าคำนาม wind และบอกลักษณะ'],
+      },
+      {
+        promptTh: 'แก้คำผิดในประโยค: "I bought two news shirts." (พิมพ์เฉพาะคำที่แก้ไขให้ถูกต้อง)',
+        acceptedAnswers: ['new'],
+        explanationTh: 'Adjective ไม่เติม -s จึงต้องใช้ new ไม่ใช่ news',
+        hints: ['คำคุณศัพท์ไม่เปลี่ยนรูปตามพหูพจน์'],
+      },
+    ],
+    independentPractice: [
+      {
+        promptTh: 'ข้อใดใช้คำคุณศัพท์ขยายคำนามได้ถูกต้อง?',
+        options: [
+          { id: 'A', text: 'She read an interesting book.' },
+          { id: 'B', text: 'She read a book interesting.' },
+          { id: 'C', text: 'She read interesting a book.' },
+          { id: 'D', text: 'She read a interestings book.' },
+        ],
+        acceptedAnswers: ['A'],
+        explanationTh: 'an interesting book เรียงตามลำดับ Det + Adj + N และใช้ an หน้าเสียงสระของ interesting',
+      },
+      {
+        promptTh: 'ข้อใดเรียงลำดับคำคุณศัพท์หลายคำหน้าคำนามได้เป็นธรรมชาติที่สุด?',
+        options: [
+          { id: 'A', text: 'a wooden small table' },
+          { id: 'B', text: 'a small wooden table' },
+          { id: 'C', text: 'a table small wooden' },
+          { id: 'D', text: 'small a wooden table' },
+        ],
+        acceptedAnswers: ['B'],
+        explanationTh: 'ตามลำดับคำคุณศัพท์ Size (small) จะมาก่อน Material (wooden) เสมอ',
+      },
+      {
+        promptTh: 'เติมคำในช่องว่างให้ถูกต้อง: "Would you like ____ to drink?"',
+        options: [
+          { id: 'A', text: 'cold something' },
+          { id: 'B', text: 'something cold' },
+          { id: 'C', text: 'a cold something' },
+          { id: 'D', text: 'colds something' },
+        ],
+        acceptedAnswers: ['B'],
+        explanationTh: 'เมื่อขยายคำสรรพนาม something ต้องวาง Adjective ไว้ข้างหลัง (something cold)',
+      },
+      {
+        promptTh: 'ประโยคใดมีข้อผิดพลาดในการใช้คำคุณศัพท์?',
+        type: 'error_detection',
+        options: [
+          { id: 'A', text: 'We saw five big elephants.' },
+          { id: 'B', text: 'He gave me a useful advice.' },
+          { id: 'C', text: 'They live in a quiet town.' },
+          { id: 'D', text: 'She has long black hair.' },
+        ],
+        acceptedAnswers: ['B'],
+        explanationTh: 'advice เป็นคำนามนับไม่ได้ ไม่สามารถใช้ a นำหน้าได้ แม้จะมี Adj คั่นอยู่ (ต้องใช้ useful advice หรือ some useful advice)',
+      },
+      {
+        promptTh: 'ในประโยค "A young student answered the difficult question." มี Adjective กี่คำ?',
+        options: [
+          { id: 'A', text: '1 คำ' },
+          { id: 'B', text: '2 คำ' },
+          { id: 'C', text: '3 คำ' },
+          { id: 'D', text: '4 คำ' },
+        ],
+        acceptedAnswers: ['B'],
+        explanationTh: 'มี 2 คำ คือ young (ขยาย student) และ difficult (ขยาย question) ส่วน A และ the เป็น Determiner',
+      },
+      {
+        promptTh: 'แปลงวลีไทย "กระเป๋าสีดำใบใหม่หนึ่งใบ" เป็นภาษาอังกฤษ: "____ ____ ____ bag"',
+        acceptedAnswers: ['a new black'],
+        explanationTh: 'เรียง Determiner (a) + Age (new) + Color (black) หน้า bag ได้เป็น a new black bag',
+      },
+    ],
+    assessment: [
+      {
+        promptTh: 'ข้อใดใช้นามวลีที่มี Adjective ขยาย Noun ได้ถูกต้องตามหลักไวยากรณ์ทั้งหมด?',
+        options: [
+          { id: 'A', text: 'She adopted an adorable white puppy.' },
+          { id: 'B', text: 'She adopted a white adorable puppy.' },
+          { id: 'C', text: 'She adopted adorable a white puppy.' },
+          { id: 'D', text: 'She adopted an adorables white puppy.' },
+        ],
+        acceptedAnswers: ['A'],
+        explanationTh: 'ใช้ an หน้า adorable (เสียงสระ) และเรียง Opinion (adorable) ก่อน Color (white) หน้า puppy',
+        distractorExplanations: {
+          B: 'ต้องวาง Opinion (adorable) ก่อน Color (white) และใช้ an ไม่ใช่ a',
+          C: 'Determiner (a/an) ต้องอยู่หน้าสุดของนามวลี',
+          D: 'Adjective ห้ามเติม -s',
+        },
+      },
+      {
+        promptTh: 'ข้อใดใช้คำคุณศัพท์กับคำสรรพนามไม่ชี้เฉพาะ (Indefinite Pronoun) ได้ถูกต้อง?',
+        options: [
+          { id: 'A', text: 'Did you meet interesting anyone at the party?' },
+          { id: 'B', text: 'Did you meet anyone interesting at the party?' },
+          { id: 'C', text: 'Did you meet an anyone interesting at the party?' },
+          { id: 'D', text: 'Did you meet interestings anyone at the party?' },
+        ],
+        acceptedAnswers: ['B'],
+        explanationTh: 'คำคุณศัพท์ที่ขยาย anyone ต้องวางไว้ด้านหลังคำว่า anyone เสมอ',
+        distractorExplanations: {
+          A: 'วาง Adj หน้า anyone ไม่ได้',
+          C: 'anyone ไม่ใช้กับ a/an',
+          D: 'วางผิดตำแหน่งและเติม -s ให้ Adj ไม่ได้',
+        },
+      },
+      {
+        promptTh: 'ประโยคใดมีการใช้ Determiner (a/an) ร่วมกับ Adjective ผิดหลักไวยากรณ์?',
+        type: 'error_detection',
+        options: [
+          { id: 'A', text: 'He is an honest man.' },
+          { id: 'B', text: 'It is a university campus.' },
+          { id: 'C', text: 'She bought a umbrella blue.' },
+          { id: 'D', text: 'We had an exciting trip.' },
+        ],
+        acceptedAnswers: ['C'],
+        explanationTh: 'a umbrella blue ผิดทั้งตำแหน่ง Adj (ต้องวางหน้า noun) และการใช้ a (ต้องเป็น a blue umbrella)',
+        distractorExplanations: {
+          A: 'honest ไม่ออกเสียง h จึงขึ้นต้นด้วยเสียงสระ ใช้ an ถูกต้อง',
+          B: 'university ขึ้นต้นด้วยเสียง /j/ (พยัญชนะ) ใช้ a ถูกต้อง',
+          D: 'exciting ขึ้นต้นด้วยเสียงสระ ใช้ an ถูกต้อง',
+        },
+      },
+      {
+        promptTh: 'ในประโยค "Several brave firefighters saved the frightened child." คำว่า "frightened" ทำหน้าที่อะไร?',
+        options: [
+          { id: 'A', text: 'กริยาหลัก (Main Verb)' },
+          { id: 'B', text: 'คำนามหลัก (Head Noun)' },
+          { id: 'C', text: 'คำคุณศัพท์ขยายคำนาม child' },
+          { id: 'D', text: 'คำกริยาวิเศษณ์ขยายคำว่า saved' },
+        ],
+        acceptedAnswers: ['C'],
+        explanationTh: 'frightened วางอยู่ระหว่าง the (Det) และ child (N) เพื่อบอกสภาพของเด็ก จึงเป็น Adjective ขยาย child',
+        distractorExplanations: {
+          A: 'กริยาหลักของประโยคคือ saved',
+          B: 'คำนามหลักของกรรมคือ child',
+          D: 'frightened ไม่ได้ขยายกริยา saved',
+        },
+      },
+      {
+        promptTh: 'ข้อใดเรียงลำดับคำคุณศัพท์ได้ถูกต้องตามหลัก Opinion → Size → Color → Noun?',
+        options: [
+          { id: 'A', text: 'a brown lovely big bear' },
+          { id: 'B', text: 'a big lovely brown bear' },
+          { id: 'C', text: 'a lovely big brown bear' },
+          { id: 'D', text: 'a lovely brown big bear' },
+        ],
+        acceptedAnswers: ['C'],
+        explanationTh: 'lovely (Opinion) → big (Size) → brown (Color) → bear (Noun)',
+        distractorExplanations: {
+          A: 'เอา Color ไว้หน้า Opinion และ Size ซึ่งผิดลำดับ',
+          B: 'เอา Size ไว้หน้า Opinion ซึ่งไม่เป็นธรรมชาติ',
+          D: 'เอา Color ไว้หน้า Size ซึ่งผิดลำดับ',
+        },
+      },
+      {
+        promptTh: 'ข้อใดเรียงประโยคจากคำที่กำหนดได้ถูกต้อง: "green / bought / fresh / she / apples"',
+        options: [
+          { id: 'A', text: 'She bought apples fresh green.' },
+          { id: 'B', text: 'She bought fresh green apples.' },
+          { id: 'C', text: 'She fresh green bought apples.' },
+          { id: 'D', text: 'She bought green freshs apples.' },
+        ],
+        acceptedAnswers: ['B'],
+        explanationTh: 'fresh (Quality) วางหน้า green (Color) แล้วตามด้วยคำนามพหูพจน์ apples',
+        distractorExplanations: {
+          A: 'วาง Adj หลังคำนามไม่ได้',
+          C: 'วาง Adj แทรกหน้ากริยาไม่ได้',
+          D: 'ห้ามเติม -s ให้ Adj และลำดับไม่เป็นธรรมชาติ',
+        },
+      },
+    ],
+    summary: [
+      'Adjective ที่ขยายคำนามต้องวางหน้าคำนามเสมอ และอยู่หลัง Determiner (Det + Adj + N)',
+      'Adjective ไม่เติม -s/-es เมื่อขยายคำนามพหูพจน์ และต้องเลือกใช้ a/an ตามเสียงของ Adj ที่อยู่ถัดไป',
+      'เมื่อขยายคำสรรพนามกลุ่ม something, anyone, nothing ให้วาง Adjective ไว้ด้านหลังเสมอ',
+    ],
+    summaryEn: 'Attributive adjectives precede head nouns after determiners, never take plural -s, and follow indefinite pronouns like something.',
+    relatedLessons: ['F-M01-L01', 'F-M03-L01', 'F-M09-L03'],
+    nextLessonId: 'F-M09-L02',
+  }),
+
+  // =========================================================================
+  // F-M09-L02: Adv modifying Verb (run quickly)
+  // =========================================================================
+  createFullLesson({
+    id: 'F-M09-L02',
+    titleEn: 'Adverb Modifying a Verb',
+    titleTh: 'คำกริยาวิเศษณ์ขยายคำกริยา (run quickly)',
+    difficulty: 'beginner',
+    gradeLevels: [7, 8, 9],
+    estimatedMinutes: 15,
+    prerequisites: ['F-M02-L01', 'F-M03-L02'],
+    objectives: [
+      {
+        th: 'ระบุคำกริยาวิเศษณ์ (Adverb) ที่ขยายคำกริยาเพื่อบอกลักษณะ เวลา หรือสถานที่ได้',
+        en: 'Identify adverbs modifying verbs to express manner, time, or place.',
+        bloom: 'recognition',
+      },
+      {
+        th: 'แยกแยะความแตกต่างระหว่างการใช้ Adjective ขยายคำนาม กับ Adverb ขยายกริยาได้',
+        en: 'Distinguish between adjectives modifying nouns and adverbs modifying verbs.',
+        bloom: 'understanding',
+      },
+      {
+        th: 'เลือกใช้และวางตำแหน่ง Adverb ขยายคำกริยาในประโยคได้อย่างถูกต้อง',
+        en: 'Select and position verb-modifying adverbs accurately in sentences.',
+        bloom: 'application',
+      },
+    ],
+    definition: {
+      th: 'คำกริยาวิเศษณ์ขยายคำกริยา (Adverb modifying Verb) คือคำกริยาวิเศษณ์ (Adv) ที่ทำหน้าที่ขยายกริยา (V) หรือกริยาวลี (VP) เพื่อบอกอาการ/วิธีการ (Manner เช่น quickly, carefully) ความถี่ (Frequency เช่น often) หรือเวลา/สถานที่ โดยทำหน้าที่เป็น Adverbial (A) หรือ Modifier (M)',
+      en: 'An adverb (Adv) modifying a verb (V) or verb phrase (VP) describes how, when, where, or how often an action occurs, as in "run quickly".',
+      altNoteTh: 'ในระดับวลี คำเดียวเช่น quickly จัดเป็น Adv ที่ขยาย V โดยตรง หรือมองเป็น AdvP ที่มี Adv เป็นคำหลัก',
+    },
+    concepts: [
+      {
+        headingTh: '1. หน้าที่ของ Adverb ในการขยายกริยา (บอก "อย่างไร")',
+        explanationTh: 'Adverb บอกอาการ (Adverb of Manner) มักสร้างโดยการเติม -ly ท้าย Adjective เช่น quick → quickly, careful → carefully, happy → happily เพื่ออธิบายลักษณะการกระทำของกริยา เช่น run quickly (วิ่งอย่างรวดเร็ว) ต่างจาก Adjective ที่ใช้ขยายคำนามเท่านั้น',
+        whyItMattersTh: 'ผู้เรียนมักสับสนใช้ Adjective แทน Adverb หลังกริยาแสดงอาการ เช่น "She sings beautiful" แทนที่จะเป็น "She sings beautifully"',
+      },
+      {
+        headingTh: '2. ตำแหน่งของ Adverb ที่ขยายกริยา',
+        explanationTh: 'Adverb บอกอาการมักวางหลังกริยาอกรรม (run quickly) หรือวางหลังกรรมของกริยาสกรรม (speak English fluently — ห้ามวางคั่นระหว่างกริยากับกรรมตรง) ส่วน Adverb บอกความถี่ (always, often, never) มักวางหน้ากริยาหลักหรือหลังกริยา be',
+        whyItMattersTh: 'การวาง Adverb ผิดตำแหน่งโดยเฉพาะการแทรกกลางระหว่าง Verb กับ Object เป็นข้อผิดพลาดที่พบบ่อยในงานเขียน',
+      },
+    ],
+    rules: [
+      {
+        ruleTh: 'ใช้ Adverb (ไม่ใช่ Adjective) เพื่อขยายกริยาแสดงการกระทำ (Action Verb) เช่น drive carefully, work hard',
+        scopeTh: 'ใช้กับกริยาแสดงการกระทำทุกตัว (ยกเว้น Linking Verbs)',
+      },
+      {
+        ruleTh: 'ห้ามวาง Adverb บอกอาการคั่นระหว่าง Verb และ Direct Object (ใช้ speak English well ไม่ใช่ speak well English)',
+        scopeTh: 'ใช้กับกริยาที่ต้องการกรรม (Transitive Verbs)',
+      },
+      {
+        ruleTh: 'Adverb บอกความถี่ (always, usually, often, sometimes, never) วางหน้ากริยาหลัก แต่วางหลัง verb to be',
+        scopeTh: 'ใช้ในประโยคบอกเล่าทั่วไป',
+      },
+    ],
+    patterns: [
+      {
+        formula: 'S + V + (O) + Adv (Manner)',
+        symbols: [
+          { symbol: 'S', meaningTh: 'ประธาน' },
+          { symbol: 'V', meaningTh: 'กริยาแสดงการกระทำ' },
+          { symbol: 'O', meaningTh: 'กรรมตรง (ถ้ามี ต้องมาก่อน Adverb)' },
+          { symbol: 'Adv', meaningTh: 'กริยาวิเศษณ์บอกลักษณะการกระทำ' },
+        ],
+        usageNoteTh: 'ในโครงสร้าง 5 องค์ประกอบ Adverb ขยายกริยามักทำหน้าที่เป็น Adverbial (A) ภายใน VP',
+      },
+    ],
+    examples: [
+      {
+        level: 'easy',
+        sentence: 'The athlete runs quickly.',
+        translationTh: 'นักกีฬาวิ่งอย่างรวดเร็ว',
+        analysisTh: 'quickly (Adv) ขยายกริยา runs โดยวางหลังกริยาอกรรม',
+        tokens: [
+          { text: 'The', wordClass: 'Det', phraseCategory: 'NP', grammaticalFunction: 'M', noteTh: 'คำนำหน้านาม' },
+          { text: 'athlete', wordClass: 'N', phraseCategory: 'NP', grammaticalFunction: 'S', noteTh: 'ประธาน' },
+          { text: 'runs', wordClass: 'V', phraseCategory: 'VP', grammaticalFunction: 'V', noteTh: 'กริยาหลักอกรรม' },
+          { text: 'quickly', wordClass: 'Adv', phraseCategory: 'AdvP', grammaticalFunction: 'A', noteTh: 'กริยาวิเศษณ์ขยาย runs' },
+        ],
+      },
+      {
+        level: 'easy',
+        sentence: 'Please speak slowly.',
+        translationTh: 'กรุณาพูดช้า ๆ',
+        analysisTh: 'slowly (Adv) ขยายกริยา speak เพื่อบอกวิธีการพูด',
+        tokens: [
+          { text: 'Please', wordClass: 'Adv', phraseCategory: 'AdvP', grammaticalFunction: 'A', noteTh: 'คำสุภาพระดับประโยค' },
+          { text: 'speak', wordClass: 'V', phraseCategory: 'VP', grammaticalFunction: 'V', noteTh: 'กริยาหลักคำสั่ง' },
+          { text: 'slowly', wordClass: 'Adv', phraseCategory: 'AdvP', grammaticalFunction: 'A', noteTh: 'กริยาวิเศษณ์ขยาย speak' },
+        ],
+      },
+      {
+        level: 'medium',
+        sentence: 'She answered the questions carefully.',
+        translationTh: 'เธอตอบคำถามอย่างระมัดระวัง',
+        analysisTh: 'answered มีกรรมตรงคือ the questions จึงต้องวาง carefully ไว้หลังกรรม',
+        tokens: [
+          { text: 'She', wordClass: 'Pron', phraseCategory: 'NP', grammaticalFunction: 'S', noteTh: 'ประธาน' },
+          { text: 'answered', wordClass: 'V', phraseCategory: 'VP', grammaticalFunction: 'V', noteTh: 'กริยาหลัก' },
+          { text: 'the', wordClass: 'Det', phraseCategory: 'NP', grammaticalFunction: 'M', noteTh: 'คำนำหน้านาม' },
+          { text: 'questions', wordClass: 'N', phraseCategory: 'NP', grammaticalFunction: 'O', noteTh: 'กรรมตรง' },
+          { text: 'carefully', wordClass: 'Adv', phraseCategory: 'AdvP', grammaticalFunction: 'A', noteTh: 'ขยาย answered วางหลังกรรม' },
+        ],
+      },
+      {
+        level: 'medium',
+        sentence: 'They always arrive early.',
+        translationTh: 'พวกเขามาถึงเร็วเสมอ',
+        analysisTh: 'always (Adv บอกความถี่) วางหน้ากริยาหลัก arrive ส่วน early (Adv บอกเวลา) วางหลัง arrive',
+        tokens: [
+          { text: 'They', wordClass: 'Pron', phraseCategory: 'NP', grammaticalFunction: 'S', noteTh: 'ประธาน' },
+          { text: 'always', wordClass: 'Adv', phraseCategory: 'AdvP', grammaticalFunction: 'A', noteTh: 'Adv บอกความถี่วางหน้ากริยา' },
+          { text: 'arrive', wordClass: 'V', phraseCategory: 'VP', grammaticalFunction: 'V', noteTh: 'กริยาหลัก' },
+          { text: 'early', wordClass: 'Adv', phraseCategory: 'AdvP', grammaticalFunction: 'A', noteTh: 'Adv บอกเวลาขยาย arrive' },
+        ],
+      },
+      {
+        level: 'hard',
+        sentence: 'He plays the piano wonderfully.',
+        translationTh: 'เขาเล่นเปียโนได้อย่างยอดเยี่ยม',
+        analysisTh: 'wonderfully เป็น Adv ขยาย plays และวางหลังกรรม the piano (ไม่วางคั่นระหว่าง plays กับ the piano)',
+        tokens: [
+          { text: 'He', wordClass: 'Pron', phraseCategory: 'NP', grammaticalFunction: 'S', noteTh: 'ประธาน' },
+          { text: 'plays', wordClass: 'V', phraseCategory: 'VP', grammaticalFunction: 'V', noteTh: 'กริยาหลัก' },
+          { text: 'the', wordClass: 'Det', phraseCategory: 'NP', grammaticalFunction: 'M', noteTh: 'คำนำหน้านาม' },
+          { text: 'piano', wordClass: 'N', phraseCategory: 'NP', grammaticalFunction: 'O', noteTh: 'กรรมตรง' },
+          { text: 'wonderfully', wordClass: 'Adv', phraseCategory: 'AdvP', grammaticalFunction: 'A', noteTh: 'Adv ขยาย plays' },
+        ],
+      },
+    ],
+    tree: {
+      titleTh: 'โครงสร้างประโยคที่มี Adverb ขยาย Verb',
+      sentence: 'The athlete runs quickly.',
+      translationTh: 'นักกีฬาวิ่งอย่างรวดเร็ว',
+      mode: 'simplified',
+      bracketNotation: '[S [NP [Det The] [N athlete]] [VP [V runs] [AdvP [Adv quickly]]]]',
+    },
+    comparisons: [
+      {
+        structureA: 'Adjective (ขยาย Noun)',
+        structureB: 'Adverb (ขยาย Verb)',
+        differenceTh: 'Adjective ใช้ขยายคำนามหรือหลัง Linking Verb (He is a quick runner.) ส่วน Adverb ใช้ขยายกริยาแสดงอาการ (He runs quickly.)',
+        exampleA: 'She is a careful driver.',
+        exampleB: 'She drives carefully.',
+      },
+      {
+        structureA: 'Action Verb + Adverb',
+        structureB: 'Linking Verb + Adjective',
+        differenceTh: 'กริยาแสดงอาการ (run, look at, taste) ใช้ Adverb ขยาย ส่วน Linking Verb (be, seem, look, smell, taste ที่แปลว่า "ดูเหมือน/มีรส") ตามด้วย Adjective',
+        exampleA: 'He looked carefully at the map.',
+        exampleB: 'He looked happy today.',
+      },
+    ],
+    exceptions: [
+      {
+        titleTh: 'Adverb รูปไม่ปกติที่ไม่เติม -ly (Irregular & Flat Adverbs)',
+        detailTh: 'คำว่า good มีรูป Adverb คือ well (ไม่ใช่ goodly) ส่วนคำอย่าง fast, hard, late, early มีรูป Adverb เหมือน Adjective ทุกประการ ไม่เติม -ly',
+        registerNoteTh: 'หมายเหตุ: hardly แปลว่า "แทบจะไม่" และ lately แปลว่า "เมื่อเร็ว ๆ นี้" ซึ่งความหมายเปลี่ยนไปจาก hard และ late',
+        example: 'She speaks English well. / He runs very fast.',
+      },
+      {
+        titleTh: 'คำลงท้าย -ly ที่เป็น Adjective ไม่ใช่ Adverb',
+        detailTh: 'คำอย่าง friendly, lovely, lonely, silly ลงท้ายด้วย -ly แต่เป็น Adjective จึงนำไปขยายกริยาโดยตรงไม่ได้ ต้องใช้วลีช่วย เช่น in a friendly way',
+        example: 'She smiled in a friendly way. (ไม่ใช่ smiled friendly)',
+      },
+    ],
+    commonErrors: [
+      {
+        incorrect: 'He speaks English very good.',
+        corrected: 'He speaks English very well.',
+        whyTh: 'good เป็น Adjective ใช้ขยายคำนาม ส่วนการขยายกริยา speaks ต้องใช้รูป Adverb คือ well',
+      },
+      {
+        incorrect: 'She drives fastly on the highway.',
+        corrected: 'She drives fast on the highway.',
+        whyTh: 'ไม่มีคำว่า fastly ในภาษาอังกฤษ รูป Adverb ของ fast คือ fast เหมือนเดิม',
+      },
+      {
+        incorrect: 'They finished quickly the homework.',
+        corrected: 'They finished the homework quickly.',
+        whyTh: 'ไม่ควรวาง Adverb บอกอาการคั่นระหว่างกริยา (finished) กับกรรมตรง (the homework)',
+      },
+    ],
+    guidedPractice: [
+      {
+        promptTh: 'เลือกคำที่ถูกต้องเพื่อขยายกริยา: "The baby slept ____."',
+        options: [
+          { id: 'A', text: 'quiet' },
+          { id: 'B', text: 'quietly' },
+          { id: 'C', text: 'quietness' },
+          { id: 'D', text: 'quiets' },
+        ],
+        acceptedAnswers: ['B'],
+        explanationTh: 'slept เป็นกริยาแสดงการกระทำ ต้องใช้ Adverb (quietly) ขยาย',
+        hints: ['ต้องการคำที่แปลว่า "อย่างเงียบ ๆ" เพื่อขยายกริยา slept'],
+      },
+      {
+        promptTh: 'เติมรูป Adverb ของคำว่า "good": "Our team played ____ yesterday."',
+        acceptedAnswers: ['well'],
+        explanationTh: 'รูป Adverb ของ good คือ well',
+        hints: ['คำนี้เป็น Adverb รูปไม่ปกติ ไม่ได้เติม -ly'],
+      },
+      {
+        promptTh: 'ข้อใดวางตำแหน่ง Adverb ได้ถูกต้อง?',
+        options: [
+          { id: 'A', text: 'She speaks fluently French.' },
+          { id: 'B', text: 'She fluently speaks French.' },
+          { id: 'C', text: 'She speaks French fluently.' },
+          { id: 'D', text: 'Fluently she French speaks.' },
+        ],
+        acceptedAnswers: ['C'],
+        explanationTh: 'Adverb บอกอาการ (fluently) ต้องวางหลังกรรมตรง (French) ไม่แทรกกลางระหว่างกริยากับกรรม',
+        hints: ['จำลำดับ V + O + Adv'],
+      },
+      {
+        promptTh: 'คำว่า "hard" ในประโยค "Students study hard." เป็นคำชนิดใด?',
+        options: [
+          { id: 'A', text: 'Noun' },
+          { id: 'B', text: 'Adjective' },
+          { id: 'C', text: 'Adverb' },
+          { id: 'D', text: 'Preposition' },
+        ],
+        acceptedAnswers: ['C'],
+        explanationTh: 'hard ในที่นี้ขยายกริยา study จึงทำหน้าที่เป็น Adverb (รูปเดียวกับ Adj ไม่เติม -ly)',
+        hints: ['ดูว่าคำว่า hard ขยายคำนามหรือขยายกริยา'],
+      },
+      {
+        promptTh: 'แปลง Adjective "happy" เป็น Adverb เพื่อเติมในประโยค: "The children laughed ____."',
+        acceptedAnswers: ['happily'],
+        explanationTh: 'คำที่ลงท้ายด้วย y หลังพยัญชนะ ให้เปลี่ยน y เป็น i แล้วเติม -ly ได้เป็น happily',
+        hints: ['เปลี่ยน y เป็น i ก่อนเติม -ly'],
+      },
+    ],
+    independentPractice: [
+      {
+        promptTh: 'เลือกคำที่ถูกต้อง: "Please drive ____ because the road is wet."',
+        options: [
+          { id: 'A', text: 'careful' },
+          { id: 'B', text: 'carefully' },
+          { id: 'C', text: 'care' },
+          { id: 'D', text: 'caring' },
+        ],
+        acceptedAnswers: ['B'],
+        explanationTh: 'ขยายกริยา drive ต้องใช้ Adverb คือ carefully',
+      },
+      {
+        promptTh: 'ประโยคใดใช้ Adverb ขยายกริยาได้ถูกต้อง?',
+        options: [
+          { id: 'A', text: 'He runs very fastly.' },
+          { id: 'B', text: 'She writes neat.' },
+          { id: 'C', text: 'They worked hard all day.' },
+          { id: 'D', text: 'You sang the song good.' },
+        ],
+        acceptedAnswers: ['C'],
+        explanationTh: 'hard เป็น Adverb ที่ถูกต้องสำหรับขยาย worked (แปลว่าอย่างหนัก)',
+      },
+      {
+        promptTh: 'ในประโยค "Tom usually walks to school." คำว่า "usually" ขยายคำใด?',
+        options: [
+          { id: 'A', text: 'Tom' },
+          { id: 'B', text: 'walks' },
+          { id: 'C', text: 'to' },
+          { id: 'D', text: 'school' },
+        ],
+        acceptedAnswers: ['B'],
+        explanationTh: 'usually เป็น Adverb บอกความถี่ วางหน้าเพื่อขยายกริยา walks',
+      },
+      {
+        promptTh: 'ข้อใดมีคำผิดในการใช้ Adjective/Adverb?',
+        type: 'error_detection',
+        options: [
+          { id: 'A', text: 'The soup tastes delicious.' },
+          { id: 'B', text: 'The chef cooked the soup carefully.' },
+          { id: 'C', text: 'The waiter served the soup polite.' },
+          { id: 'D', text: 'Everyone ate the soup happily.' },
+        ],
+        acceptedAnswers: ['C'],
+        explanationTh: 'served เป็นกริยาแสดงการกระทำ ต้องใช้ Adverb คือ politely ไม่ใช่ polite',
+      },
+      {
+        promptTh: 'เติม Adverb ที่เหมาะสม: "It rained ____ last night, so the streets flooded." (heavy)',
+        acceptedAnswers: ['heavily'],
+        explanationTh: 'heavy เปลี่ยน y เป็น i แล้วเติม -ly เป็น heavily เพื่อขยายกริยา rained',
+      },
+      {
+        promptTh: 'เรียงประโยคให้ถูกต้อง: "often / my father / reads / carefully / the newspaper"',
+        options: [
+          { id: 'A', text: 'My father often reads the newspaper carefully.' },
+          { id: 'B', text: 'My father reads often carefully the newspaper.' },
+          { id: 'C', text: 'Often my father reads carefully the newspaper.' },
+          { id: 'D', text: 'My father reads the newspaper often carefully.' },
+        ],
+        acceptedAnswers: ['A'],
+        explanationTh: 'Adv บอกความถี่ (often) วางหน้ากริยาหลัก reads และ Adv บอกอาการ (carefully) วางหลังกรรม the newspaper',
+      },
+    ],
+    assessment: [
+      {
+        promptTh: 'ข้อใดแยกการใช้ Action Verb + Adverb กับ Linking Verb + Adjective ได้ถูกต้อง?',
+        options: [
+          { id: 'A', text: 'The flowers smell sweetly.' },
+          { id: 'B', text: 'She looked angrily at the broken vase.' },
+          { id: 'C', text: 'He feels happily today.' },
+          { id: 'D', text: 'The music sounds loudly.' },
+        ],
+        acceptedAnswers: ['B'],
+        explanationTh: 'looked at เป็น Action Verb (มองดู) จึงใช้ Adverb (angrily) ขยายได้ถูกต้อง',
+        distractorExplanations: {
+          A: 'smell ในที่นี้เป็น Linking Verb ต้องใช้ Adjective (sweet)',
+          C: 'feel เป็น Linking Verb ต้องใช้ Adjective (happy)',
+          D: 'sound เป็น Linking Verb ต้องใช้ Adjective (loud)',
+        },
+      },
+      {
+        promptTh: 'ข้อใดใช้รูป Adverb ของคำว่า "hard" หรือ "late" ได้ตรงตามความหมายที่ว่า "เขาทำงานอย่างหนัก"?',
+        options: [
+          { id: 'A', text: 'He works hardly.' },
+          { id: 'B', text: 'He works hard.' },
+          { id: 'C', text: 'He hardly works.' },
+          { id: 'D', text: 'He works harded.' },
+        ],
+        acceptedAnswers: ['B'],
+        explanationTh: 'hard เป็นทั้ง Adj และ Adv แปลว่า "อย่างหนัก" ส่วน hardly แปลว่า "แทบจะไม่"',
+        distractorExplanations: {
+          A: 'hardly แปลว่า แทบจะไม่ ไม่ใช่ อย่างหนัก',
+          C: 'He hardly works แปลว่า เขาแทบจะไม่ทำงานเลย',
+          D: 'hard ไม่เติม -ed เพื่อเป็น Adverb',
+        },
+      },
+      {
+        promptTh: 'ประโยคใดวางตำแหน่ง Adverb ผิดหลักไวยากรณ์?',
+        type: 'error_detection',
+        options: [
+          { id: 'A', text: 'She always drinks coffee in the morning.' },
+          { id: 'B', text: 'He solved easily the math problem.' },
+          { id: 'C', text: 'They danced gracefully on the stage.' },
+          { id: 'D', text: 'The train arrived late.' },
+        ],
+        acceptedAnswers: ['B'],
+        explanationTh: 'ไม่วาง easily คั่นระหว่างกริยา solved กับกรรมตรง the math problem (ต้องเป็น He solved the math problem easily.)',
+        distractorExplanations: {
+          A: 'always วางหน้ากริยาหลัก drinks ถูกต้อง',
+          C: 'gracefully วางหลังกริยาอกรรม danced ถูกต้อง',
+          D: 'late เป็น Adv วางหลังกริยา arrived ถูกต้อง',
+        },
+      },
+      {
+        promptTh: 'ข้อใดเปลี่ยนรูป Adjective เป็น Adverb ได้ถูกต้องทั้งหมด?',
+        options: [
+          { id: 'A', text: 'quick → quickly, good → goodly, fast → fastly' },
+          { id: 'B', text: 'easy → easily, careful → carefully, good → well' },
+          { id: 'C', text: 'happy → happyly, slow → slowly, hard → hardly' },
+          { id: 'D', text: 'loud → loudly, true → truely, early → earily' },
+        ],
+        acceptedAnswers: ['B'],
+        explanationTh: 'easy → easily, careful → carefully, good → well ถูกต้องทั้งหมด',
+        distractorExplanations: {
+          A: 'good → well และ fast → fast (ไม่มี fastly)',
+          C: 'happy → happily และ hard (อย่างหนัก) → hard',
+          D: 'true → truly และ early → early',
+        },
+      },
+      {
+        promptTh: 'ในประโยค "The team celebrated their victory enthusiastically." คำว่า "enthusiastically" ขยายคำใด?',
+        options: [
+          { id: 'A', text: 'The team' },
+          { id: 'B', text: 'celebrated' },
+          { id: 'C', text: 'their victory' },
+          { id: 'D', text: 'victory' },
+        ],
+        acceptedAnswers: ['B'],
+        explanationTh: 'enthusiastically (อย่างกระตือรือร้น) เป็น Adverb ที่บอกลักษณะการกระทำของกริยา celebrated',
+        distractorExplanations: {
+          A: 'The team เป็นคำนาม ไม่ได้ถูกขยายด้วย Adverb',
+          C: 'their victory เป็นกรรมของประโยค',
+          D: 'victory เป็นคำนาม',
+        },
+      },
+      {
+        promptTh: 'ข้อใดใช้ถ้อยคำขยายกริยาได้อย่างถูกต้องสำหรับคำว่า "friendly"?',
+        options: [
+          { id: 'A', text: 'The host greeted us friendly.' },
+          { id: 'B', text: 'The host greeted us friendlily.' },
+          { id: 'C', text: 'The host greeted us in a friendly way.' },
+          { id: 'D', text: 'The host friendly greeted us.' },
+        ],
+        acceptedAnswers: ['C'],
+        explanationTh: 'friendly เป็น Adjective จึงต้องใช้วลีบุพบท in a friendly way เพื่อทำหน้าที่ขยายกริยา greeted',
+        distractorExplanations: {
+          A: 'friendly เป็น Adj ไม่ใช่ Adv',
+          B: 'ไม่มีการใช้ friendlily ในภาษาอังกฤษมาตรฐาน',
+          D: 'friendly เป็น Adj วางหน้ากริยาเพื่อขยายกริยาไม่ได้',
+        },
+      },
+    ],
+    summary: [
+      'Adverb ขยายกริยา (Action Verb) เพื่อบอกอาการ เวลา สถานที่ หรือความถี่ เช่น run quickly',
+      'ห้ามวาง Adverb บอกอาการคั่นระหว่างกริยากับกรรมตรง ให้วางไว้หลังกรรม (V + O + Adv)',
+      'ระวัง Adverb รูปไม่ปกติ: good → well และ fast / hard / late / early ที่ไม่เติม -ly',
+    ],
+    summaryEn: 'Adverbs modify action verbs (often placed after the direct object), while irregular adverbs like well, fast, and hard do not take -ly.',
+    relatedLessons: ['F-M02-L01', 'F-M03-L02', 'F-M09-L03'],
+    nextLessonId: 'F-M09-L03',
+  }),
+
+  // =========================================================================
+  // F-M09-L03: Adv modifying Adj (very beautiful)
+  // =========================================================================
+  createFullLesson({
+    id: 'F-M09-L03',
+    titleEn: 'Adverb Modifying an Adjective',
+    titleTh: 'คำกริยาวิเศษณ์ขยายคำคุณศัพท์ (very beautiful)',
+    difficulty: 'beginner',
+    gradeLevels: [7, 8, 9],
+    estimatedMinutes: 15,
+    prerequisites: ['F-M09-L01', 'F-M09-L02'],
+    objectives: [
+      {
+        th: 'ระบุ Adverb บอกระดับ (Degree Adverb) ที่วางหน้า Adjective เพื่อเพิ่มหรือลดความเข้มข้นได้',
+        en: 'Identify degree adverbs placed before adjectives to intensify or tone down meaning.',
+        bloom: 'recognition',
+      },
+      {
+        th: 'อธิบายโครงสร้าง Adjective Phrase (AdjP = Adv + Adj) ทั้งในตำแหน่งหน้าคำนามและหลัง Linking Verb ได้',
+        en: 'Explain the structure of an Adjective Phrase (Adv + Adj) in attributive and predicative positions.',
+        bloom: 'understanding',
+      },
+      {
+        th: 'เลือกใช้ Degree Adverb ที่เหมาะสมกับ Gradable และ Extreme Adjectives ได้ถูกต้อง',
+        en: 'Select appropriate degree adverbs for gradable and extreme adjectives.',
+        bloom: 'application',
+      },
+    ],
+    definition: {
+      th: 'คำกริยาวิเศษณ์ขยายคำคุณศัพท์ (Adverb modifying Adjective) คือ Adverb บอกระดับ (Degree Adverb / Intensifier) เช่น very, really, quite, extremely, fairly ที่วางไว้หน้า Adjective ทันทีเพื่อบอกระดับความมากน้อยของคำคุณศัพท์นั้น เช่น very beautiful โดยทั้งคู่รวมกันเป็นคุณศัพท์วลี (AdjP)',
+      en: 'A degree adverb modifies an adjective by placing it immediately before the adjective to specify intensity or degree, forming an adjective phrase (AdjP) such as "very beautiful".',
+      altNoteTh: 'ในโครงสร้าง [AdjP [Adv very] [Adj beautiful]] คำว่า very ทำหน้าที่ Modifier (M) และ beautiful เป็นคำหลัก (Head: H) ของ AdjP',
+    },
+    concepts: [
+      {
+        headingTh: '1. โครงสร้าง AdjP = Adv + Adj',
+        explanationTh: 'เมื่อมี Adverb มาขยาย Adjective ทั้งกลุ่มคำจะกลายเป็น Adjective Phrase (AdjP) เช่น very beautiful, quite cold, extremely difficult โดยสามารถวาง AdjP นี้ได้ทั้งหลัง Linking Verb (She is very happy.) และวางหน้าคำนามภายใน NP (a very beautiful house)',
+        whyItMattersTh: 'ช่วยให้เข้าใจว่าคำอย่าง very ไม่ได้ขยาย house โดยตรง แต่ขยาย beautiful เพื่อประกอบกันเป็น AdjP แล้วจึงขยาย house อีกต่อหนึ่ง',
+      },
+      {
+        headingTh: '2. การเลือกใช้ Intensifier กับ Gradable vs Extreme Adjective',
+        explanationTh: 'Adjective ทั่วไปที่วัดระดับได้ (Gradable Adj เช่น cold, good, big) มักใช้กับ very, quite, extremely ส่วน Adjective ที่มีความหมายสุดขีดอยู่แล้ว (Extreme/Non-gradable Adj เช่น freezing, amazing, huge) ไม่นิยมใช้กับ very แต่นิยมใช้กับ absolutely, completely หรือ really',
+        whyItMattersTh: 'ช่วยให้ใช้ภาษาอังกฤษได้เป็นธรรมชาติมากขึ้น เช่น พูดว่า absolutely freezing แทน very freezing',
+      },
+    ],
+    rules: [
+      {
+        ruleTh: 'วาง Degree Adverb ไว้หน้า Adjective ที่ต้องการขยายเสมอ: Adv + Adj (ยกเว้นคำว่า enough ที่วางหลัง Adj)',
+        scopeTh: 'ใช้กับ Degree Adverbs ทั่วไป เช่น very, really, quite, too, so, extremely',
+      },
+      {
+        ruleTh: 'เมื่อใช้ AdjP (Adv + Adj) หน้าคำนามที่มี Determiner ให้วางหลัง Determiner เสมอ: Det + Adv + Adj + N',
+        scopeTh: 'ใช้กับนามวลีที่มีคำกำหนดนาม (เช่น a very good idea ไม่ใช่ very a good idea)',
+      },
+      {
+        ruleTh: 'ห้ามใช้ very กับ Extreme Adjectives (เช่น freezing, starving, fantastic) ให้ใช้ absolutely หรือ really แทน',
+        scopeTh: 'ใช้เพื่อความเป็นธรรมชาติและความแม่นยำทางความหมาย',
+      },
+    ],
+    patterns: [
+      {
+        formula: '(Det) + [AdjP Adv + Adj] + N  /  S + Linking V + [AdjP Adv + Adj]',
+        symbols: [
+          { symbol: 'Adv', meaningTh: 'Degree Adverb เช่น very, quite, extremely' },
+          { symbol: 'Adj', meaningTh: 'คำคุณศัพท์หลัก (Head ของ AdjP)' },
+          { symbol: 'AdjP', meaningTh: 'คุณศัพท์วลีที่เกิดจาก Adv + Adj' },
+        ],
+        usageNoteTh: 'ระวังตำแหน่ง Determiner: a very tall building (ไม่ใช่ very a tall building)',
+      },
+    ],
+    examples: [
+      {
+        level: 'easy',
+        sentence: 'The garden is very beautiful.',
+        translationTh: 'สวนแห่งนี้สวยงามมาก',
+        analysisTh: 'very (Adv) ขยาย beautiful (Adj) รวมเป็น AdjP ทำหน้าที่ Subject Complement (SC) หลัง is',
+        tokens: [
+          { text: 'The', wordClass: 'Det', phraseCategory: 'NP', grammaticalFunction: 'M', noteTh: 'คำนำหน้านาม' },
+          { text: 'garden', wordClass: 'N', phraseCategory: 'NP', grammaticalFunction: 'S', noteTh: 'ประธาน' },
+          { text: 'is', wordClass: 'V', phraseCategory: 'VP', grammaticalFunction: 'V', noteTh: 'Linking Verb' },
+          { text: 'very', wordClass: 'Adv', phraseCategory: 'AdjP', grammaticalFunction: 'M', noteTh: 'Degree Adv ขยาย beautiful' },
+          { text: 'beautiful', wordClass: 'Adj', phraseCategory: 'AdjP', grammaticalFunction: 'SC', noteTh: 'Adj หลักของ AdjP' },
+        ],
+      },
+      {
+        level: 'easy',
+        sentence: 'This coffee is too hot.',
+        translationTh: 'กาแฟแก้วนี้ร้อนเกินไป',
+        analysisTh: 'too (Adv) ขยาย hot (Adj) เพื่อบอกระดับที่มากเกินพอดี',
+        tokens: [
+          { text: 'This', wordClass: 'Det', phraseCategory: 'NP', grammaticalFunction: 'M', noteTh: 'คำกำหนดนามชี้เฉพาะ' },
+          { text: 'coffee', wordClass: 'N', phraseCategory: 'NP', grammaticalFunction: 'S', noteTh: 'ประธาน' },
+          { text: 'is', wordClass: 'V', phraseCategory: 'VP', grammaticalFunction: 'V', noteTh: 'Linking Verb' },
+          { text: 'too', wordClass: 'Adv', phraseCategory: 'AdjP', grammaticalFunction: 'M', noteTh: 'Degree Adv ขยาย hot' },
+          { text: 'hot', wordClass: 'Adj', phraseCategory: 'AdjP', grammaticalFunction: 'SC', noteTh: 'Adj หลัก' },
+        ],
+      },
+      {
+        level: 'medium',
+        sentence: 'She had a really good idea.',
+        translationTh: 'เธอมีความคิดที่ดีมากจริง ๆ',
+        analysisTh: 'really (Adv) ขยาย good (Adj) ภายในนามวลี a really good idea โดยวาง a ไว้หน้าสุด',
+        tokens: [
+          { text: 'She', wordClass: 'Pron', phraseCategory: 'NP', grammaticalFunction: 'S', noteTh: 'ประธาน' },
+          { text: 'had', wordClass: 'V', phraseCategory: 'VP', grammaticalFunction: 'V', noteTh: 'กริยาหลัก' },
+          { text: 'a', wordClass: 'Det', phraseCategory: 'NP', grammaticalFunction: 'M', noteTh: 'คำนำหน้านามหน้าสุด' },
+          { text: 'really', wordClass: 'Adv', phraseCategory: 'AdjP', grammaticalFunction: 'M', noteTh: 'Adv ขยาย good' },
+          { text: 'good', wordClass: 'Adj', phraseCategory: 'AdjP', grammaticalFunction: 'M', noteTh: 'Adj ขยาย idea' },
+          { text: 'idea', wordClass: 'N', phraseCategory: 'NP', grammaticalFunction: 'O', noteTh: 'คำนามหลักของกรรม' },
+        ],
+      },
+      {
+        level: 'medium',
+        sentence: 'The exam seemed extremely difficult.',
+        translationTh: 'ข้อสอบดูเหมือนจะยากอย่างยิ่ง',
+        analysisTh: 'extremely (Adv รูป -ly) ขยาย difficult (Adj) หลัง Linking Verb seemed',
+        tokens: [
+          { text: 'The', wordClass: 'Det', phraseCategory: 'NP', grammaticalFunction: 'M', noteTh: 'คำนำหน้านาม' },
+          { text: 'exam', wordClass: 'N', phraseCategory: 'NP', grammaticalFunction: 'S', noteTh: 'ประธาน' },
+          { text: 'seemed', wordClass: 'V', phraseCategory: 'VP', grammaticalFunction: 'V', noteTh: 'Linking Verb' },
+          { text: 'extremely', wordClass: 'Adv', phraseCategory: 'AdjP', grammaticalFunction: 'M', noteTh: 'Adv ขยาย difficult' },
+          { text: 'difficult', wordClass: 'Adj', phraseCategory: 'AdjP', grammaticalFunction: 'SC', noteTh: 'Adj หลัก' },
+        ],
+      },
+      {
+        level: 'hard',
+        sentence: 'They climbed a surprisingly steep mountain.',
+        translationTh: 'พวกเขาปีนภูเขาที่ชันอย่างน่าประหลาดใจ',
+        analysisTh: 'surprisingly (Adv) ขยาย steep (Adj) เพื่อสร้าง AdjP แล้วขยาย mountain (N) ภายใน NP กรรม',
+        tokens: [
+          { text: 'They', wordClass: 'Pron', phraseCategory: 'NP', grammaticalFunction: 'S', noteTh: 'ประธาน' },
+          { text: 'climbed', wordClass: 'V', phraseCategory: 'VP', grammaticalFunction: 'V', noteTh: 'กริยาหลัก' },
+          { text: 'a', wordClass: 'Det', phraseCategory: 'NP', grammaticalFunction: 'M', noteTh: 'คำนำหน้านาม' },
+          { text: 'surprisingly', wordClass: 'Adv', phraseCategory: 'AdjP', grammaticalFunction: 'M', noteTh: 'Adv ขยาย steep' },
+          { text: 'steep', wordClass: 'Adj', phraseCategory: 'AdjP', grammaticalFunction: 'M', noteTh: 'Adj ขยาย mountain' },
+          { text: 'mountain', wordClass: 'N', phraseCategory: 'NP', grammaticalFunction: 'O', noteTh: 'คำนามหลักของกรรม' },
+        ],
+      },
+    ],
+    tree: {
+      titleTh: 'โครงสร้างประโยคที่มี Adverb ขยาย Adjective',
+      sentence: 'The garden is very beautiful.',
+      translationTh: 'สวนแห่งนี้สวยงามมาก',
+      mode: 'simplified',
+      bracketNotation: '[S [NP [Det The] [N garden]] [VP [V is] [AdjP [Adv very] [Adj beautiful]]]]',
+    },
+    comparisons: [
+      {
+        structureA: 'Adverb + Adjective (real → really good)',
+        structureB: 'Adjective + Adjective (two adjectives)',
+        differenceTh: 'หากคำแรกขยายระดับของคำคุณศัพท์ถัดไป ต้องใช้รูป Adverb (really good, terribly sorry) ไม่ใช่รูป Adjective (real good ❌, terrible sorry ❌)',
+        exampleA: 'It was a really cold night.',
+        exampleB: 'It was a long, cold night.',
+      },
+      {
+        structureA: 'a + very + Adj + N',
+        structureB: 'quite + a + Adj + N',
+        differenceTh: 'โดยปกติ Determiner (a/an) จะมาก่อน Adv (a very good movie) แต่คำว่า quite และ rather สามารถวางหน้า a/an ได้ (quite a good movie)',
+        exampleA: 'That is a very good movie.',
+        exampleB: 'That is quite a good movie.',
+      },
+    ],
+    exceptions: [
+      {
+        titleTh: 'คำว่า enough วางหลัง Adjective เสมอ',
+        detailTh: 'ขณะที่ Degree Adverb ส่วนใหญ่วางหน้า Adjective (very old, too old) แต่ enough เมื่อใช้เป็น Adverb ขยาย Adjective ต้องวางไว้ข้างหลังเสมอ',
+        example: 'She is old enough to drive. (ไม่ใช่ enough old)',
+      },
+      {
+        titleTh: 'Extreme Adjectives กับ absolutely',
+        detailTh: 'คำคุณศัพท์สุดขีดอย่าง exhausted, terrible, delicious ไม่ใช้กับ very แต่ใช้กับ absolutely, completely หรือ really',
+        example: 'I am absolutely exhausted! (ไม่นิยม very exhausted)',
+      },
+    ],
+    commonErrors: [
+      {
+        incorrect: 'This is very a nice gift.',
+        corrected: 'This is a very nice gift.',
+        whyTh: 'Determiner (a) ต้องวางหน้าสุดของนามวลี ไม่วางหลัง very',
+      },
+      {
+        incorrect: 'She is extreme tired after work.',
+        corrected: 'She is extremely tired after work.',
+        whyTh: 'คำที่ขยาย Adjective (tired) ต้องเป็น Adverb (extremely) ไม่ใช่ Adjective (extreme)',
+      },
+      {
+        incorrect: 'The movie was real exciting.',
+        corrected: 'The movie was really exciting.',
+        whyTh: 'ในภาษาอังกฤษมาตรฐาน ต้องใช้ Adverb (really) เพื่อขยาย Adjective (exciting) ไม่ใช่ real',
+      },
+    ],
+    guidedPractice: [
+      {
+        promptTh: 'เลือกคำที่ถูกต้องเพื่อขยายคำคุณศัพท์ "happy": "She looks ____ happy today."',
+        options: [
+          { id: 'A', text: 'very' },
+          { id: 'B', text: 'many' },
+          { id: 'C', text: 'lot' },
+          { id: 'D', text: 'much' },
+        ],
+        acceptedAnswers: ['A'],
+        explanationTh: 'very เป็น Degree Adverb ที่ใช้ขยาย Adjective ขั้นปกติ (happy) ส่วน many/much ไม่ใช้วางหน้า Adj ขั้นปกติ',
+        hints: ['เลือก Degree Adverb ที่แปลว่า "มาก" และใช้วางหน้า Adj'],
+      },
+      {
+        promptTh: 'เรียงคำต่อไปนี้ให้ถูกต้อง: [a / day / very / hot]',
+        acceptedAnswers: ['a very hot day'],
+        explanationTh: 'เรียง Determiner (a) + Adverb (very) + Adjective (hot) + Noun (day)',
+        hints: ['วาง a ไว้หน้าสุด ตามด้วย Adv + Adj + N'],
+      },
+      {
+        promptTh: 'เติมรูป Adverb ของคำว่า "extreme": "The weather is ____ cold."',
+        acceptedAnswers: ['extremely'],
+        explanationTh: 'ต้องใช้ Adverb (extremely) เพื่อขยาย Adjective (cold)',
+        hints: ['เติม -ly ท้ายคำว่า extreme'],
+      },
+      {
+        promptTh: 'ในประโยค "It was a surprisingly easy test." คำว่า "surprisingly" ขยายคำใด?',
+        options: [
+          { id: 'A', text: 'It' },
+          { id: 'B', text: 'was' },
+          { id: 'C', text: 'easy' },
+          { id: 'D', text: 'test' },
+        ],
+        acceptedAnswers: ['C'],
+        explanationTh: 'surprisingly เป็น Adverb ที่วางหน้าและขยาย Adjective (easy)',
+        hints: ['ดูคำที่อยู่ถัดจาก surprisingly ทันที'],
+      },
+      {
+        promptTh: 'ข้อใดใช้ Degree Adverb กับคำคุณศัพท์ "freezing" (หนาวจัด) ได้เป็นธรรมชาติที่สุด?',
+        options: [
+          { id: 'A', text: 'very freezing' },
+          { id: 'B', text: 'absolutely freezing' },
+          { id: 'C', text: 'a little freezing' },
+          { id: 'D', text: 'slightly freezing' },
+        ],
+        acceptedAnswers: ['B'],
+        explanationTh: 'freezing เป็น Extreme Adjective จึงใช้กับ absolutely (ไม่ใช่ very หรือ slightly)',
+        hints: ['freezing มีความหมายสุดขีดอยู่แล้ว (Extreme Adjective)'],
+      },
+    ],
+    independentPractice: [
+      {
+        promptTh: 'ข้อใดเรียงลำดับคำได้ถูกต้อง?',
+        options: [
+          { id: 'A', text: 'He is very a smart student.' },
+          { id: 'B', text: 'He is a smart very student.' },
+          { id: 'C', text: 'He is a very smart student.' },
+          { id: 'D', text: 'He is a student very smart.' },
+        ],
+        acceptedAnswers: ['C'],
+        explanationTh: 'ลำดับที่ถูกต้องคือ Det (a) + Adv (very) + Adj (smart) + N (student)',
+      },
+      {
+        promptTh: 'เลือกคำที่ถูกต้อง: "I am ____ sorry for being late."',
+        options: [
+          { id: 'A', text: 'terrible' },
+          { id: 'B', text: 'terribly' },
+          { id: 'C', text: 'terribleness' },
+          { id: 'D', text: 'terribles' },
+        ],
+        acceptedAnswers: ['B'],
+        explanationTh: 'sorry เป็น Adjective จึงต้องใช้ Adverb (terribly) มาขยาย',
+      },
+      {
+        promptTh: 'ประโยคใดมีข้อผิดพลาด?',
+        type: 'error_detection',
+        options: [
+          { id: 'A', text: 'The soup is quite warm.' },
+          { id: 'B', text: 'She bought a really nice dress.' },
+          { id: 'C', text: 'The room is enough big for us.' },
+          { id: 'D', text: 'This puzzle is fairly simple.' },
+        ],
+        acceptedAnswers: ['C'],
+        explanationTh: 'enough เมื่อขยาย Adjective (big) ต้องวางไว้ด้านหลัง เป็น big enough',
+      },
+      {
+        promptTh: 'เติมคำให้ถูกต้อง: "The mountain was ____ high." (incredible)',
+        acceptedAnswers: ['incredibly'],
+        explanationTh: 'incredible เปลี่ยน -le เป็น -ly ได้เป็น incredibly เพื่อขยาย Adjective (high)',
+      },
+      {
+        promptTh: 'ข้อใดใช้คู่กับคำว่า "delicious" (อร่อยมาก) ได้เหมาะสมที่สุด?',
+        options: [
+          { id: 'A', text: 'very delicious' },
+          { id: 'B', text: 'absolutely delicious' },
+          { id: 'C', text: 'much delicious' },
+          { id: 'D', text: 'many delicious' },
+        ],
+        acceptedAnswers: ['B'],
+        explanationTh: 'delicious เป็น Extreme Adjective นิยมใช้กับ absolutely หรือ really',
+      },
+      {
+        promptTh: 'ในประโยค "A remarkably talented musician performed tonight." ก้อนใดคือ Adjective Phrase (AdjP)?',
+        options: [
+          { id: 'A', text: 'A remarkably' },
+          { id: 'B', text: 'remarkably talented' },
+          { id: 'C', text: 'talented musician' },
+          { id: 'D', text: 'performed tonight' },
+        ],
+        acceptedAnswers: ['B'],
+        explanationTh: 'remarkably (Adv) ขยาย talented (Adj) รวมกันเป็น Adjective Phrase (AdjP)',
+      },
+    ],
+    assessment: [
+      {
+        promptTh: 'ข้อใดใช้ Adverb ขยาย Adjective ในนามวลีได้อย่างถูกต้อง?',
+        options: [
+          { id: 'A', text: 'We watched an unusually long movie.' },
+          { id: 'B', text: 'We watched an unusual long movie.' },
+          { id: 'C', text: 'We watched unusually an long movie.' },
+          { id: 'D', text: 'We watched a long unusually movie.' },
+        ],
+        acceptedAnswers: ['A'],
+        explanationTh: 'unusually (Adv) ขยาย long (Adj) วางหลัง an (Det) และหน้า movie (N)',
+        distractorExplanations: {
+          B: 'unusual เป็น Adj ไม่สามารถขยาย Adj (long) โดยตรงในความหมายนี้',
+          C: 'Determiner (an) ต้องอยู่หน้าสุด',
+          D: 'Adv ต้องวางหน้า Adj ที่ขยาย ไม่ใช่วางหลัง Adj',
+        },
+      },
+      {
+        promptTh: 'ประโยคใดใช้ Degree Adverb ผิดหลักไวยากรณ์?',
+        type: 'error_detection',
+        options: [
+          { id: 'A', text: 'That was quite a difficult test.' },
+          { id: 'B', text: 'The water is warm enough to swim.' },
+          { id: 'C', text: 'The view from the top is real amazing.' },
+          { id: 'D', text: 'His explanation was completely clear.' },
+        ],
+        acceptedAnswers: ['C'],
+        explanationTh: 'real เป็น Adj ต้องใช้ really (Adv) เพื่อขยาย amazing',
+        distractorExplanations: {
+          A: 'quite สามารถวางหน้า a + Adj + N ได้ถูกต้อง',
+          B: 'enough วางหลัง Adjective (warm) ถูกต้อง',
+          D: 'completely (Adv) ขยาย clear (Adj) ถูกต้อง',
+        },
+      },
+      {
+        promptTh: 'ในประโยค "She felt deeply grateful for their help." คำว่า "deeply" ทำหน้าที่ใด?',
+        options: [
+          { id: 'A', text: 'ขยายประธาน She' },
+          { id: 'B', text: 'ขยายคำกริยา felt' },
+          { id: 'C', text: 'ขยายคำคุณศัพท์ grateful' },
+          { id: 'D', text: 'ขยายคำนาม help' },
+        ],
+        acceptedAnswers: ['C'],
+        explanationTh: 'deeply (อย่างซาบซึ้ง/อย่างยิ่ง) ขยายระดับของคำคุณศัพท์ grateful',
+        distractorExplanations: {
+          A: 'Adverb ไม่ได้ขยายคำสรรพนามประธาน',
+          B: 'felt เป็น Linking Verb ที่เชื่อมไปหา AdjP (deeply grateful)',
+          D: 'help อยู่ใน PP ด้านหลัง ไม่ได้ถูกขยายด้วย deeply',
+        },
+      },
+      {
+        promptTh: 'ข้อใดใช้ Adverb กับ Extreme Adjective ได้ถูกต้องและเป็นธรรมชาติ?',
+        options: [
+          { id: 'A', text: 'The desert is very boiling in summer.' },
+          { id: 'B', text: 'The desert is absolutely boiling in summer.' },
+          { id: 'C', text: 'The desert is fairly boiling in summer.' },
+          { id: 'D', text: 'The desert is slightly boiling in summer.' },
+        ],
+        acceptedAnswers: ['B'],
+        explanationTh: 'boiling (ร้อนจัด) เป็น Extreme Adjective ต้องใช้กับ absolutely ไม่ใช่ very/fairly/slightly',
+        distractorExplanations: {
+          A: 'very ไม่ใช้กับ Extreme Adjective',
+          C: 'fairly ใช้กับ Gradable Adjective เท่านั้น',
+          D: 'slightly ใช้กับ Gradable Adjective เท่านั้น',
+        },
+      },
+      {
+        promptTh: 'ข้อใดเปลี่ยนประโยคให้มีโครงสร้าง Det + Adv + Adj + N ได้ถูกต้อง?',
+        options: [
+          { id: 'A', text: 'It is a surprising easy question.' },
+          { id: 'B', text: 'It is a surprisingly easy question.' },
+          { id: 'C', text: 'It is surprisingly a easy question.' },
+          { id: 'D', text: 'It is a easy surprisingly question.' },
+        ],
+        acceptedAnswers: ['B'],
+        explanationTh: 'a (Det) + surprisingly (Adv) + easy (Adj) + question (N)',
+        distractorExplanations: {
+          A: 'surprising เป็น Adj ต้องใช้รูป Adv (surprisingly)',
+          C: 'a ต้องอยู่หน้าสุดและต้องเป็น an หากอยู่หน้า easy โดยตรง',
+          D: 'วาง Adv หลัง Adj ไม่ได้',
+        },
+      },
+      {
+        promptTh: 'คำว่า "very" ในประโยค "He bought a very expensive watch." มีชนิดคำและกลุ่มวลีเป็นอะไร?',
+        options: [
+          { id: 'A', text: 'Adj ใน NP' },
+          { id: 'B', text: 'Adv ใน AdjP' },
+          { id: 'C', text: 'Det ใน NP' },
+          { id: 'D', text: 'Adv ใน VP' },
+        ],
+        acceptedAnswers: ['B'],
+        explanationTh: 'very เป็น Adverb ที่เป็นส่วนขยายภายใน Adjective Phrase (very expensive)',
+        distractorExplanations: {
+          A: 'very ไม่ใช่ Adjective',
+          C: 'Determiner คือ a ไม่ใช่ very',
+          D: 'very ขยาย expensive ไม่ได้ขยายกริยา bought',
+        },
+      },
+    ],
+    summary: [
+      'Degree Adverb (เช่น very, really, extremely, quite) วางหน้า Adjective เพื่อขยายระดับ รวมกันเป็น AdjP',
+      'เมื่ออยู่ในนามวลีที่มี Determiner ให้เรียงลำดับ Det + Adv + Adj + N (ยกเว้น quite/rather ที่วางหน้า a/an ได้)',
+      'คำว่า enough วางหลัง Adjective (old enough) และ Extreme Adjective นิยมใช้กับ absolutely แทน very',
+    ],
+    summaryEn: 'Degree adverbs precede adjectives to form AdjPs (except enough, which follows); extreme adjectives pair with absolutely rather than very.',
+    relatedLessons: ['F-M09-L01', 'F-M09-L02', 'F-M09-L04'],
+    nextLessonId: 'F-M09-L04',
+  }),
+
+  // =========================================================================
+  // F-M09-L04: Adv modifying Adv (extremely slowly)
+  // =========================================================================
+  createFullLesson({
+    id: 'F-M09-L04',
+    titleEn: 'Adverb Modifying Another Adverb',
+    titleTh: 'คำกริยาวิเศษณ์ขยายคำกริยาวิเศษณ์ (extremely slowly)',
+    difficulty: 'beginner',
+    gradeLevels: [7, 8, 9],
+    estimatedMinutes: 15,
+    prerequisites: ['F-M09-L02', 'F-M09-L03'],
+    objectives: [
+      {
+        th: 'ระบุ Adverb ตัวแรกที่ขยายระดับของ Adverb ตัวที่สองในกริยาวิเศษณ์วลี (AdvP) ได้',
+        en: 'Identify a degree adverb modifying another adverb within an adverb phrase (AdvP).',
+        bloom: 'recognition',
+      },
+      {
+        th: 'อธิบายโครงสร้าง AdvP = Adv (Modifier) + Adv (Head) และตำแหน่งในประโยคได้',
+        en: 'Explain the structure AdvP = Adv (Modifier) + Adv (Head) and its sentence position.',
+        bloom: 'understanding',
+      },
+      {
+        th: 'สร้างและใช้ Adv + Adv ขยายกริยาได้ถูกต้องโดยไม่สับสนกับ Adj + Adv',
+        en: 'Construct and use Adv + Adv phrases to modify verbs accurately.',
+        bloom: 'application',
+      },
+    ],
+    definition: {
+      th: 'คำกริยาวิเศษณ์ขยายคำกริยาวิเศษณ์ (Adverb modifying Adverb) คือการนำ Degree Adverb (เช่น very, extremely, quite, rather, so, too) มาวางหน้า Adverb อีกคำหนึ่งเพื่อบอกระดับความมากน้อย เช่น extremely slowly, very well โดยทั้งคู่รวมกันเป็นกริยาวิเศษณ์วลี (AdvP)',
+      en: 'An adverb can modify another adverb when a degree adverb precedes a head adverb to specify intensity, forming an adverb phrase (AdvP) such as "extremely slowly".',
+      altNoteTh: 'ในโครงสร้าง [AdvP [Adv extremely] [Adv slowly]] คำแรกทำหน้าที่ Modifier (M) ของคำหลังที่เป็น Head (H) และทั้งก้อน AdvP ทำหน้าที่ Adverbial (A) ขยายกริยา',
+    },
+    concepts: [
+      {
+        headingTh: '1. โครงสร้าง AdvP = Degree Adv + Head Adv',
+        explanationTh: 'Adverb ตัวแรกมักเป็นคำบอกระดับ (very, extremely, surprisingly, too, quite) เพื่อขยายความเข้มข้นของ Adverb ตัวหลัง (slowly, quickly, well, early) เช่น walk extremely slowly (เดินช้ามาก ๆ) โดยคำแรกต้องเป็นรูป Adverb เช่นกัน (เช่น remarkably well ไม่ใช่ remarkable well)',
+        whyItMattersTh: 'ช่วยให้สื่อสารระดับความมากน้อยของการกระทำได้ละเอียดขึ้น และป้องกันการใช้รูป Adjective มาขยาย Adverb',
+      },
+      {
+        headingTh: '2. การจัดวาง AdvP ในประโยค',
+        explanationTh: 'เช่นเดียวกับ Adverb เดี่ยว ก้อน AdvP ที่เกิดจาก Adv + Adv จะวางหลังกริยาอกรรม (He drove too fast.) หรือวางหลังกรรมตรงของกริยาสกรรม (She answered the question very politely.) โดยไม่แทรกคั่นระหว่างกริยากับกรรม',
+        whyItMattersTh: 'ทำให้ประโยคที่ซับซ้อนขึ้นยังคงถูกหลักไวยากรณ์ทั้งเรื่องชนิดคำและลำดับคำ',
+      },
+    ],
+    rules: [
+      {
+        ruleTh: 'คำที่นำมาวางหน้าเพื่อขยาย Adverb ต้องเป็น Adverb (Adv + Adv) ห้ามใช้ Adjective (Adj + Adv ❌)',
+        scopeTh: 'ใช้เมื่อต้องการเน้นระดับของ Adverb เช่น extremely well, surprisingly quickly',
+      },
+      {
+        ruleTh: 'ทั้งก้อน AdvP (Adv + Adv) ทำหน้าที่ขยายกริยา จึงต้องวางหลังกริยาอกรรมหรือหลังกรรมตรง',
+        scopeTh: 'ใช้กับกริยาวิเศษณ์วลีบอกอาการ (AdvP of Manner)',
+      },
+      {
+        ruleTh: 'คำว่า enough เมื่อขยาย Adverb อีกตัวต้องวางไว้ข้างหลัง Adverb ตัวนั้นเสมอ (เช่น fast enough, well enough)',
+        scopeTh: 'ใช้กับ enough ที่ขยาย Adverb',
+      },
+    ],
+    patterns: [
+      {
+        formula: 'S + V + (O) + [AdvP Adv1 + Adv2]',
+        symbols: [
+          { symbol: 'Adv1', meaningTh: 'Degree Adverb ที่ขยายความเข้มข้น (เช่น very, extremely, quite)' },
+          { symbol: 'Adv2', meaningTh: 'Head Adverb ที่บอกอาการ/เวลา/ความถี่ (เช่น slowly, well, often)' },
+          { symbol: 'AdvP', meaningTh: 'กริยาวิเศษณ์วลีทำหน้าที่ Adverbial (A)' },
+        ],
+        usageNoteTh: 'ทั้ง Adv1 และ Adv2 ต้องเป็นรูป Adverb เช่น extremely carefully (ไม่ใช่ extreme carefully)',
+      },
+    ],
+    examples: [
+      {
+        level: 'easy',
+        sentence: 'The turtle walked extremely slowly.',
+        translationTh: 'เต่าเดินช้ามากอย่างยิ่ง',
+        analysisTh: 'extremely (Adv) ขยาย slowly (Adv) รวมเป็น AdvP ทำหน้าที่ขยายกริยา walked',
+        tokens: [
+          { text: 'The', wordClass: 'Det', phraseCategory: 'NP', grammaticalFunction: 'M', noteTh: 'คำนำหน้านาม' },
+          { text: 'turtle', wordClass: 'N', phraseCategory: 'NP', grammaticalFunction: 'S', noteTh: 'ประธาน' },
+          { text: 'walked', wordClass: 'V', phraseCategory: 'VP', grammaticalFunction: 'V', noteTh: 'กริยาหลัก' },
+          { text: 'extremely', wordClass: 'Adv', phraseCategory: 'AdvP', grammaticalFunction: 'M', noteTh: 'Adv ขยาย slowly' },
+          { text: 'slowly', wordClass: 'Adv', phraseCategory: 'AdvP', grammaticalFunction: 'A', noteTh: 'Adv หลักขยาย walked' },
+        ],
+      },
+      {
+        level: 'easy',
+        sentence: 'He drives too fast.',
+        translationTh: 'เขาขับรถเร็วเกินไป',
+        analysisTh: 'too (Adv) ขยาย fast (Adv) รวมเป็น AdvP ขยายกริยา drives',
+        tokens: [
+          { text: 'He', wordClass: 'Pron', phraseCategory: 'NP', grammaticalFunction: 'S', noteTh: 'ประธาน' },
+          { text: 'drives', wordClass: 'V', phraseCategory: 'VP', grammaticalFunction: 'V', noteTh: 'กริยาหลัก' },
+          { text: 'too', wordClass: 'Adv', phraseCategory: 'AdvP', grammaticalFunction: 'M', noteTh: 'Degree Adv ขยาย fast' },
+          { text: 'fast', wordClass: 'Adv', phraseCategory: 'AdvP', grammaticalFunction: 'A', noteTh: 'Adv หลักขยาย drives' },
+        ],
+      },
+      {
+        level: 'medium',
+        sentence: 'She speaks English very well.',
+        translationTh: 'เธอพูดภาษาอังกฤษได้ดีมาก',
+        analysisTh: 'very (Adv) ขยาย well (Adv) โดยวาง AdvP ไว้หลังกรรม English',
+        tokens: [
+          { text: 'She', wordClass: 'Pron', phraseCategory: 'NP', grammaticalFunction: 'S', noteTh: 'ประธาน' },
+          { text: 'speaks', wordClass: 'V', phraseCategory: 'VP', grammaticalFunction: 'V', noteTh: 'กริยาหลัก' },
+          { text: 'English', wordClass: 'N', phraseCategory: 'NP', grammaticalFunction: 'O', noteTh: 'กรรมตรง' },
+          { text: 'very', wordClass: 'Adv', phraseCategory: 'AdvP', grammaticalFunction: 'M', noteTh: 'Adv ขยาย well' },
+          { text: 'well', wordClass: 'Adv', phraseCategory: 'AdvP', grammaticalFunction: 'A', noteTh: 'Adv หลักขยาย speaks' },
+        ],
+      },
+      {
+        level: 'medium',
+        sentence: 'The train arrived quite early.',
+        translationTh: 'รถไฟมาถึงค่อนข้างเร็ว',
+        analysisTh: 'quite (Adv) ขยาย early (Adv บอกเวลา) รวมเป็น AdvP ขยาย arrived',
+        tokens: [
+          { text: 'The', wordClass: 'Det', phraseCategory: 'NP', grammaticalFunction: 'M', noteTh: 'คำนำหน้านาม' },
+          { text: 'train', wordClass: 'N', phraseCategory: 'NP', grammaticalFunction: 'S', noteTh: 'ประธาน' },
+          { text: 'arrived', wordClass: 'V', phraseCategory: 'VP', grammaticalFunction: 'V', noteTh: 'กริยาหลัก' },
+          { text: 'quite', wordClass: 'Adv', phraseCategory: 'AdvP', grammaticalFunction: 'M', noteTh: 'Adv ขยาย early' },
+          { text: 'early', wordClass: 'Adv', phraseCategory: 'AdvP', grammaticalFunction: 'A', noteTh: 'Adv หลักขยาย arrived' },
+        ],
+      },
+      {
+        level: 'hard',
+        sentence: 'They finished the project surprisingly quickly.',
+        translationTh: 'พวกเขาทำโปรเจกต์เสร็จเร็วอย่างน่าประหลาดใจ',
+        analysisTh: 'surprisingly (Adv) ขยาย quickly (Adv) รวมเป็น AdvP วางหลังกรรม the project',
+        tokens: [
+          { text: 'They', wordClass: 'Pron', phraseCategory: 'NP', grammaticalFunction: 'S', noteTh: 'ประธาน' },
+          { text: 'finished', wordClass: 'V', phraseCategory: 'VP', grammaticalFunction: 'V', noteTh: 'กริยาหลัก' },
+          { text: 'the', wordClass: 'Det', phraseCategory: 'NP', grammaticalFunction: 'M', noteTh: 'คำนำหน้านาม' },
+          { text: 'project', wordClass: 'N', phraseCategory: 'NP', grammaticalFunction: 'O', noteTh: 'กรรมตรง' },
+          { text: 'surprisingly', wordClass: 'Adv', phraseCategory: 'AdvP', grammaticalFunction: 'M', noteTh: 'Adv ขยาย quickly' },
+          { text: 'quickly', wordClass: 'Adv', phraseCategory: 'AdvP', grammaticalFunction: 'A', noteTh: 'Adv หลักขยาย finished' },
+        ],
+      },
+    ],
+    tree: {
+      titleTh: 'โครงสร้างประโยคที่มี Adverb ขยาย Adverb',
+      sentence: 'The turtle walked extremely slowly.',
+      translationTh: 'เต่าเดินช้ามากอย่างยิ่ง',
+      mode: 'simplified',
+      bracketNotation: '[S [NP [Det The] [N turtle]] [VP [V walked] [AdvP [Adv extremely] [Adv slowly]]]]',
+    },
+    comparisons: [
+      {
+        structureA: 'Adv + Adj (extremely slow)',
+        structureB: 'Adv + Adv (extremely slowly)',
+        differenceTh: 'Adv + Adj เป็น AdjP ใช้ขยายคำนามหรือหลัง Linking Verb (The turtle is extremely slow.) ส่วน Adv + Adv เป็น AdvP ใช้ขยายกริยาแสดงอาการ (The turtle walked extremely slowly.)',
+        exampleA: 'Her progress was surprisingly fast.',
+        exampleB: 'She progressed surprisingly fast.',
+      },
+      {
+        structureA: 'very / too + Adv',
+        structureB: 'Adv + enough',
+        differenceTh: 'very และ too วางหน้า Adverb (too slowly) แต่ enough วางหลัง Adverb เสมอ (quickly enough)',
+        exampleA: 'He spoke too quietly.',
+        exampleB: 'He did not speak loudly enough.',
+      },
+    ],
+    exceptions: [
+      {
+        titleTh: 'คำว่า much กับ Adv ขั้นกว่า (Comparative Adverb)',
+        detailTh: 'ห้ามใช้ very ขยาย Adverb ขั้นกว่า (เช่น very faster ❌) แต่ต้องใช้ much, far หรือ a lot แทน (เช่น much faster, far more slowly)',
+        example: 'She runs much faster than me. (ไม่ใช่ very faster)',
+      },
+    ],
+    commonErrors: [
+      {
+        incorrect: 'She sang extreme beautifully.',
+        corrected: 'She sang extremely beautifully.',
+        whyTh: 'คำที่ขยาย Adverb (beautifully) ต้องเป็น Adverb (extremely) ไม่ใช่ Adjective (extreme)',
+      },
+      {
+        incorrect: 'He speaks English very good.',
+        corrected: 'He speaks English very well.',
+        whyTh: 'very เป็น Adverb ที่ต้องขยาย Adverb (well) เมื่อตามหลังกริยา speaks',
+      },
+      {
+        incorrect: 'You did not run enough quickly.',
+        corrected: 'You did not run quickly enough.',
+        whyTh: 'enough เมื่อขยาย Adverb ต้องวางไว้ด้านหลัง Adverb นั้นเสมอ',
+      },
+    ],
+    guidedPractice: [
+      {
+        promptTh: 'เลือกคำที่ถูกต้อง: "He answered the teacher ____ politely."',
+        options: [
+          { id: 'A', text: 'very' },
+          { id: 'B', text: 'extreme' },
+          { id: 'C', text: 'good' },
+          { id: 'D', text: 'many' },
+        ],
+        acceptedAnswers: ['A'],
+        explanationTh: 'very เป็น Degree Adverb ที่ใช้ขยาย Adverb (politely) ได้ถูกต้อง ส่วน extreme และ good เป็น Adjective',
+        hints: ['เลือก Adverb ที่ใช้วางหน้า Adverb politely'],
+      },
+      {
+        promptTh: 'ในประโยค "She plays tennis remarkably well." คำว่า "remarkably" ขยายคำใด?',
+        options: [
+          { id: 'A', text: 'She' },
+          { id: 'B', text: 'plays' },
+          { id: 'C', text: 'tennis' },
+          { id: 'D', text: 'well' },
+        ],
+        acceptedAnswers: ['D'],
+        explanationTh: 'remarkably ขยาย Adverb (well) แล้วทั้งก้อน remarkably well จึงขยายกริยา plays',
+        hints: ['มองหา Adverb ตัวที่อยู่ถัดจาก remarkably'],
+      },
+      {
+        promptTh: 'แก้คำผิดในประโยค: "The car moved extreme slowly in traffic." (พิมพ์เฉพาะคำที่แก้ไข)',
+        acceptedAnswers: ['extremely'],
+        explanationTh: 'ต้องใช้ Adverb (extremely) เพื่อขยาย Adverb (slowly)',
+        hints: ['เปลี่ยน extreme ให้เป็นรูป Adverb'],
+      },
+      {
+        promptTh: 'เรียงคำให้ถูกต้อง: [fast / too / drove / he]',
+        acceptedAnswers: ['He drove too fast', 'he drove too fast'],
+        explanationTh: 'ประธาน He + กริยา drove + AdvP (too fast)',
+        hints: ['วาง too หน้า fast เพื่อบอกว่ารวดเร็วเกินไป'],
+      },
+      {
+        promptTh: 'เติมคำในช่องว่างให้ถูกตำแหน่ง: "He did not study ____ to pass." (hard / enough)',
+        acceptedAnswers: ['hard enough'],
+        explanationTh: 'enough ต้องวางหลัง Adverb (hard) เสมอ ได้เป็น hard enough',
+        hints: ['enough วางหน้าหรือหลัง Adverb?'],
+      },
+    ],
+    independentPractice: [
+      {
+        promptTh: 'ข้อใดใช้ Adv + Adv ขยายกริยาได้ถูกต้อง?',
+        options: [
+          { id: 'A', text: 'The choir sang real wonderfully.' },
+          { id: 'B', text: 'The choir sang really wonderfully.' },
+          { id: 'C', text: 'The choir sang really wonderful.' },
+          { id: 'D', text: 'The choir sang real wonderful.' },
+        ],
+        acceptedAnswers: ['B'],
+        explanationTh: 'really (Adv) ขยาย wonderfully (Adv) เพื่อขยายกริยา sang',
+      },
+      {
+        promptTh: 'ข้อใดใช้คำขยาย Adverb ขั้นกว่าได้ถูกต้อง?',
+        options: [
+          { id: 'A', text: 'She types very faster than before.' },
+          { id: 'B', text: 'She types much faster than before.' },
+          { id: 'C', text: 'She types too faster than before.' },
+          { id: 'D', text: 'She types quite faster than before.' },
+        ],
+        acceptedAnswers: ['B'],
+        explanationTh: 'ใช้ much ขยาย Adverb ขั้นกว่า (faster) ไม่ใช้ very/too/quite',
+      },
+      {
+        promptTh: 'ประโยคใดมีข้อผิดพลาด?',
+        type: 'error_detection',
+        options: [
+          { id: 'A', text: 'They arrived surprisingly early.' },
+          { id: 'B', text: 'She speaks Japanese quite fluently.' },
+          { id: 'C', text: 'He reacted calm surprisingly.' },
+          { id: 'D', text: 'The water flowed extremely rapidly.' },
+        ],
+        acceptedAnswers: ['C'],
+        explanationTh: 'ต้องใช้ Adv + Adv และวางตัวขยายไว้หน้าคือ surprisingly calmly',
+      },
+      {
+        promptTh: 'ในประโยค "We waited rather patiently." ก้อนใดคือ Adverb Phrase (AdvP)?',
+        options: [
+          { id: 'A', text: 'We waited' },
+          { id: 'B', text: 'waited rather' },
+          { id: 'C', text: 'rather patiently' },
+          { id: 'D', text: 'patiently' },
+        ],
+        acceptedAnswers: ['C'],
+        explanationTh: 'rather (Adv) ขยาย patiently (Adv) รวมกันเป็น AdvP',
+      },
+      {
+        promptTh: 'เติมรูปคำที่ถูกต้อง: "He explained the rules ____ clearly." (incredible)',
+        acceptedAnswers: ['incredibly'],
+        explanationTh: 'ใช้ Adverb (incredibly) ขยาย Adverb (clearly)',
+      },
+      {
+        promptTh: 'ข้อใดวางตำแหน่ง AdvP (Adv + Adv) ได้ถูกต้อง?',
+        options: [
+          { id: 'A', text: 'She wrote very neatly the essay.' },
+          { id: 'B', text: 'She very neatly wrote the essay.' },
+          { id: 'C', text: 'She wrote the essay very neatly.' },
+          { id: 'D', text: 'Very neatly the essay she wrote.' },
+        ],
+        acceptedAnswers: ['C'],
+        explanationTh: 'วาง AdvP (very neatly) ไว้หลังกรรมตรง (the essay) ได้ถูกต้องตามมาตรฐาน',
+      },
+    ],
+    assessment: [
+      {
+        promptTh: 'ข้อใดมีโครงสร้าง Adverb ขยาย Adverb (Adv + Adv) อย่างแท้จริง?',
+        options: [
+          { id: 'A', text: 'She is very kind.' },
+          { id: 'B', text: 'He is a remarkably smart boy.' },
+          { id: 'C', text: 'The runner finished surprisingly quickly.' },
+          { id: 'D', text: 'They bought a very big house.' },
+        ],
+        acceptedAnswers: ['C'],
+        explanationTh: 'surprisingly (Adv) ขยาย quickly (Adv) เป็นโครงสร้าง Adv + Adv',
+        distractorExplanations: {
+          A: 'very (Adv) ขยาย kind (Adj)',
+          B: 'remarkably (Adv) ขยาย smart (Adj)',
+          D: 'very (Adv) ขยาย big (Adj)',
+        },
+      },
+      {
+        promptTh: 'ประโยคใดใช้โครงสร้าง Adv + Adv ผิดหลักไวยากรณ์?',
+        type: 'error_detection',
+        options: [
+          { id: 'A', text: 'The machine works remarkably smoothly.' },
+          { id: 'B', text: 'He plays the violin awful badly.' },
+          { id: 'C', text: 'She arrived unusually late.' },
+          { id: 'D', text: 'They worked fairly hard.' },
+        ],
+        acceptedAnswers: ['B'],
+        explanationTh: 'awful เป็น Adjective ต้องเปลี่ยนเป็น Adverb (awfully badly) เพื่อขยาย badly',
+        distractorExplanations: {
+          A: 'remarkably (Adv) ขยาย smoothly (Adv) ถูกต้อง',
+          C: 'unusually (Adv) ขยาย late (Adv) ถูกต้อง',
+          D: 'fairly (Adv) ขยาย hard (Adv) ถูกต้อง',
+        },
+      },
+      {
+        promptTh: 'ในประโยค "She completed the task extraordinarily well." คำว่า "extraordinarily" มีชนิดคำและหน้าที่เป็นอะไร?',
+        options: [
+          { id: 'A', text: 'Adj ขยาย task' },
+          { id: 'B', text: 'Adv ขยาย completed' },
+          { id: 'C', text: 'Adv ขยาย well' },
+          { id: 'D', text: 'Adv ขยาย She' },
+        ],
+        acceptedAnswers: ['C'],
+        explanationTh: 'extraordinarily (อย่างน่าทึ่ง) ขยายระดับของ Adverb (well) และทั้งก้อนจึงขยาย completed',
+        distractorExplanations: {
+          A: 'ลงท้าย -ly และไม่ได้อยู่หน้าคำนาม',
+          B: 'ขยาย well โดยตรง ไม่ได้ขยาย completed โดยลำพัง',
+          D: 'Adv ไม่ขยายสรรพนามประธาน',
+        },
+      },
+      {
+        promptTh: 'ข้อใดใช้ enough กับ Adverb ได้ถูกต้อง?',
+        options: [
+          { id: 'A', text: 'He did not react enough quickly.' },
+          { id: 'B', text: 'He did not react quickly enough.' },
+          { id: 'C', text: 'He did not react quick enough.' },
+          { id: 'D', text: 'He did not enough react quickly.' },
+        ],
+        acceptedAnswers: ['B'],
+        explanationTh: 'react เป็น Action Verb ใช้ Adverb (quickly) และวาง enough ไว้หลัง Adverb (quickly enough)',
+        distractorExplanations: {
+          A: 'enough ต้องวางหลัง Adverb',
+          C: 'react เป็นกริยาแสดงการกระทำ ต้องใช้ quickly ไม่ใช่ quick (ในภาษาเขียนมาตรฐาน)',
+          D: 'วาง enough หน้ากริยาไม่ได้',
+        },
+      },
+      {
+        promptTh: 'ข้อใดเปรียบเทียบความเร็วได้ถูกต้องตามหลักไวยากรณ์?',
+        options: [
+          { id: 'A', text: 'The new computer runs very faster.' },
+          { id: 'B', text: 'The new computer runs much faster.' },
+          { id: 'C', text: 'The new computer runs so faster.' },
+          { id: 'D', text: 'The new computer runs too faster.' },
+        ],
+        acceptedAnswers: ['B'],
+        explanationTh: 'ต้องใช้ much (หรือ far / a lot) ขยาย Adverb ขั้นกว่า (faster) ห้ามใช้ very/so/too',
+        distractorExplanations: {
+          A: 'very ไม่ใช้กับรูปขั้นกว่า (-er)',
+          C: 'so ไม่ใช้กับรูปขั้นกว่า (-er)',
+          D: 'too ไม่ใช้กับรูปขั้นกว่า (-er)',
+        },
+      },
+      {
+        promptTh: 'ข้อใดเรียงประโยคที่มี Adv + Adv ได้ถูกต้อง?',
+        options: [
+          { id: 'A', text: 'The surgeon performed the operation very carefully.' },
+          { id: 'B', text: 'The surgeon performed very carefully the operation.' },
+          { id: 'C', text: 'The surgeon very carefully the operation performed.' },
+          { id: 'D', text: 'The surgeon performed the very carefully operation.' },
+        ],
+        acceptedAnswers: ['A'],
+        explanationTh: 'ก้อน AdvP (very carefully) ต้องวางหลังกรรมตรง (the operation)',
+        distractorExplanations: {
+          B: 'แทรกกลางระหว่างกริยาและกรรมตรงไม่ได้',
+          C: 'เรียงลำดับกรรมและกริยาผิด',
+          D: 'วาง AdvP แทรกเข้าไปในนามวลีไม่ได้',
+        },
+      },
+    ],
+    summary: [
+      'Degree Adverb สามารถวางหน้า Adverb อีกคำหนึ่งได้ (Adv + Adv) เพื่อขยายระดับ เช่น extremely slowly, very well',
+      'คำแรกที่ขยาย Adverb ต้องเป็นรูป Adverb ด้วยกัน (เช่น remarkably well ไม่ใช่ remarkable well)',
+      'ก้อน AdvP (Adv + Adv) วางหลังกริยาอกรรมหรือหลังกรรมตรง ส่วน enough วางหลัง Adverb เสมอ',
+    ],
+    summaryEn: 'A degree adverb precedes another adverb to form an AdvP (e.g., extremely slowly), while enough follows the adverb it modifies.',
+    relatedLessons: ['F-M09-L02', 'F-M09-L03', 'F-M09-L08'],
+    nextLessonId: 'F-M09-L05',
+  }),
+
+  // =========================================================================
+  // F-M09-L05: Noun modifying Noun (coffee shop)
+  // =========================================================================
+  createFullLesson({
+    id: 'F-M09-L05',
+    titleEn: 'Noun Modifying a Noun',
+    titleTh: 'คำนามขยายคำนาม (coffee shop)',
+    difficulty: 'beginner',
+    gradeLevels: [7, 8, 9],
+    estimatedMinutes: 15,
+    prerequisites: ['F-M01-L01', 'F-M09-L01'],
+    objectives: [
+      {
+        th: 'ระบุคำนามที่วางหน้าคำนามหลักเพื่อทำหน้าที่ขยายความหมาย (Noun Modifier) ได้ถูกต้อง',
+        en: 'Identify nouns functioning as modifiers before head nouns.',
+        bloom: 'recognition',
+      },
+      {
+        th: 'อธิบายเหตุผลที่คำนามตัวขยายยังคงมีชนิดคำเป็น Noun (N) และมักใช้ในรูปเอกพจน์ได้',
+        en: 'Explain why noun modifiers retain their Noun word class and usually appear in singular form.',
+        bloom: 'understanding',
+      },
+      {
+        th: 'สร้างและเปลี่ยนรูปพหูพจน์ของกลุ่มคำนามขยายคำนาม (เช่น coffee shops, bus stops) ได้ถูกต้อง',
+        en: 'Form and pluralize noun-noun modifier compounds accurately.',
+        bloom: 'application',
+      },
+    ],
+    definition: {
+      th: 'คำนามขยายคำนาม (Noun Modifier / Noun Adjunct) คือการนำคำนาม (N) วางไว้หน้าคำนามหลักอีกคำหนึ่ง (Head Noun) เพื่อระบุชนิด วัตถุประสงค์ หรือวัสดุของคำนามหลัก เช่น coffee shop, school bus โดยคำนามตัวหน้าทำหน้าที่ขยาย (Modifier: M) แต่ยังคงมีชนิดคำเป็น Noun (N)',
+      en: 'A noun modifier is a noun (N) placed before another head noun (N) to specify type, purpose, or material, as in "coffee shop", retaining its word class as Noun while functioning as a modifier.',
+      altNoteTh: 'แม้คำนามตัวหน้าจะทำหน้าที่คล้ายคำคุณศัพท์ (ขยายคำนาม) แต่ในระบบหมวดคำ (Word Class) ยังคงจัดเป็น Noun (N) เสมอ',
+    },
+    concepts: [
+      {
+        headingTh: '1. ลำดับความหมาย: ตัวขยายมาก่อน ตัวหลักมาทีหลัง',
+        explanationTh: 'ในภาษาไทยเรามักพูดคำหลักก่อนคำขยาย (ร้าน + กาแฟ, ป้าย + รถเมล์) แต่ในภาษาอังกฤษต้องวางคำขยายไว้ข้างหน้าและวางคำนามหลักไว้ข้างหลังเสมอ เช่น coffee shop (ร้านที่ขายกาแฟ), bus stop (ป้ายสำหรับรถเมล์), shoe store (ร้านขายรองเท้า)',
+        whyItMattersTh: 'การสลับลำดับจะทำให้ความหมายเปลี่ยนไปทันที เช่น a race horse (ม้าแข่ง) ต่างจาก a horse race (การแข่งม้า)',
+      },
+      {
+        headingTh: '2. รูปเอกพจน์ของคำนามตัวขยาย และการทำเป็นพหูพจน์',
+        explanationTh: 'คำนามที่ทำหน้าที่ขยายคำนามอื่นมักอยู่ในรูปเอกพจน์เสมอ แม้จะหมายถึงสิ่งที่มีหลายชิ้นก็ตาม เช่น shoe store (ไม่ใช้ shoes store), bookshop (ไม่ใช้ booksshop), ten-minute break (ไม่ใช้ ten-minutes break) และเมื่อต้องการทำเป็นพหูพจน์ ให้เติม -s/-es ที่คำนามหลักตัวหลังเท่านั้น เช่น two coffee shops',
+        whyItMattersTh: 'ผู้เรียนมักเผลอเติม -s ที่คำนามตัวหน้า (เช่น apples tree หรือ shoes store) ซึ่งเป็นข้อผิดพลาดที่พบบ่อยมาก',
+      },
+    ],
+    rules: [
+      {
+        ruleTh: 'วางคำนามตัวขยายไว้หน้าคำนามหลักเสมอ: N (Modifier) + N (Head)',
+        scopeTh: 'ใช้กับคำนามประสม (Compound Nouns) และ Noun Adjuncts ทั่วไป',
+      },
+      {
+        ruleTh: 'คำนามตัวขยายต้องอยู่ในรูปเอกพจน์เสมอ (ไม่เติม -s) และถ้าจะทำเป็นพหูพจน์ ให้เติม -s ที่คำนามหลักตัวหลังเท่านั้น',
+        scopeTh: 'ใช้กับกรณีทั่วไป เช่น toothbrushes (ไม่ใช่ teethbrushes), ticket offices',
+      },
+      {
+        ruleTh: 'คำนามตัวหน้ายังคงมีชนิดคำ (Word Class) เป็น Noun (N) แม้จะทำหน้าที่ขยาย (M) ก็ตาม',
+        scopeTh: 'ใช้ในการวิเคราะห์ชนิดคำและโครงสร้างวลี',
+      },
+    ],
+    patterns: [
+      {
+        formula: '(Det) + N (Modifier, singular) + N (Head)',
+        symbols: [
+          { symbol: 'Det', meaningTh: 'คำกำหนดนาม เช่น a, the, two, my' },
+          { symbol: 'N (Modifier)', meaningTh: 'คำนามตัวขยายรูปเอกพจน์' },
+          { symbol: 'N (Head)', meaningTh: 'คำนามหลักที่รับรูปเอกพจน์/พหูพจน์' },
+        ],
+        usageNoteTh: 'ทั้งก้อน (Det) + N + N รวมกันเป็น 1 นามวลี (NP)',
+      },
+    ],
+    examples: [
+      {
+        level: 'easy',
+        sentence: 'We met at a coffee shop.',
+        translationTh: 'พวกเราเจอกันที่ร้านกาแฟแห่งหนึ่ง',
+        analysisTh: 'coffee (N) ทำหน้าที่ขยาย shop (N) เพื่อบอกว่า shop นี้ขายกาแฟ',
+        tokens: [
+          { text: 'We', wordClass: 'Pron', phraseCategory: 'NP', grammaticalFunction: 'S', noteTh: 'ประธาน' },
+          { text: 'met', wordClass: 'V', phraseCategory: 'VP', grammaticalFunction: 'V', noteTh: 'กริยาหลักรูปอดีต' },
+          { text: 'at', wordClass: 'P', phraseCategory: 'PP', grammaticalFunction: 'A', noteTh: 'บุพบทบอกสถานที่' },
+          { text: 'a', wordClass: 'Det', phraseCategory: 'NP', grammaticalFunction: 'M', noteTh: 'คำนำหน้านาม' },
+          { text: 'coffee', wordClass: 'N', phraseCategory: 'NP', grammaticalFunction: 'M', noteTh: 'Noun ขยาย shop' },
+          { text: 'shop', wordClass: 'N', phraseCategory: 'NP', grammaticalFunction: 'H', noteTh: 'คำนามหลักใน PP' },
+        ],
+      },
+      {
+        level: 'easy',
+        sentence: 'The school bus arrived early.',
+        translationTh: 'รถโรงเรียนมาถึงเร็ว',
+        analysisTh: 'school (N) ขยาย bus (N) เพื่อระบุประเภทของรถโดยสาร',
+        tokens: [
+          { text: 'The', wordClass: 'Det', phraseCategory: 'NP', grammaticalFunction: 'M', noteTh: 'คำนำหน้านาม' },
+          { text: 'school', wordClass: 'N', phraseCategory: 'NP', grammaticalFunction: 'M', noteTh: 'Noun ขยาย bus' },
+          { text: 'bus', wordClass: 'N', phraseCategory: 'NP', grammaticalFunction: 'S', noteTh: 'คำนามหลักของประธาน' },
+          { text: 'arrived', wordClass: 'V', phraseCategory: 'VP', grammaticalFunction: 'V', noteTh: 'กริยาหลัก' },
+          { text: 'early', wordClass: 'Adv', phraseCategory: 'AdvP', grammaticalFunction: 'A', noteTh: 'Adv บอกเวลา' },
+        ],
+      },
+      {
+        level: 'medium',
+        sentence: 'She bought two leather bags.',
+        translationTh: 'เธอซื้อกระเป๋าหนังสองใบ',
+        analysisTh: 'leather (N) ขยาย bags (N พหูพจน์) โดย leather ยังคงรูปเอกพจน์และเติม -s ที่ bags เท่านั้น',
+        tokens: [
+          { text: 'She', wordClass: 'Pron', phraseCategory: 'NP', grammaticalFunction: 'S', noteTh: 'ประธาน' },
+          { text: 'bought', wordClass: 'V', phraseCategory: 'VP', grammaticalFunction: 'V', noteTh: 'กริยาหลัก' },
+          { text: 'two', wordClass: 'Det', phraseCategory: 'NP', grammaticalFunction: 'M', noteTh: 'ตัวเลขระบุจำนวน' },
+          { text: 'leather', wordClass: 'N', phraseCategory: 'NP', grammaticalFunction: 'M', noteTh: 'Noun บอกวัสดุขยาย bags' },
+          { text: 'bags', wordClass: 'N', phraseCategory: 'NP', grammaticalFunction: 'O', noteTh: 'คำนามหลักพหูพจน์' },
+        ],
+      },
+      {
+        level: 'medium',
+        sentence: 'He waited at the train station.',
+        translationTh: 'เขารออยู่ที่สถานีรถไฟ',
+        analysisTh: 'train (N) ทำหน้าที่ขยาย station (N) ภายในบุพบทวลี at the train station',
+        tokens: [
+          { text: 'He', wordClass: 'Pron', phraseCategory: 'NP', grammaticalFunction: 'S', noteTh: 'ประธาน' },
+          { text: 'waited', wordClass: 'V', phraseCategory: 'VP', grammaticalFunction: 'V', noteTh: 'กริยาหลัก' },
+          { text: 'at', wordClass: 'P', phraseCategory: 'PP', grammaticalFunction: 'A', noteTh: 'บุพบท' },
+          { text: 'the', wordClass: 'Det', phraseCategory: 'NP', grammaticalFunction: 'M', noteTh: 'คำนำหน้านาม' },
+          { text: 'train', wordClass: 'N', phraseCategory: 'NP', grammaticalFunction: 'M', noteTh: 'Noun ขยาย station' },
+          { text: 'station', wordClass: 'N', phraseCategory: 'NP', grammaticalFunction: 'H', noteTh: 'คำนามหลัก' },
+        ],
+      },
+      {
+        level: 'hard',
+        sentence: 'My science teacher opened a new computer lab.',
+        translationTh: 'ครูวิทยาศาสตร์ของฉันเปิดห้องปฏิบัติการคอมพิวเตอร์แห่งใหม่',
+        analysisTh: 'มีทั้ง Noun ขยาย Noun ในตำแหน่งประธาน (science teacher) และ Adj + Noun + Noun ในตำแหน่งกรรม (new computer lab)',
+        tokens: [
+          { text: 'My', wordClass: 'Det', phraseCategory: 'NP', grammaticalFunction: 'M', noteTh: 'คำแสดงความเป็นเจ้าของ' },
+          { text: 'science', wordClass: 'N', phraseCategory: 'NP', grammaticalFunction: 'M', noteTh: 'Noun ขยาย teacher' },
+          { text: 'teacher', wordClass: 'N', phraseCategory: 'NP', grammaticalFunction: 'S', noteTh: 'คำนามหลักของประธาน' },
+          { text: 'opened', wordClass: 'V', phraseCategory: 'VP', grammaticalFunction: 'V', noteTh: 'กริยาหลัก' },
+          { text: 'a', wordClass: 'Det', phraseCategory: 'NP', grammaticalFunction: 'M', noteTh: 'คำนำหน้านาม' },
+          { text: 'new', wordClass: 'Adj', phraseCategory: 'NP', grammaticalFunction: 'M', noteTh: 'Adj ขยาย computer lab' },
+          { text: 'computer', wordClass: 'N', phraseCategory: 'NP', grammaticalFunction: 'M', noteTh: 'Noun ขยาย lab' },
+          { text: 'lab', wordClass: 'N', phraseCategory: 'NP', grammaticalFunction: 'O', noteTh: 'คำนามหลักของกรรม' },
+        ],
+      },
+    ],
+    tree: {
+      titleTh: 'โครงสร้างนามวลีที่มี Noun ขยาย Noun',
+      sentence: 'The school bus arrived early.',
+      translationTh: 'รถโรงเรียนมาถึงเร็ว',
+      mode: 'simplified',
+      bracketNotation: '[S [NP [Det The] [N school] [N bus]] [VP [V arrived] [AdvP [Adv early]]]]',
+    },
+    comparisons: [
+      {
+        structureA: 'Noun + Noun (apple juice)',
+        structureB: 'Adjective + Noun (fresh juice)',
+        differenceTh: 'ทั้ง Noun Modifier และ Adjective วางหน้าคำนามหลักเหมือนกัน แต่คำนามตัวขยายยังคงเป็น Noun (N) และมักบอกประเภท/วัสดุ/จุดประสงค์ ส่วน Adjective บอกคุณสมบัติ',
+        exampleA: 'I bought a paper bag.',
+        exampleB: 'I bought a heavy bag.',
+      },
+      {
+        structureA: 'A race horse (N1 + N2)',
+        structureB: 'A horse race (N2 + N1)',
+        differenceTh: 'คำหลังเป็นคำหลักเสมอ การสลับตำแหน่งระหว่าง N1 กับ N2 จะเปลี่ยนความหมายของวลีโดยสิ้นเชิง',
+        exampleA: 'A race horse is a fast animal.',
+        exampleB: 'A horse race is an exciting event.',
+      },
+    ],
+    exceptions: [
+      {
+        titleTh: 'คำนามตัวขยายบางคำที่ใช้รูปพหูพจน์เป็นปกติ',
+        detailTh: 'คำนามบางคำที่มักใช้ในรูปพหูพจน์อยู่แล้วเมื่อเป็นตัวขยาย เช่น sports car, clothes shop, news reporter, savings account ยังคงรูป -s ไว้ตามความหมายเฉพาะของคำนั้น',
+        registerNoteTh: 'เป็นข้อยกเว้นเฉพาะคำที่คุ้นชินในภาษาอังกฤษ',
+        example: 'He bought a new sports car. / She works at a clothes shop.',
+      },
+    ],
+    commonErrors: [
+      {
+        incorrect: 'There are many shoes stores in this mall.',
+        corrected: 'There are many shoe stores in this mall.',
+        whyTh: 'คำนามตัวขยาย (shoe) ต้องใช้รูปเอกพจน์ และเติม -s ที่คำนามหลัก (stores) เท่านั้น',
+      },
+      {
+        incorrect: 'Wait for me at the stop bus.',
+        corrected: 'Wait for me at the bus stop.',
+        whyTh: 'ต้องวางคำนามตัวขยาย (bus) ไว้หน้าคำนามหลัก (stop) ไม่ใช่เรียงตามภาษาไทย',
+      },
+      {
+        incorrect: 'We had a two-hours meeting yesterday.',
+        corrected: 'We had a two-hour meeting yesterday.',
+        whyTh: 'ตัวเลข+คำนามที่ทำหน้าที่ขยายคำนามอื่น (two-hour) ต้องใช้รูปเอกพจน์ (hour ไม่เติม -s)',
+      },
+    ],
+    guidedPractice: [
+      {
+        promptTh: 'ข้อใดใช้คำนามขยายคำนามได้ถูกต้องสำหรับ "ร้านหนังสือ"?',
+        options: [
+          { id: 'A', text: 'shop book' },
+          { id: 'B', text: 'books shop' },
+          { id: 'C', text: 'book shop' },
+          { id: 'D', text: 'booking shop' },
+        ],
+        acceptedAnswers: ['C'],
+        explanationTh: 'วางคำนามตัวขยายรูปเอกพจน์ (book) หน้าคำนามหลัก (shop) ได้เป็น book shop (หรือ bookshop)',
+        hints: ['คำหลักคือ shop ส่วนคำขยายคือ book และต้องเป็นเอกพจน์'],
+      },
+      {
+        promptTh: 'ทำกลุ่มคำ "coffee cup" ให้เป็นพหูพจน์ที่ถูกต้อง: "She washed three ____."',
+        acceptedAnswers: ['coffee cups'],
+        explanationTh: 'เติม -s ที่คำนามหลักตัวหลัง (cups) ส่วนคำนามตัวขยาย (coffee) คงรูปเดิม',
+        hints: ['เติม -s ที่คำหลักตัวหลังเท่านั้น'],
+      },
+      {
+        promptTh: 'ในประโยค "My brother plays computer games." คำว่า "computer" มีชนิดคำ (Word Class) เป็นอะไร?',
+        options: [
+          { id: 'A', text: 'Adjective (Adj)' },
+          { id: 'B', text: 'Noun (N)' },
+          { id: 'C', text: 'Adverb (Adv)' },
+          { id: 'D', text: 'Determiner (Det)' },
+        ],
+        acceptedAnswers: ['B'],
+        explanationTh: 'computer ทำหน้าที่ขยาย games แต่ชนิดคำยังคงเป็น Noun (N)',
+        hints: ['คำนามที่ขยายคำนามอื่นยังคงจัดเป็น Word Class เดิม'],
+      },
+      {
+        promptTh: 'ข้อใดหมายถึง "น้ำผลไม้แอปเปิล" ได้ถูกต้อง?',
+        options: [
+          { id: 'A', text: 'juice apple' },
+          { id: 'B', text: 'apples juice' },
+          { id: 'C', text: 'apple juice' },
+          { id: 'D', text: 'apple juices' },
+        ],
+        acceptedAnswers: ['C'],
+        explanationTh: 'apple (คำขยายเอกพจน์) + juice (คำนามหลักนับไม่ได้)',
+        hints: ['วางชนิดของผลไม้ไว้หน้าคำว่า juice'],
+      },
+      {
+        promptTh: 'แก้คำผิดในประโยค: "We took a ten-minutes break." (พิมพ์เฉพาะกลุ่มคำที่แก้ไขแทน ten-minutes)',
+        acceptedAnswers: ['ten-minute'],
+        explanationTh: 'คำนามตัวขยายที่มีตัวเลขนำหน้า (ten-minute) ต้องใช้รูปเอกพจน์ ไม่เติม -s',
+        hints: ['ตัด -s ออกจากคำว่า minutes'],
+      },
+    ],
+    independentPractice: [
+      {
+        promptTh: 'ข้อใดใช้รูปพหูพจน์ของ Noun + Noun ได้ถูกต้อง?',
+        options: [
+          { id: 'A', text: 'two teethbrushes' },
+          { id: 'B', text: 'two toothsbrushes' },
+          { id: 'C', text: 'two toothbrushes' },
+          { id: 'D', text: 'two toothbrush' },
+        ],
+        acceptedAnswers: ['C'],
+        explanationTh: 'คำขยาย tooth คงรูปเอกพจน์ และเติม -es ที่คำหลัก brush เป็น toothbrushes',
+      },
+      {
+        promptTh: 'ข้อใดแปลว่า "ครูสอนภาษาอังกฤษ" ได้ถูกต้อง?',
+        options: [
+          { id: 'A', text: 'a teacher English' },
+          { id: 'B', text: 'an English teacher' },
+          { id: 'C', text: 'a teaching English' },
+          { id: 'D', text: 'an Englishes teacher' },
+        ],
+        acceptedAnswers: ['B'],
+        explanationTh: 'วาง English หน้า teacher และใช้ an ตามเสียงสระของ English',
+      },
+      {
+        promptTh: 'ประโยคใดมีข้อผิดพลาด?',
+        type: 'error_detection',
+        options: [
+          { id: 'A', text: 'She bought a new flower pot.' },
+          { id: 'B', text: 'He works at a cars factory.' },
+          { id: 'C', text: 'They visited the city museum.' },
+          { id: 'D', text: 'I need a phone charger.' },
+        ],
+        acceptedAnswers: ['B'],
+        explanationTh: 'car ทำหน้าที่ขยาย factory ต้องใช้รูปเอกพจน์เป็น a car factory',
+      },
+      {
+        promptTh: 'ข้อใดหมายถึง "ห้องสมุดของโรงเรียน"?',
+        options: [
+          { id: 'A', text: 'the library school' },
+          { id: 'B', text: 'the school library' },
+          { id: 'C', text: 'the schools library' },
+          { id: 'D', text: 'schooling library' },
+        ],
+        acceptedAnswers: ['B'],
+        explanationTh: 'school ขยาย library เพื่อระบุว่าเป็นห้องสมุดของโรงเรียน',
+      },
+      {
+        promptTh: 'เติมคำให้ถูกต้อง: "I bought two ____ tickets for the concert." (train)',
+        acceptedAnswers: ['train'],
+        explanationTh: 'train ทำหน้าที่ขยาย tickets จึงใช้รูปเอกพจน์ (train) แม้ tickets จะเป็นพหูพจน์',
+      },
+      {
+        promptTh: 'ความหมายของ "a chocolate milk" กับ "a milk chocolate" ต่างกันอย่างไร?',
+        options: [
+          { id: 'A', text: 'เหมือนกันทุกประการ' },
+          { id: 'B', text: 'อันแรกคือ "นมรสช็อกโกแลต" อันหลังคือ "ช็อกโกแลตผสมนม"' },
+          { id: 'C', text: 'อันแรกคือ "ช็อกโกแลตผสมนม" อันหลังคือ "นมรสช็อกโกแลต"' },
+          { id: 'D', text: 'ใช้สลับกันไม่ได้เพราะ milk เป็นกริยา' },
+        ],
+        acceptedAnswers: ['B'],
+        explanationTh: 'คำหลักอยู่ด้านหลังเสมอ: chocolate milk = นม (รสช็อกโกแลต), milk chocolate = ช็อกโกแลต (ผสมนม)',
+      },
+    ],
+    assessment: [
+      {
+        promptTh: 'ข้อใดใช้ Noun Modifier ได้ถูกต้องตามหลักไวยากรณ์ทั้งหมด?',
+        options: [
+          { id: 'A', text: 'She owns three flowers shops in town.' },
+          { id: 'B', text: 'She owns three flower shops in town.' },
+          { id: 'C', text: 'She owns three shop flowers in town.' },
+          { id: 'D', text: 'She owns three flower shop in town.' },
+        ],
+        acceptedAnswers: ['B'],
+        explanationTh: 'flower (ตัวขยายเอกพจน์) + shops (คำหลักพหูพจน์ตาม three)',
+        distractorExplanations: {
+          A: 'คำนามตัวขยายไม่เติม -s',
+          C: 'สลับลำดับคำหลักกับคำขยายผิด',
+          D: 'คำนามหลักหลัง three ต้องเติม -s เป็น shops',
+        },
+      },
+      {
+        promptTh: 'ข้อใดใช้ข้อยกเว้นของ Noun Modifier รูปพหูพจน์ได้ถูกต้อง?',
+        options: [
+          { id: 'A', text: 'He opened a saving accounts.' },
+          { id: 'B', text: 'He drove a fast sports car.' },
+          { id: 'C', text: 'She bought a books shelf.' },
+          { id: 'D', text: 'They saw a birds nest.' },
+        ],
+        acceptedAnswers: ['B'],
+        explanationTh: 'sports เป็นคำนามที่คงรูป -s เมื่อขยายคำนามอื่น (sports car)',
+        distractorExplanations: {
+          A: 'ควรเป็น savings account (คำหลักเอกพจน์หลัง a)',
+          C: 'ควรเป็น a bookshelf',
+          D: 'ควรเป็น a bird nest',
+        },
+      },
+      {
+        promptTh: 'ประโยคใดมีข้อผิดพลาดเกี่ยวกับคำนามขยายคำนาม?',
+        type: 'error_detection',
+        options: [
+          { id: 'A', text: 'We stayed at a five-star hotel.' },
+          { id: 'B', text: 'He wrote a five-pages report.' },
+          { id: 'C', text: 'She bought a winter coat.' },
+          { id: 'D', text: 'I lost my car keys.' },
+        ],
+        acceptedAnswers: ['B'],
+        explanationTh: 'five-page ทำหน้าที่ขยาย report ต้องใช้รูปเอกพจน์ (five-page report)',
+        distractorExplanations: {
+          A: 'five-star ใช้รูปเอกพจน์ถูกต้อง',
+          C: 'winter ขยาย coat ถูกต้อง',
+          D: 'car ขยาย keys (พหูพจน์) ถูกต้อง',
+        },
+      },
+      {
+        promptTh: 'ในประโยค "The kitchen table is made of wood." คำว่า "kitchen" มีชนิดคำและหน้าที่เป็นอะไร?',
+        options: [
+          { id: 'A', text: 'Adjective ทำหน้าที่ Head' },
+          { id: 'B', text: 'Noun ทำหน้าที่ Modifier ขยาย table' },
+          { id: 'C', text: 'Adverb ทำหน้าที่ Modifier ขยาย table' },
+          { id: 'D', text: 'Noun ทำหน้าที่ Subject หลักเพียงคำเดียว' },
+        ],
+        acceptedAnswers: ['B'],
+        explanationTh: 'kitchen เป็น Noun (N) ที่ทำหน้าที่เป็น Modifier (M) ขยายคำนามหลัก table',
+        distractorExplanations: {
+          A: 'kitchen ไม่ใช่ Adjective และไม่ใช่ Head',
+          C: 'kitchen ไม่ใช่ Adverb',
+          D: 'คำหลักของ Subject คือ table ไม่ใช่ kitchen',
+        },
+      },
+      {
+        promptTh: 'ข้อใดเรียงลำดับ Adj + Noun Modifier + Head Noun ได้ถูกต้อง?',
+        options: [
+          { id: 'A', text: 'an orange fresh juice' },
+          { id: 'B', text: 'a fresh orange juice' },
+          { id: 'C', text: 'a juice fresh orange' },
+          { id: 'D', text: 'fresh an orange juice' },
+        ],
+        acceptedAnswers: ['B'],
+        explanationTh: 'วาง Adjective (fresh) ไว้หน้า Noun Modifier (orange) แล้วตามด้วย Head Noun (juice)',
+        distractorExplanations: {
+          A: 'ไม่วาง Noun Modifier คั่นหน้า Adjective ขยายคำหลัก',
+          C: 'วางคำหลักไว้หน้าสุดไม่ได้',
+          D: 'Determiner (a/an) ต้องอยู่หน้าสุด',
+        },
+      },
+      {
+        promptTh: 'ข้อใดมีความหมายตรงกับ "ถ้วยสำหรับใส่ชา" (tea cup) ในรูปพหูพจน์?',
+        options: [
+          { id: 'A', text: 'teas cup' },
+          { id: 'B', text: 'cup teas' },
+          { id: 'C', text: 'tea cups' },
+          { id: 'D', text: 'cups tea' },
+        ],
+        acceptedAnswers: ['C'],
+        explanationTh: 'tea เป็นตัวขยายรูปเอกพจน์ ส่วน cups เป็นคำนามหลักรูปพหูพจน์',
+        distractorExplanations: {
+          A: 'เติม -s ผิดตำแหน่ง',
+          B: 'สลับลำดับคำหลักกับคำขยาย',
+          D: 'สลับลำดับคำหลักกับคำขยาย',
+        },
+      },
+    ],
+    summary: [
+      'คำนามสามารถวางหน้าคำนามหลักเพื่อขยายความหมายได้ (N Modifier + N Head) เช่น coffee shop, school bus',
+      'คำนามตัวขยายยังคงมีชนิดคำเป็น Noun (N) และมักอยู่ในรูปเอกพจน์เสมอ (เติม -s ที่คำหลักตัวหลังเท่านั้น)',
+      'หากมี Adjective ร่วมด้วย ให้วาง Adjective หน้า Noun Modifier: Det + Adj + N(Mod) + N(Head)',
+    ],
+    summaryEn: 'A noun modifier precedes a head noun (e.g., coffee shop), stays singular in form, and retains its Noun word class.',
+    relatedLessons: ['F-M01-L01', 'F-M09-L01', 'F-M09-L06'],
+    nextLessonId: 'F-M09-L06',
+  }),
+
+  // =========================================================================
+  // F-M09-L06: PP modifying Noun (the man with a hat)
+  // =========================================================================
+  createFullLesson({
+    id: 'F-M09-L06',
+    titleEn: 'Prepositional Phrase Modifying a Noun',
+    titleTh: 'บุพบทวลีขยายคำนาม (the man with a hat)',
+    difficulty: 'beginner',
+    gradeLevels: [7, 8, 9],
+    estimatedMinutes: 15,
+    prerequisites: ['F-M03-L03', 'F-M09-L01'],
+    objectives: [
+      {
+        th: 'ระบุบุพบทวลี (PP) ที่วางหลังคำนามเพื่อทำหน้าที่ขยายคำนามนั้นได้ถูกต้อง',
+        en: 'Identify prepositional phrases (PPs) placed after nouns as post-modifiers.',
+        bloom: 'recognition',
+      },
+      {
+        th: 'เข้าใจว่า PP ขยายคำนามเป็นส่วนหนึ่งของนามวลี (NP) และส่งผลต่อการผันกริยากับประธานหลักอย่างไร',
+        en: 'Understand how noun-modifying PPs sit inside the NP and do not alter subject-verb agreement.',
+        bloom: 'understanding',
+      },
+      {
+        th: 'ใช้ PP ขยายคำนามเพื่อระบุลักษณะ ตำแหน่ง หรือรายละเอียดของบุคคลและสิ่งของได้ถูกต้อง',
+        en: 'Use PPs as noun post-modifiers to specify identity, location, or attributes.',
+        bloom: 'application',
+      },
+    ],
+    definition: {
+      th: 'บุพบทวลีขยายคำนาม (Prepositional Phrase modifying Noun) คือกลุ่มคำที่ขึ้นต้นด้วยคำบุพบท (P) ตามด้วยนามวลี (NP) เช่น with a hat, on the table, in the red shirt ซึ่งวางไว้หลังคำนามเพื่อระบุว่าหมายถึงคนไหนหรือสิ่งใด เช่น the man with a hat',
+      en: 'A prepositional phrase (PP = P + NP) can follow a noun inside a noun phrase (NP) to identify or describe it, functioning as an adjectival post-modifier, as in "the man with a hat".',
+      altNoteTh: 'ก้อน [NP [Det the] [N man] [PP [P with] [NP [Det a] [N hat]]]] ทั้งก้อนถือเป็น NP เดียว โดยมี man เป็นคำหลัก (Head) และ PP ทำหน้าที่ส่วนขยาย (Modifier: M)',
+    },
+    concepts: [
+      {
+        headingTh: '1. ตำแหน่งของ PP ขยายคำนาม: วางหลังคำนามหลักเสมอ',
+        explanationTh: 'ต่างจาก Adjective คำเดียวที่วางหน้าคำนาม (the tall man) บุพบทวลี (PP) เป็นส่วนขยายขนาดยาว จึงต้องวางหลังคำนามหลักเสมอ (Post-modifier) เช่น the man with a hat (ผู้ชายที่สวมหมวก), the book on the desk (หนังสือที่อยู่บนโต๊ะ)',
+        whyItMattersTh: 'ช่วยให้ขยายความคำนามได้ชัดเจนและหลากหลายขึ้นโดยไม่ต้องแต่งประโยคซับซ้อน',
+      },
+      {
+        headingTh: '2. PP ในนามวลีประธาน กับ Subject-Verb Agreement',
+        explanationTh: 'เมื่อประธานมี PP มาขยาย เช่น "The box of apples is heavy." คำนามหลักของประธานคือ box (เอกพจน์) ไม่ใช่ apples ที่อยู่ใน PP ดังนั้นกริยาต้องผันตามคำนามหลักหน้าบุพบทเสมอ (is ไม่ใช่ are)',
+        whyItMattersTh: 'เป็นจุดที่ออกสอบบ่อยที่สุดเรื่อง Subject-Verb Agreement เพราะนักเรียนมักเผลอผันกริยาตามคำนามที่อยู่ใกล้กริยาที่สุดใน PP',
+      },
+    ],
+    rules: [
+      {
+        ruleTh: 'วางบุพบทวลี (PP = P + NP) ไว้ด้านหลังคำนามที่ต้องการขยายทันที: (Det) + N + PP',
+        scopeTh: 'ใช้เพื่อระบุลักษณะ (with, in) ตำแหน่ง (on, under, near) หรือความเป็นเจ้าของ/องค์ประกอบ (of)',
+      },
+      {
+        ruleTh: 'เมื่อ [NP ... + PP] เป็นประธาน ให้ผันกริยาตามคำนามหลักที่อยู่หน้าบุพบท ห้ามผันตามคำนามใน PP',
+        scopeTh: 'ใช้กับกฎ Subject-Verb Agreement ทุกประโยค',
+      },
+    ],
+    patterns: [
+      {
+        formula: '[NP (Det) + N (Head) + [PP P + NP]]',
+        symbols: [
+          { symbol: 'N (Head)', meaningTh: 'คำนามหลักที่ถูกขยาย (กำหนดเอกพจน์/พหูพจน์ของกริยา)' },
+          { symbol: 'P', meaningTh: 'คำบุพบท เช่น with, in, on, of, near' },
+          { symbol: 'PP', meaningTh: 'บุพบทวลีทำหน้าที่ Modifier (M) ขยายคำนาม' },
+        ],
+        usageNoteTh: 'ทั้งก้อน NP ที่มี PP ซ้อนอยู่สามารถเป็น Subject หรือ Object ของประโยคได้',
+      },
+    ],
+    examples: [
+      {
+        level: 'easy',
+        sentence: 'The man with a hat smiled.',
+        translationTh: 'ผู้ชายที่สวมหมวกยิ้ม',
+        analysisTh: 'with a hat (PP) วางหลัง man เพื่อระบุว่าผู้ชายคนไหนยิ้ม ทั้งก้อน The man with a hat เป็น NP ประธาน',
+        tokens: [
+          { text: 'The', wordClass: 'Det', phraseCategory: 'NP', grammaticalFunction: 'M', noteTh: 'คำนำหน้านาม' },
+          { text: 'man', wordClass: 'N', phraseCategory: 'NP', grammaticalFunction: 'S', noteTh: 'คำนามหลักของประธาน' },
+          { text: 'with', wordClass: 'P', phraseCategory: 'PP', grammaticalFunction: 'M', noteTh: 'บุพบทเริ่ม PP ขยาย man' },
+          { text: 'a', wordClass: 'Det', phraseCategory: 'NP', grammaticalFunction: 'M', noteTh: 'คำนำหน้านามใน PP' },
+          { text: 'hat', wordClass: 'N', phraseCategory: 'NP', grammaticalFunction: 'H', noteTh: 'กรรมของบุพบท with' },
+          { text: 'smiled', wordClass: 'V', phraseCategory: 'VP', grammaticalFunction: 'V', noteTh: 'กริยาหลัก' },
+        ],
+      },
+      {
+        level: 'easy',
+        sentence: 'Please pass the book on the table.',
+        translationTh: 'กรุณาส่งหนังสือเล่มที่อยู่บนโต๊ะให้หน่อย',
+        analysisTh: 'on the table (PP) ขยาย book (N) เพื่อชี้เฉพาะว่าเล่มไหน',
+        tokens: [
+          { text: 'Please', wordClass: 'Adv', phraseCategory: 'AdvP', grammaticalFunction: 'A', noteTh: 'คำสุภาพ' },
+          { text: 'pass', wordClass: 'V', phraseCategory: 'VP', grammaticalFunction: 'V', noteTh: 'กริยาหลัก' },
+          { text: 'the', wordClass: 'Det', phraseCategory: 'NP', grammaticalFunction: 'M', noteTh: 'คำนำหน้านาม' },
+          { text: 'book', wordClass: 'N', phraseCategory: 'NP', grammaticalFunction: 'O', noteTh: 'คำนามหลักของกรรม' },
+          { text: 'on', wordClass: 'P', phraseCategory: 'PP', grammaticalFunction: 'M', noteTh: 'บุพบทขยาย book' },
+          { text: 'the', wordClass: 'Det', phraseCategory: 'NP', grammaticalFunction: 'M', noteTh: 'คำนำหน้านาม' },
+          { text: 'table', wordClass: 'N', phraseCategory: 'NP', grammaticalFunction: 'H', noteTh: 'กรรมของบุพบท on' },
+        ],
+      },
+      {
+        level: 'medium',
+        sentence: 'The girl in the blue dress is my sister.',
+        translationTh: 'เด็กผู้หญิงที่ใส่ชุดสีฟ้าคือน้องสาวของฉัน',
+        analysisTh: 'in the blue dress (PP) ขยาย girl และกริยา is ผันตามคำหลัก girl (เอกพจน์)',
+        tokens: [
+          { text: 'The', wordClass: 'Det', phraseCategory: 'NP', grammaticalFunction: 'M', noteTh: 'คำนำหน้านาม' },
+          { text: 'girl', wordClass: 'N', phraseCategory: 'NP', grammaticalFunction: 'S', noteTh: 'คำนามหลักของประธาน' },
+          { text: 'in', wordClass: 'P', phraseCategory: 'PP', grammaticalFunction: 'M', noteTh: 'บุพบทเริ่ม PP ขยาย girl' },
+          { text: 'the', wordClass: 'Det', phraseCategory: 'NP', grammaticalFunction: 'M', noteTh: 'คำนำหน้านาม' },
+          { text: 'blue', wordClass: 'Adj', phraseCategory: 'NP', grammaticalFunction: 'M', noteTh: 'Adj ขยาย dress' },
+          { text: 'dress', wordClass: 'N', phraseCategory: 'NP', grammaticalFunction: 'H', noteTh: 'กรรมของบุพบท in' },
+          { text: 'is', wordClass: 'V', phraseCategory: 'VP', grammaticalFunction: 'V', noteTh: 'Linking Verb' },
+          { text: 'my', wordClass: 'Det', phraseCategory: 'NP', grammaticalFunction: 'M', noteTh: 'คำแสดงความเป็นเจ้าของ' },
+          { text: 'sister', wordClass: 'N', phraseCategory: 'NP', grammaticalFunction: 'SC', noteTh: 'ส่วนเติมเต็มประธาน' },
+        ],
+      },
+      {
+        level: 'medium',
+        sentence: 'The box of old photos is heavy.',
+        translationTh: 'กล่องใส่รูปถ่ายเก่าใบนั้นหนัก',
+        analysisTh: 'of old photos (PP) ขยาย box ดังนั้นกริยาต้องใช้ is ตาม box (เอกพจน์) ไม่ใช่ photos',
+        tokens: [
+          { text: 'The', wordClass: 'Det', phraseCategory: 'NP', grammaticalFunction: 'M', noteTh: 'คำนำหน้านาม' },
+          { text: 'box', wordClass: 'N', phraseCategory: 'NP', grammaticalFunction: 'S', noteTh: 'คำนามหลักเอกพจน์' },
+          { text: 'of', wordClass: 'P', phraseCategory: 'PP', grammaticalFunction: 'M', noteTh: 'บุพบทขยาย box' },
+          { text: 'old', wordClass: 'Adj', phraseCategory: 'NP', grammaticalFunction: 'M', noteTh: 'Adj ขยาย photos' },
+          { text: 'photos', wordClass: 'N', phraseCategory: 'NP', grammaticalFunction: 'H', noteTh: 'กรรมของบุพบท of' },
+          { text: 'is', wordClass: 'V', phraseCategory: 'VP', grammaticalFunction: 'V', noteTh: 'กริยาเอกพจน์ตาม box' },
+          { text: 'heavy', wordClass: 'Adj', phraseCategory: 'AdjP', grammaticalFunction: 'SC', noteTh: 'ส่วนเติมเต็มประธาน' },
+        ],
+      },
+      {
+        level: 'hard',
+        sentence: 'Students from different schools joined the camp.',
+        translationTh: 'นักเรียนจากโรงเรียนต่าง ๆ เข้าร่วมค่าย',
+        analysisTh: 'from different schools (PP) ขยาย Students โดยทั้งก้อนเป็นประธานพหูพจน์',
+        tokens: [
+          { text: 'Students', wordClass: 'N', phraseCategory: 'NP', grammaticalFunction: 'S', noteTh: 'คำนามหลักพหูพจน์' },
+          { text: 'from', wordClass: 'P', phraseCategory: 'PP', grammaticalFunction: 'M', noteTh: 'บุพบทขยาย Students' },
+          { text: 'different', wordClass: 'Adj', phraseCategory: 'NP', grammaticalFunction: 'M', noteTh: 'Adj ขยาย schools' },
+          { text: 'schools', wordClass: 'N', phraseCategory: 'NP', grammaticalFunction: 'H', noteTh: 'กรรมของบุพบท from' },
+          { text: 'joined', wordClass: 'V', phraseCategory: 'VP', grammaticalFunction: 'V', noteTh: 'กริยาหลัก' },
+          { text: 'the', wordClass: 'Det', phraseCategory: 'NP', grammaticalFunction: 'M', noteTh: 'คำนำหน้านาม' },
+          { text: 'camp', wordClass: 'N', phraseCategory: 'NP', grammaticalFunction: 'O', noteTh: 'กรรมตรง' },
+        ],
+      },
+    ],
+    tree: {
+      titleTh: 'โครงสร้างนามวลีที่มี PP ขยาย Noun',
+      sentence: 'The man with a hat smiled.',
+      translationTh: 'ผู้ชายที่สวมหมวกยิ้ม',
+      mode: 'simplified',
+      bracketNotation: '[S [NP [Det The] [N man] [PP [P with] [NP [Det a] [N hat]]]] [VP [V smiled]]]',
+    },
+    comparisons: [
+      {
+        structureA: 'PP modifying Noun (Adjectival PP)',
+        structureB: 'PP modifying Verb (Adverbial PP)',
+        differenceTh: 'PP ที่ขยายคำนามจะตอบคำถามว่า "คนไหน/อันไหน" (The man with a hat) และอยู่ใน NP ส่วน PP ที่ขยายกริยาจะตอบคำถามว่า "ที่ไหน/เมื่อไร/อย่างไร/ด้วยอะไร" (He walked with a stick.)',
+        exampleA: 'I know the boy near the door.',
+        exampleB: 'The boy stood near the door.',
+      },
+    ],
+    exceptions: [
+      {
+        titleTh: 'วลีบอกปริมาณ (a lot of, some of, most of) กับการผันกริยา',
+        detailTh: 'โดยทั่วไปกริยาผันตามคำนามหน้า of แต่ในกลุ่มคำบอกสัดส่วนอย่าง some of, most of, half of, a lot of ให้ผันกริยาตามคำนามที่อยู่หลัง of แทน',
+        example: 'Most of the water is clean. / Most of the students are ready.',
+      },
+    ],
+    commonErrors: [
+      {
+        incorrect: 'The basket of apples are on the floor.',
+        corrected: 'The basket of apples is on the floor.',
+        whyTh: 'คำนามหลักของประธานคือ basket (เอกพจน์) ไม่ใช่ apples ที่อยู่ใน PP ดังนั้นกริยาต้องเป็น is',
+      },
+      {
+        incorrect: 'With a hat the man is my uncle.',
+        corrected: 'The man with a hat is my uncle.',
+        whyTh: 'PP ที่ขยายคำนามต้องวางไว้ด้านหลังคำนามนั้น (the man with a hat) ไม่วางไว้หน้าคำนาม',
+      },
+      {
+        incorrect: 'The keys on the desk is mine.',
+        corrected: 'The keys on the desk are mine.',
+        whyTh: 'คำนามหลักของประธานคือ keys (พหูพจน์) จึงต้องใช้กริยาพหูพจน์ are ไม่ใช่ is ตาม desk',
+      },
+    ],
+    guidedPractice: [
+      {
+        promptTh: 'ในประโยค "The house near the river is very old." ก้อนใดเป็น PP ที่ขยายคำนาม house?',
+        options: [
+          { id: 'A', text: 'The house' },
+          { id: 'B', text: 'near the river' },
+          { id: 'C', text: 'is very old' },
+          { id: 'D', text: 'very old' },
+        ],
+        acceptedAnswers: ['B'],
+        explanationTh: 'near the river ขึ้นต้นด้วยบุพบท near และวางหลัง house เพื่อขยายคำว่า house',
+        hints: ['มองหากลุ่มคำที่ขึ้นต้นด้วยคำบุพบทและอยู่หลังคำว่า house'],
+      },
+      {
+        promptTh: 'เลือกกริยาที่ถูกต้อง: "The color of these flowers ____ very bright."',
+        options: [
+          { id: 'A', text: 'is' },
+          { id: 'B', text: 'are' },
+          { id: 'C', text: 'were' },
+          { id: 'D', text: 'have' },
+        ],
+        acceptedAnswers: ['A'],
+        explanationTh: 'คำนามหลักของประธานคือ color (เอกพจน์) ส่วน of these flowers เป็น PP ขยาย จึงต้องใช้ is',
+        hints: ['ดูคำนามหลักที่อยู่หน้าคำว่า of'],
+      },
+      {
+        promptTh: 'เติมบุพบทที่เหมาะสมเพื่อขยายคำนาม: "The boy ____ glasses is my classmate." (หมายถึง เด็กชายที่สวมแว่น)',
+        acceptedAnswers: ['with', 'in'],
+        explanationTh: 'ใช้ with glasses (หรือ in glasses) เพื่อบอกลักษณะเครื่องแต่งกาย/สิ่งของที่สวมใส่',
+        hints: ['ใช้บุพบทที่แปลว่า "ที่มี/ที่สวม"'],
+      },
+      {
+        promptTh: 'เรียงคำให้ถูกต้อง: [a / with / dog / brown / fur]',
+        acceptedAnswers: ['a dog with brown fur'],
+        explanationTh: 'วางคำนามหลัก (a dog) ก่อน แล้วตามด้วย PP ขยาย (with brown fur)',
+        hints: ['นำคำนามหลักมาก่อนบุพบทวลี'],
+      },
+      {
+        promptTh: 'ในประโยค "She bought the cake with strawberries." วลี "with strawberries" ขยายคำใด?',
+        options: [
+          { id: 'A', text: 'She' },
+          { id: 'B', text: 'bought' },
+          { id: 'C', text: 'the cake' },
+          { id: 'D', text: 'strawberries' },
+        ],
+        acceptedAnswers: ['C'],
+        explanationTh: 'with strawberries บอกลักษณะของเค้ก (เค้กที่มีสตรอว์เบอร์รี) จึงขยายคำนาม cake',
+        hints: ['PP นี้บอกว่าเค้กเป็นแบบไหน'],
+      },
+    ],
+    independentPractice: [
+      {
+        promptTh: 'ข้อใดใช้ Subject-Verb Agreement ได้ถูกต้อง?',
+        options: [
+          { id: 'A', text: 'The students in the library is reading.' },
+          { id: 'B', text: 'The picture on the walls are beautiful.' },
+          { id: 'C', text: 'The price of these shoes is reasonable.' },
+          { id: 'D', text: 'The books under the bed belongs to me.' },
+        ],
+        acceptedAnswers: ['C'],
+        explanationTh: 'คำนามหลักของประธานคือ price (เอกพจน์) จึงใช้กริยาเอกพจน์ is ได้ถูกต้อง',
+      },
+      {
+        promptTh: 'ข้อใดมี PP ทำหน้าที่ขยายคำนาม (Adjectival PP)?',
+        options: [
+          { id: 'A', text: 'They walked across the bridge.' },
+          { id: 'B', text: 'The bridge across the river is famous.' },
+          { id: 'C', text: 'She arrived at nine o clock.' },
+          { id: 'D', text: 'We studied in the afternoon.' },
+        ],
+        acceptedAnswers: ['B'],
+        explanationTh: 'across the river วางหลังคำนาม bridge เพื่อระบุว่าสะพานไหน จึงเป็น PP ขยายคำนาม',
+      },
+      {
+        promptTh: 'เติมกริยาให้ถูกต้อง: "The letters from my friend ____ on the desk." (is / are)',
+        acceptedAnswers: ['are'],
+        explanationTh: 'คำนามหลักของประธานคือ letters (พหูพจน์) จึงใช้ are (ไม่ผันตาม friend)',
+      },
+      {
+        promptTh: 'ประโยคใดวางตำแหน่ง PP ขยายคำนามผิด?',
+        type: 'error_detection',
+        options: [
+          { id: 'A', text: 'I like the café near the station.' },
+          { id: 'B', text: 'In the red cap the boy won the race.' },
+          { id: 'C', text: 'The cat under the sofa is sleeping.' },
+          { id: 'D', text: 'We watched a movie about space.' },
+        ],
+        acceptedAnswers: ['B'],
+        explanationTh: 'in the red cap ขยาย boy ต้องวางหลัง boy เป็น The boy in the red cap won the race.',
+      },
+      {
+        promptTh: 'ในประโยค "Most of the students in my class like music." คำกริยา "like" ผันตามคำใด?',
+        options: [
+          { id: 'A', text: 'Most' },
+          { id: 'B', text: 'students' },
+          { id: 'C', text: 'class' },
+          { id: 'D', text: 'music' },
+        ],
+        acceptedAnswers: ['B'],
+        explanationTh: 'Most of + คำนามพหูพจน์ (students) ใช้กริยาพหูพจน์ (like) ตามคำว่า students',
+      },
+      {
+        promptTh: 'เลือกประโยคที่มีความหมายว่า "ผู้หญิงที่ถือร่มคือคุณครูของฉัน"',
+        options: [
+          { id: 'A', text: 'The woman with an umbrella is my teacher.' },
+          { id: 'B', text: 'With an umbrella woman is my teacher.' },
+          { id: 'C', text: 'The woman is my teacher with an umbrella.' },
+          { id: 'D', text: 'My teacher with an umbrella woman is.' },
+        ],
+        acceptedAnswers: ['A'],
+        explanationTh: 'with an umbrella วางหลัง The woman เพื่อระบุว่าหมายถึงผู้หญิงคนใด',
+      },
+    ],
+    assessment: [
+      {
+        promptTh: 'ข้อใดใช้ Subject-Verb Agreement ร่วมกับ PP ขยายคำนามได้ถูกต้อง?',
+        options: [
+          { id: 'A', text: 'The quality of these products are excellent.' },
+          { id: 'B', text: 'The members of the team was excited.' },
+          { id: 'C', text: 'The sound of the ocean waves is relaxing.' },
+          { id: 'D', text: 'A collection of rare stamps were sold.' },
+        ],
+        acceptedAnswers: ['C'],
+        explanationTh: 'คำนามหลักคือ sound (เอกพจน์) จึงใช้กริยาเอกพจน์ is ได้ถูกต้อง',
+        distractorExplanations: {
+          A: 'คำหลักคือ quality (เอกพจน์) ต้องใช้ is',
+          B: 'คำหลักคือ members (พหูพจน์) ต้องใช้ were',
+          D: 'คำหลักคือ collection (เอกพจน์) ต้องใช้ was',
+        },
+      },
+      {
+        promptTh: 'ข้อใดมีบุพบทวลี (PP) ทำหน้าที่ขยายคำนามโดยตรง?',
+        options: [
+          { id: 'A', text: 'She sat beside the window.' },
+          { id: 'B', text: 'The seat beside the window is empty.' },
+          { id: 'C', text: 'He looked through the window.' },
+          { id: 'D', text: 'They arrived before noon.' },
+        ],
+        acceptedAnswers: ['B'],
+        explanationTh: 'beside the window วางหลังคำนาม seat เพื่อขยายคำว่า seat ภายใน NP ประธาน',
+        distractorExplanations: {
+          A: 'beside the window ขยายกริยา sat (บอกว่านั่งที่ไหน)',
+          C: 'through the window ขยายกริยา looked',
+          D: 'before noon ขยายกริยา arrived (บอกว่ามาถึงเมื่อไร)',
+        },
+      },
+      {
+        promptTh: 'ในประโยค "A bag of fresh vegetables fell on the floor." โครงสร้างใดคือประธาน (Subject) ทั้งหมด?',
+        options: [
+          { id: 'A', text: 'A bag' },
+          { id: 'B', text: 'fresh vegetables' },
+          { id: 'C', text: 'A bag of fresh vegetables' },
+          { id: 'D', text: 'on the floor' },
+        ],
+        acceptedAnswers: ['C'],
+        explanationTh: 'PP (of fresh vegetables) เป็นส่วนขยายภายใน NP ของ A bag ทั้งก้อนจึงเป็น Subject NP',
+        distractorExplanations: {
+          A: 'A bag เป็นแค่ส่วนต้น ยังไม่รวมส่วนขยาย PP',
+          B: 'fresh vegetables เป็นกรรมของบุพบท of',
+          D: 'on the floor เป็น PP ที่ขยายกริยา fell',
+        },
+      },
+      {
+        promptTh: 'ประโยคใดมีข้อผิดพลาดทางไวยากรณ์?',
+        type: 'error_detection',
+        options: [
+          { id: 'A', text: 'The houses along this street are very old.' },
+          { id: 'B', text: 'A list of important rules were posted.' },
+          { id: 'C', text: 'The boy with brown eyes is smiling.' },
+          { id: 'D', text: 'Some of the apples are sweet.' },
+        ],
+        acceptedAnswers: ['B'],
+        explanationTh: 'คำนามหลักคือ list (เอกพจน์) ต้องใช้ was ไม่ใช่ were',
+        distractorExplanations: {
+          A: 'houses (พหูพจน์) ใช้ are ถูกต้อง',
+          C: 'boy (เอกพจน์) ใช้ is ถูกต้อง',
+          D: 'Some of + apples (พหูพจน์) ใช้ are ถูกต้อง',
+        },
+      },
+      {
+        promptTh: 'ข้อใดใช้ PP ขยายคำนามได้ชัดเจนและไม่กำกวม?',
+        options: [
+          { id: 'A', text: 'The girl with a red backpack waved at me.' },
+          { id: 'B', text: 'With a red backpack the girl waved at me.' },
+          { id: 'C', text: 'The girl waved at me with a red backpack.' },
+          { id: 'D', text: 'The red backpack girl waved at me.' },
+        ],
+        acceptedAnswers: ['A'],
+        explanationTh: 'วาง with a red backpack หลัง The girl ทันทีเพื่อระบุว่าเด็กหญิงคนไหนโบกมือ',
+        distractorExplanations: {
+          B: 'วาง PP หน้าคำนามไม่ได้',
+          C: 'วางท้ายประโยคจะทำให้สับสนว่าใช้กระเป๋าโบกมือหรือไม่',
+          D: 'โครงสร้างไม่เป็นธรรมชาติและผิดรูปแบบ PP',
+        },
+      },
+      {
+        promptTh: 'ในประโยค "I read an article about climate change." คำว่า "about climate change" ทำหน้าที่อะไร?',
+        options: [
+          { id: 'A', text: 'PP ขยายกริยา read' },
+          { id: 'B', text: 'PP ขยายคำนาม article' },
+          { id: 'C', text: 'AdvP ขยาย article' },
+          { id: 'D', text: 'Subject Complement' },
+        ],
+        acceptedAnswers: ['B'],
+        explanationTh: 'about climate change เป็น PP ที่วางหลังคำนาม article เพื่อบอกหัวข้อของบทความ',
+        distractorExplanations: {
+          A: 'ไม่ได้บอกวิธีการอ่าน แต่บอกว่าบทความเกี่ยวกับอะไร',
+          C: 'ขึ้นต้นด้วยบุพบท about จึงเป็น PP ไม่ใช่ AdvP',
+          D: 'read ไม่ใช่ Linking Verb',
+        },
+      },
+    ],
+    summary: [
+      'บุพบทวลี (PP = P + NP) สามารถวางหลังคำนามเพื่อทำหน้าที่ขยายคำนามนั้น เช่น the man with a hat',
+      'PP ขยายคำนามเป็นส่วนหนึ่งของ NP จึงอยู่รวมในก้อนประธานหรือก้อนกรรม',
+      'การผันกริยากับประธานที่มี PP ขยาย ให้ยึดคำนามหลักหน้าบุพบทเป็นสำคัญ (ยกเว้นกลุ่ม some of / most of)',
+    ],
+    summaryEn: 'A prepositional phrase post-modifies a noun inside an NP (e.g., the man with a hat), and subject-verb agreement follows the head noun.',
+    relatedLessons: ['F-M03-L03', 'F-M09-L05', 'F-M09-L07'],
+    nextLessonId: 'F-M09-L07',
+  }),
+
+  // =========================================================================
+  // F-M09-L07: PP modifying Verb/VP (study with friends)
+  // =========================================================================
+  createFullLesson({
+    id: 'F-M09-L07',
+    titleEn: 'Prepositional Phrase Modifying a Verb or VP',
+    titleTh: 'บุพบทวลีขยายคำกริยา (study with friends)',
+    difficulty: 'beginner',
+    gradeLevels: [7, 8, 9],
+    estimatedMinutes: 15,
+    prerequisites: ['F-M03-L03', 'F-M09-L02', 'F-M09-L06'],
+    objectives: [
+      {
+        th: 'ระบุบุพบทวลี (PP) ที่ทำหน้าที่ขยายกริยาหรือกริยาวลีเพื่อบอกสถานที่ เวลา วิธีการ หรือผู้ร่วมกระทำได้',
+        en: 'Identify prepositional phrases (PPs) modifying verbs or verb phrases for place, time, manner, or accompaniment.',
+        bloom: 'recognition',
+      },
+      {
+        th: 'แยกแยะความแตกต่างระหว่าง PP ที่ขยายคำนาม (Adjectival PP) กับ PP ที่ขยายกริยา (Adverbial PP) ได้',
+        en: 'Distinguish between adjectival PPs modifying nouns and adverbial PPs modifying verbs.',
+        bloom: 'understanding',
+      },
+      {
+        th: 'วางตำแหน่ง Adverbial PP (Place → Time) และเลือกใช้บุพบทให้ถูกต้องในประโยค',
+        en: 'Position adverbial PPs (Place before Time) and choose prepositions accurately.',
+        bloom: 'application',
+      },
+    ],
+    definition: {
+      th: 'บุพบทวลีขยายคำกริยา (Prepositional Phrase modifying Verb/VP) คือกลุ่มคำ PP (= P + NP) ที่ทำหน้าที่เป็นส่วนขยายกริยา (Adverbial: A) เพื่อบอกรายละเอียดของการกระทำ เช่น ร่วมกับใคร (study with friends) ที่ไหน (in the library) เมื่อไร (on Monday) หรือด้วยเครื่องมือใด (by bus)',
+      en: 'An adverbial prepositional phrase (PP = P + NP) modifies a verb or verb phrase to express accompaniment, place, time, manner, or instrument, as in "study with friends".',
+      altNoteTh: 'ก้อน PP ชนิดนี้อยู่ในระดับกริยาวลี [VP V (NP) [PP ...]] ทำหน้าที่ Adverbial (A) ต่างจาก PP ขยายคำนามที่ซ้อนอยู่ใน NP',
+    },
+    concepts: [
+      {
+        headingTh: '1. คำถามทดสอบ: Where? When? How? With whom?',
+        explanationTh: 'หากต้องการรู้ว่า PP ขยายกริยาหรือไม่ ให้ลองถามคำถามกับกริยาว่า "ทำที่ไหน (in the park)" "ทำเมื่อไร (at noon)" "ทำร่วมกับใคร (with friends)" หรือ "ทำด้วยอะไร (with a pen / by train)" ถ้าตอบคำถามเหล่านี้ได้ แสดงว่า PP นั้นทำหน้าที่ Adverbial ขยายกริยา',
+        whyItMattersTh: 'ช่วยให้แยก PP ขยายคำนาม (ซึ่งตอบคำถามว่า "คนไหน/อันไหน") ออกจาก PP ขยายกริยาได้อย่างแม่นยำ',
+      },
+      {
+        headingTh: '2. ลำดับของ Adverbial PP: Place มาก่อน Time',
+        explanationTh: 'เมื่อมี PP บอกสถานที่และ PP บอกเวลาอยู่ท้ายประโยคเดียวกัน ภาษาอังกฤษจะวางสถานที่ไว้ก่อนเวลาเสมอ (Place → Time) เช่น "I study with friends in the library on Mondays." (ผู้ร่วมกระทำ/สถานที่ มาก่อน เวลา)',
+        whyItMattersTh: 'ช่วยป้องกันการเรียงคำผิดธรรมชาติ เช่น "I study on Monday in the library."',
+      },
+    ],
+    rules: [
+      {
+        ruleTh: 'วาง Adverbial PP หลังกริยาอกรรม หรือหลังกรรมตรงของกริยาสกรรม: S + V + (O) + PP',
+        scopeTh: 'ใช้กับ PP บอกสถานที่ เวลา วิธีการ และผู้ร่วมกระทำ (ห้ามแทรกระหว่าง V กับ O)',
+      },
+      {
+        ruleTh: 'เมื่อมีหลาย PP ท้ายประโยค ให้เรียงลำดับ Manner / Accompaniment → Place → Time',
+        scopeTh: 'ใช้เมื่อมีทั้งสถานที่และเวลาในประโยคเดียวกัน',
+      },
+      {
+        ruleTh: 'คำสรรพนามที่เป็นกรรมของบุพบท (หลัง P) ต้องใช้รูป Object Pronoun เสมอ (with me, for him, to them)',
+        scopeTh: 'ใช้เมื่อ NP หลังบุพบทเป็นคำสรรพนาม',
+      },
+    ],
+    patterns: [
+      {
+        formula: 'S + V + (O) + [PP P + NP] (+ [PP P + NP])',
+        symbols: [
+          { symbol: 'V', meaningTh: 'กริยาหลักที่ถูกขยาย' },
+          { symbol: 'O', meaningTh: 'กรรมตรง (ถ้ามี ต้องมาก่อน PP)' },
+          { symbol: 'PP', meaningTh: 'บุพบทวลีทำหน้าที่ Adverbial (A)' },
+        ],
+        usageNoteTh: 'PP บอกเวลาสามารถย้ายไปวางหน้าประโยคเพื่อเน้นได้ (เช่น In the morning, I study with friends.)',
+      },
+    ],
+    examples: [
+      {
+        level: 'easy',
+        sentence: 'I study with friends.',
+        translationTh: 'ฉันอ่านหนังสือ/เรียนกับเพื่อน ๆ',
+        analysisTh: 'with friends (PP) ขยายกริยา study เพื่อบอกผู้ร่วมกระทำ',
+        tokens: [
+          { text: 'I', wordClass: 'Pron', phraseCategory: 'NP', grammaticalFunction: 'S', noteTh: 'ประธาน' },
+          { text: 'study', wordClass: 'V', phraseCategory: 'VP', grammaticalFunction: 'V', noteTh: 'กริยาหลัก' },
+          { text: 'with', wordClass: 'P', phraseCategory: 'PP', grammaticalFunction: 'A', noteTh: 'บุพบทเริ่ม PP ขยาย study' },
+          { text: 'friends', wordClass: 'N', phraseCategory: 'NP', grammaticalFunction: 'H', noteTh: 'กรรมของบุพบท with' },
+        ],
+      },
+      {
+        level: 'easy',
+        sentence: 'The children played in the park.',
+        translationTh: 'เด็ก ๆ เล่นอยู่ในสวนสาธารณะ',
+        analysisTh: 'in the park (PP) ขยายกริยา played เพื่อบอกสถานที่',
+        tokens: [
+          { text: 'The', wordClass: 'Det', phraseCategory: 'NP', grammaticalFunction: 'M', noteTh: 'คำนำหน้านาม' },
+          { text: 'children', wordClass: 'N', phraseCategory: 'NP', grammaticalFunction: 'S', noteTh: 'ประธาน' },
+          { text: 'played', wordClass: 'V', phraseCategory: 'VP', grammaticalFunction: 'V', noteTh: 'กริยาหลัก' },
+          { text: 'in', wordClass: 'P', phraseCategory: 'PP', grammaticalFunction: 'A', noteTh: 'บุพบทบอกสถานที่' },
+          { text: 'the', wordClass: 'Det', phraseCategory: 'NP', grammaticalFunction: 'M', noteTh: 'คำนำหน้านาม' },
+          { text: 'park', wordClass: 'N', phraseCategory: 'NP', grammaticalFunction: 'H', noteTh: 'กรรมของบุพบท in' },
+        ],
+      },
+      {
+        level: 'medium',
+        sentence: 'She wrote the letter with a blue pen.',
+        translationTh: 'เธอเขียนจดหมายด้วยปากกาสีน้ำเงิน',
+        analysisTh: 'with a blue pen (PP) วางหลังกรรมตรง the letter เพื่อขยายกริยา wrote (บอกเครื่องมือ)',
+        tokens: [
+          { text: 'She', wordClass: 'Pron', phraseCategory: 'NP', grammaticalFunction: 'S', noteTh: 'ประธาน' },
+          { text: 'wrote', wordClass: 'V', phraseCategory: 'VP', grammaticalFunction: 'V', noteTh: 'กริยาหลัก' },
+          { text: 'the', wordClass: 'Det', phraseCategory: 'NP', grammaticalFunction: 'M', noteTh: 'คำนำหน้านาม' },
+          { text: 'letter', wordClass: 'N', phraseCategory: 'NP', grammaticalFunction: 'O', noteTh: 'กรรมตรง' },
+          { text: 'with', wordClass: 'P', phraseCategory: 'PP', grammaticalFunction: 'A', noteTh: 'บุพบทบอกเครื่องมือ' },
+          { text: 'a', wordClass: 'Det', phraseCategory: 'NP', grammaticalFunction: 'M', noteTh: 'คำนำหน้านาม' },
+          { text: 'blue', wordClass: 'Adj', phraseCategory: 'NP', grammaticalFunction: 'M', noteTh: 'Adj ขยาย pen' },
+          { text: 'pen', wordClass: 'N', phraseCategory: 'NP', grammaticalFunction: 'H', noteTh: 'กรรมของบุพบท with' },
+        ],
+      },
+      {
+        level: 'medium',
+        sentence: 'They met at the library on Sunday.',
+        translationTh: 'พวกเขาพบกันที่ห้องสมุดในวันอาทิตย์',
+        analysisTh: 'เรียง PP บอกสถานที่ (at the library) ก่อน PP บอกเวลา (on Sunday)',
+        tokens: [
+          { text: 'They', wordClass: 'Pron', phraseCategory: 'NP', grammaticalFunction: 'S', noteTh: 'ประธาน' },
+          { text: 'met', wordClass: 'V', phraseCategory: 'VP', grammaticalFunction: 'V', noteTh: 'กริยาหลัก' },
+          { text: 'at', wordClass: 'P', phraseCategory: 'PP', grammaticalFunction: 'A', noteTh: 'บุพบทบอกสถานที่' },
+          { text: 'the', wordClass: 'Det', phraseCategory: 'NP', grammaticalFunction: 'M', noteTh: 'คำนำหน้านาม' },
+          { text: 'library', wordClass: 'N', phraseCategory: 'NP', grammaticalFunction: 'H', noteTh: 'กรรมของบุพบท at' },
+          { text: 'on', wordClass: 'P', phraseCategory: 'PP', grammaticalFunction: 'A', noteTh: 'บุพบทบอกเวลา' },
+          { text: 'Sunday', wordClass: 'N', phraseCategory: 'NP', grammaticalFunction: 'H', noteTh: 'กรรมของบุพบท on' },
+        ],
+      },
+      {
+        level: 'hard',
+        sentence: 'We traveled to Chiang Mai by train last week.',
+        translationTh: 'พวกเราเดินทางไปเชียงใหม่โดยรถไฟเมื่อสัปดาห์ที่แล้ว',
+        analysisTh: 'to Chiang Mai (ทิศทาง) และ by train (วิธีการ) ต่างเป็น PP ที่ขยายกริยา traveled',
+        tokens: [
+          { text: 'We', wordClass: 'Pron', phraseCategory: 'NP', grammaticalFunction: 'S', noteTh: 'ประธาน' },
+          { text: 'traveled', wordClass: 'V', phraseCategory: 'VP', grammaticalFunction: 'V', noteTh: 'กริยาหลัก' },
+          { text: 'to', wordClass: 'P', phraseCategory: 'PP', grammaticalFunction: 'A', noteTh: 'บุพบทบอกปลายทาง' },
+          { text: 'Chiang', wordClass: 'N', phraseCategory: 'NP', grammaticalFunction: 'M', noteTh: 'ชื่อเฉพาะส่วนหน้า' },
+          { text: 'Mai', wordClass: 'N', phraseCategory: 'NP', grammaticalFunction: 'H', noteTh: 'ชื่อเฉพาะส่วนหลัง' },
+          { text: 'by', wordClass: 'P', phraseCategory: 'PP', grammaticalFunction: 'A', noteTh: 'บุพบทบอกยานพาหนะ' },
+          { text: 'train', wordClass: 'N', phraseCategory: 'NP', grammaticalFunction: 'H', noteTh: 'กรรมของบุพบท by' },
+          { text: 'last', wordClass: 'Adj', phraseCategory: 'NP', grammaticalFunction: 'M', noteTh: 'คำขยายเวลา' },
+          { text: 'week', wordClass: 'N', phraseCategory: 'NP', grammaticalFunction: 'A', noteTh: 'คำนามบอกเวลา' },
+        ],
+      },
+    ],
+    tree: {
+      titleTh: 'โครงสร้างกริยาวลีที่มี PP ขยาย Verb',
+      sentence: 'I study with friends.',
+      translationTh: 'ฉันเรียนกับเพื่อน ๆ',
+      mode: 'simplified',
+      bracketNotation: '[S [NP [Pron I]] [VP [V study] [PP [P with] [NP [N friends]]]]]',
+    },
+    comparisons: [
+      {
+        structureA: 'PP modifying Verb (VP)',
+        structureB: 'PP modifying Noun (NP)',
+        differenceTh: 'ในประโยค "I saw the man with a telescope." ถ้า PP ขยายกริยา saw จะแปลว่า "ฉันใช้กล้องส่องทางไกลมองผู้ชาย" แต่ถ้าขยายคำนาม man จะแปลว่า "ฉันเห็นผู้ชายที่ถือกล้องส่องทางไกล"',
+        exampleA: 'She opened the box with a key. (ใช้กุญแจเปิด)',
+        exampleB: 'She opened the box with a red ribbon. (กล่องที่มีริบบิ้นสีแดง)',
+      },
+    ],
+    exceptions: [
+      {
+        titleTh: 'คำว่า home, here, there ไม่ต้องมีบุพบทนำหน้า',
+        detailTh: 'เมื่อบอกสถานที่ด้วยคำว่า home, here, there หลังกริยาเคลื่อนที่ (go, come, arrive) ไม่ต้องใส่บุพบท to/at/in นำหน้า',
+        example: 'We went home after school. (ไม่ใช้ went to home)',
+      },
+    ],
+    commonErrors: [
+      {
+        incorrect: 'Come with I to the canteen.',
+        corrected: 'Come with me to the canteen.',
+        whyTh: 'คำสรรพนามหลังบุพบท (with) ต้องใช้รูปกรรม (me) ไม่ใช่รูปประธาน (I)',
+      },
+      {
+        incorrect: 'She goes to school by the bus.',
+        corrected: 'She goes to school by bus.',
+        whyTh: 'เมื่อใช้ by บอกยานพาหนะทั่วไป (by bus, by train, by car) ไม่ต้องใส่ a/the นำหน้า',
+      },
+      {
+        incorrect: 'We met on Monday at the coffee shop.',
+        corrected: 'We met at the coffee shop on Monday.',
+        whyTh: 'ตามลำดับมาตรฐานของ Adverbial PP ให้วางสถานที่ (at the coffee shop) มาก่อนเวลา (on Monday)',
+      },
+    ],
+    guidedPractice: [
+      {
+        promptTh: 'ในประโยค "Students study in the library." ก้อน PP "in the library" ขยายคำใด?',
+        options: [
+          { id: 'A', text: 'Students' },
+          { id: 'B', text: 'study' },
+          { id: 'C', text: 'the' },
+          { id: 'D', text: 'library' },
+        ],
+        acceptedAnswers: ['B'],
+        explanationTh: 'in the library บอกสถานที่ของการกระทำ (เรียนที่ไหน) จึงขยายกริยา study',
+        hints: ['ถามว่า "ทำอะไรที่ไหน?"'],
+      },
+      {
+        promptTh: 'เลือกคำสรรพนามที่ถูกต้อง: "Will you study with ____?"',
+        options: [
+          { id: 'A', text: 'we' },
+          { id: 'B', text: 'us' },
+          { id: 'C', text: 'our' },
+          { id: 'D', text: 'ours' },
+        ],
+        acceptedAnswers: ['B'],
+        explanationTh: 'หลังบุพบท with ต้องใช้ Object Pronoun คือ us',
+        hints: ['ใช้สรรพนามรูปกรรมหลังคำบุพบท'],
+      },
+      {
+        promptTh: 'เติมบุพบทที่ถูกต้อง: "He goes to work ____ train every day."',
+        acceptedAnswers: ['by'],
+        explanationTh: 'ใช้ by + ยานพาหนะ (by train) โดยไม่ใส่ article เพื่อบอกวิธีการเดินทาง',
+        hints: ['บุพบทที่ใช้คู่กับยานพาหนะ'],
+      },
+      {
+        promptTh: 'ข้อใดเรียงลำดับ PP สถานที่และเวลาได้เป็นธรรมชาติที่สุด?',
+        options: [
+          { id: 'A', text: 'They arrived at noon at the airport.' },
+          { id: 'B', text: 'They arrived at the airport at noon.' },
+          { id: 'C', text: 'At the airport at noon they arrived.' },
+          { id: 'D', text: 'They at the airport arrived at noon.' },
+        ],
+        acceptedAnswers: ['B'],
+        explanationTh: 'วางสถานที่ (at the airport) ก่อนเวลา (at noon)',
+        hints: ['จำหลัก Place มาก่อน Time'],
+      },
+      {
+        promptTh: 'แก้คำผิดในประโยค: "Let us go to home now." (พิมพ์คำที่ถูกต้องแทน to home)',
+        acceptedAnswers: ['home'],
+        explanationTh: 'ใช้ go home โดยไม่ต้องมีบุพบท to',
+        hints: ['home หลัง go ไม่ต้องใช้บุพบท'],
+      },
+    ],
+    independentPractice: [
+      {
+        promptTh: 'ประโยคใดมี PP ทำหน้าที่ขยายกริยา (Adverbial PP)?',
+        options: [
+          { id: 'A', text: 'The book on the shelf is mine.' },
+          { id: 'B', text: 'The boy with blue shoes smiled.' },
+          { id: 'C', text: 'She painted the picture with a brush.' },
+          { id: 'D', text: 'A cup of hot tea fell down.' },
+        ],
+        acceptedAnswers: ['C'],
+        explanationTh: 'with a brush บอกเครื่องมือที่ใช้ในการวาดภาพ จึงขยายกริยา painted',
+      },
+      {
+        promptTh: 'ข้อใดวางตำแหน่ง PP ผิดหลักไวยากรณ์?',
+        type: 'error_detection',
+        options: [
+          { id: 'A', text: 'He read a book in his room.' },
+          { id: 'B', text: 'He read in his room a book.' },
+          { id: 'C', text: 'In the evening, he read a book.' },
+          { id: 'D', text: 'He read a book with his sister.' },
+        ],
+        acceptedAnswers: ['B'],
+        explanationTh: 'ไม่วาง PP (in his room) แทรกกลางระหว่างกริยา read กับกรรมตรง a book',
+      },
+      {
+        promptTh: 'เติมคำให้ถูกต้อง: "She walked ____ the room quietly." (เข้าสู่ข้างในห้อง)',
+        options: [
+          { id: 'A', text: 'into' },
+          { id: 'B', text: 'on' },
+          { id: 'C', text: 'at' },
+          { id: 'D', text: 'between' },
+        ],
+        acceptedAnswers: ['A'],
+        explanationTh: 'into แปลว่า เข้าไปข้างใน เหมาะกับกริยาเคลื่อนที่ walked',
+      },
+      {
+        promptTh: 'ข้อใดใช้คำสรรพนามหลังบุพบทได้ถูกต้อง?',
+        options: [
+          { id: 'A', text: 'Please sit between John and I.' },
+          { id: 'B', text: 'Please sit between John and me.' },
+          { id: 'C', text: 'Please sit between he and she.' },
+          { id: 'D', text: 'Please sit between we.' },
+        ],
+        acceptedAnswers: ['B'],
+        explanationTh: 'หลังบุพบท between ต้องใช้รูปกรรม (me) แม้จะเชื่อมด้วย and ก็ตาม',
+      },
+      {
+        promptTh: 'ในประโยค "They celebrated their success at a restaurant on Friday." มี PP ขยายกริยากี่ก้อน?',
+        options: [
+          { id: 'A', text: '1 ก้อน' },
+          { id: 'B', text: '2 ก้อน' },
+          { id: 'C', text: '3 ก้อน' },
+          { id: 'D', text: 'ไม่มีเลย' },
+        ],
+        acceptedAnswers: ['B'],
+        explanationTh: 'มี 2 ก้อน คือ at a restaurant (สถานที่) และ on Friday (เวลา)',
+      },
+      {
+        promptTh: 'เรียงประโยคให้ถูกต้อง: "played / in the yard / the dog / happily"',
+        acceptedAnswers: ['The dog played happily in the yard', 'the dog played happily in the yard', 'The dog played in the yard happily'],
+        explanationTh: 'ประธาน The dog + กริยา played + Adv/PP (happily in the yard)',
+      },
+    ],
+    assessment: [
+      {
+        promptTh: 'ข้อใดที่ PP ทำหน้าที่ขยายกริยา (VP) ไม่ใช่ขยายคำนาม (NP)?',
+        options: [
+          { id: 'A', text: 'The students in the lab are testing water.' },
+          { id: 'B', text: 'The students are testing water in the lab.' },
+          { id: 'C', text: 'The water in the bottle is cold.' },
+          { id: 'D', text: 'A bottle of cold water is on the desk.' },
+        ],
+        acceptedAnswers: ['B'],
+        explanationTh: 'in the lab วางหลังกรรม water เพื่อบอกว่าการทดสอบ (are testing) เกิดขึ้นที่ไหน',
+        distractorExplanations: {
+          A: 'in the lab วางหลัง students เพื่อระบุว่านักเรียนกลุ่มไหน',
+          C: 'in the bottle ขยายคำนาม water',
+          D: 'of cold water ขยายคำนาม bottle',
+        },
+      },
+      {
+        promptTh: 'ประโยคใดมีข้อผิดพลาดในการใช้ PP ขยายกริยา?',
+        type: 'error_detection',
+        options: [
+          { id: 'A', text: 'We talked about the project after class.' },
+          { id: 'B', text: 'She always goes to school by bus.' },
+          { id: 'C', text: 'They arrived in Bangkok at 8 a.m.' },
+          { id: 'D', text: 'He returned to home before dinner.' },
+        ],
+        acceptedAnswers: ['D'],
+        explanationTh: 'home หลัง returned/went ไม่ต้องมีบุพบท to (ใช้ returned home)',
+        distractorExplanations: {
+          A: 'about the project และ after class ถูกต้อง',
+          B: 'by bus ถูกต้อง',
+          C: 'Place (in Bangkok) ก่อน Time (at 8 a.m.) ถูกต้อง',
+        },
+      },
+      {
+        promptTh: 'ข้อใดใช้ PP ขยายกริยาได้ถูกต้องทั้งลำดับและรูปสรรพนาม?',
+        options: [
+          { id: 'A', text: 'She waited on Sunday at the café for him.' },
+          { id: 'B', text: 'She waited for he at the café on Sunday.' },
+          { id: 'C', text: 'She waited for him at the café on Sunday.' },
+          { id: 'D', text: 'She waited at the café for he on Sunday.' },
+        ],
+        acceptedAnswers: ['C'],
+        explanationTh: 'ใช้รูปกรรม him หลังบุพบท for และเรียง Place (at the café) ก่อน Time (on Sunday)',
+        distractorExplanations: {
+          A: 'วาง Time (on Sunday) ก่อน Place (at the café) ไม่เป็นธรรมชาติ',
+          B: 'ใช้ he หลังบุพบท for ไม่ได้ ต้องใช้ him',
+          D: 'ใช้ he หลังบุพบท for ไม่ได้',
+        },
+      },
+      {
+        promptTh: 'ในประโยค "I cut the paper with scissors." วลี "with scissors" บอกความหมายด้านใดของกริยา cut?',
+        options: [
+          { id: 'A', text: 'เวลา (Time)' },
+          { id: 'B', text: 'สถานที่ (Place)' },
+          { id: 'C', text: 'เครื่องมือ/อุปกรณ์ (Instrument)' },
+          { id: 'D', text: 'ลักษณะของกระดาษ (Noun Attribute)' },
+        ],
+        acceptedAnswers: ['C'],
+        explanationTh: 'with scissors ระบุเครื่องมือที่ใช้ในการตัด (cut)',
+        distractorExplanations: {
+          A: 'ไม่ได้บอกเวลา',
+          B: 'ไม่ได้บอกสถานที่',
+          D: 'กระดาษไม่ได้มีกรรไกรติดอยู่ แต่ผู้พูดใช้กรรไกรตัดกระดาษ',
+        },
+      },
+      {
+        promptTh: 'ข้อใดวางตำแหน่ง Adverbial PP ได้ถูกต้องตามหลักไวยากรณ์?',
+        options: [
+          { id: 'A', text: 'He wrote with a pencil his name.' },
+          { id: 'B', text: 'He wrote his name with a pencil.' },
+          { id: 'C', text: 'He with a pencil wrote his name.' },
+          { id: 'D', text: 'With a pencil his name he wrote.' },
+        ],
+        acceptedAnswers: ['B'],
+        explanationTh: 'Adverbial PP (with a pencil) ต้องวางหลังกรรมตรง (his name)',
+        distractorExplanations: {
+          A: 'ไม่แทรก PP ระหว่างกริยาและกรรมตรง',
+          C: 'ไม่แทรก PP ระหว่างประธานและกริยา',
+          D: 'เรียงลำดับกรรมและกริยาผิด',
+        },
+      },
+      {
+        promptTh: 'ข้อใดแปลความหมายประโยค "She watched the bird in the tree." ในแบบที่ "in the tree" ขยายกริยา "watched" (สมมติว่าเธออยู่บนต้นไม้)?',
+        options: [
+          { id: 'A', text: 'เธอเฝ้าดูนกตัวที่เกาะอยู่บนต้นไม้' },
+          { id: 'B', text: 'เธอปีนขึ้นไปอยู่บนต้นไม้แล้วเฝ้าดูนก' },
+          { id: 'C', text: 'นกตัวนั้นมีต้นไม้อยู่ข้างใน' },
+          { id: 'D', text: 'เธอเป็นนกที่อยู่บนต้นไม้' },
+        ],
+        acceptedAnswers: ['B'],
+        explanationTh: 'เมื่อ in the tree ขยายกริยา watched จะบอกสถานที่ที่ผู้กระทำ (She) ทำกริยานั้น (ดูนกจากบนต้นไม้)',
+        distractorExplanations: {
+          A: 'ความหมายนี้คือ in the tree ขยายคำนาม bird (นกที่อยู่บนต้นไม้)',
+          C: 'ความหมายไม่สมเหตุสมผล',
+          D: 'ความหมายไม่ตรงโครงสร้างประโยค',
+        },
+      },
+    ],
+    summary: [
+      'บุพบทวลี (PP = P + NP) สามารถขยายกริยาหรือกริยาวลีเพื่อบอกสถานที่ เวลา ผู้ร่วมกระทำ หรือเครื่องมือ เช่น study with friends',
+      'วาง Adverbial PP หลังกริยาหรือหลังกรรมตรง และเรียง Place มาก่อน Time',
+      'หลังบุพบทต้องใช้สรรพนามรูปกรรม (me, him, her, us, them) และคำว่า home หลัง go/return ไม่ต้องใช้ to',
+    ],
+    summaryEn: 'Adverbial PPs modify verbs/VPs (placed after direct objects, ordering Place before Time) and take object pronouns after the preposition.',
+    relatedLessons: ['F-M03-L03', 'F-M09-L02', 'F-M09-L06'],
+    nextLessonId: 'F-M09-L08',
+  }),
+
+  // =========================================================================
+  // F-M09-L08: Comparative (taller than, better than)
+  // =========================================================================
+  createFullLesson({
+    id: 'F-M09-L08',
+    titleEn: 'Comparative Adjectives and Adverbs',
+    titleTh: 'การเปรียบเทียบขั้นกว่า (taller than, better than)',
+    difficulty: 'beginner',
+    gradeLevels: [7, 8, 9],
+    estimatedMinutes: 15,
+    prerequisites: ['F-M09-L01', 'F-M09-L02'],
+    objectives: [
+      {
+        th: 'สร้างรูปขั้นกว่า (Comparative) ของคำคุณศัพท์และกริยาวิเศษณ์ ทั้งแบบเติม -er, ใช้ more และรูปไม่ปกติได้',
+        en: 'Form comparative adjectives and adverbs using -er, more, and irregular forms.',
+        bloom: 'recognition',
+      },
+      {
+        th: 'อธิบายหลักการเลือกใช้ -er vs more และการเติมคำขยายขั้นกว่า (much/far/a little) ได้',
+        en: 'Explain when to use -er vs. more and how to modify comparatives with much/far/a little.',
+        bloom: 'understanding',
+      },
+      {
+        th: 'แต่งประโยคเปรียบเทียบสองสิ่งด้วยโครงสร้าง ... than ได้ถูกต้องตามหลักไวยากรณ์',
+        en: 'Construct accurate two-item comparison sentences using comparative + than.',
+        bloom: 'application',
+      },
+    ],
+    definition: {
+      th: 'การเปรียบเทียบขั้นกว่า (Comparative) ใช้เปรียบเทียบความแตกต่างระหว่างคน สัตว์ สิ่งของ หรือการกระทำ 2 สิ่ง โดยเปลี่ยนรูป Adjective หรือ Adverb เป็นขั้นกว่า (เติม -er หรือใช้ more นำหน้า) แล้วเชื่อมด้วยคำว่า than เช่น taller than, more careful than, better than',
+      en: 'Comparatives compare two items or actions using -er, more + base form, or irregular forms followed by "than", as in "taller than" or "better than".',
+      altNoteTh: 'หลัง than ในภาษาอังกฤษที่เป็นทางการอาจตามด้วย Subject Pronoun + Verb (taller than I am) หรือในภาษาทั่วไปนิยมใช้ Object Pronoun (taller than me)',
+    },
+    concepts: [
+      {
+        headingTh: '1. กฎการผันรูปขั้นกว่า: -er vs more',
+        explanationTh: 'คำคุณศัพท์ 1 พยางค์ (และ 2 พยางค์ที่ลงท้าย -y เช่น happy → happier) มักเติม -er (tall → taller, big → bigger) ส่วนคำคุณศัพท์ 2 พยางค์ขึ้นไปส่วนใหญ่ (careful, beautiful, expensive) และ Adverb ที่ลงท้าย -ly (quickly, slowly) ใช้ more นำหน้า (more beautiful, more quickly)',
+        whyItMattersTh: 'ช่วยป้องกันการใช้ผิดซ้ำซ้อน เช่น "more taller" หรือ "beautifuller"',
+      },
+      {
+        headingTh: '2. รูปไม่ปกติ (Irregular) และการใช้ตัวขยายขั้นกว่า',
+        explanationTh: 'คำสำคัญที่เปลี่ยนรูปพิเศษ ได้แก่ good/well → better, bad/badly → worse, far → farther/further, many/much → more, little → less และหากต้องการเน้นว่า "มากกว่ามาก/เล็กน้อย" ให้วาง much, far, a lot หรือ a bit หน้าขั้นกว่า (much taller) ห้ามใช้ very หน้าขั้นกว่าเด็ดขาด',
+        whyItMattersTh: 'very taller เป็นข้อผิดพลาดคลาสสิกที่พบบ่อยมากในข้อสอบและงานเขียน',
+      },
+    ],
+    rules: [
+      {
+        ruleTh: 'คำ 1 พยางค์เติม -er (พยางค์สั้นสระเดี่ยวตัวสะกดเดียวให้เบิ้ลตัวสะกด เช่น big → bigger) คำลงท้าย -y เปลี่ยน y เป็น i แล้วเติม -er (easy → easier)',
+        scopeTh: 'ใช้กับ Short Adjectives และ Flat Adverbs (fast → faster, hard → harder)',
+      },
+      {
+        ruleTh: 'คำ 2+ พยางค์ทั่วไป และ Adverb ที่ลงท้าย -ly ใช้ more + Adj/Adv (ห้ามใช้ more คู่กับ -er พร้อมกัน)',
+        scopeTh: 'ใช้กับ Long Adjectives และ -ly Adverbs',
+      },
+      {
+        ruleTh: 'ใช้ than เพื่อเชื่อมสิ่งที่นำมาเปรียบเทียบ (ห้ามใช้ then) และใช้ much / far / a lot ขยายขั้นกว่าแทน very',
+        scopeTh: 'ใช้ในประโยคเปรียบเทียบ 2 สิ่ง',
+      },
+    ],
+    patterns: [
+      {
+        formula: 'A + V + (much/a lot) + [Adj/Adv-er / more + Adj/Adv] + than + B',
+        symbols: [
+          { symbol: 'A, B', meaningTh: 'สิ่งที่นำมาเปรียบเทียบ 2 สิ่ง' },
+          { symbol: '-er / more', meaningTh: 'เครื่องหมายแสดงขั้นกว่า' },
+          { symbol: 'than', meaningTh: 'คำเชื่อมเปรียบเทียบ (กว่า)' },
+        ],
+        usageNoteTh: 'ตรวจสอบว่าสิ่งที่เทียบ (A และ B) เป็นประเภทเดียวกัน เช่น My bag is heavier than yours (ไม่ใช่ heavier than you)',
+      },
+    ],
+    examples: [
+      {
+        level: 'easy',
+        sentence: 'Tom is taller than Ben.',
+        translationTh: 'ทอมสูงกว่าเบน',
+        analysisTh: 'tall เป็น Adj 1 พยางค์ เติม -er เป็น taller ตามด้วย than',
+        tokens: [
+          { text: 'Tom', wordClass: 'N', phraseCategory: 'NP', grammaticalFunction: 'S', noteTh: 'ประธาน' },
+          { text: 'is', wordClass: 'V', phraseCategory: 'VP', grammaticalFunction: 'V', noteTh: 'Linking Verb' },
+          { text: 'taller', wordClass: 'Adj', phraseCategory: 'AdjP', grammaticalFunction: 'SC', noteTh: 'Adj ขั้นกว่า' },
+          { text: 'than', wordClass: 'P', phraseCategory: 'PP', grammaticalFunction: 'M', noteTh: 'คำเชื่อมเปรียบเทียบ' },
+          { text: 'Ben', wordClass: 'N', phraseCategory: 'NP', grammaticalFunction: 'H', noteTh: 'สิ่งที่ถูกเปรียบเทียบ' },
+        ],
+      },
+      {
+        level: 'easy',
+        sentence: 'This book is better than that one.',
+        translationTh: 'หนังสือเล่มนี้ดีกว่าเล่มนั้น',
+        analysisTh: 'better เป็นรูปขั้นกว่าไม่ปกติของ good',
+        tokens: [
+          { text: 'This', wordClass: 'Det', phraseCategory: 'NP', grammaticalFunction: 'M', noteTh: 'คำกำหนดนาม' },
+          { text: 'book', wordClass: 'N', phraseCategory: 'NP', grammaticalFunction: 'S', noteTh: 'ประธาน' },
+          { text: 'is', wordClass: 'V', phraseCategory: 'VP', grammaticalFunction: 'V', noteTh: 'Linking Verb' },
+          { text: 'better', wordClass: 'Adj', phraseCategory: 'AdjP', grammaticalFunction: 'SC', noteTh: 'ขั้นกว่าของ good' },
+          { text: 'than', wordClass: 'P', phraseCategory: 'PP', grammaticalFunction: 'M', noteTh: 'คำเชื่อมเปรียบเทียบ' },
+          { text: 'that', wordClass: 'Det', phraseCategory: 'NP', grammaticalFunction: 'M', noteTh: 'คำกำหนดนาม' },
+          { text: 'one', wordClass: 'Pron', phraseCategory: 'NP', grammaticalFunction: 'H', noteTh: 'สรรพนามแทน book' },
+        ],
+      },
+      {
+        level: 'medium',
+        sentence: 'Science is more interesting than history.',
+        translationTh: 'วิทยาศาสตร์น่าสนใจกว่าประวัติศาสตร์',
+        analysisTh: 'interesting มี 3-4 พยางค์ จึงใช้ more นำหน้า (more interesting than)',
+        tokens: [
+          { text: 'Science', wordClass: 'N', phraseCategory: 'NP', grammaticalFunction: 'S', noteTh: 'ประธาน' },
+          { text: 'is', wordClass: 'V', phraseCategory: 'VP', grammaticalFunction: 'V', noteTh: 'Linking Verb' },
+          { text: 'more', wordClass: 'Adv', phraseCategory: 'AdjP', grammaticalFunction: 'M', noteTh: 'ตัวบอกขั้นกว่า' },
+          { text: 'interesting', wordClass: 'Adj', phraseCategory: 'AdjP', grammaticalFunction: 'SC', noteTh: 'Adj หลัก' },
+          { text: 'than', wordClass: 'P', phraseCategory: 'PP', grammaticalFunction: 'M', noteTh: 'คำเชื่อมเปรียบเทียบ' },
+          { text: 'history', wordClass: 'N', phraseCategory: 'NP', grammaticalFunction: 'H', noteTh: 'สิ่งที่ถูกเปรียบเทียบ' },
+        ],
+      },
+      {
+        level: 'medium',
+        sentence: 'She speaks more clearly than her brother.',
+        translationTh: 'เธอพูดได้ชัดเจนกว่าพี่ชายของเธอ',
+        analysisTh: 'clearly เป็น Adverb ลงท้าย -ly จึงใช้ more clearly เพื่อขยายกริยา speaks',
+        tokens: [
+          { text: 'She', wordClass: 'Pron', phraseCategory: 'NP', grammaticalFunction: 'S', noteTh: 'ประธาน' },
+          { text: 'speaks', wordClass: 'V', phraseCategory: 'VP', grammaticalFunction: 'V', noteTh: 'กริยาหลัก' },
+          { text: 'more', wordClass: 'Adv', phraseCategory: 'AdvP', grammaticalFunction: 'M', noteTh: 'ตัวบอกขั้นกว่า' },
+          { text: 'clearly', wordClass: 'Adv', phraseCategory: 'AdvP', grammaticalFunction: 'A', noteTh: 'Adv หลัก' },
+          { text: 'than', wordClass: 'P', phraseCategory: 'PP', grammaticalFunction: 'M', noteTh: 'คำเชื่อมเปรียบเทียบ' },
+          { text: 'her', wordClass: 'Det', phraseCategory: 'NP', grammaticalFunction: 'M', noteTh: 'คำแสดงความเป็นเจ้าของ' },
+          { text: 'brother', wordClass: 'N', phraseCategory: 'NP', grammaticalFunction: 'H', noteTh: 'สิ่งที่ถูกเปรียบเทียบ' },
+        ],
+      },
+      {
+        level: 'hard',
+        sentence: 'Today is much hotter than yesterday.',
+        translationTh: 'วันนี้ร้อนกว่าเมื่อวานมาก',
+        analysisTh: 'hot เบิ้ลตัวสะกด t เป็น hotter และใช้ much ขยายขั้นกว่า (ไม่ใช้ very hotter)',
+        tokens: [
+          { text: 'Today', wordClass: 'N', phraseCategory: 'NP', grammaticalFunction: 'S', noteTh: 'ประธาน' },
+          { text: 'is', wordClass: 'V', phraseCategory: 'VP', grammaticalFunction: 'V', noteTh: 'Linking Verb' },
+          { text: 'much', wordClass: 'Adv', phraseCategory: 'AdjP', grammaticalFunction: 'M', noteTh: 'ตัวขยายขั้นกว่า' },
+          { text: 'hotter', wordClass: 'Adj', phraseCategory: 'AdjP', grammaticalFunction: 'SC', noteTh: 'Adj ขั้นกว่า (เบิ้ล t)' },
+          { text: 'than', wordClass: 'P', phraseCategory: 'PP', grammaticalFunction: 'M', noteTh: 'คำเชื่อมเปรียบเทียบ' },
+          { text: 'yesterday', wordClass: 'N', phraseCategory: 'NP', grammaticalFunction: 'H', noteTh: 'สิ่งที่ถูกเปรียบเทียบ' },
+        ],
+      },
+    ],
+    tree: {
+      titleTh: 'โครงสร้างประโยคเปรียบเทียบขั้นกว่า',
+      sentence: 'Tom is taller than Ben.',
+      translationTh: 'ทอมสูงกว่าเบน',
+      mode: 'simplified',
+      bracketNotation: '[S [NP [N Tom]] [VP [V is] [AdjP [Adj taller] [PP [P than] [NP [N Ben]]]]]]',
+    },
+    comparisons: [
+      {
+        structureA: '-er (taller, easier)',
+        structureB: 'more + Adj/Adv (more careful, more slowly)',
+        differenceTh: 'คำ 1 พยางค์และคำลงท้าย -y ใช้ -er ส่วนคำยาว 2+ พยางค์และ Adverb ลงท้าย -ly ใช้ more นำหน้า ห้ามใช้ทั้งสองอย่างพร้อมกัน',
+        exampleA: 'This bag is lighter than yours.',
+        exampleB: 'This bag is more expensive than yours.',
+      },
+      {
+        structureA: 'than (กว่า)',
+        structureB: 'then (จากนั้น / แล้วก็)',
+        differenceTh: 'than ใช้ในประโยคเปรียบเทียบเท่านั้น ส่วน then เป็นคำบอกลำดับเวลา',
+        exampleA: 'Gold is heavier than silver.',
+        exampleB: 'We ate lunch, and then we studied.',
+      },
+    ],
+    exceptions: [
+      {
+        titleTh: 'รูปขั้นกว่าไม่ปกติ (Irregular Comparatives)',
+        detailTh: 'คำว่า good/well → better, bad/badly → worse, far → farther/further, little → less, many/much → more เปลี่ยนรูปเฉพาะไม่เติม -er หรือใช้ more',
+        example: 'Her English is much better than last year. / My cold is worse today.',
+      },
+    ],
+    commonErrors: [
+      {
+        incorrect: 'This test is more easier than the last one.',
+        corrected: 'This test is easier than the last one.',
+        whyTh: 'ห้ามใช้ more ซ้อนกับ -er (double comparative) เพราะ easy เปลี่ยนเป็น easier อยู่แล้ว',
+      },
+      {
+        incorrect: 'My sister is very taller than me.',
+        corrected: 'My sister is much taller than me.',
+        whyTh: 'ห้ามใช้ very ขยายรูปขั้นกว่า ให้ใช้ much, far หรือ a lot แทน',
+      },
+      {
+        incorrect: 'He runs faster then his brother.',
+        corrected: 'He runs faster than his brother.',
+        whyTh: 'คำเชื่อมเปรียบเทียบคือ than (ตัว a) ไม่ใช่ then (ตัว e)',
+      },
+    ],
+    guidedPractice: [
+      {
+        promptTh: 'เติมรูปขั้นกว่าของ "happy": "She looks ____ today than yesterday."',
+        acceptedAnswers: ['happier'],
+        explanationTh: 'happy ลงท้ายด้วย y หลังพยัญชนะ ให้เปลี่ยน y เป็น i แล้วเติม -er เป็น happier',
+        hints: ['เปลี่ยน y เป็น i ก่อนเติม -er'],
+      },
+      {
+        promptTh: 'เลือกคำที่ถูกต้อง: "This sofa is ____ comfortable than that chair."',
+        options: [
+          { id: 'A', text: 'more' },
+          { id: 'B', text: 'comfortabler' },
+          { id: 'C', text: 'most' },
+          { id: 'D', text: 'very' },
+        ],
+        acceptedAnswers: ['A'],
+        explanationTh: 'comfortable มีหลายพยางค์ จึงใช้ more นำหน้าเพื่อทำเป็นขั้นกว่า',
+        hints: ['คำยาว 3+ พยางค์ใช้คำใดนำหน้า?'],
+      },
+      {
+        promptTh: 'เติมรูปขั้นกว่าของ "good": "Your idea is ____ than mine."',
+        acceptedAnswers: ['better'],
+        explanationTh: 'good มีรูปขั้นกว่าไม่ปกติคือ better',
+        hints: ['รูปขั้นกว่าของ good ไม่ใช่ gooder'],
+      },
+      {
+        promptTh: 'เลือกคำขยายขั้นกว่าที่ถูกต้อง: "The train is ____ faster than the bus."',
+        options: [
+          { id: 'A', text: 'very' },
+          { id: 'B', text: 'much' },
+          { id: 'C', text: 'many' },
+          { id: 'D', text: 'too' },
+        ],
+        acceptedAnswers: ['B'],
+        explanationTh: 'ใช้ much ขยายขั้นกว่า (much faster) ไม่ใช้ very, many หรือ too',
+        hints: ['ห้ามใช้ very หน้าขั้นกว่า'],
+      },
+      {
+        promptTh: 'แก้คำผิดในประโยค: "He drives carefuler than before." (พิมพ์กลุ่มคำขั้นกว่าที่ถูกต้อง)',
+        acceptedAnswers: ['more carefully'],
+        explanationTh: 'กริยา drives ต้องใช้ Adverb (carefully) และลงท้าย -ly จึงใช้ more carefully',
+        hints: ['ใช้ Adverb และเติม more นำหน้า'],
+      },
+    ],
+    independentPractice: [
+      {
+        promptTh: 'ข้อใดใช้รูปขั้นกว่าได้ถูกต้อง?',
+        options: [
+          { id: 'A', text: 'Bangkok is more bigger than Chiang Mai.' },
+          { id: 'B', text: 'Bangkok is biger than Chiang Mai.' },
+          { id: 'C', text: 'Bangkok is bigger than Chiang Mai.' },
+          { id: 'D', text: 'Bangkok is biggest than Chiang Mai.' },
+        ],
+        acceptedAnswers: ['C'],
+        explanationTh: 'big เป็นคำพยางค์เดียว สระสั้น ตัวสะกดเดียว เบิ้ล g แล้วเติม -er เป็น bigger',
+      },
+      {
+        promptTh: 'ข้อใดใช้ขั้นกว่าของคำว่า "bad" ได้ถูกต้อง?',
+        options: [
+          { id: 'A', text: 'badder' },
+          { id: 'B', text: 'more bad' },
+          { id: 'C', text: 'worse' },
+          { id: 'D', text: 'worst' },
+        ],
+        acceptedAnswers: ['C'],
+        explanationTh: 'รูปขั้นกว่าของ bad คือ worse (ส่วน worst เป็นขั้นสูงสุด)',
+      },
+      {
+        promptTh: 'ประโยคใดมีข้อผิดพลาด?',
+        type: 'error_detection',
+        options: [
+          { id: 'A', text: 'Water is healthier than soda.' },
+          { id: 'B', text: 'He arrived earlier than expected.' },
+          { id: 'C', text: 'This road is more narrow then that one.' },
+          { id: 'D', text: 'She works harder than anyone else.' },
+        ],
+        acceptedAnswers: ['C'],
+        explanationTh: 'ใช้คำเชื่อมเปรียบเทียบผิดเป็น then (ต้องใช้ than)',
+      },
+      {
+        promptTh: 'เติมคำให้ถูกต้อง: "My new phone is ____ expensive than my old one."',
+        acceptedAnswers: ['more', 'less'],
+        explanationTh: 'expensive มี 3 พยางค์ ใช้ more (หรือ less) นำหน้า',
+      },
+      {
+        promptTh: 'ข้อใดใช้ Adverb ขั้นกว่าได้ถูกต้อง?',
+        options: [
+          { id: 'A', text: 'She answered the questions quicklier than me.' },
+          { id: 'B', text: 'She answered the questions more quickly than me.' },
+          { id: 'C', text: 'She answered the questions more quick than me.' },
+          { id: 'D', text: 'She answered the questions very quickly than me.' },
+        ],
+        acceptedAnswers: ['B'],
+        explanationTh: 'Adverb ที่ลงท้าย -ly (quickly) ใช้ more นำหน้า เป็น more quickly than',
+      },
+      {
+        promptTh: 'ข้อใดเปรียบเทียบได้สมเหตุสมผลและถูกหลักไวยากรณ์?',
+        options: [
+          { id: 'A', text: 'The weather in Chiang Mai is cooler than Bangkok.' },
+          { id: 'B', text: 'The weather in Chiang Mai is cooler than that in Bangkok.' },
+          { id: 'C', text: 'The weather in Chiang Mai is very cooler than Bangkok.' },
+          { id: 'D', text: 'The weather in Chiang Mai is more cool than Bangkok.' },
+        ],
+        acceptedAnswers: ['B'],
+        explanationTh: 'เปรียบเทียบสภาพอากาศกับสภาพอากาศด้วยคำว่า that in Bangkok (แทน the weather in Bangkok)',
+      },
+    ],
+    assessment: [
+      {
+        promptTh: 'ข้อใดใช้รูปขั้นกว่าและคำขยายขั้นกว่าได้ถูกต้องทั้งหมด?',
+        options: [
+          { id: 'A', text: 'This laptop is very faster than my old one.' },
+          { id: 'B', text: 'This laptop is much more faster than my old one.' },
+          { id: 'C', text: 'This laptop is far faster than my old one.' },
+          { id: 'D', text: 'This laptop is fastlier than my old one.' },
+        ],
+        acceptedAnswers: ['C'],
+        explanationTh: 'far ใช้ขยายรูปขั้นกว่า (faster) ได้ถูกต้องเหมือนกับ much',
+        distractorExplanations: {
+          A: 'ห้ามใช้ very ขยายขั้นกว่า',
+          B: 'ห้ามใช้ more ซ้อนกับ -er',
+          D: 'ไม่มีคำว่า fastlier รูปขั้นกว่าของ fast คือ faster',
+        },
+      },
+      {
+        promptTh: 'ข้อใดใช้รูปขั้นกว่าของ Irregular Adjective/Adverb ได้ถูกต้อง?',
+        options: [
+          { id: 'A', text: 'He plays tennis gooder than his friend.' },
+          { id: 'B', text: 'Traffic today is worser than yesterday.' },
+          { id: 'C', text: 'She feels much better today than yesterday.' },
+          { id: 'D', text: 'This village is more far than the station.' },
+        ],
+        acceptedAnswers: ['C'],
+        explanationTh: 'better เป็นรูปขั้นกว่าของ well/good และใช้ much ขยายได้ถูกต้อง',
+        distractorExplanations: {
+          A: 'ขั้นกว่าของ well คือ better ไม่ใช่ gooder',
+          B: 'ขั้นกว่าของ bad คือ worse ไม่ใช่ worser',
+          D: 'ขั้นกว่าของ far คือ farther/further ไม่ใช่ more far',
+        },
+      },
+      {
+        promptTh: 'ประโยคใดมีข้อผิดพลาดทางไวยากรณ์?',
+        type: 'error_detection',
+        options: [
+          { id: 'A', text: 'A cheetah runs faster than a lion.' },
+          { id: 'B', text: 'This puzzle is much easier than I thought.' },
+          { id: 'C', text: 'Her handwriting is neater then mine.' },
+          { id: 'D', text: 'Gold is more valuable than silver.' },
+        ],
+        acceptedAnswers: ['C'],
+        explanationTh: 'ต้องใช้คำว่า than ไม่ใช่ then ในการเปรียบเทียบ',
+        distractorExplanations: {
+          A: 'faster than ถูกต้อง',
+          B: 'much easier than ถูกต้อง',
+          D: 'more valuable than ถูกต้อง',
+        },
+      },
+      {
+        promptTh: 'ข้อใดใช้ Adverb ขั้นกว่าขยายกริยาได้ถูกต้อง?',
+        options: [
+          { id: 'A', text: 'Please speak more quiet than before.' },
+          { id: 'B', text: 'Please speak more quietly than before.' },
+          { id: 'C', text: 'Please speak quietlier than before.' },
+          { id: 'D', text: 'Please speak very quietly than before.' },
+        ],
+        acceptedAnswers: ['B'],
+        explanationTh: 'กริยา speak ใช้ Adverb (quietly) และทำเป็นขั้นกว่าด้วย more quietly',
+        distractorExplanations: {
+          A: 'quiet เป็น Adj ไม่ใช่ Adv',
+          C: 'quietly ไม่เติม -er',
+          D: 'very ไม่สามารถใช้คู่กับ than ในขั้นกว่า',
+        },
+      },
+      {
+        promptTh: 'ประโยคใดเปลี่ยนรูปคำที่มีพยัญชนะตัวสะกดเบิ้ลหรือเปลี่ยน y ได้ถูกต้องทั้งหมด?',
+        options: [
+          { id: 'A', text: 'thin → thinner, busy → busier, big → bigger' },
+          { id: 'B', text: 'thin → thiner, busy → busyer, big → bigger' },
+          { id: 'C', text: 'hot → hoter, happy → happier, fat → fatter' },
+          { id: 'D', text: 'wet → wetter, easy → easyer, sad → sadder' },
+        ],
+        acceptedAnswers: ['A'],
+        explanationTh: 'thin → thinner, busy → busier, big → bigger ถูกต้องทั้งหมด',
+        distractorExplanations: {
+          B: 'thin ต้องเบิ้ล n เป็น thinner และ busy ต้องเปลี่ยน y เป็น i',
+          C: 'hot ต้องเบิ้ล t เป็น hotter',
+          D: 'easy ต้องเปลี่ยน y เป็น i เป็น easier',
+        },
+      },
+      {
+        promptTh: 'ในประโยค "The blue car is slightly cheaper than the red one." คำว่า "slightly" ทำหน้าที่อะไร?',
+        options: [
+          { id: 'A', text: 'เป็นคำเชื่อมเปรียบเทียบ' },
+          { id: 'B', text: 'เป็น Adverb ขยาย cheaper เพื่อบอกว่าถูกกว่าเล็กน้อย' },
+          { id: 'C', text: 'เป็น Adjective ขยาย car' },
+          { id: 'D', text: 'เป็นขั้นสูงสุดของ slight' },
+        ],
+        acceptedAnswers: ['B'],
+        explanationTh: 'slightly (เล็กน้อย) เป็น Degree Adverb ที่ขยาย Adj ขั้นกว่า (cheaper)',
+        distractorExplanations: {
+          A: 'คำเชื่อมคือ than',
+          C: 'slightly ลงท้าย -ly เป็น Adverb ไม่ใช่ Adjective',
+          D: 'ไม่ใช่ขั้นสูงสุด',
+        },
+      },
+    ],
+    summary: [
+      'ขั้นกว่าใช้เปรียบเทียบ 2 สิ่ง: คำสั้นเติม -er, คำลงท้าย -y เปลี่ยนเป็น -ier, คำยาว 2+ พยางค์และ -ly Adv ใช้ more',
+      'จำรูปพิเศษ: good/well → better, bad/badly → worse, far → farther/further',
+      'เชื่อมด้วย than (ไม่ใช่ then) และขยายขั้นกว่าด้วย much / far / a lot / slightly (ห้ามใช้ very)',
+    ],
+    summaryEn: 'Comparatives compare two items using -er, more, or irregular forms (better, worse) + than, modified by much/far rather than very.',
+    relatedLessons: ['F-M09-L04', 'F-M09-L09', 'F-M09-L10'],
+    nextLessonId: 'F-M09-L09',
+  }),
+
+  // =========================================================================
+  // F-M09-L09: Superlative (the tallest, the best)
+  // =========================================================================
+  createFullLesson({
+    id: 'F-M09-L09',
+    titleEn: 'Superlative Adjectives and Adverbs',
+    titleTh: 'การเปรียบเทียบขั้นสูงสุด (the tallest, the best)',
+    difficulty: 'beginner',
+    gradeLevels: [7, 8, 9],
+    estimatedMinutes: 15,
+    prerequisites: ['F-M09-L08'],
+    objectives: [
+      {
+        th: 'สร้างรูปขั้นสูงสุด (Superlative) ของ Adjective และ Adverb ทั้งแบบ -est, the most และรูปไม่ปกติได้',
+        en: 'Form superlative adjectives and adverbs using -est, the most, and irregular forms.',
+        bloom: 'recognition',
+      },
+      {
+        th: 'อธิบายการใช้ the หน้าขั้นสูงสุด และการใช้บุพบท in กับ of หลังขั้นสูงสุดได้ถูกต้อง',
+        en: 'Explain the use of "the" with superlatives and the difference between "in" and "of" phrases.',
+        bloom: 'understanding',
+      },
+      {
+        th: 'แต่งประโยคเปรียบเทียบขั้นสูงสุดสำหรับกลุ่ม 3 สิ่งขึ้นไปได้อย่างถูกต้อง',
+        en: 'Write accurate superlative sentences comparing three or more items.',
+        bloom: 'application',
+      },
+    ],
+    definition: {
+      th: 'การเปรียบเทียบขั้นสูงสุด (Superlative) ใช้เปรียบเทียบสิ่งหนึ่งกับกลุ่มที่มีตั้งแต่ 3 สิ่งขึ้นไป เพื่อชี้ว่าเป็น "ที่สุด" โดยใช้ the + Adj/Adv-est หรือ the most + Adj/Adv รวมถึงรูปพิเศษ เช่น the tallest, the best, the most beautiful',
+      en: 'Superlatives compare one item against a group of three or more to express the extreme degree, using "the + -est", "the most + base", or irregular forms like "the best".',
+      altNoteTh: 'เมื่อมีคำแสดงความเป็นเจ้าของ (my, his, Tom\'s) นำหน้าขั้นสูงสุด ให้ตัด the ออก เช่น my best friend (ไม่ใช่ the my best friend)',
+    },
+    concepts: [
+      {
+        headingTh: '1. โครงสร้างขั้นสูงสุด: the + -est vs the most',
+        explanationTh: 'เช่นเดียวกับขั้นกว่า คำสั้น 1 พยางค์และคำลงท้าย -y ใช้ -est (tall → the tallest, easy → the easiest) ส่วนคำยาว 2+ พยางค์และ Adverb ที่ลงท้าย -ly ใช้ the most (the most expensive, the most carefully) และต้องมี the นำหน้าเสมอเมื่อเปรียบเทียบในกลุ่ม',
+        whyItMattersTh: 'การลืมใส่ the หน้าขั้นสูงสุด หรือใส่ทั้ง most และ -est พร้อมกัน (the most tallest) เป็นข้อผิดพลาดที่พบบ่อย',
+      },
+      {
+        headingTh: '2. การใช้บุพบท in vs of หลังขั้นสูงสุด',
+        explanationTh: 'หลังขั้นสูงสุด เรามักระบุขอบเขตกลุ่มที่เปรียบเทียบด้วย in หรือ of โดยใช้ in + สถานที่/กลุ่มองค์กรเอกพจน์ (in the class, in the world, in Thailand) และใช้ of + คำนามพหูพจน์/ช่วงเวลา (of all, of the three boys, of the year)',
+        whyItMattersTh: 'ช่วยให้เลือกใช้ in และ of หลังขั้นสูงสุดได้ถูกต้องตามธรรมชาติของภาษาอังกฤษ',
+      },
+    ],
+    rules: [
+      {
+        ruleTh: 'ใช้ the นำหน้าขั้นสูงสุดเสมอ (เช่น the tallest, the best, the most popular) ยกเว้นเมื่อมีคำแสดงความเป็นเจ้าของ (my best friend)',
+        scopeTh: 'ใช้กับ Adjective ขั้นสูงสุดทุกคำ',
+      },
+      {
+        ruleTh: 'ใช้ -est กับคำ 1 พยางค์และคำลงท้าย -y และใช้ the most กับคำ 2+ พยางค์ (ห้ามใช้ the most คู่กับ -est)',
+        scopeTh: 'ใช้กับการสร้างรูป Superlative',
+      },
+      {
+        ruleTh: 'ใช้ in + สถานที่/กลุ่มเอกพจน์ (in the world) และใช้ of + กลุ่มพหูพจน์/จำนวน (of all, of the five students)',
+        scopeTh: 'ใช้เมื่อระบุขอบเขตของการเปรียบเทียบขั้นสูงสุด',
+      },
+    ],
+    patterns: [
+      {
+        formula: 'S + V + the + [Adj-est / most + Adj] (+ N) (+ in/of + Group)',
+        symbols: [
+          { symbol: 'the', meaningTh: 'คำนำหน้านามชี้เฉพาะหน้าขั้นสูงสุด' },
+          { symbol: '-est / most', meaningTh: 'เครื่องหมายแสดงขั้นสูงสุด' },
+          { symbol: 'in / of', meaningTh: 'บุพบทบอกขอบเขต (in + สถานที่, of + กลุ่มพหูพจน์)' },
+        ],
+        usageNoteTh: 'ในรูปขั้นสูงสุดของคำไม่ปกติ: good/well → the best, bad/badly → the worst, far → the farthest/furthest',
+      },
+    ],
+    examples: [
+      {
+        level: 'easy',
+        sentence: 'Mount Everest is the highest mountain.',
+        translationTh: 'ยอดเขาเอเวอเรสต์เป็นภูเขาที่สูงที่สุด',
+        analysisTh: 'high เติม -est เป็น highest และมี the นำหน้าเพื่อขยาย mountain',
+        tokens: [
+          { text: 'Mount', wordClass: 'N', phraseCategory: 'NP', grammaticalFunction: 'M', noteTh: 'ชื่อเฉพาะส่วนหน้า' },
+          { text: 'Everest', wordClass: 'N', phraseCategory: 'NP', grammaticalFunction: 'S', noteTh: 'ประธาน' },
+          { text: 'is', wordClass: 'V', phraseCategory: 'VP', grammaticalFunction: 'V', noteTh: 'Linking Verb' },
+          { text: 'the', wordClass: 'Det', phraseCategory: 'NP', grammaticalFunction: 'M', noteTh: 'คำนำหน้านามหน้าขั้นสูงสุด' },
+          { text: 'highest', wordClass: 'Adj', phraseCategory: 'NP', grammaticalFunction: 'M', noteTh: 'Adj ขั้นสูงสุด' },
+          { text: 'mountain', wordClass: 'N', phraseCategory: 'NP', grammaticalFunction: 'SC', noteTh: 'คำนามหลักของ SC' },
+        ],
+      },
+      {
+        level: 'easy',
+        sentence: 'This is the best restaurant in town.',
+        translationTh: 'นี่คือร้านอาหารที่ดีที่สุดในเมือง',
+        analysisTh: 'best เป็นขั้นสูงสุดของ good และใช้ in town (สถานที่)',
+        tokens: [
+          { text: 'This', wordClass: 'Pron', phraseCategory: 'NP', grammaticalFunction: 'S', noteTh: 'ประธาน' },
+          { text: 'is', wordClass: 'V', phraseCategory: 'VP', grammaticalFunction: 'V', noteTh: 'Linking Verb' },
+          { text: 'the', wordClass: 'Det', phraseCategory: 'NP', grammaticalFunction: 'M', noteTh: 'คำนำหน้านาม' },
+          { text: 'best', wordClass: 'Adj', phraseCategory: 'NP', grammaticalFunction: 'M', noteTh: 'ขั้นสูงสุดของ good' },
+          { text: 'restaurant', wordClass: 'N', phraseCategory: 'NP', grammaticalFunction: 'SC', noteTh: 'คำนามหลักของ SC' },
+          { text: 'in', wordClass: 'P', phraseCategory: 'PP', grammaticalFunction: 'M', noteTh: 'บุพบทบอกขอบเขตสถานที่' },
+          { text: 'town', wordClass: 'N', phraseCategory: 'NP', grammaticalFunction: 'H', noteTh: 'กรรมของบุพบท in' },
+        ],
+      },
+      {
+        level: 'medium',
+        sentence: 'She is the tallest of all the players.',
+        translationTh: 'เธอสูงที่สุดในบรรดาผู้เล่นทั้งหมด',
+        analysisTh: 'ใช้ of all the players (กลุ่มพหูพจน์) หลัง the tallest',
+        tokens: [
+          { text: 'She', wordClass: 'Pron', phraseCategory: 'NP', grammaticalFunction: 'S', noteTh: 'ประธาน' },
+          { text: 'is', wordClass: 'V', phraseCategory: 'VP', grammaticalFunction: 'V', noteTh: 'Linking Verb' },
+          { text: 'the', wordClass: 'Det', phraseCategory: 'NP', grammaticalFunction: 'M', noteTh: 'คำนำหน้านาม' },
+          { text: 'tallest', wordClass: 'Adj', phraseCategory: 'AdjP', grammaticalFunction: 'SC', noteTh: 'Adj ขั้นสูงสุด' },
+          { text: 'of', wordClass: 'P', phraseCategory: 'PP', grammaticalFunction: 'M', noteTh: 'บุพบทบอกขอบเขตกลุ่ม' },
+          { text: 'all', wordClass: 'Det', phraseCategory: 'NP', grammaticalFunction: 'M', noteTh: 'คำกำหนดนาม' },
+          { text: 'the', wordClass: 'Det', phraseCategory: 'NP', grammaticalFunction: 'M', noteTh: 'คำนำหน้านาม' },
+          { text: 'players', wordClass: 'N', phraseCategory: 'NP', grammaticalFunction: 'H', noteTh: 'คำนามพหูพจน์ใน PP' },
+        ],
+      },
+      {
+        level: 'medium',
+        sentence: 'That was the most exciting movie ever.',
+        translationTh: 'นั่นเป็นภาพยนตร์ที่น่าตื่นเต้นที่สุดเท่าที่เคยดูมา',
+        analysisTh: 'exciting มีหลายพยางค์ ใช้ the most exciting เพื่อขยาย movie',
+        tokens: [
+          { text: 'That', wordClass: 'Pron', phraseCategory: 'NP', grammaticalFunction: 'S', noteTh: 'ประธาน' },
+          { text: 'was', wordClass: 'V', phraseCategory: 'VP', grammaticalFunction: 'V', noteTh: 'Linking Verb รูปอดีต' },
+          { text: 'the', wordClass: 'Det', phraseCategory: 'NP', grammaticalFunction: 'M', noteTh: 'คำนำหน้านาม' },
+          { text: 'most', wordClass: 'Adv', phraseCategory: 'AdjP', grammaticalFunction: 'M', noteTh: 'ตัวบอกขั้นสูงสุด' },
+          { text: 'exciting', wordClass: 'Adj', phraseCategory: 'AdjP', grammaticalFunction: 'M', noteTh: 'Adj หลัก' },
+          { text: 'movie', wordClass: 'N', phraseCategory: 'NP', grammaticalFunction: 'SC', noteTh: 'คำนามหลัก' },
+          { text: 'ever', wordClass: 'Adv', phraseCategory: 'AdvP', grammaticalFunction: 'A', noteTh: 'Adv เน้นความหมายที่สุด' },
+        ],
+      },
+      {
+        level: 'hard',
+        sentence: 'Leo ran the fastest in the final race.',
+        translationTh: 'ลีโอวิ่งเร็วที่สุดในการแข่งขันรอบชิงชนะเลิศ',
+        analysisTh: 'fastest เป็น Adverb ขั้นสูงสุดของ fast ขยายกริยา ran และใช้ in the final race',
+        tokens: [
+          { text: 'Leo', wordClass: 'N', phraseCategory: 'NP', grammaticalFunction: 'S', noteTh: 'ประธาน' },
+          { text: 'ran', wordClass: 'V', phraseCategory: 'VP', grammaticalFunction: 'V', noteTh: 'กริยาหลัก' },
+          { text: 'the', wordClass: 'Det', phraseCategory: 'AdvP', grammaticalFunction: 'M', noteTh: 'คำนำหน้าขั้นสูงสุด' },
+          { text: 'fastest', wordClass: 'Adv', phraseCategory: 'AdvP', grammaticalFunction: 'A', noteTh: 'Adv ขั้นสูงสุดขยาย ran' },
+          { text: 'in', wordClass: 'P', phraseCategory: 'PP', grammaticalFunction: 'A', noteTh: 'บุพบทบอกขอบเขต' },
+          { text: 'the', wordClass: 'Det', phraseCategory: 'NP', grammaticalFunction: 'M', noteTh: 'คำนำหน้านาม' },
+          { text: 'final', wordClass: 'Adj', phraseCategory: 'NP', grammaticalFunction: 'M', noteTh: 'Adj ขยาย race' },
+          { text: 'race', wordClass: 'N', phraseCategory: 'NP', grammaticalFunction: 'H', noteTh: 'กรรมของบุพบท in' },
+        ],
+      },
+    ],
+    tree: {
+      titleTh: 'โครงสร้างประโยคเปรียบเทียบขั้นสูงสุด',
+      sentence: 'Mount Everest is the highest mountain.',
+      translationTh: 'ยอดเขาเอเวอเรสต์เป็นภูเขาที่สูงที่สุด',
+      mode: 'simplified',
+      bracketNotation: '[S [NP [N Mount] [N Everest]] [VP [V is] [NP [Det the] [AdjP [Adj highest]] [N mountain]]]]',
+    },
+    comparisons: [
+      {
+        structureA: 'Comparative (2 สิ่ง: taller than)',
+        structureB: 'Superlative (3+ สิ่ง: the tallest)',
+        differenceTh: 'ขั้นกว่าใช้เปรียบเทียบของ 2 สิ่งและตามด้วย than ส่วนขั้นสูงสุดใช้เปรียบเทียบของ 3 สิ่งขึ้นไปและมี the นำหน้า',
+        exampleA: 'Ken is taller than Leo.',
+        exampleB: 'Ken is the tallest boy in class.',
+      },
+      {
+        structureA: 'in + สถานที่/กลุ่มเอกพจน์',
+        structureB: 'of + กลุ่มพหูพจน์/ช่วงเวลา',
+        differenceTh: 'หลังขั้นสูงสุด ใช้ in กับสถานที่หรือองค์กร (in the world) และใช้ of กับคำนามพหูพจน์หรือกลุ่มเวลา (of all, of the year)',
+        exampleA: 'This is the oldest building in the city.',
+        exampleB: 'This is the hottest day of the year.',
+      },
+    ],
+    exceptions: [
+      {
+        titleTh: 'การละ the เมื่อมีคำแสดงความเป็นเจ้าของ (Possessive)',
+        detailTh: 'เมื่อมี my, your, his, her, our, their หรือ \'s อยู่หน้าขั้นสูงสุด ห้ามใส่ the ซ้ำเด็ดขาด',
+        example: 'She is my best friend. (ไม่ใช่ my the best friend หรือ the my best friend)',
+      },
+    ],
+    commonErrors: [
+      {
+        incorrect: 'He is tallest student in our class.',
+        corrected: 'He is the tallest student in our class.',
+        whyTh: 'หน้าคำคุณศัพท์ขั้นสูงสุดต้องมีคำว่า the เสมอ (the tallest)',
+      },
+      {
+        incorrect: 'This is the most easiest question.',
+        corrected: 'This is the easiest question.',
+        whyTh: 'ห้ามใช้ most ซ้อนกับ -est เพราะ easiest เป็นขั้นสูงสุดอยู่แล้ว',
+      },
+      {
+        incorrect: 'She is the smartest girl of the school.',
+        corrected: 'She is the smartest girl in the school.',
+        whyTh: 'เมื่อตามด้วยสถานที่หรือองค์กรเอกพจน์ (the school) ให้ใช้บุพบท in ไม่ใช่ of',
+      },
+    ],
+    guidedPractice: [
+      {
+        promptTh: 'เติมรูปขั้นสูงสุดของ "big": "Russia is ____ country in the world."',
+        acceptedAnswers: ['the biggest'],
+        explanationTh: 'big เบิ้ล g เป็น biggest และต้องมี the นำหน้าเป็น the biggest',
+        hints: ['อย่าลืมใส่ the และเบิ้ลตัวสะกด g'],
+      },
+      {
+        promptTh: 'เลือกคำที่ถูกต้อง: "This is ____ movie I have ever seen."',
+        options: [
+          { id: 'A', text: 'the goodest' },
+          { id: 'B', text: 'the best' },
+          { id: 'C', text: 'best' },
+          { id: 'D', text: 'the most good' },
+        ],
+        acceptedAnswers: ['B'],
+        explanationTh: 'ขั้นสูงสุดของ good คือ the best',
+        hints: ['รูปขั้นสูงสุดไม่ปกติของ good + the'],
+      },
+      {
+        promptTh: 'เลือกบุพบทที่ถูกต้อง: "He is the fastest runner ____ the team."',
+        options: [
+          { id: 'A', text: 'in' },
+          { id: 'B', text: 'of' },
+          { id: 'C', text: 'than' },
+          { id: 'D', text: 'as' },
+        ],
+        acceptedAnswers: ['A'],
+        explanationTh: 'the team เป็นกลุ่มเอกพจน์/องค์กร จึงใช้บุพบท in',
+        hints: ['กลุ่มเอกพจน์หรือสถานที่ ใช้ in หรือ of?'],
+      },
+      {
+        promptTh: 'เติมรูปขั้นสูงสุดของ "expensive": "That is ____ watch in the shop."',
+        acceptedAnswers: ['the most expensive'],
+        explanationTh: 'expensive เป็นคำยาว จึงใช้ the most expensive',
+        hints: ['ใช้ the most นำหน้าคำยาว'],
+      },
+      {
+        promptTh: 'แก้คำผิดในประโยค: "She is my the best friend." (พิมพ์กลุ่มคำที่ถูกต้องแทน my the best friend)',
+        acceptedAnswers: ['my best friend'],
+        explanationTh: 'เมื่อมีคำแสดงความเป็นเจ้าของ (my) ต้องตัด the ออก เป็น my best friend',
+        hints: ['ห้ามใช้ my คู่กับ the'],
+      },
+    ],
+    independentPractice: [
+      {
+        promptTh: 'ข้อใดใช้รูปขั้นสูงสุดได้ถูกต้อง?',
+        options: [
+          { id: 'A', text: 'December is the coldest month of the year.' },
+          { id: 'B', text: 'December is coldest month in the year.' },
+          { id: 'C', text: 'December is the most cold month of the year.' },
+          { id: 'D', text: 'December is the coldest month than the year.' },
+        ],
+        acceptedAnswers: ['A'],
+        explanationTh: 'the coldest และใช้ of the year ถูกต้องตามหลักไวยากรณ์',
+      },
+      {
+        promptTh: 'ข้อใดใช้ขั้นสูงสุดของ "bad" ได้ถูกต้อง?',
+        options: [
+          { id: 'A', text: 'the baddest' },
+          { id: 'B', text: 'the worse' },
+          { id: 'C', text: 'the worst' },
+          { id: 'D', text: 'the most bad' },
+        ],
+        acceptedAnswers: ['C'],
+        explanationTh: 'รูปขั้นสูงสุดของ bad คือ the worst',
+      },
+      {
+        promptTh: 'ประโยคใดมีข้อผิดพลาด?',
+        type: 'error_detection',
+        options: [
+          { id: 'A', text: 'This is the most useful book in the library.' },
+          { id: 'B', text: 'She is the kindest person of all.' },
+          { id: 'C', text: 'He is the most smartest boy in class.' },
+          { id: 'D', text: 'That was my worst day ever.' },
+        ],
+        acceptedAnswers: ['C'],
+        explanationTh: 'ห้ามใช้ most ซ้อนกับ -est (ต้องใช้ the smartest)',
+      },
+      {
+        promptTh: 'เติมคำให้ถูกต้อง: "Which planet is ____ from the sun?" (far)',
+        acceptedAnswers: ['the farthest', 'the furthest'],
+        explanationTh: 'รูปขั้นสูงสุดของ far คือ the farthest หรือ the furthest',
+      },
+      {
+        promptTh: 'ข้อใดใช้ในสถานการณ์ที่มีการเปรียบเทียบ 3 สิ่งขึ้นไปได้ถูกต้อง?',
+        options: [
+          { id: 'A', text: 'Of the three sisters, Anna is the taller.' },
+          { id: 'B', text: 'Of the three sisters, Anna is the tallest.' },
+          { id: 'C', text: 'In the three sisters, Anna is the tallest.' },
+          { id: 'D', text: 'Of the three sisters, Anna is tallest than.' },
+        ],
+        acceptedAnswers: ['B'],
+        explanationTh: 'มี 3 คนใช้ขั้นสูงสุด (the tallest) และใช้ of กับกลุ่มพหูพจน์ (the three sisters)',
+      },
+      {
+        promptTh: 'เรียงประโยคให้ถูกต้อง: "the / is / Nile / river / longest / the / in / world"',
+        acceptedAnswers: ['The Nile is the longest river in the world', 'the Nile is the longest river in the world'],
+        explanationTh: 'The Nile + is + the longest river + in the world',
+      },
+    ],
+    assessment: [
+      {
+        promptTh: 'ข้อใดใช้ขั้นสูงสุดร่วมกับบุพบท in / of ได้ถูกต้อง?',
+        options: [
+          { id: 'A', text: 'She is the youngest player of the world.' },
+          { id: 'B', text: 'He is the tallest in all my friends.' },
+          { id: 'C', text: 'This is the busiest street in the city.' },
+          { id: 'D', text: 'Today is the happiest day in my life.' },
+        ],
+        acceptedAnswers: ['C'],
+        explanationTh: 'the city เป็นสถานที่ จึงใช้ in the city คู่กับ the busiest street ได้ถูกต้อง',
+        distractorExplanations: {
+          A: 'the world เป็นสถานที่ ต้องใช้ in the world',
+          B: 'all my friends เป็นพหูพจน์ ต้องใช้ of all my friends',
+          D: 'นิยมใช้ of my life (of + ช่วงเวลา) แม้บางครั้งพบ in ในภาษาพูด แต่ in the city ชัดเจนที่สุด',
+        },
+      },
+      {
+        promptTh: 'ข้อใดใช้คำแสดงความเป็นเจ้าของกับขั้นสูงสุดได้ถูกต้อง?',
+        options: [
+          { id: 'A', text: 'This is my the most favorite song.' },
+          { id: 'B', text: 'This is the my best work.' },
+          { id: 'C', text: 'He is our oldest brother.' },
+          { id: 'D', text: 'She is Tom the best student.' },
+        ],
+        acceptedAnswers: ['C'],
+        explanationTh: 'our oldest brother ละ the หลังคำแสดงความเป็นเจ้าของ our ได้ถูกต้อง',
+        distractorExplanations: {
+          A: 'ห้ามใช้ my คู่กับ the และ favorite เป็นคำสุดขีดที่ไม่นิยมใช้ most นำหน้า',
+          B: 'ห้ามใช้ the คู่กับ my',
+          D: 'ควรใช้ Tom\'s best student',
+        },
+      },
+      {
+        promptTh: 'ประโยคใดมีข้อผิดพลาดทางไวยากรณ์?',
+        type: 'error_detection',
+        options: [
+          { id: 'A', text: 'The cheetah is the fastest land animal.' },
+          { id: 'B', text: 'This is the most comfortable bed in the hotel.' },
+          { id: 'C', text: 'Her score was the worse in the entire class.' },
+          { id: 'D', text: 'He arrived the earliest of all the guests.' },
+        ],
+        acceptedAnswers: ['C'],
+        explanationTh: 'ในกลุ่มทั้งหมด (in the entire class) ต้องใช้ขั้นสูงสุดคือ the worst ไม่ใช่ขั้นกว่า worse',
+        distractorExplanations: {
+          A: 'the fastest ถูกต้อง',
+          B: 'the most comfortable ... in the hotel ถูกต้อง',
+          D: 'the earliest of all the guests ถูกต้อง',
+        },
+      },
+      {
+        promptTh: 'ข้อใดเปลี่ยนรูปคำเป็นขั้นสูงสุดได้ถูกต้องทั้งหมด?',
+        options: [
+          { id: 'A', text: 'good → the best, happy → the happiest, hot → the hottest' },
+          { id: 'B', text: 'bad → the worst, easy → the easyest, big → the biggest' },
+          { id: 'C', text: 'far → the farest, thin → the thinnest, nice → the nicest' },
+          { id: 'D', text: 'careful → the carefulest, old → the oldest, tall → the tallest' },
+        ],
+        acceptedAnswers: ['A'],
+        explanationTh: 'the best, the happiest, the hottest ถูกต้องทั้งหมด',
+        distractorExplanations: {
+          B: 'easy ต้องเปลี่ยน y เป็น i เป็น the easiest',
+          C: 'far → the farthest/furthest ไม่ใช่ farest',
+          D: 'careful → the most careful ไม่ใช่ carefulest',
+        },
+      },
+      {
+        promptTh: 'ข้อใดใช้ Adverb ขั้นสูงสุดได้ถูกต้อง?',
+        options: [
+          { id: 'A', text: 'Of all the students, Maya writes the most neatly.' },
+          { id: 'B', text: 'Of all the students, Maya writes the neatliest.' },
+          { id: 'C', text: 'Of all the students, Maya writes most neat.' },
+          { id: 'D', text: 'Of all the students, Maya writes the neatlyest.' },
+        ],
+        acceptedAnswers: ['A'],
+        explanationTh: 'neatly เป็น Adverb ลงท้าย -ly จึงใช้ the most neatly',
+        distractorExplanations: {
+          B: 'ไม่มีคำว่า neatliest',
+          C: 'ต้องใช้ Adverb (neatly) และมี the',
+          D: 'ไม่มีคำว่า neatlyest',
+        },
+      },
+      {
+        promptTh: 'ข้อใดเปรียบเทียบได้ตรงตามความหมาย "น้ำตกนี้สวยที่สุดในประเทศ"?',
+        options: [
+          { id: 'A', text: 'This waterfall is more beautiful in the country.' },
+          { id: 'B', text: 'This waterfall is the most beautiful in the country.' },
+          { id: 'C', text: 'This waterfall is the beautifulest in the country.' },
+          { id: 'D', text: 'This waterfall is most beautiful of the country.' },
+        ],
+        acceptedAnswers: ['B'],
+        explanationTh: 'the most beautiful + in the country (สถานที่)',
+        distractorExplanations: {
+          A: 'more เป็นขั้นกว่า ไม่ใช่ขั้นสูงสุด',
+          C: 'beautiful ต้องใช้ the most ไม่ใช่ -est',
+          D: 'ขาด the และใช้บุพบท of กับสถานที่ไม่ได้',
+        },
+      },
+    ],
+    summary: [
+      'ขั้นสูงสุดใช้เปรียบเทียบตั้งแต่ 3 สิ่งขึ้นไป: the + Adj/Adv-est หรือ the most + Adj/Adv',
+      'จำรูปพิเศษ: good/well → the best, bad/badly → the worst, far → the farthest/furthest',
+      'ใช้ in + สถานที่/กลุ่มเอกพจน์ (in the class) และ of + กลุ่มพหูพจน์/เวลา (of all) และละ the หลัง my/his/our',
+    ],
+    summaryEn: 'Superlatives compare three or more items using "the + -est/most" or irregular forms (the best/worst), followed by "in" (place) or "of" (plural group).',
+    relatedLessons: ['F-M09-L08', 'F-M09-L10', 'F-M09-L11'],
+    nextLessonId: 'F-M09-L10',
+  }),
+
+  // =========================================================================
+  // F-M09-L10: Equality (as tall as)
+  // =========================================================================
+  createFullLesson({
+    id: 'F-M09-L10',
+    titleEn: 'Comparison of Equality (as ... as)',
+    titleTh: 'การเปรียบเทียบขั้นเท่ากัน (as tall as)',
+    difficulty: 'beginner',
+    gradeLevels: [7, 8, 9],
+    estimatedMinutes: 15,
+    prerequisites: ['F-M09-L08'],
+    objectives: [
+      {
+        th: 'ระบุโครงสร้าง as + Adj/Adv + as ที่ใช้เปรียบเทียบความเท่ากันของสองสิ่งได้ถูกต้อง',
+        en: 'Identify the "as + Adj/Adv + as" structure for comparisons of equality.',
+        bloom: 'recognition',
+      },
+      {
+        th: 'เข้าใจการใช้รูปฐาน (Base Form) ระหว่าง as ... as และรูปปฏิเสธ not as/so ... as ได้',
+        en: 'Understand the requirement for base-form adjectives/adverbs in "as...as" and negative "not as/so...as".',
+        bloom: 'understanding',
+      },
+      {
+        th: 'แต่งประโยคเปรียบเทียบความเท่ากัน ความไม่เท่ากัน และทวีคูณ (twice as ... as) ได้ถูกต้อง',
+        en: 'Construct equality, inequality, and multiplier comparisons accurately.',
+        bloom: 'application',
+      },
+    ],
+    definition: {
+      th: 'การเปรียบเทียบขั้นเท่ากัน (Comparison of Equality) ใช้บอกคน สัตว์ สิ่งของ หรือการกระทำ 2 สิ่งที่มีระดับเท่ากันหรือไม่เท่ากัน โดยใช้โครงสร้าง as + Adjective/Adverb (รูปปกติ) + as เช่น as tall as, as fast as และในรูปปฏิเสธใช้ not as/so + Adj/Adv + as',
+      en: 'A comparison of equality compares two items using "as + base Adj/Adv + as" (e.g., "as tall as"), or "not as/so + base Adj/Adv + as" for inequality.',
+      altNoteTh: 'คำที่อยู่ระหว่าง as ... as ต้องเป็นรูปปกติ (Positive/Base Form) เสมอ ห้ามใช้รูปขั้นกว่า (-er/more) หรือขั้นสูงสุด (-est/most)',
+    },
+    concepts: [
+      {
+        headingTh: '1. รูปบอกเล่า (as ... as) และรูปปฏิเสธ (not as/so ... as)',
+        explanationTh: 'เมื่อสองสิ่งเท่ากัน ใช้ as + Adj/Adv + as เช่น "Ken is as tall as Leo." (เคนสูงเท่ากับลีโอ) และเมื่อสิ่งแรกน้อยกว่าสิ่งหลัง ใช้รูปปฏิเสธ not as ... as หรือ not so ... as เช่น "Silver is not as expensive as gold." (เงินไม่แพงเท่าทอง)',
+        whyItMattersTh: 'ช่วยให้สื่อสารความหมาย "เท่ากัน" และ "ไม่เท่ากัน" ได้อย่างแม่นยำโดยไม่ต้องพึ่งขั้นกว่าเพียงอย่างเดียว',
+      },
+      {
+        headingTh: '2. กฎเหล็ก: ใช้รูปปกติ (Base Form) เสมอ',
+        explanationTh: 'ระหว่าง as ... as ห้ามเติม -er, -est, more หรือ most เด็ดขาด เช่น ต้องใช้ as tall as (ไม่ใช่ as taller as) และในกรณีขยายกริยาต้องใช้ Adverb รูปปกติ เช่น "She runs as quickly as her brother."',
+        whyItMattersTh: 'ป้องกันข้อผิดพลาดยอดนิยมในการนำรูปขั้นกว่ามาใส่ในโครงสร้าง as ... as',
+      },
+    ],
+    rules: [
+      {
+        ruleTh: 'ใช้ Adjective หรือ Adverb รูปฐาน (Base Form) ระหว่าง as ... as เสมอ (ห้ามใช้ -er / more)',
+        scopeTh: 'ใช้ทั้งประโยคบอกเล่า คำถาม และปฏิเสธ',
+      },
+      {
+        ruleTh: 'ในประโยคปฏิเสธ สามารถใช้ได้ทั้ง not as + Adj/Adv + as และ not so + Adj/Adv + as (แต่ประโยคบอกเล่าใช้ as ... as เท่านั้น)',
+        scopeTh: 'ใช้เปรียบเทียบความไม่เท่ากัน (A น้อยกว่า B)',
+      },
+      {
+        ruleTh: 'เมื่อเปรียบเทียบเป็นจำนวนเท่า (เช่น ครึ่งหนึ่ง สองเท่า สามเท่า) ให้วางตัวคูณไว้หน้า as ตัวแรก: half / twice / three times + as + Adj/Adv + as',
+        scopeTh: 'ใช้กับการเปรียบเทียบเชิงปริมาณหรือขนาด',
+      },
+    ],
+    patterns: [
+      {
+        formula: 'A + V + (not) + as + [Adj / Adv (base)] + as + B',
+        symbols: [
+          { symbol: 'as ... as', meaningTh: 'คู่คำเชื่อมแสดงความเท่ากัน ("... เท่ากับ ...")' },
+          { symbol: 'Adj / Adv (base)', meaningTh: 'คำคุณศัพท์หรือกริยาวิเศษณ์รูปปกติ' },
+          { symbol: 'A, B', meaningTh: 'สิ่งที่นำมาเปรียบเทียบ 2 สิ่ง' },
+        ],
+        usageNoteTh: 'หลัง as ตัวหลัง ถ้าเป็นคำสรรพนามในภาษาทั่วไปนิยมใช้รูปกรรม (as tall as me) หรือในภาษาทางการใช้ประธาน+กริยา (as tall as I am)',
+      },
+    ],
+    examples: [
+      {
+        level: 'easy',
+        sentence: 'Ken is as tall as Leo.',
+        translationTh: 'เคนสูงเท่ากับลีโอ',
+        analysisTh: 'ใช้ as + tall (Adj รูปปกติ) + as เพื่อบอกว่าความสูงเท่ากัน',
+        tokens: [
+          { text: 'Ken', wordClass: 'N', phraseCategory: 'NP', grammaticalFunction: 'S', noteTh: 'ประธาน' },
+          { text: 'is', wordClass: 'V', phraseCategory: 'VP', grammaticalFunction: 'V', noteTh: 'Linking Verb' },
+          { text: 'as', wordClass: 'Adv', phraseCategory: 'AdjP', grammaticalFunction: 'M', noteTh: 'Degree Adv หน้า Adj' },
+          { text: 'tall', wordClass: 'Adj', phraseCategory: 'AdjP', grammaticalFunction: 'SC', noteTh: 'Adj รูปปกติ' },
+          { text: 'as', wordClass: 'P', phraseCategory: 'PP', grammaticalFunction: 'M', noteTh: 'คำเชื่อมเปรียบเทียบ' },
+          { text: 'Leo', wordClass: 'N', phraseCategory: 'NP', grammaticalFunction: 'H', noteTh: 'สิ่งที่เปรียบเทียบด้วย' },
+        ],
+      },
+      {
+        level: 'easy',
+        sentence: 'This bag is not as heavy as yours.',
+        translationTh: 'กระเป๋าใบนี้ไม่หนักเท่าใบของคุณ',
+        analysisTh: 'not as heavy as แสดงว่ากระเป๋าใบนี้เบากว่าใบของคุณ',
+        tokens: [
+          { text: 'This', wordClass: 'Det', phraseCategory: 'NP', grammaticalFunction: 'M', noteTh: 'คำกำหนดนาม' },
+          { text: 'bag', wordClass: 'N', phraseCategory: 'NP', grammaticalFunction: 'S', noteTh: 'ประธาน' },
+          { text: 'is', wordClass: 'V', phraseCategory: 'VP', grammaticalFunction: 'V', noteTh: 'Linking Verb' },
+          { text: 'not', wordClass: 'Adv', phraseCategory: 'VP', grammaticalFunction: 'A', noteTh: 'คำปฏิเสธ' },
+          { text: 'as', wordClass: 'Adv', phraseCategory: 'AdjP', grammaticalFunction: 'M', noteTh: 'Degree Adv' },
+          { text: 'heavy', wordClass: 'Adj', phraseCategory: 'AdjP', grammaticalFunction: 'SC', noteTh: 'Adj รูปปกติ' },
+          { text: 'as', wordClass: 'P', phraseCategory: 'PP', grammaticalFunction: 'M', noteTh: 'คำเชื่อมเปรียบเทียบ' },
+          { text: 'yours', wordClass: 'Pron', phraseCategory: 'NP', grammaticalFunction: 'H', noteTh: 'Possessive Pronoun แทน your bag' },
+        ],
+      },
+      {
+        level: 'medium',
+        sentence: 'She speaks English as fluently as a native speaker.',
+        translationTh: 'เธอพูดภาษาอังกฤษได้คล่องแคล่วเท่ากับเจ้าของภาษา',
+        analysisTh: 'speaks เป็นกริยาแสดงอาการ จึงใช้ Adverb รูปปกติ (fluently) ระหว่าง as ... as',
+        tokens: [
+          { text: 'She', wordClass: 'Pron', phraseCategory: 'NP', grammaticalFunction: 'S', noteTh: 'ประธาน' },
+          { text: 'speaks', wordClass: 'V', phraseCategory: 'VP', grammaticalFunction: 'V', noteTh: 'กริยาหลัก' },
+          { text: 'English', wordClass: 'N', phraseCategory: 'NP', grammaticalFunction: 'O', noteTh: 'กรรมตรง' },
+          { text: 'as', wordClass: 'Adv', phraseCategory: 'AdvP', grammaticalFunction: 'M', noteTh: 'Degree Adv' },
+          { text: 'fluently', wordClass: 'Adv', phraseCategory: 'AdvP', grammaticalFunction: 'A', noteTh: 'Adv รูปปกติขยาย speaks' },
+          { text: 'as', wordClass: 'P', phraseCategory: 'PP', grammaticalFunction: 'M', noteTh: 'คำเชื่อมเปรียบเทียบ' },
+          { text: 'a', wordClass: 'Det', phraseCategory: 'NP', grammaticalFunction: 'M', noteTh: 'คำนำหน้านาม' },
+          { text: 'native', wordClass: 'Adj', phraseCategory: 'NP', grammaticalFunction: 'M', noteTh: 'Adj ขยาย speaker' },
+          { text: 'speaker', wordClass: 'N', phraseCategory: 'NP', grammaticalFunction: 'H', noteTh: 'คำนามหลัก' },
+        ],
+      },
+      {
+        level: 'medium',
+        sentence: 'Today is not so hot as yesterday.',
+        translationTh: 'วันนี้ไม่ร้อนเท่าเมื่อวาน',
+        analysisTh: 'ในรูปปฏิเสธสามารถใช้ not so ... as แทน not as ... as ได้',
+        tokens: [
+          { text: 'Today', wordClass: 'N', phraseCategory: 'NP', grammaticalFunction: 'S', noteTh: 'ประธาน' },
+          { text: 'is', wordClass: 'V', phraseCategory: 'VP', grammaticalFunction: 'V', noteTh: 'Linking Verb' },
+          { text: 'not', wordClass: 'Adv', phraseCategory: 'VP', grammaticalFunction: 'A', noteTh: 'คำปฏิเสธ' },
+          { text: 'so', wordClass: 'Adv', phraseCategory: 'AdjP', grammaticalFunction: 'M', noteTh: 'ใช้แทน as ในรูปปฏิเสธ' },
+          { text: 'hot', wordClass: 'Adj', phraseCategory: 'AdjP', grammaticalFunction: 'SC', noteTh: 'Adj รูปปกติ' },
+          { text: 'as', wordClass: 'P', phraseCategory: 'PP', grammaticalFunction: 'M', noteTh: 'คำเชื่อมเปรียบเทียบ' },
+          { text: 'yesterday', wordClass: 'N', phraseCategory: 'NP', grammaticalFunction: 'H', noteTh: 'สิ่งที่เปรียบเทียบด้วย' },
+        ],
+      },
+      {
+        level: 'hard',
+        sentence: 'This room is twice as large as mine.',
+        translationTh: 'ห้องนี้ใหญ่เป็นสองเท่าของห้องฉัน',
+        analysisTh: 'วางตัวคูณ twice ไว้หน้า as ตัวแรก (twice as large as)',
+        tokens: [
+          { text: 'This', wordClass: 'Det', phraseCategory: 'NP', grammaticalFunction: 'M', noteTh: 'คำกำหนดนาม' },
+          { text: 'room', wordClass: 'N', phraseCategory: 'NP', grammaticalFunction: 'S', noteTh: 'ประธาน' },
+          { text: 'is', wordClass: 'V', phraseCategory: 'VP', grammaticalFunction: 'V', noteTh: 'Linking Verb' },
+          { text: 'twice', wordClass: 'Adv', phraseCategory: 'AdjP', grammaticalFunction: 'M', noteTh: 'ตัวคูณหน้า as' },
+          { text: 'as', wordClass: 'Adv', phraseCategory: 'AdjP', grammaticalFunction: 'M', noteTh: 'Degree Adv' },
+          { text: 'large', wordClass: 'Adj', phraseCategory: 'AdjP', grammaticalFunction: 'SC', noteTh: 'Adj รูปปกติ' },
+          { text: 'as', wordClass: 'P', phraseCategory: 'PP', grammaticalFunction: 'M', noteTh: 'คำเชื่อมเปรียบเทียบ' },
+          { text: 'mine', wordClass: 'Pron', phraseCategory: 'NP', grammaticalFunction: 'H', noteTh: 'Possessive Pronoun แทน my room' },
+        ],
+      },
+    ],
+    tree: {
+      titleTh: 'โครงสร้างประโยคเปรียบเทียบขั้นเท่ากัน',
+      sentence: 'Ken is as tall as Leo.',
+      translationTh: 'เคนสูงเท่ากับลีโอ',
+      mode: 'simplified',
+      bracketNotation: '[S [NP [N Ken]] [VP [V is] [AdjP [Adv as] [Adj tall] [PP [P as] [NP [N Leo]]]]]]',
+    },
+    comparisons: [
+      {
+        structureA: 'A is not as tall as B.',
+        structureB: 'A is shorter than B.',
+        differenceTh: 'ทั้งสองประโยคมีความหมายเหมือนกัน (A สูงน้อยกว่า B) เพียงแต่ประโยคแรกใช้โครงสร้างปฏิเสธของขั้นเท่ากัน ส่วนประโยคหลังใช้ขั้นกว่า',
+        exampleA: 'My phone is not as new as yours.',
+        exampleB: 'My phone is older than yours.',
+      },
+      {
+        structureA: 'as ... as (บอกเล่า/ปฏิเสธ)',
+        structureB: 'so ... as (ปฏิเสธเท่านั้น)',
+        differenceTh: 'as ... as ใช้ได้ทั้งประโยคบอกเล่าและปฏิเสธ แต่ so ... as ในการเปรียบเทียบใช้ได้เฉพาะประโยคปฏิเสธเท่านั้น',
+        exampleA: 'He is as kind as his father.',
+        exampleB: 'He is not so strict as his father.',
+      },
+    ],
+    exceptions: [
+      {
+        titleTh: 'การใช้คำนามนับได้เอกพจน์ระหว่าง as ... as',
+        detailTh: 'หากมีคำนามนับได้เอกพจน์มาด้วย ให้ใช้โครงสร้าง as + Adj + a/an + N + as (ไม่ใช่ as + a + Adj + N + as)',
+        example: 'She is as good a singer as her sister. (ไม่ใช่ as a good singer as)',
+      },
+    ],
+    commonErrors: [
+      {
+        incorrect: 'My brother is as taller as my father.',
+        corrected: 'My brother is as tall as my father.',
+        whyTh: 'ระหว่าง as ... as ต้องใช้คำคุณศัพท์รูปปกติ (tall) ห้ามใช้รูปขั้นกว่า (taller)',
+      },
+      {
+        incorrect: 'This movie is so exciting as the book.',
+        corrected: 'This movie is as exciting as the book.',
+        whyTh: 'ในประโยคบอกเล่า ต้องใช้ as ... as ห้ามใช้ so ... as',
+      },
+      {
+        incorrect: 'He drives as careful as his dad.',
+        corrected: 'He drives as carefully as his dad.',
+        whyTh: 'กริยา drives ต้องใช้ Adverb (carefully) ระหว่าง as ... as ไม่ใช่ Adjective (careful)',
+      },
+    ],
+    guidedPractice: [
+      {
+        promptTh: 'เลือกคำที่ถูกต้อง: "Anna is as ____ as her sister."',
+        options: [
+          { id: 'A', text: 'smart' },
+          { id: 'B', text: 'smarter' },
+          { id: 'C', text: 'smartest' },
+          { id: 'D', text: 'more smart' },
+        ],
+        acceptedAnswers: ['A'],
+        explanationTh: 'ระหว่าง as ... as ต้องใช้รูปปกติ (smart) เสมอ',
+        hints: ['ใช้คำคุณศัพท์รูปปกติ ไม่เติม -er หรือ -est'],
+      },
+      {
+        promptTh: 'เติมคำเชื่อมตัวที่สองให้สมบูรณ์: "This box is as heavy ____ that one."',
+        acceptedAnswers: ['as'],
+        explanationTh: 'โครงสร้างเปรียบเทียบเท่ากันคือ as + Adj + as',
+        hints: ['คู่ของ as คือคำใด?'],
+      },
+      {
+        promptTh: 'เลือกประโยคที่มีความหมายว่า "รถบัสไม่เร็วเท่ารถไฟ"',
+        options: [
+          { id: 'A', text: 'The bus is as fast as the train.' },
+          { id: 'B', text: 'The bus is not as fast as the train.' },
+          { id: 'C', text: 'The bus is not faster as the train.' },
+          { id: 'D', text: 'The bus is so fast as the train.' },
+        ],
+        acceptedAnswers: ['B'],
+        explanationTh: 'not as fast as แปลว่า ไม่เร็วเท่า',
+        hints: ['ใช้โครงสร้างปฏิเสธ not as ... as'],
+      },
+      {
+        promptTh: 'เติมรูปคำที่ถูกต้อง: "She sings as ____ as a professional." (beautiful)',
+        acceptedAnswers: ['beautifully'],
+        explanationTh: 'ขยายกริยา sings ต้องใช้ Adverb รูปปกติคือ beautifully',
+        hints: ['ขยายกริยา sings ต้องใช้ Adj หรือ Adv?'],
+      },
+      {
+        promptTh: 'แก้คำผิดในประโยค: "His room is twice bigger as mine." (พิมพ์กลุ่มคำที่ถูกต้องแทน twice bigger as)',
+        acceptedAnswers: ['twice as big as'],
+        explanationTh: 'การบอกจำนวนเท่าใช้โครงสร้าง twice + as + Adj รูปปกติ + as',
+        hints: ['ใช้ twice + as ... as'],
+      },
+    ],
+    independentPractice: [
+      {
+        promptTh: 'ข้อใดใช้โครงสร้างเปรียบเทียบความเท่ากันได้ถูกต้อง?',
+        options: [
+          { id: 'A', text: 'Coffee is as popular as tea in this office.' },
+          { id: 'B', text: 'Coffee is so popular as tea in this office.' },
+          { id: 'C', text: 'Coffee is as more popular as tea in this office.' },
+          { id: 'D', text: 'Coffee is popular as tea in this office.' },
+        ],
+        acceptedAnswers: ['A'],
+        explanationTh: 'ในประโยคบอกเล่าใช้ as + popular + as ถูกต้อง',
+      },
+      {
+        promptTh: 'ข้อใดใช้ Adverb ในโครงสร้าง as ... as ได้ถูกต้อง?',
+        options: [
+          { id: 'A', text: 'He works as hard as his colleagues.' },
+          { id: 'B', text: 'He works as hardly as his colleagues.' },
+          { id: 'C', text: 'He works as harder as his colleagues.' },
+          { id: 'D', text: 'He works as hardest as his colleagues.' },
+        ],
+        acceptedAnswers: ['A'],
+        explanationTh: 'hard เป็น Adverb ที่แปลว่า "อย่างหนัก" และอยู่ในรูปปกติระหว่าง as ... as',
+      },
+      {
+        promptTh: 'ประโยคใดมีข้อผิดพลาด?',
+        type: 'error_detection',
+        options: [
+          { id: 'A', text: 'Winter here is not as cold as in Canada.' },
+          { id: 'B', text: 'She is not so patient as her mother.' },
+          { id: 'C', text: 'This bridge is three times as longer as that one.' },
+          { id: 'D', text: 'Please come as soon as possible.' },
+        ],
+        acceptedAnswers: ['C'],
+        explanationTh: 'ระหว่าง as ... as ต้องใช้ long (รูปปกติ) ไม่ใช่ longer',
+      },
+      {
+        promptTh: 'แปลงประโยค "Tom is younger than Sam." ให้เป็นรูปปฏิเสธที่มีความหมายเหมือนกัน: "Tom is not ____ Sam."',
+        acceptedAnswers: ['as old as', 'so old as'],
+        explanationTh: 'Tom อายุน้อยกว่า Sam = Tom ไม่แก่/อายุมากเท่า Sam (not as/so old as)',
+      },
+      {
+        promptTh: 'ข้อใดใช้สำนวนเปรียบเทียบทวีคูณได้ถูกต้อง?',
+        options: [
+          { id: 'A', text: 'This building is as twice high as that one.' },
+          { id: 'B', text: 'This building is twice as high as that one.' },
+          { id: 'C', text: 'This building is twice as higher as that one.' },
+          { id: 'D', text: 'This building is twice higher than as that one.' },
+        ],
+        acceptedAnswers: ['B'],
+        explanationTh: 'วาง twice หน้า as ตัวแรก และใช้ high รูปปกติ',
+      },
+      {
+        promptTh: 'ข้อใดใช้คำนามนับได้เอกพจน์ร่วมกับ as ... as ได้ถูกต้อง?',
+        options: [
+          { id: 'A', text: 'He is as a good player as his brother.' },
+          { id: 'B', text: 'He is as good a player as his brother.' },
+          { id: 'C', text: 'He is as better a player as his brother.' },
+          { id: 'D', text: 'He is so good a player as his brother.' },
+        ],
+        acceptedAnswers: ['B'],
+        explanationTh: 'โครงสร้างที่ถูกต้องคือ as + Adj + a/an + N + as',
+      },
+    ],
+    assessment: [
+      {
+        promptTh: 'ข้อใดใช้โครงสร้างเปรียบเทียบความเท่ากันได้ถูกต้องทั้งหมด?',
+        options: [
+          { id: 'A', text: 'My new laptop is as faster as yours.' },
+          { id: 'B', text: 'My new laptop is so fast as yours.' },
+          { id: 'C', text: 'My new laptop is as fast as yours.' },
+          { id: 'D', text: 'My new laptop is as fast than yours.' },
+        ],
+        acceptedAnswers: ['C'],
+        explanationTh: 'as + fast (รูปปกติ) + as ถูกต้องในประโยคบอกเล่า',
+        distractorExplanations: {
+          A: 'ห้ามใช้รูปขั้นกว่า (faster) ระหว่าง as ... as',
+          B: 'so ... as ใช้ไม่ได้ในประโยคบอกเล่า',
+          D: 'ใช้คู่กับ as ไม่ใช่ than',
+        },
+      },
+      {
+        promptTh: 'ข้อใดมีความหมายเหมือนกับประโยค "A bicycle is cheaper than a car."?',
+        options: [
+          { id: 'A', text: 'A bicycle is as expensive as a car.' },
+          { id: 'B', text: 'A bicycle is not as expensive as a car.' },
+          { id: 'C', text: 'A car is not as expensive as a bicycle.' },
+          { id: 'D', text: 'A bicycle is not so cheap as a car.' },
+        ],
+        acceptedAnswers: ['B'],
+        explanationTh: 'จักรยานถูกกว่ารถยนต์ = จักรยานไม่แพงเท่ารถยนต์',
+        distractorExplanations: {
+          A: 'แปลว่าแพงเท่ากัน ซึ่งผิดความหมาย',
+          C: 'สลับประธานทำให้ความหมายกลับด้าน',
+          D: 'แปลว่าจักรยานไม่ถูกเท่ารถยนต์ ซึ่งผิดความหมาย',
+        },
+      },
+      {
+        promptTh: 'ประโยคใดมีข้อผิดพลาดทางไวยากรณ์?',
+        type: 'error_detection',
+        options: [
+          { id: 'A', text: 'Please write as clearly as you can.' },
+          { id: 'B', text: 'This river is half as wide as the Mekong.' },
+          { id: 'C', text: 'He does not play tennis as good as he used to.' },
+          { id: 'D', text: 'Her dress is not so bright as mine.' },
+        ],
+        acceptedAnswers: ['C'],
+        explanationTh: 'ขยายกริยา play ต้องใช้ Adverb (well) ไม่ใช่ Adjective (good)',
+        distractorExplanations: {
+          A: 'clearly เป็น Adverb ถูกต้อง',
+          B: 'half as wide as ถูกต้อง',
+          D: 'not so bright as ใช้ได้ในประโยคปฏิเสธ',
+        },
+      },
+      {
+        promptTh: 'ข้อใดใช้ตัวคูณในประโยคเปรียบเทียบได้ถูกต้อง?',
+        options: [
+          { id: 'A', text: 'This jacket costs three times as much as that one.' },
+          { id: 'B', text: 'This jacket costs as three times much as that one.' },
+          { id: 'C', text: 'This jacket costs three times as more as that one.' },
+          { id: 'D', text: 'This jacket costs three times so much as that one.' },
+        ],
+        acceptedAnswers: ['A'],
+        explanationTh: 'วางตัวคูณ (three times) หน้า as + much + as ได้ถูกต้อง',
+        distractorExplanations: {
+          B: 'ต้องวาง three times หน้า as ตัวแรก',
+          C: 'ห้ามใช้ more ระหว่าง as ... as',
+          D: 'ประโยคบอกเล่าใช้ as ... as ไม่ใช่ so ... as',
+        },
+      },
+      {
+        promptTh: 'ข้อใดใช้คำว่า "as ... as" กับ Adverb ได้ถูกต้อง?',
+        options: [
+          { id: 'A', text: 'The turtle moved as slow as a snail.' },
+          { id: 'B', text: 'The turtle moved as slowly as a snail.' },
+          { id: 'C', text: 'The turtle moved as more slowly as a snail.' },
+          { id: 'D', text: 'The turtle moved so slowly as a snail.' },
+        ],
+        acceptedAnswers: ['B'],
+        explanationTh: 'กริยา moved ต้องใช้ Adverb (slowly) ในรูปปกติระหว่าง as ... as',
+        distractorExplanations: {
+          A: 'slow เป็น Adj ไม่ใช่ Adv',
+          C: 'ห้ามใช้ more ระหว่าง as ... as',
+          D: 'ประโยคบอกเล่าไม่ใช้ so ... as',
+        },
+      },
+      {
+        promptTh: 'ในประโยค "She is as talented an artist as her teacher." ทำไมจึงวาง "an" หลัง "talented"?',
+        options: [
+          { id: 'A', text: 'เพราะเป็นโครงสร้างพิเศษ as + Adj + a/an + N + as' },
+          { id: 'B', text: 'เพราะ artist เป็นคำนามพหูพจน์' },
+          { id: 'C', text: 'เพราะ talented เป็นคำกริยา' },
+          { id: 'D', text: 'วางผิดตำแหน่ง จริง ๆ ต้องเป็น as an talented artist' },
+        ],
+        acceptedAnswers: ['A'],
+        explanationTh: 'หลัง as เมื่อมี Adj + คำนามนับได้เอกพจน์ ต้องเรียง as + Adj + a/an + N + as',
+        distractorExplanations: {
+          B: 'artist เป็นเอกพจน์ จึงใช้ an',
+          C: 'talented เป็น Adjective',
+          D: 'เป็นตำแหน่งที่ถูกต้องตามกฎไวยากรณ์',
+        },
+      },
+    ],
+    summary: [
+      'เปรียบเทียบเท่ากันใช้ as + Adj/Adv (รูปปกติ) + as ห้ามใช้รูปขั้นกว่าหรือขั้นสูงสุด',
+      'รูปปฏิเสธใช้ได้ทั้ง not as ... as และ not so ... as (มีความหมายน้อยกว่าสิ่งหลัง)',
+      'ตัวคูณ (half, twice, three times) วางหน้า as ตัวแรก เช่น twice as large as',
+    ],
+    summaryEn: 'Equality comparisons use "as + base Adj/Adv + as" (or "not as/so ... as" for negatives), with multipliers like twice placed before the first "as".',
+    relatedLessons: ['F-M09-L08', 'F-M09-L09', 'F-M09-L11'],
+    nextLessonId: 'F-M09-L11',
+  }),
+
+  // =========================================================================
+  // F-M09-L11: Too and Enough (too difficult / old enough / enough money)
+  // =========================================================================
+  createFullLesson({
+    id: 'F-M09-L11',
+    titleEn: 'Using Too and Enough',
+    titleTh: 'การใช้ Too และ Enough (too difficult / old enough / enough money)',
+    difficulty: 'beginner',
+    gradeLevels: [7, 8, 9],
+    estimatedMinutes: 15,
+    prerequisites: ['F-M09-L03', 'F-M09-L04'],
+    objectives: [
+      {
+        th: 'แยกแยะความหมายของ too (มากเกินไป เชิงลบ) และ enough (เพียงพอ เชิงบวก) ได้ถูกต้อง',
+        en: 'Distinguish the meanings of "too" (excessive/negative) and "enough" (sufficient).',
+        bloom: 'recognition',
+      },
+      {
+        th: 'อธิบายความแตกต่างของตำแหน่งคำว่า enough เมื่อใช้กับ Adjective/Adverb เทียบกับเมื่อใช้กับ Noun ได้',
+        en: 'Explain the different positions of "enough" with adjectives/adverbs versus nouns.',
+        bloom: 'understanding',
+      },
+      {
+        th: 'ใช้โครงสร้าง too ... to และ ... enough to ในประโยคได้อย่างถูกต้อง',
+        en: 'Use "too ... to" and "... enough to" constructions accurately in sentences.',
+        bloom: 'application',
+      },
+    ],
+    definition: {
+      th: 'too และ enough เป็นคำบอกระดับ (Degree Modifiers) ที่ใช้ระบุความพอดี: too วางหน้า Adjective/Adverb แปลว่า "มากเกินไป (จนทำไม่ได้)" ส่วน enough แปลว่า "เพียงพอ" โดยวางหลัง Adjective/Adverb (old enough) แต่วางหน้าคำนาม (enough money)',
+      en: '"Too" precedes an adjective or adverb to mean "excessively", while "enough" means "sufficiently" and follows adjectives/adverbs (old enough) but precedes nouns (enough money).',
+      altNoteTh: 'too จัดเป็น Adverb (Adv) เสมอ ส่วน enough เป็น Adverb (Adv) เมื่อวางหลัง Adj/Adv และเป็น Determiner (Det) เมื่อวางหน้าคำนาม',
+    },
+    concepts: [
+      {
+        headingTh: '1. too = มากเกินไป (ความหมายเชิงลบ)',
+        explanationTh: 'คำว่า too วางหน้า Adj หรือ Adv เสมอ (too difficult, too slowly) เพื่อบอกว่ามากเกินกว่าที่ต้องการหรือเกินขีดจำกัด จนมักเกิดผลลบตามมา เช่น "This box is too heavy to lift." (กล่องนี้หนักเกินกว่าจะยกได้) ซึ่งต่างจาก very ที่แปลว่า "มาก" เฉย ๆ ไม่ได้แปลว่าเกินพอดี',
+        whyItMattersTh: 'ผู้เรียนมักใช้ too แทน very เช่น "Thank you, you are too kind!" ซึ่งควรใช้ very ในความหมายชื่นชมทั่วไป',
+      },
+      {
+        headingTh: '2. ตำแหน่งสองแบบของ enough: หลัง Adj/Adv แต่หน้า Noun',
+        explanationTh: 'กฎสำคัญที่สุดของ enough คือ: (1) เมื่อขยาย Adj/Adv ให้วางไว้ข้างหลัง: Adj/Adv + enough (เช่น old enough, fast enough) และ (2) เมื่อขยายคำนาม ให้วางไว้ข้างหน้า: enough + Noun (เช่น enough money, enough time)',
+        whyItMattersTh: 'การสลับตำแหน่งเป็น "enough old" หรือ "money enough" เป็นข้อผิดพลาดที่เจอบ่อยที่สุดในบทเรียนนี้',
+      },
+    ],
+    rules: [
+      {
+        ruleTh: 'วาง too หน้า Adjective หรือ Adverb เสมอ: too + Adj/Adv (+ for someone) + to-infinitive',
+        scopeTh: 'ใช้เมื่อความมากเกินไปทำให้ทำสิ่งหนึ่งไม่ได้',
+      },
+      {
+        ruleTh: 'วาง enough หลัง Adjective หรือ Adverb: Adj/Adv + enough (+ to-infinitive)',
+        scopeTh: 'ใช้เมื่อคุณสมบัติหรือการกระทำมีระดับเพียงพอ',
+      },
+      {
+        ruleTh: 'วาง enough หน้าคำนาม (ทั้งนับได้พหูพจน์และนับไม่ได้): enough + Noun (+ to-infinitive)',
+        scopeTh: 'ใช้เมื่อปริมาณของสิ่งของ/เวลา/เงินมีเพียงพอ',
+      },
+    ],
+    patterns: [
+      {
+        formula: 'too + Adj/Adv (+ to V)  |  Adj/Adv + enough (+ to V)  |  enough + N (+ to V)',
+        symbols: [
+          { symbol: 'too', meaningTh: 'มากเกินไป (วางหน้า Adj/Adv)' },
+          { symbol: 'enough', meaningTh: 'เพียงพอ (วางหลัง Adj/Adv แต่หน้า N)' },
+          { symbol: 'to V', meaningTh: 'กริยา to-infinitive บอกผลลัพธ์ (ไม่บังคับ)' },
+        ],
+        usageNoteTh: 'ในโครงสร้าง too ... to V ไม่ต้องใส่สรรพนามกรรมซ้ำท้ายประโยค เช่น The tea is too hot to drink. (ไม่ใช่ to drink it)',
+      },
+    ],
+    examples: [
+      {
+        level: 'easy',
+        sentence: 'This math problem is too difficult.',
+        translationTh: 'โจทย์คณิตศาสตร์ข้อนี้ยากเกินไป',
+        analysisTh: 'too (Adv) วางหน้า difficult (Adj) เพื่อบอกว่ายากเกินระดับที่ทำได้',
+        tokens: [
+          { text: 'This', wordClass: 'Det', phraseCategory: 'NP', grammaticalFunction: 'M', noteTh: 'คำกำหนดนาม' },
+          { text: 'math', wordClass: 'N', phraseCategory: 'NP', grammaticalFunction: 'M', noteTh: 'Noun ขยาย problem' },
+          { text: 'problem', wordClass: 'N', phraseCategory: 'NP', grammaticalFunction: 'S', noteTh: 'คำนามหลักของประธาน' },
+          { text: 'is', wordClass: 'V', phraseCategory: 'VP', grammaticalFunction: 'V', noteTh: 'Linking Verb' },
+          { text: 'too', wordClass: 'Adv', phraseCategory: 'AdjP', grammaticalFunction: 'M', noteTh: 'Adv บอกระดับเกินพอดี' },
+          { text: 'difficult', wordClass: 'Adj', phraseCategory: 'AdjP', grammaticalFunction: 'SC', noteTh: 'Adj หลัก' },
+        ],
+      },
+      {
+        level: 'easy',
+        sentence: 'He is old enough to drive.',
+        translationTh: 'เขาอายุมากพอที่จะขับรถได้แล้ว',
+        analysisTh: 'enough (Adv) วางหลัง Adjective (old) แล้วตามด้วย to drive',
+        tokens: [
+          { text: 'He', wordClass: 'Pron', phraseCategory: 'NP', grammaticalFunction: 'S', noteTh: 'ประธาน' },
+          { text: 'is', wordClass: 'V', phraseCategory: 'VP', grammaticalFunction: 'V', noteTh: 'Linking Verb' },
+          { text: 'old', wordClass: 'Adj', phraseCategory: 'AdjP', grammaticalFunction: 'SC', noteTh: 'Adj หลัก' },
+          { text: 'enough', wordClass: 'Adv', phraseCategory: 'AdjP', grammaticalFunction: 'M', noteTh: 'Adv วางหลัง old' },
+          { text: 'to', wordClass: 'Inf', phraseCategory: 'VP', grammaticalFunction: 'M', noteTh: 'เครื่องหมาย Infinitive' },
+          { text: 'drive', wordClass: 'V', phraseCategory: 'VP', grammaticalFunction: 'A', noteTh: 'กริยารูปฐาน' },
+        ],
+      },
+      {
+        level: 'medium',
+        sentence: 'We have enough money to buy the tickets.',
+        translationTh: 'พวกเรามีเงินมากพอที่จะซื้อตั๋ว',
+        analysisTh: 'money เป็นคำนาม จึงวาง enough (Det) ไว้หน้า money',
+        tokens: [
+          { text: 'We', wordClass: 'Pron', phraseCategory: 'NP', grammaticalFunction: 'S', noteTh: 'ประธาน' },
+          { text: 'have', wordClass: 'V', phraseCategory: 'VP', grammaticalFunction: 'V', noteTh: 'กริยาหลัก' },
+          { text: 'enough', wordClass: 'Det', phraseCategory: 'NP', grammaticalFunction: 'M', noteTh: 'Det วางหน้าคำนาม money' },
+          { text: 'money', wordClass: 'N', phraseCategory: 'NP', grammaticalFunction: 'O', noteTh: 'คำนามหลักของกรรม' },
+          { text: 'to', wordClass: 'Inf', phraseCategory: 'VP', grammaticalFunction: 'M', noteTh: 'เครื่องหมาย Infinitive' },
+          { text: 'buy', wordClass: 'V', phraseCategory: 'VP', grammaticalFunction: 'A', noteTh: 'กริยารูปฐาน' },
+          { text: 'the', wordClass: 'Det', phraseCategory: 'NP', grammaticalFunction: 'M', noteTh: 'คำนำหน้านาม' },
+          { text: 'tickets', wordClass: 'N', phraseCategory: 'NP', grammaticalFunction: 'O', noteTh: 'กรรมของ buy' },
+        ],
+      },
+      {
+        level: 'medium',
+        sentence: 'She spoke too quietly for us to hear.',
+        translationTh: 'เธอพูดเบาเกินไปจนพวกเราไม่ได้ยิน',
+        analysisTh: 'too ขยาย Adverb (quietly) และใช้ for us เพื่อระบุผู้กระทำของ to hear',
+        tokens: [
+          { text: 'She', wordClass: 'Pron', phraseCategory: 'NP', grammaticalFunction: 'S', noteTh: 'ประธาน' },
+          { text: 'spoke', wordClass: 'V', phraseCategory: 'VP', grammaticalFunction: 'V', noteTh: 'กริยาหลัก' },
+          { text: 'too', wordClass: 'Adv', phraseCategory: 'AdvP', grammaticalFunction: 'M', noteTh: 'Adv ขยาย quietly' },
+          { text: 'quietly', wordClass: 'Adv', phraseCategory: 'AdvP', grammaticalFunction: 'A', noteTh: 'Adv หลัก' },
+          { text: 'for', wordClass: 'P', phraseCategory: 'PP', grammaticalFunction: 'A', noteTh: 'บุพบทนำหน้าผู้รับผล' },
+          { text: 'us', wordClass: 'Pron', phraseCategory: 'NP', grammaticalFunction: 'H', noteTh: 'กรรมของบุพบท' },
+          { text: 'to', wordClass: 'Inf', phraseCategory: 'VP', grammaticalFunction: 'M', noteTh: 'เครื่องหมาย Infinitive' },
+          { text: 'hear', wordClass: 'V', phraseCategory: 'VP', grammaticalFunction: 'A', noteTh: 'กริยารูปฐาน' },
+        ],
+      },
+      {
+        level: 'hard',
+        sentence: 'There is not enough time to finish the test.',
+        translationTh: 'มีเวลาไม่เพียงพอที่จะทำข้อสอบให้เสร็จ',
+        analysisTh: 'enough วางหน้าคำนามนับไม่ได้ time ในประโยคปฏิเสธ',
+        tokens: [
+          { text: 'There', wordClass: 'Pron', phraseCategory: 'NP', grammaticalFunction: 'S', noteTh: 'Dummy subject' },
+          { text: 'is', wordClass: 'V', phraseCategory: 'VP', grammaticalFunction: 'V', noteTh: 'กริยาหลัก' },
+          { text: 'not', wordClass: 'Adv', phraseCategory: 'VP', grammaticalFunction: 'A', noteTh: 'คำปฏิเสธ' },
+          { text: 'enough', wordClass: 'Det', phraseCategory: 'NP', grammaticalFunction: 'M', noteTh: 'Det หน้าคำนาม time' },
+          { text: 'time', wordClass: 'N', phraseCategory: 'NP', grammaticalFunction: 'SC', noteTh: 'คำนามหลัก' },
+          { text: 'to', wordClass: 'Inf', phraseCategory: 'VP', grammaticalFunction: 'M', noteTh: 'เครื่องหมาย Infinitive' },
+          { text: 'finish', wordClass: 'V', phraseCategory: 'VP', grammaticalFunction: 'A', noteTh: 'กริยารูปฐาน' },
+          { text: 'the', wordClass: 'Det', phraseCategory: 'NP', grammaticalFunction: 'M', noteTh: 'คำนำหน้านาม' },
+          { text: 'test', wordClass: 'N', phraseCategory: 'NP', grammaticalFunction: 'O', noteTh: 'กรรมของ finish' },
+        ],
+      },
+    ],
+    tree: {
+      titleTh: 'โครงสร้าง AdjP ที่มี too ขยาย Adjective',
+      sentence: 'This problem is too difficult.',
+      translationTh: 'ปัญหานี้ยากเกินไป',
+      mode: 'simplified',
+      bracketNotation: '[S [NP [Det This] [N problem]] [VP [V is] [AdjP [Adv too] [Adj difficult]]]]',
+    },
+    comparisons: [
+      {
+        structureA: 'very + Adj (มาก)',
+        structureB: 'too + Adj (มากเกินไป)',
+        differenceTh: 'very บอกระดับที่มากตามปกติ (ดีหรือไม่ดีก็ได้) ส่วน too บอกว่ามากเกินขีดจำกัดจนเกิดผลเสียหรือทำไม่ได้',
+        exampleA: 'The soup is very hot, and I like it.',
+        exampleB: 'The soup is too hot to eat right now.',
+      },
+      {
+        structureA: 'Adj + enough (old enough)',
+        structureB: 'enough + Noun (enough money)',
+        differenceTh: 'enough ต้องวางหลัง Adjective/Adverb แต่วางหน้าคำนามเสมอ',
+        exampleA: 'Is the water warm enough?',
+        exampleB: 'Do we have enough chairs?',
+      },
+    ],
+    exceptions: [
+      {
+        titleTh: 'too much / too many หน้าคำนาม',
+        detailTh: 'too เดี่ยว ๆ ไม่ใช้วางหน้าคำนามโดยตรง ถ้าจะบอกว่าคำนามมีมากเกินไป ต้องใช้ too much + นามนับไม่ได้ หรือ too many + นามนับได้พหูพจน์',
+        example: 'There is too much sugar in this tea. / There are too many cars.',
+      },
+    ],
+    commonErrors: [
+      {
+        incorrect: 'She is enough tall to reach the shelf.',
+        corrected: 'She is tall enough to reach the shelf.',
+        whyTh: 'enough ต้องวางหลัง Adjective (tall enough) ไม่ใช่วางข้างหน้า',
+      },
+      {
+        incorrect: 'I do not have money enough for a new phone.',
+        corrected: 'I do not have enough money for a new phone.',
+        whyTh: 'money เป็นคำนาม ต้องวาง enough ไว้ข้างหน้า (enough money)',
+      },
+      {
+        incorrect: 'The coffee is too hot to drink it.',
+        corrected: 'The coffee is too hot to drink.',
+        whyTh: 'ประธาน (The coffee) เป็นกรรมของ drink อยู่แล้ว ห้ามใส่ it ซ้ำท้ายประโยค',
+      },
+    ],
+    guidedPractice: [
+      {
+        promptTh: 'เลือกตำแหน่งของ enough ที่ถูกต้อง: "This room is ____ for ten people."',
+        options: [
+          { id: 'A', text: 'enough big' },
+          { id: 'B', text: 'big enough' },
+          { id: 'C', text: 'too big' },
+          { id: 'D', text: 'enoughly big' },
+        ],
+        acceptedAnswers: ['B'],
+        explanationTh: 'big เป็น Adjective จึงต้องวาง enough ไว้ด้านหลัง (big enough)',
+        hints: ['enough วางหน้าหรือหลัง Adjective?'],
+      },
+      {
+        promptTh: 'เลือกคำตอบที่ถูกต้อง: "Do we have ____ to finish the project?"',
+        options: [
+          { id: 'A', text: 'time enough' },
+          { id: 'B', text: 'enough time' },
+          { id: 'C', text: 'too time' },
+          { id: 'D', text: 'enoughs time' },
+        ],
+        acceptedAnswers: ['B'],
+        explanationTh: 'time เป็นคำนาม จึงต้องวาง enough ไว้ข้างหน้า (enough time)',
+        hints: ['time เป็นคำนาม ต้องวาง enough ไว้หน้าคำนาม'],
+      },
+      {
+        promptTh: 'เติมคำว่า too หรือ enough: "I am ____ tired to go out tonight."',
+        acceptedAnswers: ['too'],
+        explanationTh: 'เหนื่อยเกินกว่าจะออกไปข้างนอกได้ (เชิงลบ) ใช้ too หน้า tired',
+        hints: ['หมายถึงเหนื่อยมากเกินไปจนออกไปไม่ได้'],
+      },
+      {
+        promptTh: 'เติมคำให้ถูกต้อง: "He ran fast ____ to catch the bus."',
+        acceptedAnswers: ['enough'],
+        explanationTh: 'fast เป็น Adverb จึงวาง enough ไว้ข้างหลัง (fast enough)',
+        hints: ['วิ่งเร็วพอที่จะขึ้นรถทัน'],
+      },
+      {
+        promptTh: 'แก้คำผิดในประโยค: "There is too many noise in the room." (พิมพ์คำที่ถูกต้องแทน too many)',
+        acceptedAnswers: ['too much'],
+        explanationTh: 'noise เป็นคำนามนับไม่ได้ ต้องใช้ too much (ไม่ใช่ too many)',
+        hints: ['noise นับได้หรือนับไม่ได้?'],
+      },
+    ],
+    independentPractice: [
+      {
+        promptTh: 'ข้อใดใช้ too และ enough ได้ถูกต้อง?',
+        options: [
+          { id: 'A', text: 'The jacket is enough cheap for me to buy.' },
+          { id: 'B', text: 'The jacket is cheap enough for me to buy.' },
+          { id: 'C', text: 'The jacket is cheap enough for me to buy it.' },
+          { id: 'D', text: 'The jacket is too cheap for me to buy it.' },
+        ],
+        acceptedAnswers: ['B'],
+        explanationTh: 'cheap enough วางถูกตำแหน่ง และไม่ใส่ it ซ้ำท้าย to buy',
+      },
+      {
+        promptTh: 'ข้อใดใช้ too กับคำนามได้ถูกต้อง?',
+        options: [
+          { id: 'A', text: 'We have too homework today.' },
+          { id: 'B', text: 'We have too many homework today.' },
+          { id: 'C', text: 'We have too much homework today.' },
+          { id: 'D', text: 'We have homework too much today.' },
+        ],
+        acceptedAnswers: ['C'],
+        explanationTh: 'homework เป็นคำนามนับไม่ได้ ใช้ too much homework',
+      },
+      {
+        promptTh: 'ประโยคใดมีข้อผิดพลาด?',
+        type: 'error_detection',
+        options: [
+          { id: 'A', text: 'She is smart enough to solve the puzzle.' },
+          { id: 'B', text: 'Are there enough chairs for everyone?' },
+          { id: 'C', text: 'The water is too cold to swim in.' },
+          { id: 'D', text: 'He did not study enough hard to pass.' },
+        ],
+        acceptedAnswers: ['D'],
+        explanationTh: 'hard เป็น Adverb ต้องวาง enough ไว้ด้านหลังเป็น hard enough',
+      },
+      {
+        promptTh: 'รวมสองประโยคนี้ด้วย too ... to: "The box is very heavy. I cannot lift it." -> "The box is ____ for me ____."',
+        acceptedAnswers: ['too heavy, to lift', 'too heavy to lift'],
+        explanationTh: 'ใช้ too heavy for me to lift (ไม่ต้องใส่ it ท้าย lift)',
+      },
+      {
+        promptTh: 'ข้อใดมีความหมายเหมือนกับ "He is too young to watch this movie."?',
+        options: [
+          { id: 'A', text: 'He is old enough to watch this movie.' },
+          { id: 'B', text: 'He is not old enough to watch this movie.' },
+          { id: 'C', text: 'He is very young to watch this movie.' },
+          { id: 'D', text: 'He is not too young to watch this movie.' },
+        ],
+        acceptedAnswers: ['B'],
+        explanationTh: 'เด็กเกินไปที่จะดู = อายุยังไม่มากพอที่จะดู (not old enough)',
+      },
+      {
+        promptTh: 'เติมคำในช่องว่าง: "She has ____ experience to lead the team." (มีประสบการณ์เพียงพอ)',
+        acceptedAnswers: ['enough'],
+        explanationTh: 'experience เป็นคำนาม จึงวาง enough ไว้หน้าคำนาม',
+      },
+    ],
+    assessment: [
+      {
+        promptTh: 'ข้อใดวางตำแหน่ง too และ enough ได้ถูกต้องทั้งหมด?',
+        options: [
+          { id: 'A', text: 'We do not have food enough, and the soup is too salty.' },
+          { id: 'B', text: 'We do not have enough food, and the soup is too salty.' },
+          { id: 'C', text: 'We do not have enough food, and the soup is salty too.' },
+          { id: 'D', text: 'We have too food, and the soup is enough salty.' },
+        ],
+        acceptedAnswers: ['B'],
+        explanationTh: 'enough + Noun (enough food) และ too + Adj (too salty) ถูกต้องทั้งคู่',
+        distractorExplanations: {
+          A: 'enough ต้องวางหน้าคำนาม food',
+          C: 'too ที่แปลว่าเกินไปต้องวางหน้า salty (salty too แปลว่า เค็มด้วย)',
+          D: 'ใช้ too หน้า food โดยตรงไม่ได้ และ enough ต้องวางหลัง salty',
+        },
+      },
+      {
+        promptTh: 'ประโยคใดใช้โครงสร้าง too ... to ได้ถูกต้องตามหลักไวยากรณ์?',
+        options: [
+          { id: 'A', text: 'The tea is too hot to drink it.' },
+          { id: 'B', text: 'The question is too hard for us to answer.' },
+          { id: 'C', text: 'This bag is too heavy that I cannot carry.' },
+          { id: 'D', text: 'He is very short to reach the top shelf.' },
+        ],
+        acceptedAnswers: ['B'],
+        explanationTh: 'too + Adj + for someone + to-infinitive ถูกต้องสมบูรณ์',
+        distractorExplanations: {
+          A: 'ห้ามใส่ it ซ้ำท้าย to drink',
+          C: 'too ไม่ใช้คู่กับ that (so ... that จึงจะใช้ that)',
+          D: 'very ไม่ใช้ในโครงสร้าง ... to V ที่แปลว่าเกินไป',
+        },
+      },
+      {
+        promptTh: 'ประโยคใดมีข้อผิดพลาดเกี่ยวกับการใช้ enough?',
+        type: 'error_detection',
+        options: [
+          { id: 'A', text: 'Is the music loud enough for you?' },
+          { id: 'B', text: 'Did you bring enough water for the hike?' },
+          { id: 'C', text: 'The bridge is enough strong to hold trucks.' },
+          { id: 'D', text: 'He did not run quickly enough to win.' },
+        ],
+        acceptedAnswers: ['C'],
+        explanationTh: 'strong เป็น Adjective ต้องวาง enough ไว้ด้านหลังเป็น strong enough',
+        distractorExplanations: {
+          A: 'loud enough ถูกต้อง',
+          B: 'enough water ถูกต้อง',
+          D: 'quickly enough ถูกต้อง',
+        },
+      },
+      {
+        promptTh: 'ข้อใดเปลี่ยนความหมายจาก "The shoes are too small for me." ได้ถูกต้อง?',
+        options: [
+          { id: 'A', text: 'The shoes are big enough for me.' },
+          { id: 'B', text: 'The shoes are not big enough for me.' },
+          { id: 'C', text: 'The shoes are enough big for me.' },
+          { id: 'D', text: 'The shoes are very big for me.' },
+        ],
+        acceptedAnswers: ['B'],
+        explanationTh: 'เล็กเกินไป = ไม่ใหญ่พอ (not big enough)',
+        distractorExplanations: {
+          A: 'ความหมายตรงข้ามกับประโยคโจทย์',
+          C: 'วางตำแหน่ง enough ผิด',
+          D: 'ความหมายไม่ตรงกับประโยคโจทย์',
+        },
+      },
+      {
+        promptTh: 'ข้อใดใช้ too much / too many ได้ถูกต้อง?',
+        options: [
+          { id: 'A', text: 'There are too much people in this elevator.' },
+          { id: 'B', text: 'She drank too many coffee this morning.' },
+          { id: 'C', text: 'He spent too much money on games.' },
+          { id: 'D', text: 'I made too much mistakes on the quiz.' },
+        ],
+        acceptedAnswers: ['C'],
+        explanationTh: 'money เป็นคำนามนับไม่ได้ ใช้กับ too much ได้ถูกต้อง',
+        distractorExplanations: {
+          A: 'people เป็นพหูพจน์ ต้องใช้ too many',
+          B: 'coffee นับไม่ได้ ต้องใช้ too much',
+          D: 'mistakes เป็นพหูพจน์ ต้องใช้ too many',
+        },
+      },
+      {
+        promptTh: 'ในประโยค "They did not have enough patience to wait." คำว่า "enough" ทำหน้าที่และมีชนิดคำเป็นอะไร?',
+        options: [
+          { id: 'A', text: 'Determiner ขยายคำนาม patience' },
+          { id: 'B', text: 'Adverb ขยายกริยา wait' },
+          { id: 'C', text: 'Adjective ขยายคำกริยา have' },
+          { id: 'D', text: 'Preposition นำหน้า patience' },
+        ],
+        acceptedAnswers: ['A'],
+        explanationTh: 'เมื่อวางหน้าคำนาม (patience) คำว่า enough ทำหน้าที่เป็น Determiner บอกปริมาณ',
+        distractorExplanations: {
+          B: 'enough ไม่ได้ขยาย wait แต่วางหน้าคำนาม patience',
+          C: 'Adjective ไม่ขยายกริยา',
+          D: 'enough ไม่ใช่ Preposition',
+        },
+      },
+    ],
+    summary: [
+      'too วางหน้า Adj/Adv แปลว่า "มากเกินไป" (มักใช้คู่กับ to-infinitive เช่น too difficult to solve)',
+      'enough วางหลัง Adj/Adv (old enough, fast enough) แต่วางหน้าคำนามเสมอ (enough money, enough time)',
+      'หากจะใช้ too กับคำนาม ต้องใช้ too much + นามนับไม่ได้ หรือ too many + นามนับได้พหูพจน์',
+    ],
+    summaryEn: '"Too" precedes adjectives/adverbs to show excess, while "enough" follows adjectives/adverbs (old enough) but precedes nouns (enough money).',
+    relatedLessons: ['F-M09-L03', 'F-M09-L04', 'F-M09-L12'],
+    nextLessonId: 'F-M09-L12',
+  }),
+
+  // =========================================================================
+  // F-M09-L12: So and Such (so beautiful / such a beautiful day)
+  // =========================================================================
+  createFullLesson({
+    id: 'F-M09-L12',
+    titleEn: 'Using So and Such',
+    titleTh: 'การใช้ So และ Such (so beautiful / such a beautiful day)',
+    difficulty: 'beginner',
+    gradeLevels: [7, 8, 9],
+    estimatedMinutes: 15,
+    prerequisites: ['F-M09-L01', 'F-M09-L03', 'F-M09-L11'],
+    objectives: [
+      {
+        th: 'แยกแยะการใช้งานระหว่าง so (ขยาย Adj/Adv) กับ such (ขยาย Noun Phrase) ได้ถูกต้อง',
+        en: 'Distinguish between "so" (modifying Adj/Adv) and "such" (modifying Noun Phrases).',
+        bloom: 'recognition',
+      },
+      {
+        th: 'อธิบายตำแหน่งของ a/an ในโครงสร้าง such a/an + Adj + Singular Noun และโครงสร้าง so/such ... that ได้',
+        en: 'Explain the position of "a/an" in "such a/an + Adj + Noun" and the "so/such ... that" result clause.',
+        bloom: 'understanding',
+      },
+      {
+        th: 'เลือกใช้ so, such, so many/much, such a/an ในประโยคแสดงความรู้สึกและประโยคบอกผลลัพธ์ได้ถูกต้อง',
+        en: 'Use so, such, so many/much, and such a/an accurately in emphatic and result sentences.',
+        bloom: 'application',
+      },
+    ],
+    definition: {
+      th: 'so และ such ใช้เน้นระดับความหมายว่า "มากเหลือเกิน / ช่าง...เสียจริง" โดย so ใช้ขยาย Adjective หรือ Adverb (so beautiful, so fast) ส่วน such ใช้ขยายคำนามหรือนามวลี (such a beautiful day, such nice people) และมักใช้คู่กับ that เพื่อบอกผลลัพธ์',
+      en: '"So" modifies adjectives or adverbs (e.g., "so beautiful"), while "such" modifies noun phrases (e.g., "such a beautiful day"); both can introduce a "that" result clause.',
+      altNoteTh: 'so จัดเป็น Adverb (Adv) ส่วน such จัดเป็น Predeterminer / Determiner ที่วางหน้า a/an ได้ (such a nice day)',
+    },
+    concepts: [
+      {
+        headingTh: '1. กฎหลัก: so + Adj/Adv  vs  such + (a/an) + (Adj) + Noun',
+        explanationTh: 'วิธีจำที่ง่ายที่สุดคือดูคำสุดท้ายของกลุ่มคำ: ถ้าจบที่ Adjective หรือ Adverb (ไม่มีคำนามตามหลัง) ให้ใช้ so เช่น "The view is so beautiful." แต่ถ้ามีคำนามหลักปิดท้าย ให้ใช้ such เช่น "It is such a beautiful view." โดยสังเกตว่า such ต้องวางหน้า a/an เสมอ (such a ... ไม่ใช่ a such ...)',
+        whyItMattersTh: 'ผู้เรียนมักสับสนใช้ "so a beautiful day" หรือ "such beautiful" (โดยไม่มีคำนาม) ซึ่งเป็นข้อผิดพลาดที่พบบ่อย',
+      },
+      {
+        headingTh: '2. โครงสร้างบอกผลลัพธ์ (Result Clause): so/such ... that',
+        explanationTh: 'ทั้ง so และ such สามารถเชื่อมกับอนุประโยคผลลัพธ์ที่ขึ้นต้นด้วย that ได้ แปลว่า "...มากเสียจนกระทั่ง..." เช่น "She was so tired that she fell asleep." หรือ "It was such a cold day that we stayed inside."',
+        whyItMattersTh: 'ช่วยให้เชื่อมเหตุและผลได้อย่างเป็นธรรมชาติและสละสลวย',
+      },
+    ],
+    rules: [
+      {
+        ruleTh: 'ใช้ so + Adjective/Adverb (ไม่มีคำนามตามหลัง): so happy, so quickly',
+        scopeTh: 'ใช้เมื่อต้องการเน้นระดับของ Adj หรือ Adv',
+      },
+      {
+        ruleTh: 'ใช้ such + a/an + (Adj) + นามนับได้เอกพจน์ และ such + (Adj) + นามพหูพจน์หรือนามนับไม่ได้',
+        scopeTh: 'ใช้เมื่อมีคำนามหลักอยู่ในกลุ่มคำนั้น (ห้ามใส่ a/an กับนามพหูพจน์หรือนามนับไม่ได้)',
+      },
+      {
+        ruleTh: 'ข้อยกเว้น: คำบอกปริมาณ many, much, few, little ให้ใช้กับ so เสมอ (so many books, so much time) ไม่ใช้ such',
+        scopeTh: 'ใช้กับคำนามที่มีตัวบอกปริมาณ many/much/few/little',
+      },
+    ],
+    patterns: [
+      {
+        formula: 'so + Adj/Adv (+ that + S + V)  |  such (+ a/an) + (Adj) + N (+ that + S + V)',
+        symbols: [
+          { symbol: 'so', meaningTh: 'Adv ขยาย Adj, Adv หรือ many/much/few/little' },
+          { symbol: 'such', meaningTh: 'ตัวขยายนามวลี (วางหน้า a/an)' },
+          { symbol: 'that + S + V', meaningTh: 'อนุประโยคบอกผลลัพธ์ (จนกระทั่ง...)' },
+        ],
+        usageNoteTh: 'จำง่าย ๆ: มีคำนามปิดท้ายใช้ such (ยกเว้นมี many/much/few/little ใช้ so)',
+      },
+    ],
+    examples: [
+      {
+        level: 'easy',
+        sentence: 'The sunset is so beautiful.',
+        translationTh: 'พระอาทิตย์ตกสวยงามมากเหลือเกิน',
+        analysisTh: 'beautiful เป็น Adjective ที่ไม่มีคำนามตามหลัง จึงใช้ so ขยาย',
+        tokens: [
+          { text: 'The', wordClass: 'Det', phraseCategory: 'NP', grammaticalFunction: 'M', noteTh: 'คำนำหน้านาม' },
+          { text: 'sunset', wordClass: 'N', phraseCategory: 'NP', grammaticalFunction: 'S', noteTh: 'ประธาน' },
+          { text: 'is', wordClass: 'V', phraseCategory: 'VP', grammaticalFunction: 'V', noteTh: 'Linking Verb' },
+          { text: 'so', wordClass: 'Adv', phraseCategory: 'AdjP', grammaticalFunction: 'M', noteTh: 'Adv ขยาย beautiful' },
+          { text: 'beautiful', wordClass: 'Adj', phraseCategory: 'AdjP', grammaticalFunction: 'SC', noteTh: 'Adj หลัก' },
+        ],
+      },
+      {
+        level: 'easy',
+        sentence: 'It is such a beautiful day.',
+        translationTh: 'ช่างเป็นวันที่สวยงามอะไรอย่างนี้',
+        analysisTh: 'a beautiful day เป็นนามวลีเอกพจน์ จึงใช้ such วางหน้า a',
+        tokens: [
+          { text: 'It', wordClass: 'Pron', phraseCategory: 'NP', grammaticalFunction: 'S', noteTh: 'ประธาน' },
+          { text: 'is', wordClass: 'V', phraseCategory: 'VP', grammaticalFunction: 'V', noteTh: 'Linking Verb' },
+          { text: 'such', wordClass: 'Det', phraseCategory: 'NP', grammaticalFunction: 'M', noteTh: 'Predeterminer หน้า a' },
+          { text: 'a', wordClass: 'Det', phraseCategory: 'NP', grammaticalFunction: 'M', noteTh: 'คำนำหน้านามเอกพจน์' },
+          { text: 'beautiful', wordClass: 'Adj', phraseCategory: 'NP', grammaticalFunction: 'M', noteTh: 'Adj ขยาย day' },
+          { text: 'day', wordClass: 'N', phraseCategory: 'NP', grammaticalFunction: 'SC', noteTh: 'คำนามหลัก' },
+        ],
+      },
+      {
+        level: 'medium',
+        sentence: 'They are such kind people.',
+        translationTh: 'พวกเขาเป็นคนใจดีมากจริง ๆ',
+        analysisTh: 'people เป็นคำนามพหูพจน์ จึงใช้ such kind people (ไม่มี a/an)',
+        tokens: [
+          { text: 'They', wordClass: 'Pron', phraseCategory: 'NP', grammaticalFunction: 'S', noteTh: 'ประธาน' },
+          { text: 'are', wordClass: 'V', phraseCategory: 'VP', grammaticalFunction: 'V', noteTh: 'Linking Verb' },
+          { text: 'such', wordClass: 'Det', phraseCategory: 'NP', grammaticalFunction: 'M', noteTh: 'ขยาย NP พหูพจน์' },
+          { text: 'kind', wordClass: 'Adj', phraseCategory: 'NP', grammaticalFunction: 'M', noteTh: 'Adj ขยาย people' },
+          { text: 'people', wordClass: 'N', phraseCategory: 'NP', grammaticalFunction: 'SC', noteTh: 'คำนามหลักพหูพจน์' },
+        ],
+      },
+      {
+        level: 'medium',
+        sentence: 'He ran so fast that nobody caught him.',
+        translationTh: 'เขาวิ่งเร็วมากจนไม่มีใครจับเขาได้',
+        analysisTh: 'fast เป็น Adverb จึงใช้ so fast ตามด้วยผลลัพธ์ that nobody caught him',
+        tokens: [
+          { text: 'He', wordClass: 'Pron', phraseCategory: 'NP', grammaticalFunction: 'S', noteTh: 'ประธาน' },
+          { text: 'ran', wordClass: 'V', phraseCategory: 'VP', grammaticalFunction: 'V', noteTh: 'กริยาหลัก' },
+          { text: 'so', wordClass: 'Adv', phraseCategory: 'AdvP', grammaticalFunction: 'M', noteTh: 'Adv ขยาย fast' },
+          { text: 'fast', wordClass: 'Adv', phraseCategory: 'AdvP', grammaticalFunction: 'A', noteTh: 'Adv หลัก' },
+          { text: 'that', wordClass: 'Comp', phraseCategory: 'Clause', grammaticalFunction: 'M', noteTh: 'คำนำอนุประโยคผลลัพธ์' },
+          { text: 'nobody', wordClass: 'Pron', phraseCategory: 'NP', grammaticalFunction: 'S', noteTh: 'ประธานอนุประโยค' },
+          { text: 'caught', wordClass: 'V', phraseCategory: 'VP', grammaticalFunction: 'V', noteTh: 'กริยาอนุประโยค' },
+          { text: 'him', wordClass: 'Pron', phraseCategory: 'NP', grammaticalFunction: 'O', noteTh: 'กรรมอนุประโยค' },
+        ],
+      },
+      {
+        level: 'hard',
+        sentence: 'There were so many people that we could not sit.',
+        translationTh: 'มีคนเยอะมากจนพวกเราไม่สามารถนั่งได้',
+        analysisTh: 'มีคำว่า many นำหน้าคำนาม people จึงต้องใช้ so many (ไม่ใช้ such many)',
+        tokens: [
+          { text: 'There', wordClass: 'Pron', phraseCategory: 'NP', grammaticalFunction: 'S', noteTh: 'Dummy subject' },
+          { text: 'were', wordClass: 'V', phraseCategory: 'VP', grammaticalFunction: 'V', noteTh: 'กริยาหลักพหูพจน์' },
+          { text: 'so', wordClass: 'Adv', phraseCategory: 'NP', grammaticalFunction: 'M', noteTh: 'Adv ขยาย many' },
+          { text: 'many', wordClass: 'Det', phraseCategory: 'NP', grammaticalFunction: 'M', noteTh: 'Quantifier' },
+          { text: 'people', wordClass: 'N', phraseCategory: 'NP', grammaticalFunction: 'SC', noteTh: 'คำนามหลักพหูพจน์' },
+          { text: 'that', wordClass: 'Comp', phraseCategory: 'Clause', grammaticalFunction: 'M', noteTh: 'คำนำอนุประโยคผลลัพธ์' },
+          { text: 'we', wordClass: 'Pron', phraseCategory: 'NP', grammaticalFunction: 'S', noteTh: 'ประธานอนุประโยค' },
+          { text: 'could', wordClass: 'Modal', phraseCategory: 'VP', grammaticalFunction: 'V', noteTh: 'กริยาช่วย' },
+          { text: 'not', wordClass: 'Adv', phraseCategory: 'VP', grammaticalFunction: 'A', noteTh: 'คำปฏิเสธ' },
+          { text: 'sit', wordClass: 'V', phraseCategory: 'VP', grammaticalFunction: 'V', noteTh: 'กริยาหลัก' },
+        ],
+      },
+    ],
+    tree: {
+      titleTh: 'โครงสร้างนามวลีที่มี such ขยาย',
+      sentence: 'It is such a beautiful day.',
+      translationTh: 'ช่างเป็นวันที่สวยงามอะไรอย่างนี้',
+      mode: 'simplified',
+      bracketNotation: '[S [NP [Pron It]] [VP [V is] [NP [Det such] [Det a] [AdjP [Adj beautiful]] [N day]]]]',
+    },
+    comparisons: [
+      {
+        structureA: 'so + Adj/Adv',
+        structureB: 'such (+ a/an) + (Adj) + Noun',
+        differenceTh: 'so ใช้กับ Adjective/Adverb เดี่ยว ๆ (so hot, so slowly) ส่วน such ใช้กับคำนามหรือนามวลี (such hot weather, such a slow train)',
+        exampleA: 'The weather was so hot.',
+        exampleB: 'It was such hot weather.',
+      },
+      {
+        structureA: 'so ... that (มากจน...)',
+        structureB: 'too ... to (มากเกินกว่าจะ...)',
+        differenceTh: 'so ... that ตามด้วยอนุประโยค (S + V) และใช้ได้ทั้งผลบวกและผลลบ ส่วน too ... to ตามด้วยกริยา infinitive และมีความหมายเชิงลบเท่านั้น',
+        exampleA: 'She was so happy that she cried.',
+        exampleB: 'She was too tired to walk.',
+      },
+    ],
+    exceptions: [
+      {
+        titleTh: 'so many / so much / so few / so little',
+        detailTh: 'แม้จะมีคำนามตามหลัง แต่หากมีคำบอกปริมาณ many, much, few, little นำหน้า ต้องใช้ so เสมอ ห้ามใช้ such',
+        example: 'She has so much work to do. (ไม่ใช่ such much work)',
+      },
+    ],
+    commonErrors: [
+      {
+        incorrect: 'It was a such nice movie.',
+        corrected: 'It was such a nice movie.',
+        whyTh: 'such ต้องวางไว้หน้า a/an เสมอ (such a ...)',
+      },
+      {
+        incorrect: 'She is such smart.',
+        corrected: 'She is so smart.',
+        whyTh: 'smart เป็น Adjective ที่ไม่มีคำนามตามหลัง จึงต้องใช้ so (ถ้าจะใช้ such ต้องมีคำนาม เช่น such a smart girl)',
+      },
+      {
+        incorrect: 'He has such many friends.',
+        corrected: 'He has so many friends.',
+        whyTh: 'หน้าคำว่า many ต้องใช้ so เสมอ (so many)',
+      },
+    ],
+    guidedPractice: [
+      {
+        promptTh: 'เลือกคำที่ถูกต้อง: "This book is ____ interesting!"',
+        options: [
+          { id: 'A', text: 'so' },
+          { id: 'B', text: 'such' },
+          { id: 'C', text: 'such a' },
+          { id: 'D', text: 'so a' },
+        ],
+        acceptedAnswers: ['A'],
+        explanationTh: 'interesting เป็น Adjective ไม่มีคำนามตามหลัง จึงใช้ so',
+        hints: ['มีคำนามตามหลัง interesting หรือไม่?'],
+      },
+      {
+        promptTh: 'เติมคำว่า so หรือ such: "It was ____ a long journey!"',
+        acceptedAnswers: ['such'],
+        explanationTh: 'มีนามวลีเอกพจน์ a long journey จึงใช้ such หน้า a',
+        hints: ['มี a long journey ซึ่งเป็นนามวลี'],
+      },
+      {
+        promptTh: 'เลือกคำตอบที่ถูกต้อง: "We had ____ great fun at the beach."',
+        options: [
+          { id: 'A', text: 'so' },
+          { id: 'B', text: 'such' },
+          { id: 'C', text: 'such a' },
+          { id: 'D', text: 'so a' },
+        ],
+        acceptedAnswers: ['B'],
+        explanationTh: 'fun เป็นคำนามนับไม่ได้ จึงใช้ such great fun (ไม่มี a)',
+        hints: ['fun เป็นคำนามนับไม่ได้ ไม่ใช้ a'],
+      },
+      {
+        promptTh: 'เติมคำว่า so หรือ such: "There was ____ much traffic on the road."',
+        acceptedAnswers: ['so'],
+        explanationTh: 'หน้าคำว่า much ต้องใช้ so เสมอ (so much)',
+        hints: ['much ใช้คู่กับ so หรือ such?'],
+      },
+      {
+        promptTh: 'เรียงคำให้ถูกต้อง: [a / such / cold / day / it / was]',
+        acceptedAnswers: ['It was such a cold day', 'it was such a cold day'],
+        explanationTh: 'It was + such + a + cold + day',
+        hints: ['วาง such ไว้หน้า a'],
+      },
+    ],
+    independentPractice: [
+      {
+        promptTh: 'ข้อใดใช้ so และ such ได้ถูกต้อง?',
+        options: [
+          { id: 'A', text: 'He is so a talented musician.' },
+          { id: 'B', text: 'He is such talented musician.' },
+          { id: 'C', text: 'He is such a talented musician.' },
+          { id: 'D', text: 'He is a such talented musician.' },
+        ],
+        acceptedAnswers: ['C'],
+        explanationTh: 'such + a + talented + musician ถูกต้องตามโครงสร้างนามวลีเอกพจน์',
+      },
+      {
+        promptTh: 'ข้อใดใช้กับคำนามพหูพจน์ได้ถูกต้อง?',
+        options: [
+          { id: 'A', text: 'They are such a friendly neighbors.' },
+          { id: 'B', text: 'They are so friendly neighbors.' },
+          { id: 'C', text: 'They are such friendly neighbors.' },
+          { id: 'D', text: 'They are such friendlies neighbors.' },
+        ],
+        acceptedAnswers: ['C'],
+        explanationTh: 'neighbors เป็นพหูพจน์ ใช้ such + Adj + N (ไม่มี a/an)',
+      },
+      {
+        promptTh: 'ประโยคใดมีข้อผิดพลาด?',
+        type: 'error_detection',
+        options: [
+          { id: 'A', text: 'She spoke so softly that I could barely hear her.' },
+          { id: 'B', text: 'It was such bad weather that we stayed home.' },
+          { id: 'C', text: 'I have never seen such many stars before.' },
+          { id: 'D', text: 'The test was so easy that everyone passed.' },
+        ],
+        acceptedAnswers: ['C'],
+        explanationTh: 'หน้า many ต้องใช้ so (so many stars) ไม่ใช่ such',
+      },
+      {
+        promptTh: 'เติมคำให้ถูกต้อง: "The movie was ____ boring that we left early."',
+        acceptedAnswers: ['so'],
+        explanationTh: 'boring เป็น Adjective เดี่ยว ๆ จึงใช้ so boring that ...',
+      },
+      {
+        promptTh: 'เปลี่ยนประโยค "The box was so heavy that I dropped it." ให้ใช้ such: "It was ____ box that I dropped it."',
+        acceptedAnswers: ['such a heavy'],
+        explanationTh: 'box เป็นคำนามนับได้เอกพจน์ จึงใช้ such a heavy box',
+      },
+      {
+        promptTh: 'ข้อใดใช้ so/such กับคำนามนับไม่ได้ถูกต้อง?',
+        options: [
+          { id: 'A', text: 'She gave me such a good advice.' },
+          { id: 'B', text: 'She gave me such good advice.' },
+          { id: 'C', text: 'She gave me so good advice.' },
+          { id: 'D', text: 'She gave me so a good advice.' },
+        ],
+        acceptedAnswers: ['B'],
+        explanationTh: 'advice เป็นคำนามนับไม่ได้ ใช้ such + Adj + N โดยไม่มี a',
+      },
+    ],
+    assessment: [
+      {
+        promptTh: 'ข้อใดใช้ so และ such ได้ถูกต้องตามหลักไวยากรณ์?',
+        options: [
+          { id: 'A', text: 'It was a such loud noise that the baby woke up.' },
+          { id: 'B', text: 'The noise was such loud that the baby woke up.' },
+          { id: 'C', text: 'It was such a loud noise that the baby woke up.' },
+          { id: 'D', text: 'It was so a loud noise that the baby woke up.' },
+        ],
+        acceptedAnswers: ['C'],
+        explanationTh: 'such + a + loud + noise + that ... ถูกต้องสมบูรณ์',
+        distractorExplanations: {
+          A: 'such ต้องวางหน้า a ไม่ใช่หลัง a',
+          B: 'loud ไม่มีคำนามตามหลัง ต้องใช้ so loud',
+          D: 'so ไม่ใช้นำหน้า a + Adj + N',
+        },
+      },
+      {
+        promptTh: 'ประโยคใดมีข้อผิดพลาดในการใช้ so หรือ such?',
+        type: 'error_detection',
+        options: [
+          { id: 'A', text: 'There was so little water left in the bottle.' },
+          { id: 'B', text: 'They have such cute puppies!' },
+          { id: 'C', text: 'We had such much fun at the festival.' },
+          { id: 'D', text: 'He drove so carefully that nothing broke.' },
+        ],
+        acceptedAnswers: ['C'],
+        explanationTh: 'หน้าคำว่า much ต้องใช้ so (so much fun) ไม่ใช่ such',
+        distractorExplanations: {
+          A: 'so little water ถูกต้อง',
+          B: 'such cute puppies (พหูพจน์ไม่มี a) ถูกต้อง',
+          D: 'so carefully (Adv) ถูกต้อง',
+        },
+      },
+      {
+        promptTh: 'ข้อใดใช้โครงสร้าง ... that บอกผลลัพธ์ได้ถูกต้อง?',
+        options: [
+          { id: 'A', text: 'She is so tired to finish her homework.' },
+          { id: 'B', text: 'She is such tired that she cannot finish her homework.' },
+          { id: 'C', text: 'She is so tired that she cannot finish her homework.' },
+          { id: 'D', text: 'She is too tired that she cannot finish her homework.' },
+        ],
+        acceptedAnswers: ['C'],
+        explanationTh: 'so + Adj + that + Clause ถูกต้องสมบูรณ์',
+        distractorExplanations: {
+          A: 'so ไม่จับคู่กับ to V (ต้องใช้ too tired to finish)',
+          B: 'tired ไม่มีคำนามตามหลัง ต้องใช้ so',
+          D: 'too ไม่จับคู่กับ that + Clause',
+        },
+      },
+      {
+        promptTh: 'ข้อใดใช้ such กับคำนามพหูพจน์หรือคำนามนับไม่ได้ถูกต้อง?',
+        options: [
+          { id: 'A', text: 'It is such a delicious food.' },
+          { id: 'B', text: 'They are such a helpful students.' },
+          { id: 'C', text: 'It is such delicious food.' },
+          { id: 'D', text: 'It is so delicious food.' },
+        ],
+        acceptedAnswers: ['C'],
+        explanationTh: 'food เป็นคำนามนับไม่ได้ ใช้ such delicious food โดยไม่ต้องใส่ a',
+        distractorExplanations: {
+          A: 'food นับไม่ได้ ไม่ใส่ a',
+          B: 'students เป็นพหูพจน์ ไม่ใส่ a',
+          D: 'มีคำนาม food ปิดท้าย ต้องใช้ such ไม่ใช่ so',
+        },
+      },
+      {
+        promptTh: 'ข้อใดมีความหมายตรงกับ "มีหนังสือเยอะมากจนฉันอ่านไม่หมด"?',
+        options: [
+          { id: 'A', text: 'There are such many books that I cannot read them all.' },
+          { id: 'B', text: 'There are so many books that I cannot read them all.' },
+          { id: 'C', text: 'There are too many books that I cannot read them all.' },
+          { id: 'D', text: 'There are so much books that I cannot read them all.' },
+        ],
+        acceptedAnswers: ['B'],
+        explanationTh: 'ใช้ so many + นามพหูพจน์ (books) + that ...',
+        distractorExplanations: {
+          A: 'many ใช้กับ so ไม่ใช่ such',
+          C: 'too ไม่ใช้คู่กับ that',
+          D: 'books นับได้พหูพจน์ ต้องใช้ many ไม่ใช่ much',
+        },
+      },
+      {
+        promptTh: 'ในประโยค "She sang so sweetly that everyone clapped." คำว่า "so" ขยายคำใด?',
+        options: [
+          { id: 'A', text: 'sang' },
+          { id: 'B', text: 'sweetly' },
+          { id: 'C', text: 'everyone' },
+          { id: 'D', text: 'clapped' },
+        ],
+        acceptedAnswers: ['B'],
+        explanationTh: 'so เป็น Degree Adverb ที่วางหน้าและขยาย Adverb (sweetly)',
+        distractorExplanations: {
+          A: 'so ไม่ได้ขยายกริยา sang โดยตรง แต่ขยาย sweetly',
+          C: 'everyone อยู่ในอนุประโยคผลลัพธ์',
+          D: 'clapped เป็นกริยาของอนุประโยคผลลัพธ์',
+        },
+      },
+    ],
+    summary: [
+      'ใช้ so + Adj/Adv (ไม่มีคำนามตามหลัง) และใช้ such (+ a/an) + (Adj) + Noun (วาง such หน้า a/an)',
+      'ข้อยกเว้น: คำบอกปริมาณ many, much, few, little ให้ใช้กับ so เสมอ (so many, so much)',
+      'ทั้ง so และ such สามารถเชื่อมกับ that + S + V เพื่อบอกผลลัพธ์ได้',
+    ],
+    summaryEn: '"So" modifies adjectives, adverbs, and quantifiers (many/much), whereas "such" modifies noun phrases (such a/an + Adj + N), both introducing "that" result clauses.',
+    relatedLessons: ['F-M09-L03', 'F-M09-L11', 'F-M10-L01'],
+    nextLessonId: 'F-M10-L01',
+  }),
+];

@@ -799,7 +799,13 @@ export default function Dashboard() {
         {/* Quick Study Links inside Roadmap only */}
         {activeTab === 'roadmap' && !isExternalUser && (
           <div className="space-y-3">
-            <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+            <div className="grid grid-cols-2 sm:grid-cols-6 gap-2">
+              <Link
+                href="/grammar"
+                className="min-h-11 flex items-center justify-center gap-1.5 text-xs text-sky-200 hover:text-white bg-sky-950/40 hover:bg-sky-900/50 border border-sky-500/40 px-3 py-2 rounded-xl transition-colors font-black"
+              >
+                <span>🎓 Grammar KB</span>
+              </Link>
               <Link
                 href="/challenge/grammar-bible"
                 className="min-h-11 flex items-center justify-center gap-1.5 text-xs text-emerald-200 hover:text-white bg-emerald-950/40 hover:bg-emerald-900/50 border border-emerald-500/40 px-3 py-2 rounded-xl transition-colors font-black"

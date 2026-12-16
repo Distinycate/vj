@@ -506,6 +506,12 @@ export default function StudentGrammarPocketGuidePage() {
               📖 อ่านแบบหนังสือเรียน (บทที่ 1 A–Z → บทที่ 51 C2)
             </Link>
             <Link
+              href="/grammar"
+              className="flex items-center gap-1.5 text-xs font-black text-sky-200 hover:text-white px-3 py-1.5 rounded-xl bg-sky-500/15 border border-sky-400/40"
+            >
+              🎓 หลักสูตร Grammar KB (ม.1–6)
+            </Link>
+            <Link
               href="/challenge/grammar-bible"
               className="flex items-center gap-1.5 text-xs font-black text-emerald-200 hover:text-white px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-400/40"
             >

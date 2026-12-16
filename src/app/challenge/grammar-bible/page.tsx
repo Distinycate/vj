@@ -36,14 +36,22 @@ export default async function GrammarBiblePage({ searchParams }: GrammarBiblePag
             </div>
           </div>
 
-          <Link
-            href="/challenge/grammar"
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs sm:text-sm font-black transition shrink-0"
-          >
-            <GraduationCap className="w-4 h-4" />
-            <span className="hidden sm:inline">ไปฝึกทำโจทย์แกรมม่า</span>
-            <span className="sm:hidden">ฝึกโจทย์</span>
-          </Link>
+          <div className="flex items-center gap-2 shrink-0">
+            <Link
+              href="/grammar"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 text-emerald-200 text-xs sm:text-sm font-black transition shrink-0"
+            >
+              <span>หลักสูตร Grammar KB</span>
+            </Link>
+            <Link
+              href="/challenge/grammar"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs sm:text-sm font-black transition shrink-0"
+            >
+              <GraduationCap className="w-4 h-4" />
+              <span className="hidden sm:inline">ไปฝึกทำโจทย์แกรมม่า</span>
+              <span className="sm:hidden">ฝึกโจทย์</span>
+            </Link>
+          </div>
         </div>
       </header>
 
