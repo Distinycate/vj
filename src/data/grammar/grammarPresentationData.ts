@@ -27,6 +27,10 @@ import { ALPHABET_AND_WORD_UNITS } from './alphabetAndWordUnits.ts';
 import { C2_PROFICIENCY_UNITS } from './c2ProficiencyUnits.ts';
 import { applyRichUnitEnrichments } from './richUnitEnrichments.ts';
 import {
+  balanceTeachingQuestionSlide,
+  hashString,
+} from '../../lib/grammar/optionShuffle.ts';
+import {
   COMPLETE_TEXTBOOK_CHAPTERS,
   THAI_MASTERY_LADDER,
   getMasteryStage,
@@ -426,6 +430,20 @@ export const ENRICHED_C1_MASTERY_UNITS: GrammarTeachingUnit[] =
 export const ENRICHED_C2_PROFICIENCY_UNITS: GrammarTeachingUnit[] =
   C2_PROFICIENCY_UNITS.map(applyRichUnitEnrichments);
 
+function balanceUnitQuestions(unit: GrammarTeachingUnit): GrammarTeachingUnit {
+  const baseSlot = hashString(unit.id || `u-${unit.unitNumber}`) % 4;
+  let cursor = 0;
+  return {
+    ...unit,
+    practiceQuestions: unit.practiceQuestions.map((q) =>
+      balanceTeachingQuestionSlide(q, (baseSlot + cursor++) % 4),
+    ),
+    realOnetQuestions: unit.realOnetQuestions.map((q) =>
+      balanceTeachingQuestionSlide(q, (baseSlot + cursor++) % 4),
+    ),
+  };
+}
+
 export const ALL_TEACHING_UNITS: GrammarTeachingUnit[] = [
   ...ENRICHED_ALPHABET_AND_WORD_UNITS,
   ...ONET_WRITING_BOOSTER_UNITS,
@@ -434,7 +452,7 @@ export const ALL_TEACHING_UNITS: GrammarTeachingUnit[] = [
   ...SINGLE_TOPIC_MASTERY_UNITS,
   ...ENRICHED_C1_MASTERY_UNITS,
   ...ENRICHED_C2_PROFICIENCY_UNITS,
-];
+].map(balanceUnitQuestions);
 
 export const CEFR_BAND_TABS: Array<{ key: 'ALL' | CefrBand; label: string; desc: string }> = [
   { key: 'ALL', label: 'ทุก CEFR', desc: 'Pre-A1 ถึง C2 (71 บท)' },

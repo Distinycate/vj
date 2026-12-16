@@ -10,6 +10,7 @@ import { normalizeAnswer } from '@/lib/quizUtils';
 const submitWorksheetSchema = z.object({
   unitId: z.string().min(1),
   answers: z.record(z.string(), z.string()),
+  questionIds: z.array(z.string().min(1)).min(1).max(30).optional(),
   durationSeconds: z.number().int().min(0).max(14400).optional().default(0),
 });
 
@@ -40,7 +41,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const { unitId, answers, durationSeconds } = parsed.data;
+    const { unitId, answers, questionIds, durationSeconds } = parsed.data;
     const unit = getWorksheetUnit(unitId);
     if (!unit) {
       return NextResponse.json({ error: 'ไม่พบแบบฝึกหัดชุดนี้' }, { status: 404 });
@@ -93,7 +94,17 @@ export async function POST(request: Request) {
 
     const wrongWordsToTrack: Array<{ word: string; meaning: string }> = [];
 
-    for (const q of unit.questions) {
+    const questionMap = new Map(unit.questions.map((q) => [q.id, q]));
+    const minExpected = Math.min(10, unit.questions.length);
+    const uniqueRequested = questionIds
+      ? Array.from(new Set(questionIds))
+          .map((id) => questionMap.get(id))
+          .filter((q): q is (typeof unit.questions)[number] => Boolean(q))
+      : [];
+    const targetQuestions =
+      uniqueRequested.length >= minExpected ? uniqueRequested : unit.questions;
+
+    for (const q of targetQuestions) {
       const submitted = (answers[q.id] || '').trim();
       const normSub = normalizeAnswer(submitted);
       const normExp = normalizeAnswer(q.answer);
@@ -125,7 +136,7 @@ export async function POST(request: Request) {
       });
     }
 
-    const totalQuestions = Math.max(1, unit.questions.length);
+    const totalQuestions = Math.max(1, targetQuestions.length);
     const score = correctCount;
     const maxScore = totalQuestions;
     const accuracy = Math.round((correctCount / totalQuestions) * 100);

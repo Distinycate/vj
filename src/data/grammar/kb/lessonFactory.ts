@@ -1,4 +1,5 @@
 import { buildSyntaxTreeFromBracket } from '../../../lib/grammar/syntaxTree.ts';
+import { balanceKbQuestionOptions, hashString } from '../../../lib/grammar/optionShuffle.ts';
 import type {
   AnalyzedToken,
   CommonErrorItem,
@@ -116,9 +117,10 @@ function buildQuestion(
   idx: number,
   q: CompactQuestionInput,
   defaultTag: string,
+  targetSlot: number,
 ): GrammarQuestion {
   const num = String(idx + 1).padStart(2, '0');
-  return {
+  const raw: GrammarQuestion = {
     id: `${lessonId}-${prefix}${num}`,
     lessonId,
     objectiveId: `${lessonId}-OBJ1`,
@@ -137,6 +139,7 @@ function buildQuestion(
     reviewStatus: 'published',
     allowAmbiguousMultipleAnswers: q.allowAmbiguousMultipleAnswers,
   };
+  return balanceKbQuestionOptions(raw, targetSlot);
 }
 
 export function createFullLesson(input: CompactLessonInput): GrammarLesson {
@@ -228,6 +231,10 @@ export function createFullLesson(input: CompactLessonInput): GrammarLesson {
     ...err,
   }));
 
+  const baseSlot = hashString(input.id) % 4;
+  let mcqSlotCursor = 0;
+  const nextSlot = () => (baseSlot + mcqSlotCursor++) % 4;
+
   return {
     id: input.id,
     curriculum,
@@ -249,13 +256,13 @@ export function createFullLesson(input: CompactLessonInput): GrammarLesson {
     exceptions,
     commonErrors,
     guidedPractice: input.guidedPractice.map((q, i) =>
-      buildQuestion(input.id, 'GP', i, q, moduleId),
+      buildQuestion(input.id, 'GP', i, q, moduleId, nextSlot()),
     ),
     independentPractice: input.independentPractice.map((q, i) =>
-      buildQuestion(input.id, 'IP', i, q, moduleId),
+      buildQuestion(input.id, 'IP', i, q, moduleId, nextSlot()),
     ),
     assessment: input.assessment.map((q, i) =>
-      buildQuestion(input.id, 'AS', i, q, moduleId),
+      buildQuestion(input.id, 'AS', i, q, moduleId, nextSlot()),
     ),
     summary: {
       keyTakeawaysTh: input.summary,
@@ -263,7 +270,7 @@ export function createFullLesson(input: CompactLessonInput): GrammarLesson {
     },
     relatedLessons: input.relatedLessons,
     nextLessonId: input.nextLessonId,
-    masteryThreshold: 85,
+    masteryThreshold: 80,
     status: 'published',
     version: 1,
   };

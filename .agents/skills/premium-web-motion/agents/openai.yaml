@@ -1,0 +1,7 @@
+interface:
+  display_name: "Premium Web Motion"
+  short_description: "ออกแบบการเคลื่อนไหวและรองรับโหมดลดการเคลื่อนไหว"
+  default_prompt: "ใช้ $premium-web-motion ออกแบบเอฟเฟกต์เปลี่ยนภาพสินค้าให้ลื่นไหลและรองรับโหมดลดการเคลื่อนไหว"
+
+policy:
+  allow_implicit_invocation: true

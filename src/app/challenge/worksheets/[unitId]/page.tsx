@@ -182,6 +182,7 @@ export default function WorksheetRoomPage({ params }: PageProps) {
         body: JSON.stringify({
           unitId: unit.unitId,
           answers,
+          questionIds: displayedQuestions.map((q) => q.id),
           durationSeconds,
         }),
       });
@@ -209,6 +210,7 @@ export default function WorksheetRoomPage({ params }: PageProps) {
         payload: {
           unitId: unit.unitId,
           answers,
+          questionIds: displayedQuestions.map((q) => q.id),
           durationSeconds,
         },
       });

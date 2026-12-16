@@ -20,6 +20,7 @@ export interface ClassroomPacingState {
 export const PACING_STORAGE_KEY = 'vj_teacher_classroom_pacing_v1';
 
 export const DEFAULT_ROOMS_BY_TRACK: Record<ClassroomTrackId, string[]> = {
+  CORE: ['ม.1/1', 'ม.1/2', 'ม.2/1', 'ม.2/2', 'ม.3/1', 'ม.3/2'],
   M1: ['ม.1/1', 'ม.1/2'],
   M2: ['ม.2/1', 'ม.2/2'],
   M3_ONET: ['ม.3/1', 'ม.3/2'],
@@ -29,12 +30,14 @@ export const DEFAULT_ROOMS_BY_TRACK: Record<ClassroomTrackId, string[]> = {
 export function createDefaultPacingState(): ClassroomPacingState {
   return {
     roomsByTrack: {
+      CORE: [...DEFAULT_ROOMS_BY_TRACK.CORE],
       M1: [...DEFAULT_ROOMS_BY_TRACK.M1],
       M2: [...DEFAULT_ROOMS_BY_TRACK.M2],
       M3_ONET: [...DEFAULT_ROOMS_BY_TRACK.M3_ONET],
       HIGH_SCHOOL_B2: [...DEFAULT_ROOMS_BY_TRACK.HIGH_SCHOOL_B2],
     },
     activeRoomByTrack: {
+      CORE: DEFAULT_ROOMS_BY_TRACK.CORE[0],
       M1: DEFAULT_ROOMS_BY_TRACK.M1[0],
       M2: DEFAULT_ROOMS_BY_TRACK.M2[0],
       M3_ONET: DEFAULT_ROOMS_BY_TRACK.M3_ONET[0],

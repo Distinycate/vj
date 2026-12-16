@@ -13,8 +13,8 @@ export default async function GrammarLessonPage({ params }: LessonPageProps) {
   if (!lesson) notFound();
 
   const mod = getModuleById(lesson.moduleId);
-  const backHref = mod ? `/grammar/${mod.curriculum}/${mod.id}` : '/grammar';
-  const backLabel = mod ? `กลับไป ${mod.id}: ${mod.title.en}` : 'กลับหน้าหลักสูตร Grammar';
+  const backHref = '/grammar?tab=exercises';
+  const backLabel = mod ? `กลับหน้าไวยากรณ์ (${mod.id})` : 'กลับหน้าไวยากรณ์';
 
   return (
     <div className="min-h-screen bg-[#060813] text-slate-100 pb-16">

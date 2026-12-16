@@ -29,7 +29,7 @@ test('1. Worksheets dataset completeness (57 units across M1, M2, M3) and struct
     unitIdSet.add(unit.unitId);
 
     assert.ok(unit.title, `Unit ${unit.unitId} must have a title`);
-    assert.ok(unit.questions.length >= 7, `Unit ${unit.unitId} must have at least 7 questions`);
+    assert.ok(unit.questions.length >= 10, `Unit ${unit.unitId} must have at least 10 questions`);
 
     const bankLower = unit.wordBank
       ? new Set(unit.wordBank.map((w) => w.toLowerCase().trim()))
@@ -158,19 +158,21 @@ test('5. P.P.5 authentic assessment integration with worksheet metrics', () => {
   assert.ok(getStudentRationale(diligentWorksheetStudent).includes('ส่งใบงานคำศัพท์ครบ 5 บท'));
 });
 
-test('6. Anti-pattern shuffle breaks 1-to-1 wordBank ordering across all 57 units and varies by seed', () => {
+test('6. Anti-pattern shuffle standardizes to 10 questions/round, breaks 1-to-1 wordBank ordering, and varies by seed', () => {
   for (const unit of ALL_WORKSHEETS) {
     const s1 = buildShuffledWorksheetSession(unit, hashSeed(unit.unitId));
     const s2 = buildShuffledWorksheetSession(unit, hashSeed(unit.unitId) + 123456);
 
-    assert.equal(s1.questions.length, unit.questions.length);
-    assert.deepEqual(
-      s1.questions.map((q) => q.id).sort(),
-      unit.questions.map((q) => q.id).sort()
-    );
+    assert.equal(s1.questions.length, 10, `Unit ${unit.unitId} session must sample 10 questions`);
+    const unitIdSet = new Set(unit.questions.map((q) => q.id));
+    assert.ok(s1.questions.every((q) => unitIdSet.has(q.id)));
 
     if (unit.wordBank && unit.wordBank.length >= 4) {
-      assert.equal(s1.wordBank.length, unit.wordBank.length);
+      assert.equal(
+        s1.wordBank.length,
+        Math.min(10, unit.wordBank.length),
+        `Unit ${unit.unitId} wordBank must match sampled round size`
+      );
       let exactPosMatches = 0;
       for (let i = 0; i < Math.min(s1.wordBank.length, s1.questions.length); i++) {
         if (s1.wordBank[i].trim().toLowerCase() === s1.questions[i].answer.trim().toLowerCase()) {
@@ -184,7 +186,7 @@ test('6. Anti-pattern shuffle breaks 1-to-1 wordBank ordering across all 57 unit
       );
       assert.notDeepEqual(
         s1.wordBank.map((w) => w.toLowerCase()),
-        unit.wordBank.map((w) => w.toLowerCase()),
+        unit.wordBank.slice(0, 10).map((w) => w.toLowerCase()),
         `Unit ${unit.unitId} wordBank must not keep static source order`
       );
       assert.notDeepEqual(

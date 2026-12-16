@@ -48,8 +48,8 @@ const groups: { label: string; items: MenuItem[] }[] = [
     { section: 'risks', label: 'นักเรียนที่ต้องติดตาม', icon: AlertTriangle },
   ] },
   { label: 'การสอนและวัดผล', items: [
-    { href: '/admin/teach', label: 'โหมดสอน Grammar และ O-NET', icon: GraduationCap },
-    { href: '/admin/grammar', label: 'Grammar Knowledge Base', icon: BookOpen },
+    { href: '/admin/teach', label: 'โหมดสอน Grammar (หน้าชั้น)', icon: GraduationCap },
+    { href: '/admin/grammar', label: 'คะแนนแบบฝึกไวยากรณ์', icon: BookOpen },
     { href: '/admin/worksheets', label: 'แบบฝึกหัดคำศัพท์', icon: BookOpen },
     { section: 'onet', label: 'วิเคราะห์ผล O-NET', icon: Target },
     { section: 'pre-post', label: 'คะแนนก่อน–หลังเรียน', icon: Activity },

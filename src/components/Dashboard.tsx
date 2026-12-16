@@ -15,19 +15,19 @@ import dynamic from 'next/dynamic';
 import { loadMyTeams, loadTeamLeaderboard } from '@/utils/teamBattleEngine';
 import { Users, Target, Zap, BrainCircuit } from 'lucide-react';
 import StudentHero from '@/components/StudentHero';
-import StudentTeamCard from '@/components/StudentTeamCard';
-import TeamLeaderboard from '@/components/TeamLeaderboard';
 import CoopGoals from '@/components/CoopGoals';
 
+const StudentTeamCard = dynamic(() => import('@/components/StudentTeamCard'));
+const TeamLeaderboard = dynamic(() => import('@/components/TeamLeaderboard'));
 const StudentVerificationModal = dynamic(() => import('@/components/StudentVerificationModal'));
 const ShopModal = dynamic(() => import('@/components/ShopModal'));
 const CardCenterModal = dynamic(() => import('@/components/CardCenterModal'));
 const GrandmasterBossModal = dynamic(() => import('@/components/GrandmasterBossModal'));
-import ProgressStats from '@/components/dashboard/ProgressStats';
-import QuestList from '@/components/dashboard/QuestList';
+const ProgressStats = dynamic(() => import('@/components/dashboard/ProgressStats'));
+const QuestList = dynamic(() => import('@/components/dashboard/QuestList'));
 import FeaturedEventBanners from '@/components/dashboard/FeaturedEventBanners';
-import SpacedRepetitionTab from '@/components/dashboard/SpacedRepetitionTab';
-import WordCollectionTab from '@/components/dashboard/WordCollectionTab';
+const SpacedRepetitionTab = dynamic(() => import('@/components/dashboard/SpacedRepetitionTab'));
+const WordCollectionTab = dynamic(() => import('@/components/dashboard/WordCollectionTab'));
 import CefrFourSkillsHubCard from '@/components/CefrFourSkillsHubCard';
 
 const CARD_RARITY_RANK: Record<string, number> = { N: 0, R: 1, SR: 2, SSR: 3, UR: 4 };
@@ -799,42 +799,34 @@ export default function Dashboard() {
         {/* Quick Study Links inside Roadmap only */}
         {activeTab === 'roadmap' && !isExternalUser && (
           <div className="space-y-3">
-            <div className="grid grid-cols-2 sm:grid-cols-6 gap-2">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
               <Link
                 href="/grammar"
-                className="min-h-11 flex items-center justify-center gap-1.5 text-xs text-sky-200 hover:text-white bg-sky-950/40 hover:bg-sky-900/50 border border-sky-500/40 px-3 py-2 rounded-xl transition-colors font-black"
+                className="min-h-14 flex flex-col justify-center gap-0.5 text-left bg-gradient-to-br from-sky-950/70 to-slate-900 hover:from-sky-900/70 border border-sky-500/40 px-3.5 py-2.5 rounded-2xl transition"
               >
-                <span>🎓 Grammar KB</span>
-              </Link>
-              <Link
-                href="/challenge/grammar-bible"
-                className="min-h-11 flex items-center justify-center gap-1.5 text-xs text-emerald-200 hover:text-white bg-emerald-950/40 hover:bg-emerald-900/50 border border-emerald-500/40 px-3 py-2 rounded-xl transition-colors font-black"
-              >
-                <span>📚 คัมภีร์แกรมม่า</span>
+                <span className="text-xs sm:text-sm font-black text-sky-200">📚 ไวยากรณ์</span>
+                <span className="text-[10px] font-bold text-sky-300/75">บทที่ 1–20 • แบบฝึก &amp; เกม</span>
               </Link>
               <Link
                 href="/challenge/worksheets"
-                className="min-h-11 flex items-center justify-center gap-1.5 text-xs text-slate-200 hover:text-white bg-slate-900 hover:bg-slate-800 border border-slate-800 px-3 py-2 rounded-xl transition-colors font-bold"
+                className="min-h-14 flex flex-col justify-center gap-0.5 text-left bg-gradient-to-br from-emerald-950/50 to-slate-900 hover:from-emerald-900/50 border border-emerald-500/30 px-3.5 py-2.5 rounded-2xl transition"
               >
-                <span>📖 ใบงานคำศัพท์</span>
-              </Link>
-              <Link
-                href="/challenge/grammar"
-                className="min-h-11 flex items-center justify-center gap-1.5 text-xs text-slate-200 hover:text-white bg-slate-900 hover:bg-slate-800 border border-slate-800 px-3 py-2 rounded-xl transition-colors font-bold"
-              >
-                <span>⚡ สูตรลัดไวยากรณ์</span>
+                <span className="text-xs sm:text-sm font-black text-emerald-200">📖 ใบงานคำศัพท์</span>
+                <span className="text-[10px] font-bold text-slate-400">รอบละ 10 ข้อ • สุ่มใหม่</span>
               </Link>
               <Link
                 href="/challenge/onet"
-                className="min-h-11 flex items-center justify-center gap-1.5 text-xs text-slate-200 hover:text-white bg-slate-900 hover:bg-slate-800 border border-slate-800 px-3 py-2 rounded-xl transition-colors font-bold"
+                className="min-h-14 flex flex-col justify-center gap-0.5 text-left bg-slate-900/90 hover:bg-slate-800 border border-slate-800 hover:border-slate-700 px-3.5 py-2.5 rounded-2xl transition"
               >
-                <span>🎯 O-NET Challenge</span>
+                <span className="text-xs sm:text-sm font-black text-amber-200">🎯 O-NET Challenge</span>
+                <span className="text-[10px] font-bold text-slate-400">ตะลุยข้อสอบจริง ม.3</span>
               </Link>
               <Link
                 href="/events"
-                className="min-h-11 flex items-center justify-center gap-1.5 text-xs text-slate-200 hover:text-white bg-slate-900 hover:bg-slate-800 border border-slate-800 px-3 py-2 rounded-xl transition-colors font-bold"
+                className="min-h-14 flex flex-col justify-center gap-0.5 text-left bg-slate-900/90 hover:bg-slate-800 border border-slate-800 hover:border-slate-700 px-3.5 py-2.5 rounded-2xl transition"
               >
-                <span>⭐ กิจกรรม / ซ่อมเสริม</span>
+                <span className="text-xs sm:text-sm font-black text-violet-200">⭐ กิจกรรม / ซ่อมเสริม</span>
+                <span className="text-[10px] font-bold text-slate-400">ภารกิจพิเศษ &amp; แก้ 0/ร</span>
               </Link>
             </div>
             <CefrFourSkillsHubCard />

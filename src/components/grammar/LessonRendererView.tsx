@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import {
   AlertTriangle,
@@ -24,14 +24,19 @@ import {
 import type {
   GrammarLesson,
   GrammarQuestion,
-  PublicGrammarQuestion,
 } from '@/lib/grammar/types';
 import {
   GRAMMATICAL_FUNCTIONS,
   WORD_CLASS_TAXONOMY,
   getMasteryBand,
 } from '@/lib/grammar/taxonomy';
-import { gradeQuestionResponse, type GradeResult } from '@/lib/grammar/validation';
+import {
+  gradeQuestionResponse,
+  normalizeAnswerText,
+  type GradeResult,
+} from '@/lib/grammar/validation';
+import { getRuntimeShuffledOptions, hashString } from '@/lib/grammar/optionShuffle';
+import { findUnifiedStepByKbLessonId } from '@/lib/grammar/unifiedCourseMeta';
 import SyntaxTreeVisualizer from './SyntaxTreeVisualizer';
 import { speakWithWebSpeech, cancelAudio } from '@/utils/audio';
 
@@ -48,9 +53,30 @@ export default function LessonRendererView({
   backHref,
   backLabel,
 }: LessonRendererViewProps) {
+  const [deepMode, setDeepMode] = useState(false);
+  const [sessionSeed, setSessionSeed] = useState<number>(() => hashString(lesson.id));
   const [activeTab, setActiveTab] = useState<LessonTab>('learn');
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [show3DAnalysis, setShow3DAnalysis] = useState(true);
+
+  useEffect(() => {
+    setSessionSeed(Math.floor(Math.random() * 2147483647) || 1);
+  }, [lesson.id]);
+
+  const unifiedStep = useMemo(() => findUnifiedStepByKbLessonId(lesson.id), [lesson.id]);
+
+  const quickExamples = useMemo(() => {
+    const picked: typeof lesson.examples = [];
+    for (const lvl of ['easy', 'medium', 'hard'] as const) {
+      const found = lesson.examples.find((ex) => ex.level === lvl && !picked.includes(ex));
+      if (found) picked.push(found);
+    }
+    for (const ex of lesson.examples) {
+      if (picked.length >= 3) break;
+      if (!picked.includes(ex)) picked.push(ex);
+    }
+    return picked.slice(0, 3);
+  }, [lesson.examples]);
 
   // Guided & Independent Practice local interactive state
   const [practiceAnswers, setPracticeAnswers] = useState<Record<string, string>>({});
@@ -145,6 +171,7 @@ export default function LessonRendererView({
     setAssessmentAnswers({});
     setAssessmentResult(null);
     setAssessmentError(null);
+    setSessionSeed(Math.floor(Math.random() * 2147483647) || Date.now());
   };
 
   const assessmentBand = useMemo(
@@ -156,6 +183,19 @@ export default function LessonRendererView({
     const selected = practiceAnswers[q.id] ?? '';
     const checked = practiceChecked[q.id];
     const hintOpen = Boolean(openHints[q.id]);
+    const displayOptions =
+      q.options && q.options.length > 0 ? getRuntimeShuffledOptions(q, sessionSeed) : [];
+    const correctAnswerText =
+      displayOptions.length > 0
+        ? displayOptions
+            .filter((o) =>
+              q.acceptedAnswers.some(
+                (a) => normalizeAnswerText(a) === normalizeAnswerText(o.canonicalId),
+              ),
+            )
+            .map((o) => `${o.displayLabel}. ${o.text}`)
+            .join(' / ')
+        : q.acceptedAnswers.join(' / ');
 
     return (
       <div
@@ -194,16 +234,16 @@ export default function LessonRendererView({
           </div>
         )}
 
-        {q.options && q.options.length > 0 ? (
+        {displayOptions.length > 0 ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            {q.options.map((opt) => {
-              const isSelected = selected === opt.id || selected === opt.text;
+            {displayOptions.map((opt) => {
+              const isSelected = selected === opt.canonicalId || selected === opt.text;
               return (
                 <button
-                  key={opt.id}
+                  key={opt.canonicalId}
                   type="button"
                   onClick={() =>
-                    setPracticeAnswers((prev) => ({ ...prev, [q.id]: opt.id }))
+                    setPracticeAnswers((prev) => ({ ...prev, [q.id]: opt.canonicalId }))
                   }
                   className={`text-left px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm font-semibold transition cursor-pointer flex items-start gap-2 ${
                     isSelected
@@ -212,7 +252,7 @@ export default function LessonRendererView({
                   }`}
                 >
                   <span className="px-1.5 py-0.5 rounded bg-slate-800 text-slate-200 text-[11px] font-black shrink-0">
-                    {opt.label}
+                    {opt.displayLabel}
                   </span>
                   <span>{opt.text}</span>
                 </button>
@@ -260,7 +300,7 @@ export default function LessonRendererView({
               ) : (
                 <>
                   <XCircle className="w-4 h-4 text-rose-400" />
-                  <span>ยังไม่ถูก — คำตอบที่ถูกคือ: {checked.acceptedAnswers.join(' / ')}</span>
+                  <span>ยังไม่ถูก — คำตอบที่ถูกคือ: {correctAnswerText}</span>
                 </>
               )}
             </div>
@@ -276,6 +316,167 @@ export default function LessonRendererView({
     );
   };
 
+  if (!deepMode) {
+    return (
+      <div className="max-w-4xl mx-auto px-4 py-6 space-y-6">
+        {/* Top Nav */}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <Link
+            href={backHref}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs sm:text-sm font-bold text-slate-200"
+          >
+            <span>← {backLabel}</span>
+          </Link>
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setSoundEnabled((v) => !v)}
+              aria-label={soundEnabled ? 'ปิดเสียงอ่าน' : 'เปิดเสียงอ่าน'}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-slate-300 hover:text-white cursor-pointer"
+            >
+              {soundEnabled ? (
+                <Volume2 className="w-4 h-4 text-emerald-400" />
+              ) : (
+                <VolumeX className="w-4 h-4 text-slate-500" />
+              )}
+              <span>{soundEnabled ? 'เสียงเปิด' : 'ปิดเสียง'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setDeepMode(true)}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-sky-300 cursor-pointer"
+            >
+              <span>🔬 ดูแบบเจาะลึก</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Simple Title Card */}
+        <section className="rounded-3xl bg-slate-900/85 border border-slate-800 p-5 sm:p-6 space-y-2">
+          <div className="flex flex-wrap items-center gap-2">
+            {unifiedStep && (
+              <span className="px-3 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-xs font-black">
+                บทที่ {unifiedStep.order}
+              </span>
+            )}
+            <span className="px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300 text-xs font-bold">
+              สรุปอ่านง่าย (อ่านจบใน 2 นาที)
+            </span>
+          </div>
+          <h1 className="text-xl sm:text-2xl font-black text-white">{lesson.title.th}</h1>
+          <p className="text-xs sm:text-sm font-bold text-sky-300">{lesson.title.en}</p>
+        </section>
+
+        {/* 1. หลักจำ */}
+        <section className="rounded-2xl bg-slate-900/80 border border-slate-800 p-5 space-y-3">
+          <h2 className="text-base font-black text-emerald-300 flex items-center gap-2">
+            <Lightbulb className="w-4 h-4" />
+            <span>1. หลักจำง่ายๆ</span>
+          </h2>
+          {lesson.structurePatterns.slice(0, 2).map((p) => (
+            <div key={p.id} className="rounded-xl bg-slate-950 border border-slate-800 p-3.5 space-y-1.5">
+              <div className="px-3 py-2 rounded-lg bg-sky-950/50 border border-sky-500/30 text-sm sm:text-base font-black text-sky-200 font-mono">
+                {p.formula}
+              </div>
+              <p className="text-xs sm:text-sm text-slate-200 leading-relaxed">{p.usageNoteTh}</p>
+            </div>
+          ))}
+          {lesson.grammarRules[0] && (
+            <p className="text-xs sm:text-sm text-slate-200 bg-slate-950/70 border border-slate-800 rounded-xl p-3.5 leading-relaxed">
+              📌 {lesson.grammarRules[0].ruleTh}
+            </p>
+          )}
+        </section>
+
+        {/* 2. ตัวอย่าง 3 ประโยค */}
+        <section className="rounded-2xl bg-slate-900/80 border border-slate-800 p-5 space-y-3">
+          <h2 className="text-base font-black text-sky-300 flex items-center gap-2">
+            <BookOpen className="w-4 h-4" />
+            <span>2. ตัวอย่าง 3 ประโยค (กดฟังเสียงได้)</span>
+          </h2>
+          <div className="space-y-2.5">
+            {quickExamples.map((ex) => (
+              <div
+                key={ex.id}
+                className="rounded-xl bg-slate-950/80 border border-slate-800 p-4 flex items-start justify-between gap-3"
+              >
+                <div className="space-y-1">
+                  <p className="text-sm sm:text-base font-black text-white">{ex.sentence}</p>
+                  <p className="text-xs sm:text-sm text-emerald-300">{ex.translationTh}</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => speak(ex.sentence)}
+                  aria-label={`ฟังเสียงประโยค ${ex.sentence}`}
+                  className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 text-xs font-bold cursor-pointer"
+                >
+                  <Volume2 className="w-3.5 h-3.5" />
+                  <span>ฟังเสียง</span>
+                </button>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* 3. จุดที่ชอบทำผิด */}
+        {lesson.commonErrors.length > 0 && (
+          <section className="rounded-2xl bg-slate-900/80 border border-rose-500/30 p-5 space-y-3">
+            <h2 className="text-base font-black text-rose-300 flex items-center gap-2">
+              <AlertTriangle className="w-4 h-4" />
+              <span>3. จุดที่ชอบทำผิด (ระวัง!)</span>
+            </h2>
+            <div className="space-y-2.5">
+              {lesson.commonErrors.slice(0, 3).map((err) => (
+                <div
+                  key={err.id}
+                  className="rounded-xl bg-slate-950/80 border border-slate-800 p-3.5 space-y-1 text-xs sm:text-sm"
+                >
+                  <p className="text-rose-300 line-through font-bold">✗ {err.incorrect}</p>
+                  <p className="text-emerald-300 font-black">✓ {err.corrected}</p>
+                  <p className="text-slate-300 text-xs">{err.whyTh}</p>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* 4. สรุปสั้น */}
+        {lesson.summary.keyTakeawaysTh.length > 0 && (
+          <section className="rounded-2xl bg-slate-900/80 border border-slate-800 p-5 space-y-2.5">
+            <h2 className="text-base font-black text-white">4. สรุปสั้นๆ ก่อนทำแบบฝึก</h2>
+            <ul className="space-y-1.5">
+              {lesson.summary.keyTakeawaysTh.map((item, i) => (
+                <li key={i} className="text-xs sm:text-sm text-slate-200 flex items-start gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {/* CTAs */}
+        <section className="flex flex-wrap items-center gap-3 pt-1">
+          {unifiedStep && (
+            <Link
+              href={`/grammar/practice/${unifiedStep.order}`}
+              className="flex-1 min-w-[200px] text-center px-5 py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-black transition shadow-lg"
+            >
+              ✏️ ทำแบบฝึก 10 ข้อ (บทที่ {unifiedStep.order})
+            </Link>
+          )}
+          <Link
+            href={`/grammar/games/sentence-builder?module=${encodeURIComponent(lesson.moduleId)}`}
+            className="flex-1 min-w-[180px] text-center px-5 py-3.5 rounded-2xl bg-violet-500/20 hover:bg-violet-500/30 border border-violet-400/40 text-violet-200 text-sm font-black transition"
+          >
+            🎮 เล่นเกมบทนี้ (ไม่เก็บคะแนน)
+          </Link>
+        </section>
+      </div>
+    );
+  }
+
   return (
     <div className="max-w-5xl mx-auto px-4 py-6 space-y-6">
       {/* Top Nav */}
@@ -288,6 +489,13 @@ export default function LessonRendererView({
         </Link>
 
         <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setDeepMode(false)}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-xs font-black text-emerald-300 cursor-pointer"
+          >
+            <span>📖 โหมดสรุปอ่านง่าย</span>
+          </button>
           <button
             type="button"
             onClick={() => setSoundEnabled((v) => !v)}
@@ -682,9 +890,24 @@ export default function LessonRendererView({
             </div>
           )}
 
-          {lesson.assessment.map((q: PublicGrammarQuestion | GrammarQuestion, idx) => {
+          {lesson.assessment.map((q: GrammarQuestion, idx) => {
             const selected = assessmentAnswers[q.id] ?? '';
             const itemResult = assessmentResult?.results.find((r) => r.questionId === q.id);
+            const displayOptions =
+              q.options && q.options.length > 0
+                ? getRuntimeShuffledOptions(q, sessionSeed + idx * 13)
+                : [];
+            const correctText =
+              displayOptions.length > 0
+                ? displayOptions
+                    .filter((o) =>
+                      q.acceptedAnswers.some(
+                        (a) => normalizeAnswerText(a) === normalizeAnswerText(o.canonicalId),
+                      ),
+                    )
+                    .map((o) => `${o.displayLabel}. ${o.text}`)
+                    .join(' / ')
+                : q.acceptedAnswers.join(' / ');
 
             return (
               <div
@@ -698,17 +921,17 @@ export default function LessonRendererView({
                 <p className="text-sm sm:text-base font-bold text-white">{q.promptTh}</p>
                 {q.promptEn && <p className="text-xs sm:text-sm text-sky-300">{q.promptEn}</p>}
 
-                {q.options && q.options.length > 0 ? (
+                {displayOptions.length > 0 ? (
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    {q.options.map((opt) => {
-                      const isSelected = selected === opt.id;
+                    {displayOptions.map((opt) => {
+                      const isSelected = selected === opt.canonicalId;
                       return (
                         <button
-                          key={opt.id}
+                          key={opt.canonicalId}
                           type="button"
                           disabled={Boolean(assessmentResult)}
                           onClick={() =>
-                            setAssessmentAnswers((prev) => ({ ...prev, [q.id]: opt.id }))
+                            setAssessmentAnswers((prev) => ({ ...prev, [q.id]: opt.canonicalId }))
                           }
                           className={`text-left px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm font-semibold transition cursor-pointer flex items-start gap-2 ${
                             isSelected
@@ -717,7 +940,7 @@ export default function LessonRendererView({
                           }`}
                         >
                           <span className="px-1.5 py-0.5 rounded bg-slate-800 text-slate-200 text-[11px] font-black shrink-0">
-                            {opt.label}
+                            {opt.displayLabel}
                           </span>
                           <span>{opt.text}</span>
                         </button>
@@ -748,7 +971,7 @@ export default function LessonRendererView({
                     <p className="font-black">
                       {itemResult.isCorrect
                         ? '✓ ถูกต้อง'
-                        : `✗ ผิด — คำตอบที่ถูก: ${itemResult.acceptedAnswers.join(' / ')}`}
+                        : `✗ ผิด — คำตอบที่ถูก: ${correctText || itemResult.acceptedAnswers.join(' / ')}`}
                     </p>
                     {itemResult.distractorExplanationTh && (
                       <p className="text-amber-200">

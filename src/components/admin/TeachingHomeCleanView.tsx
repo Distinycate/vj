@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo, useState, useSyncExternalStore } from 'react';
+import React, { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import {
   ArrowRight,
@@ -168,7 +168,17 @@ export default function TeachingHomeCleanView({
   onOpenPdfModal,
 }: TeachingHomeCleanViewProps) {
   const [activePillar, setActivePillar] = useState<HomePillar>('core_tracks');
-  const [curriculumViewMode, setCurriculumViewMode] = useState<'textbook' | 'mastery_ladder' | 'grade_rooms'>('textbook');
+  const [curriculumViewMode, setCurriculumViewMode] = useState<'textbook' | 'mastery_ladder' | 'grade_rooms'>('grade_rooms');
+  const didEnsureCoreRef = useRef(false);
+
+  useEffect(() => {
+    if (!didEnsureCoreRef.current) {
+      didEnsureCoreRef.current = true;
+      if (activeTrackId !== 'CORE') {
+        onSelectTrack('CORE');
+      }
+    }
+  }, [activeTrackId, onSelectTrack]);
   const [activeStageNum, setActiveStageNum] = useState<MasteryStageNumber>(1);
   const [bibleInitialSheetId, setBibleInitialSheetId] = useState<string>('parts-of-speech');
   const [archiveSearch, setArchiveSearch] = useState<string>('');
@@ -340,36 +350,36 @@ export default function TeachingHomeCleanView({
             <div className="flex flex-wrap gap-1.5 bg-slate-950 p-1 rounded-xl border border-slate-800">
               <button
                 type="button"
-                onClick={() => setCurriculumViewMode('textbook')}
+                onClick={() => setCurriculumViewMode('grade_rooms')}
                 className={`px-3.5 py-2 rounded-lg text-xs sm:text-sm font-black transition cursor-pointer ${
-                  curriculumViewMode === 'textbook'
+                  curriculumViewMode === 'grade_rooms'
                     ? 'bg-emerald-400 text-slate-950 shadow'
                     : 'text-slate-300 hover:bg-slate-800'
                 }`}
               >
-                📖 หนังสือเรียน (บทที่ 1 A–Z → บทที่ 51 C2)
+                🎯 เส้นทางสอนหลัก (ทุกห้อง บทที่ 1→20)
+              </button>
+              <button
+                type="button"
+                onClick={() => setCurriculumViewMode('textbook')}
+                className={`px-3.5 py-2 rounded-lg text-xs sm:text-sm font-black transition cursor-pointer ${
+                  curriculumViewMode === 'textbook'
+                    ? 'bg-sky-400 text-slate-950 shadow'
+                    : 'text-slate-300 hover:bg-slate-800'
+                }`}
+              >
+                📖 หนังสือเรียน (51 บท)
               </button>
               <button
                 type="button"
                 onClick={() => setCurriculumViewMode('mastery_ladder')}
                 className={`px-3.5 py-2 rounded-lg text-xs sm:text-sm font-black transition cursor-pointer ${
                   curriculumViewMode === 'mastery_ladder'
-                    ? 'bg-sky-400 text-slate-950 shadow'
-                    : 'text-slate-300 hover:bg-slate-800'
-                }`}
-              >
-                🪜 สารบัญ 7 ภาค (Pre-A1 → C2)
-              </button>
-              <button
-                type="button"
-                onClick={() => setCurriculumViewMode('grade_rooms')}
-                className={`px-3.5 py-2 rounded-lg text-xs sm:text-sm font-black transition cursor-pointer ${
-                  curriculumViewMode === 'grade_rooms'
                     ? 'bg-amber-400 text-slate-950 shadow'
                     : 'text-slate-300 hover:bg-slate-800'
                 }`}
               >
-                🏫 ตามชั้นเรียน &amp; บันทึกห้องสอน
+                🪜 สารบัญ 7 ภาค (Pre-A1 → C2)
               </button>
             </div>
           </div>
@@ -535,9 +545,9 @@ export default function TeachingHomeCleanView({
 
           {curriculumViewMode === 'grade_rooms' && (
             <div className="space-y-6">
-          {/* 4 Grade Track Selector Pills */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
-            {CLASSROOM_TEACHING_TRACKS.map((track) => {
+          {/* Unified CORE Track Pill + Collapsed Legacy / High School Tracks */}
+          <div className="space-y-3">
+            {CLASSROOM_TEACHING_TRACKS.filter((t) => t.id === 'CORE').map((track) => {
               const isSelected = track.id === activeTrackId;
               const style = TRACK_ACCENT_STYLES[track.accentColor];
               return (
@@ -545,30 +555,79 @@ export default function TeachingHomeCleanView({
                   key={track.id}
                   type="button"
                   onClick={() => onSelectTrack(track.id)}
-                  className={`p-3.5 rounded-2xl border text-left transition cursor-pointer ${
+                  className={`w-full p-4 rounded-2xl border text-left transition cursor-pointer flex flex-wrap items-center justify-between gap-3 ${
                     isSelected ? style.pillActive : style.pillIdle
                   }`}
                 >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-sm sm:text-base font-black">{track.shortLabel}</span>
-                    <span
-                      className={`text-[10px] font-black px-2 py-0.5 rounded-full ${
-                        isSelected ? 'bg-slate-950/15 text-slate-950' : 'bg-slate-800 text-slate-300'
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <span className="text-base sm:text-lg font-black">{track.label}</span>
+                      <span
+                        className={`text-[11px] font-black px-2 py-0.5 rounded-full ${
+                          isSelected ? 'bg-slate-950/15 text-slate-950' : 'bg-slate-800 text-emerald-300'
+                        }`}
+                      >
+                        {track.lessons.length} บท
+                      </span>
+                    </div>
+                    <p
+                      className={`text-xs font-bold mt-0.5 ${
+                        isSelected ? 'text-slate-900/80' : 'text-slate-400'
                       }`}
                     >
-                      {track.lessons.length} บท
-                    </span>
+                      {track.description}
+                    </p>
                   </div>
-                  <div
-                    className={`text-[11px] font-bold mt-1 ${
-                      isSelected ? 'text-slate-900/80' : 'text-slate-400'
+                  <span
+                    className={`text-xs font-black px-3 py-1 rounded-xl ${
+                      isSelected ? 'bg-slate-950/15 text-slate-950' : 'bg-slate-800 text-slate-300'
                     }`}
                   >
                     CEFR {track.cefrRange}
-                  </div>
+                  </span>
                 </button>
               );
             })}
+
+            <details className="rounded-2xl bg-slate-900/60 border border-slate-800 px-4 py-3">
+              <summary className="text-xs font-bold text-slate-400 hover:text-slate-200 cursor-pointer select-none">
+                เส้นทางเดิม / เสริม (ม.ปลาย, O-NET)
+              </summary>
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 mt-3">
+                {CLASSROOM_TEACHING_TRACKS.filter((t) => t.id !== 'CORE').map((track) => {
+                  const isSelected = track.id === activeTrackId;
+                  const style = TRACK_ACCENT_STYLES[track.accentColor];
+                  return (
+                    <button
+                      key={track.id}
+                      type="button"
+                      onClick={() => onSelectTrack(track.id)}
+                      className={`p-3 rounded-2xl border text-left transition cursor-pointer ${
+                        isSelected ? style.pillActive : style.pillIdle
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs sm:text-sm font-black">{track.shortLabel}</span>
+                        <span
+                          className={`text-[10px] font-black px-2 py-0.5 rounded-full ${
+                            isSelected ? 'bg-slate-950/15 text-slate-950' : 'bg-slate-800 text-slate-300'
+                          }`}
+                        >
+                          {track.lessons.length} บท
+                        </span>
+                      </div>
+                      <div
+                        className={`text-[11px] font-bold mt-1 ${
+                          isSelected ? 'text-slate-900/80' : 'text-slate-400'
+                        }`}
+                      >
+                        CEFR {track.cefrRange}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </details>
           </div>
 
           {/* Active Track + Per-Classroom Pacing Tracker Bar */}

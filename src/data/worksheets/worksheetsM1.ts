@@ -250,6 +250,8 @@ export const WORKSHEETS_M1: WorksheetUnit[] = [
       'director',
       'dentist',
       'designer',
+      'engineer',
+      'photographer',
     ],
     questions: [
       { id: 'm1_u7_q1', prompt: 'A person whose job is to design new buildings and make sure they are built correctly.', answer: 'architect', thaiMeaning: 'สถาปนิก (ผู้ออกแบบอาคาร)', explanationTh: 'a person who designs buildings (คนออกแบบอาคาร) คือ architect' },
@@ -260,6 +262,8 @@ export const WORKSHEETS_M1: WorksheetUnit[] = [
       { id: 'm1_u7_q6', prompt: 'A person who is in charge of a film, play, or a large company.', answer: 'director', thaiMeaning: 'ผู้กำกับภาพยนตร์ / ผู้อำนวยการ', explanationTh: 'in charge of a film or company คือ director' },
       { id: 'm1_u7_q7', prompt: 'A qualified doctor who takes care of people’s teeth.', answer: 'dentist', thaiMeaning: 'ทันตแพทย์ (หมอฟัน)', explanationTh: 'takes care of people’s teeth (ดูแลรักษาฟัน) คือ dentist' },
       { id: 'm1_u7_q8', prompt: 'A person who imagines and draws plans for clothes, furniture, or websites.', answer: 'designer', thaiMeaning: 'นักออกแบบ (ดีไซเนอร์)', explanationTh: 'draws plans for clothes or furniture คือ designer' },
+      { id: 'm1_u7_q9', prompt: 'A person whose job is to design, build, or repair engines, machines, bridges, or roads.', answer: 'engineer', thaiMeaning: 'วิศวกร', explanationTh: 'design, build, or repair machines and bridges คือ engineer (วิศวกร)' },
+      { id: 'm1_u7_q10', prompt: 'A person who takes photographs, especially as a professional job.', answer: 'photographer', thaiMeaning: 'ช่างภาพ', explanationTh: 'takes photographs as a job คือ photographer (ช่างภาพ)' },
     ],
   },
   {
@@ -473,6 +477,9 @@ export const WORKSHEETS_M1: WorksheetUnit[] = [
       'thirds',
       'Firstly',
       'secondly',
+      'third',
+      'half',
+      'thousand',
     ],
     questions: [
       { id: 'm1_u13_q1', prompt: 'I have ________ apples left in my lunchbox because I ate them all.', answer: 'zero', thaiMeaning: 'ฉันเหลือแอปเปิ้ล 0 ลูกในกล่องข้าวเพราะกินหมดแล้ว', explanationTh: 'ate them all (กินหมดแล้ว) จึงเหลือศูนย์ลูก (zero)' },
@@ -482,6 +489,9 @@ export const WORKSHEETS_M1: WorksheetUnit[] = [
       { id: 'm1_u13_q5', prompt: 'He divided the money into ________ (3 ส่วนเท่าๆ กัน).', answer: 'thirds', thaiMeaning: 'เขาแบ่งเงินออกเป็น 3 ส่วนเท่าๆ กัน', explanationTh: 'การแบ่งเป็นเศษส่วน 3 ส่วนเท่ากัน ใช้คำว่า thirds' },
       { id: 'm1_u13_q6', prompt: '________, I made breakfast in the morning.', answer: 'Firstly', thaiMeaning: 'ลำดับแรก ฉันทำอาหารเช้า', explanationTh: 'ขึ้นต้นประโยคเพื่อบอกขั้นตอนที่ 1 ใช้ Firstly (ประการแรก)' },
       { id: 'm1_u13_q7', prompt: 'First I made breakfast, and ________ I cleaned the kitchen.', answer: 'secondly', thaiMeaning: 'และลำดับที่สอง ฉันทำความสะอาดห้องครัว', explanationTh: 'บอกขั้นตอนถัดมาหลังทำอาหารเช้า คือ secondly (ประการที่สอง)' },
+      { id: 'm1_u13_q8', prompt: 'March is the ________ month of the year.', answer: 'third', thaiMeaning: 'เดือนมีนาคมเป็นเดือนที่ 3 ของปี', explanationTh: 'เดือนมีนาคมเป็นลำดับที่สามของปี ใช้ the third' },
+      { id: 'm1_u13_q9', prompt: 'I ate ________ of the pizza and saved the rest for my sister.', answer: 'half', thaiMeaning: 'ฉันกินพิซซ่าไปครึ่งหนึ่งและเก็บที่เหลือไว้ให้น้องสาว', explanationTh: 'แบ่งครึ่งหนึ่งจากทั้งหมด ใช้ half (of the pizza)' },
+      { id: 'm1_u13_q10', prompt: 'More than two ________ students attend this school.', answer: 'thousand', thaiMeaning: 'มีนักเรียนมากกว่าสองพันคนเรียนที่โรงเรียนนี้', explanationTh: 'two thousand แปลว่า สองพัน (2,000)' },
     ],
   },
   {

@@ -28,10 +28,10 @@ describe('Ordered Classroom Teaching Tracks (Task 1)', () => {
   const validUnitNumbers = new Set(ALL_TEACHING_UNITS.map((u) => u.unitNumber));
   const validBibleIds = new Set(QUICK_GRAMMAR_CHEAT_SHEETS.map((s) => s.id));
 
-  it('defines all 4 ordered grade tracks: M1, M2, M3_ONET, HIGH_SCHOOL_B2', () => {
+  it('defines ordered CORE + 4 grade tracks: CORE, M1, M2, M3_ONET, HIGH_SCHOOL_B2', () => {
     const ids = CLASSROOM_TEACHING_TRACKS.map((t) => t.id);
-    assert.deepEqual(ids, ['M1', 'M2', 'M3_ONET', 'HIGH_SCHOOL_B2']);
-    for (const id of ['M1', 'M2', 'M3_ONET', 'HIGH_SCHOOL_B2'] as ClassroomTrackId[]) {
+    assert.deepEqual(ids, ['CORE', 'M1', 'M2', 'M3_ONET', 'HIGH_SCHOOL_B2']);
+    for (const id of ['CORE', 'M1', 'M2', 'M3_ONET', 'HIGH_SCHOOL_B2'] as ClassroomTrackId[]) {
       const track = getClassroomTrack(id);
       assert.equal(track.id, id);
       assert.ok(track.lessons.length >= 12, `Track ${id} should have at least 12 ordered lessons`);

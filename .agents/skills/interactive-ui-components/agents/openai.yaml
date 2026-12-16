@@ -1,0 +1,7 @@
+interface:
+  display_name: "Interactive UI Components"
+  short_description: "สร้างเมนูและคอมโพเนนต์ที่ใช้ได้ด้วยการแตะและคีย์บอร์ด"
+  default_prompt: "ใช้ $interactive-ui-components ทำเมนูด้านข้างบนมือถือที่เปิดปิดและคืนโฟกัสได้ถูกต้อง"
+
+policy:
+  allow_implicit_invocation: true

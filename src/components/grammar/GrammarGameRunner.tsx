@@ -1,11 +1,12 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import {
   ArrowLeft,
   CheckCircle2,
   RotateCcw,
+  Shuffle,
   Sparkles,
   Trophy,
   Volume2,
@@ -22,6 +23,8 @@ import {
   getSharedQuestionPoolForGame,
   getSyntaxTreeItemsForGame,
 } from '@/lib/grammar/gameAdapters';
+import { ADVANCED_MODULES, FOUNDATION_MODULES } from '@/lib/grammar/catalog';
+import { getRuntimeShuffledOptions, hashString } from '@/lib/grammar/optionShuffle';
 import { WORD_CLASS_LIST, WORD_CLASS_TAXONOMY } from '@/lib/grammar/taxonomy';
 import { normalizeAnswerText } from '@/lib/grammar/validation';
 import SyntaxTreeVisualizer from './SyntaxTreeVisualizer';
@@ -29,15 +32,23 @@ import { puzzleAudio } from '@/lib/puzzle/puzzleAudio';
 
 interface GrammarGameRunnerProps {
   gameType: GrammarGameType;
+  initialModuleId?: string;
 }
 
-export default function GrammarGameRunner({ gameType }: GrammarGameRunnerProps) {
+export default function GrammarGameRunner({
+  gameType,
+  initialModuleId,
+}: GrammarGameRunnerProps) {
   const meta =
     GRAMMAR_GAMES_CATALOG.find((g) => g.id === gameType) ?? GRAMMAR_GAMES_CATALOG[0];
 
-  const [curriculum, setCurriculum] = useState<GrammarCurriculumId | 'all'>(
-    meta.curriculumFocus === 'both' ? 'all' : meta.curriculumFocus,
-  );
+  const [curriculum, setCurriculum] = useState<GrammarCurriculumId | 'all'>(() => {
+    if (initialModuleId?.startsWith('A-')) return 'advanced';
+    if (initialModuleId?.startsWith('F-')) return 'foundation';
+    return meta.curriculumFocus === 'advanced' ? 'advanced' : 'foundation';
+  });
+  const [moduleFilter, setModuleFilter] = useState<string>(initialModuleId ?? 'all');
+  const [sessionSeed, setSessionSeed] = useState<number>(() => hashString(`${gameType}:${initialModuleId ?? 'all'}`));
   const [soundOn, setSoundOn] = useState(true);
   const [index, setIndex] = useState(0);
   const [score, setScore] = useState(0);
@@ -49,36 +60,55 @@ export default function GrammarGameRunner({ gameType }: GrammarGameRunnerProps) 
   } | null>(null);
   const [selectedWordTokens, setSelectedWordTokens] = useState<string[]>([]);
 
-  const curFilter = curriculum === 'all' ? undefined : curriculum;
+  // Randomize seed on client mount so every visit gets fresh questions
+  useEffect(() => {
+    setSessionSeed(Math.floor(Math.random() * 2147483647) || 1);
+  }, [gameType]);
+
+  const availableModules = useMemo(() => {
+    if (curriculum === 'foundation') return FOUNDATION_MODULES;
+    if (curriculum === 'advanced') return ADVANCED_MODULES;
+    return [...FOUNDATION_MODULES, ...ADVANCED_MODULES];
+  }, [curriculum]);
+
+  const filterOpts = useMemo(
+    () => ({
+      curriculum: curriculum === 'all' ? undefined : curriculum,
+      moduleId: moduleFilter === 'all' ? undefined : moduleFilter,
+      limit: 10,
+      seed: sessionSeed,
+    }),
+    [curriculum, moduleFilter, sessionSeed],
+  );
 
   const wchItems = useMemo(
-    () => (gameType === 'word-class-hunter' ? buildWordClassHunterItems(curFilter, 12) : []),
-    [gameType, curFilter],
+    () => (gameType === 'word-class-hunter' ? buildWordClassHunterItems(filterOpts) : []),
+    [gameType, filterOpts],
   );
   const sbItems = useMemo(
-    () => (gameType === 'sentence-builder' ? buildSentenceBuilderItems(curFilter, 12) : []),
-    [gameType, curFilter],
+    () => (gameType === 'sentence-builder' ? buildSentenceBuilderItems(filterOpts) : []),
+    [gameType, filterOpts],
   );
   const ppItems = useMemo(
-    () => (gameType === 'phrase-puzzle' ? buildPhrasePuzzleItems(curFilter, 12) : []),
-    [gameType, curFilter],
+    () => (gameType === 'phrase-puzzle' ? buildPhrasePuzzleItems(filterOpts) : []),
+    [gameType, filterOpts],
   );
   const gdItems = useMemo(
-    () => (gameType === 'grammar-detective' ? buildGrammarDetectiveItems(curFilter, 12) : []),
-    [gameType, curFilter],
+    () => (gameType === 'grammar-detective' ? buildGrammarDetectiveItems(filterOpts) : []),
+    [gameType, filterOpts],
   );
   const stItems = useMemo(
-    () => (gameType === 'syntax-tree-builder' ? getSyntaxTreeItemsForGame(curFilter, 10) : []),
-    [gameType, curFilter],
+    () => (gameType === 'syntax-tree-builder' ? getSyntaxTreeItemsForGame(filterOpts) : []),
+    [gameType, filterOpts],
   );
   const mcqItems = useMemo(
     () =>
       gameType === 'transformation-challenge' ||
       gameType === 'sentence-decoder' ||
       gameType === 'grammar-boss-battle'
-        ? getSharedQuestionPoolForGame(gameType, curFilter, 12)
+        ? getSharedQuestionPoolForGame(gameType, filterOpts)
         : [],
-    [gameType, curFilter],
+    [gameType, filterOpts],
   );
 
   const totalItems =
@@ -108,39 +138,70 @@ export default function GrammarGameRunner({ gameType }: GrammarGameRunnerProps) 
     setIndex((i) => i + 1);
   };
 
-  const resetGame = () => {
+  const resetGame = (reshuffle = true) => {
     setIndex(0);
     setScore(0);
     setAnsweredCount(0);
     setFeedback(null);
     setSelectedWordTokens([]);
+    if (reshuffle) {
+      setSessionSeed(Math.floor(Math.random() * 2147483647) || Date.now());
+    }
   };
 
   return (
     <div className="max-w-4xl mx-auto px-4 py-6 space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
-          href="/grammar/games"
+          href="/grammar?tab=games"
           className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs sm:text-sm font-bold text-slate-200"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>กลับศูนย์เกม</span>
         </Link>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <select
             aria-label="เลือกหลักสูตรสำหรับเกม"
             value={curriculum}
             onChange={(e) => {
               setCurriculum(e.target.value as GrammarCurriculumId | 'all');
-              resetGame();
+              setModuleFilter('all');
+              resetGame(true);
             }}
             className="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-slate-200"
           >
-            <option value="all">ทุกหลักสูตร (ม.1–6)</option>
-            <option value="foundation">Foundation (ม.1–3)</option>
-            <option value="advanced">Advanced (ม.4–6)</option>
+            <option value="foundation">ม.ต้น (Foundation ม.1–3)</option>
+            <option value="advanced">ม.ปลาย / ต่อยอด (Advanced)</option>
+            <option value="all">ทุกหลักสูตร</option>
           </select>
+
+          <select
+            aria-label="เลือกหัวข้อสำหรับเกม"
+            value={moduleFilter}
+            onChange={(e) => {
+              setModuleFilter(e.target.value);
+              resetGame(true);
+            }}
+            className="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-slate-200 max-w-[220px]"
+          >
+            <option value="all">คละทุกหัวข้อ</option>
+            {availableModules.map((mod) => (
+              <option key={mod.id} value={mod.id}>
+                {mod.id}: {mod.title.th}
+              </option>
+            ))}
+          </select>
+
+          <button
+            type="button"
+            onClick={() => resetGame(true)}
+            title="สุ่มโจทย์ชุดใหม่"
+            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-sky-300 cursor-pointer"
+          >
+            <Shuffle className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">สุ่มชุดใหม่</span>
+          </button>
 
           <button
             type="button"
@@ -155,15 +216,17 @@ export default function GrammarGameRunner({ gameType }: GrammarGameRunnerProps) 
 
       {/* Header */}
       <section className="rounded-2xl bg-slate-900/80 border border-slate-800 p-5 flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-xl font-black text-white">{meta.titleEn}</h1>
-          <p className="text-xs sm:text-sm font-bold text-emerald-300">
-            {meta.titleTh} ({meta.targetGradesTh})
-          </p>
-          <p className="text-xs text-slate-400 mt-1">{meta.descriptionTh}</p>
+        <div className="space-y-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="text-xl font-black text-white">{meta.titleTh}</h1>
+            <span className="px-2.5 py-0.5 rounded-full bg-violet-500/15 border border-violet-400/30 text-[11px] font-bold text-violet-300">
+              ฝึกสนุก • ไม่เก็บคะแนน
+            </span>
+          </div>
+          <p className="text-xs text-slate-400">{meta.descriptionTh}</p>
         </div>
         <div className="text-right">
-          <p className="text-xs text-slate-400">คะแนน</p>
+          <p className="text-[11px] text-slate-400">ตอบถูกในรอบนี้</p>
           <p className="text-xl font-black text-emerald-400">
             {score} / {answeredCount}
           </p>
@@ -171,38 +234,59 @@ export default function GrammarGameRunner({ gameType }: GrammarGameRunnerProps) 
       </section>
 
       {totalItems === 0 ? (
-        <div className="rounded-2xl bg-slate-900/80 border border-slate-800 p-8 text-center space-y-2">
+        <div className="rounded-2xl bg-slate-900/80 border border-slate-800 p-8 text-center space-y-3">
           <p className="text-sm font-bold text-slate-300">
-            ยังไม่มีโจทย์ที่เผยแพร่สำหรับตัวกรองนี้
+            ยังไม่มีโจทย์ในหัวข้อนี้สำหรับเกมรูปแบบนี้ ลองเลือก &ldquo;คละทุกหัวข้อ&rdquo;
           </p>
           <button
             type="button"
-            onClick={() => setCurriculum('all')}
+            onClick={() => {
+              setModuleFilter('all');
+              setCurriculum('all');
+              resetGame(true);
+            }}
             className="px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 text-xs font-black cursor-pointer"
           >
-            แสดงทุกหลักสูตร
+            คละทุกหัวข้อทันที
           </button>
         </div>
       ) : isFinished ? (
         <div className="rounded-3xl bg-slate-900/90 border border-emerald-500/40 p-8 text-center space-y-4">
           <Trophy className="w-12 h-12 text-amber-400 mx-auto" />
-          <h2 className="text-2xl font-black text-white">จบเกมแล้ว!</h2>
+          <h2 className="text-2xl font-black text-white">จบรอบแล้ว!</h2>
           <p className="text-base font-bold text-emerald-300">
             คุณตอบถูก {score} จาก {totalItems} ข้อ ({Math.round((score / totalItems) * 100)}%)
           </p>
-          <button
-            type="button"
-            onClick={resetGame}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-black cursor-pointer"
-          >
-            <RotateCcw className="w-4 h-4" />
-            <span>เล่นใหม่อีกครั้ง</span>
-          </button>
+          <p className="text-xs text-slate-400">
+            โหมดเกมเล่นฝึกได้ไม่จำกัดรอบ (ไม่เก็บคะแนน) กดเล่นใหม่เพื่อสุ่มโจทย์ชุดใหม่ได้เลย
+          </p>
+          <div className="flex flex-wrap justify-center gap-3 pt-1">
+            <button
+              type="button"
+              onClick={() => resetGame(true)}
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-black cursor-pointer"
+            >
+              <RotateCcw className="w-4 h-4" />
+              <span>เล่นรอบใหม่ (สุ่มโจทย์ใหม่)</span>
+            </button>
+            <Link
+              href="/grammar?tab=games"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-bold"
+            >
+              เลือกเกมอื่น
+            </Link>
+          </div>
         </div>
       ) : (
         <section className="rounded-3xl bg-slate-900/90 border border-slate-800 p-5 sm:p-6 space-y-5">
           <div className="flex items-center justify-between text-xs font-bold text-slate-400">
             <span>ข้อที่ {index + 1} / {totalItems}</span>
+            <div className="w-32 h-2 rounded-full bg-slate-800 overflow-hidden">
+              <div
+                className="h-full bg-emerald-400 transition-all"
+                style={{ width: `${Math.round(((index + 1) / totalItems) * 100)}%` }}
+              />
+            </div>
           </div>
 
           {/* 1. WORD CLASS HUNTER */}
@@ -243,7 +327,7 @@ export default function GrammarGameRunner({ gameType }: GrammarGameRunnerProps) 
                           item.explanationTh,
                         )
                       }
-                      className="px-3 py-2 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-700 text-left text-xs font-bold text-white cursor-pointer"
+                      className="px-3 py-2 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-700 text-left text-xs font-bold text-white cursor-pointer disabled:opacity-60"
                     >
                       <span className="text-emerald-300">{wc.id}</span> • {wc.th}
                     </button>
@@ -253,7 +337,7 @@ export default function GrammarGameRunner({ gameType }: GrammarGameRunnerProps) 
             );
           })()}
 
-          {/* 2. SENTENCE BUILDER */}
+          {/* 2. SENTENCE BUILDER (Words are now genuinely scrambled!) */}
           {gameType === 'sentence-builder' && sbItems[index] && (() => {
             const item = sbItems[index];
             const available = item.chunks.filter(
@@ -265,10 +349,10 @@ export default function GrammarGameRunner({ gameType }: GrammarGameRunnerProps) 
               .join(' ');
             return (
               <div className="space-y-4">
-                <p className="text-sm font-bold text-white">{item.promptTh}</p>
+                <p className="text-sm sm:text-base font-bold text-white">{item.promptTh}</p>
                 <div className="min-h-14 p-3 rounded-2xl bg-slate-950 border border-slate-700 flex flex-wrap gap-2 items-center">
                   {selectedWordTokens.length === 0 ? (
-                    <span className="text-xs text-slate-500">คลิกคำด้านล่างเพื่อเรียงประโยค...</span>
+                    <span className="text-xs text-slate-500">คลิกคำด้านล่างตามลำดับเพื่อเรียงประโยค...</span>
                   ) : (
                     selectedWordTokens.map((tokKey) => {
                       const word = tokKey.split(':').slice(1).join(':');
@@ -299,14 +383,14 @@ export default function GrammarGameRunner({ gameType }: GrammarGameRunnerProps) 
                         type="button"
                         disabled={Boolean(feedback)}
                         onClick={() => setSelectedWordTokens((prev) => [...prev, tokKey])}
-                        className="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-sm font-bold text-slate-100 cursor-pointer"
+                        className="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-sm font-bold text-slate-100 cursor-pointer"
                       >
                         {c}
                       </button>
                     );
                   })}
                 </div>
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
                   <button
                     type="button"
                     disabled={Boolean(feedback) || available.length > 0}
@@ -321,16 +405,25 @@ export default function GrammarGameRunner({ gameType }: GrammarGameRunnerProps) 
                         item.explanationTh,
                       );
                     }}
-                    className="px-4 py-2 rounded-xl bg-emerald-500 disabled:opacity-40 text-slate-950 text-xs font-black cursor-pointer"
+                    className="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-40 text-slate-950 text-xs font-black cursor-pointer"
                   >
                     ตรวจประโยค
                   </button>
+                  {selectedWordTokens.length > 0 && !feedback && (
+                    <button
+                      type="button"
+                      onClick={() => setSelectedWordTokens([])}
+                      className="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold cursor-pointer"
+                    >
+                      ล้างคำตอบ
+                    </button>
+                  )}
                 </div>
               </div>
             );
           })()}
 
-          {/* 3. PHRASE PUZZLE */}
+          {/* 3. PHRASE PUZZLE (Diversified across NP / VP / PP / AdjP / AdvP!) */}
           {gameType === 'phrase-puzzle' && ppItems[index] && (() => {
             const item = ppItems[index];
             const cats: Array<{ id: 'NP' | 'VP' | 'AdjP' | 'AdvP' | 'PP'; label: string }> = [
@@ -348,6 +441,7 @@ export default function GrammarGameRunner({ gameType }: GrammarGameRunnerProps) 
                 <p className="text-base font-bold text-white bg-slate-950 p-4 rounded-xl border border-slate-800">
                   {item.sentence}
                 </p>
+                <p className="text-xs text-slate-400">คำแปล: {item.translationTh}</p>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                   {cats.map((c) => (
                     <button
@@ -358,12 +452,12 @@ export default function GrammarGameRunner({ gameType }: GrammarGameRunnerProps) 
                         recordOutcome(
                           c.id === item.correctCategory,
                           c.id === item.correctCategory
-                            ? `ถูกต้อง! เป็น ${c.label}`
+                            ? `ถูกต้อง! "${item.targetPhraseText}" เป็น ${c.label}`
                             : `ยังไม่ถูก — คำตอบคือ ${item.correctCategory}`,
                           item.explanationTh,
                         )
                       }
-                      className="px-3.5 py-2.5 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-white cursor-pointer"
+                      className="px-3.5 py-2.5 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-white cursor-pointer disabled:opacity-60"
                     >
                       {c.label}
                     </button>
@@ -373,34 +467,54 @@ export default function GrammarGameRunner({ gameType }: GrammarGameRunnerProps) 
             );
           })()}
 
-          {/* 4. SYNTAX TREE BUILDER */}
+          {/* 4. SYNTAX TREE QUIZ (Real interactive 4-choice structure quiz + tree reveal!) */}
           {gameType === 'syntax-tree-builder' && stItems[index] && (() => {
             const item = stItems[index];
             return (
               <div className="space-y-4">
-                <p className="text-sm font-bold text-sky-300">
-                  ศึกษาโครงสร้างแผนภูมิต้นไม้และกดยืนยันความเข้าใจ (หรือตรวจ Bracket Notation)
-                </p>
-                <SyntaxTreeVisualizer tree={item.tree} />
-                <button
-                  type="button"
-                  disabled={Boolean(feedback)}
-                  onClick={() =>
-                    recordOutcome(
-                      true,
-                      'วิเคราะห์โครงสร้างต้นไม้เรียบร้อย!',
-                      `Bracket: ${item.tree.bracketNotation}`,
-                    )
-                  }
-                  className="px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 text-xs font-black cursor-pointer"
-                >
-                  ฉันเข้าใจโครงสร้างนี้แล้ว (+1)
-                </button>
+                <p className="text-sm font-bold text-sky-300">{item.promptTh}</p>
+                <div className="p-4 rounded-2xl bg-slate-950 border border-slate-800 space-y-1">
+                  <p className="text-lg font-black text-white">{item.tree.sentence}</p>
+                  <p className="text-xs text-emerald-300">{item.tree.translationTh}</p>
+                </div>
+                <div className="grid grid-cols-1 gap-2">
+                  {item.options.map((opt, optIdx) => {
+                    const label = ['A', 'B', 'C', 'D'][optIdx] ?? String(optIdx + 1);
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        disabled={Boolean(feedback)}
+                        onClick={() => {
+                          const ok = opt.id === item.correctOptionId;
+                          const correctText =
+                            item.options.find((o) => o.id === item.correctOptionId)?.text ?? '';
+                          recordOutcome(
+                            ok,
+                            ok ? 'วิเคราะห์โครงสร้างถูกต้อง!' : `ยังไม่ถูก — โครงสร้างที่ถูกคือ: ${correctText}`,
+                            item.explanationTh,
+                          );
+                        }}
+                        className="text-left px-4 py-3 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-700 text-xs sm:text-sm font-bold text-white cursor-pointer disabled:opacity-60 flex items-center gap-2.5"
+                      >
+                        <span className="px-2 py-0.5 rounded bg-slate-800 text-violet-300 text-xs font-black shrink-0">
+                          {label}
+                        </span>
+                        <span className="font-mono">{opt.text}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+                {feedback && (
+                  <div className="pt-2">
+                    <SyntaxTreeVisualizer tree={item.tree} />
+                  </div>
+                )}
               </div>
             );
           })()}
 
-          {/* 5. GRAMMAR DETECTIVE */}
+          {/* 5. GRAMMAR DETECTIVE (Spoiler-free neutral buttons, 50/50 error vs ok!) */}
           {gameType === 'grammar-detective' && gdItems[index] && (() => {
             const item = gdItems[index];
             return (
@@ -408,25 +522,27 @@ export default function GrammarGameRunner({ gameType }: GrammarGameRunnerProps) 
                 <p className="text-sm font-bold text-rose-300">
                   ตรวจสอบประโยคต่อไปนี้ว่ามีจุดผิดไวยากรณ์หรือไม่:
                 </p>
-                <p className="text-base font-bold text-white bg-slate-950 p-4 rounded-xl border border-slate-800">
+                <p className="text-base sm:text-lg font-bold text-white bg-slate-950 p-4 rounded-xl border border-slate-800">
                   {item.sentence}
                 </p>
-                <div className="grid grid-cols-1 gap-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {item.options.map((opt) => (
                     <button
                       key={opt.id}
                       type="button"
                       disabled={Boolean(feedback)}
-                      onClick={() =>
+                      onClick={() => {
+                        const ok = opt.id === item.correctOptionId;
+                        const revealText = item.hasError
+                          ? `ประโยคนี้มีจุดผิด — รูปที่ถูกคือ: "${item.correctedSentence}"`
+                          : 'ประโยคนี้ถูกต้องตามหลักไวยากรณ์อยู่แล้ว!';
                         recordOutcome(
-                          opt.id === item.correctOptionId,
-                          opt.id === item.correctOptionId
-                            ? 'จับจุดได้แม่นยำ!'
-                            : `ยังไม่ถูก — รูปที่ถูกต้องคือ: ${item.correctedSentence}`,
+                          ok,
+                          ok ? `ถูกต้อง! ${revealText}` : `ยังไม่ถูก — ${revealText}`,
                           item.whyTh,
-                        )
-                      }
-                      className="text-left px-4 py-3 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-700 text-xs sm:text-sm font-bold text-white cursor-pointer"
+                        );
+                      }}
+                      className="text-left px-4 py-3.5 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-700 text-xs sm:text-sm font-bold text-white cursor-pointer disabled:opacity-60"
                     >
                       {opt.text}
                     </button>
@@ -436,13 +552,19 @@ export default function GrammarGameRunner({ gameType }: GrammarGameRunnerProps) 
             );
           })()}
 
-          {/* 6, 7, 8: TRANSFORMATION / DECODER / BOSS BATTLE */}
+          {/* 6, 7, 8: TRANSFORMATION / DECODER / BOSS BATTLE (Runtime option shuffle!) */}
           {(gameType === 'transformation-challenge' ||
             gameType === 'sentence-decoder' ||
             gameType === 'grammar-boss-battle') &&
             mcqItems[index] &&
             (() => {
               const q = mcqItems[index];
+              const displayOptions = getRuntimeShuffledOptions(q, sessionSeed);
+              const correctOpt = displayOptions.find((o) =>
+                q.acceptedAnswers.some(
+                  (a) => normalizeAnswerText(a) === normalizeAnswerText(o.canonicalId),
+                ),
+              );
               return (
                 <div className="space-y-4">
                   <div className="flex items-center gap-2 text-xs text-slate-400">
@@ -451,26 +573,28 @@ export default function GrammarGameRunner({ gameType }: GrammarGameRunnerProps) 
                   </div>
                   <p className="text-base font-bold text-white">{q.promptTh}</p>
                   {q.promptEn && <p className="text-sm text-sky-300">{q.promptEn}</p>}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    {q.options?.map((opt) => (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    {displayOptions.map((opt) => (
                       <button
-                        key={opt.id}
+                        key={opt.canonicalId}
                         type="button"
                         disabled={Boolean(feedback)}
                         onClick={() => {
                           const ok = q.acceptedAnswers.some(
-                            (a) => normalizeAnswerText(a) === normalizeAnswerText(opt.id),
+                            (a) => normalizeAnswerText(a) === normalizeAnswerText(opt.canonicalId),
                           );
                           recordOutcome(
                             ok,
-                            ok ? 'ถูกต้อง!' : `ยังไม่ถูก — คำตอบที่ถูกคือ ${q.acceptedAnswers.join(' / ')}`,
+                            ok
+                              ? 'ถูกต้อง!'
+                              : `ยังไม่ถูก — คำตอบที่ถูกคือ ${correctOpt ? `${correctOpt.displayLabel}. ${correctOpt.text}` : q.acceptedAnswers.join(' / ')}`,
                             q.explanationTh,
                           );
                         }}
-                        className="text-left px-4 py-3 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-700 text-xs sm:text-sm font-semibold text-white cursor-pointer flex items-start gap-2"
+                        className="text-left px-4 py-3 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-700 text-xs sm:text-sm font-semibold text-white cursor-pointer disabled:opacity-60 flex items-start gap-2"
                       >
-                        <span className="px-1.5 py-0.5 rounded bg-slate-800 text-slate-200 text-[11px] font-black">
-                          {opt.label}
+                        <span className="px-1.5 py-0.5 rounded bg-slate-800 text-slate-200 text-[11px] font-black shrink-0">
+                          {opt.displayLabel}
                         </span>
                         <span>{opt.text}</span>
                       </button>
@@ -490,9 +614,9 @@ export default function GrammarGameRunner({ gameType }: GrammarGameRunnerProps) 
             >
               <div className="flex items-center gap-2 font-black text-sm">
                 {feedback.correct ? (
-                  <CheckCircle2 className="w-5 h-5 text-emerald-400" />
+                  <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
                 ) : (
-                  <XCircle className="w-5 h-5 text-rose-400" />
+                  <XCircle className="w-5 h-5 text-rose-400 shrink-0" />
                 )}
                 <span>{feedback.message}</span>
               </div>

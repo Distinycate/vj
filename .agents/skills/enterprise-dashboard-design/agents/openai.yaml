@@ -1,0 +1,7 @@
+interface:
+  display_name: "Enterprise Dashboard Design"
+  short_description: "จัดแดชบอร์ดและรายงานตามบทบาทและข้อมูลจริง"
+  default_prompt: "ใช้ $enterprise-dashboard-design ปรับแดชบอร์ดครูให้เห็นงานที่ต้องติดตามและเปิดดูรายละเอียดตามห้องได้"
+
+policy:
+  allow_implicit_invocation: true

@@ -1,0 +1,7 @@
+interface:
+  display_name: "Smart Layout Selection"
+  short_description: "เลือกโครงหน้าเว็บให้เหมาะกับงานและขนาดหน้าจอ"
+  default_prompt: "ใช้ $smart-layout-selection จัดหน้าเว็บนี้ให้เนื้อหาสำคัญอ่านง่ายทั้งบนมือถือและคอมพิวเตอร์"
+
+policy:
+  allow_implicit_invocation: true

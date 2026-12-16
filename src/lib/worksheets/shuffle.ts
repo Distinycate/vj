@@ -1,5 +1,7 @@
 import type { WorksheetQuestion, WorksheetUnit } from '@/data/worksheets/types';
 
+export const WORKSHEET_QUESTIONS_PER_ROUND = 10;
+
 /** Deterministic 32-bit FNV-1a hash for SSR-safe initial shuffle seeds. */
 export function hashSeed(input: string): number {
   let hash = 2166136261;
@@ -57,12 +59,14 @@ export interface ShuffledWorksheetSession {
 }
 
 /**
- * Shuffles worksheet question order, multiple-choice option order, and Word Bank chips
- * while guaranteeing that Word Bank positions never mirror question answer order.
+ * Samples up to `maxQuestions` (default 10) questions for a round, shuffles question order,
+ * shuffles multiple-choice options, and selects/shuffles the exact matching Word Bank chips
+ * with anti-pattern derangement so Word Bank positions never mirror answer order.
  */
 export function buildShuffledWorksheetSession(
   unit: WorksheetUnit,
-  seed: number
+  seed: number,
+  maxQuestions: number = WORKSHEET_QUESTIONS_PER_ROUND
 ): ShuffledWorksheetSession {
   const baseSeed = seed >>> 0;
 
@@ -76,8 +80,11 @@ export function buildShuffledWorksheetSession(
     }
   }
 
+  // Standardize each round to maxQuestions (10 questions/round)
+  const roundQuestions = shuffledQuestions.slice(0, Math.min(maxQuestions, shuffledQuestions.length));
+
   // 2. Shuffle choices for every multiple-choice question
-  const questionsWithShuffledChoices: WorksheetQuestion[] = shuffledQuestions.map((q, idx) => {
+  const questionsWithShuffledChoices: WorksheetQuestion[] = roundQuestions.map((q, idx) => {
     if (!q.choices || q.choices.length < 2) return q;
     const choiceSeed = (baseSeed ^ hashSeed(q.id) ^ Math.imul(idx + 1, 2246822519)) >>> 0;
     return {
@@ -86,7 +93,7 @@ export function buildShuffledWorksheetSession(
     };
   });
 
-  // 3. Shuffle Word Bank and enforce anti-pattern derangement vs displayed questions AND original wordBank
+  // 3. Build Word Bank matching the sampled questions cleanly (exact 1:1 chip set when possible)
   if (!unit.wordBank || unit.wordBank.length === 0) {
     return {
       questions: questionsWithShuffledChoices,
@@ -94,12 +101,35 @@ export function buildShuffledWorksheetSession(
     };
   }
 
-  let bestBank = seededShuffle(unit.wordBank, (baseSeed ^ 0x85ebca6b) >>> 0);
+  let scopedBank: string[];
+  if (unit.wordBank.length > roundQuestions.length) {
+    const usedBankIndices = new Set<number>();
+    const pickedWords: string[] = [];
+    for (const q of questionsWithShuffledChoices) {
+      const candidates = [q.answer, ...(q.acceptableAnswers || [])].map((s) =>
+        s.trim().toLowerCase()
+      );
+      const matchIdx = unit.wordBank.findIndex(
+        (w, idx) => !usedBankIndices.has(idx) && candidates.includes(w.trim().toLowerCase())
+      );
+      if (matchIdx !== -1) {
+        usedBankIndices.add(matchIdx);
+        pickedWords.push(unit.wordBank[matchIdx]);
+      } else {
+        pickedWords.push(q.answer);
+      }
+    }
+    scopedBank = pickedWords;
+  } else {
+    scopedBank = [...unit.wordBank];
+  }
+
+  let bestBank = seededShuffle(scopedBank, (baseSeed ^ 0x85ebca6b) >>> 0);
   let bestScore = countPositionalMatches(bestBank, questionsWithShuffledChoices);
 
-  if (unit.wordBank.length >= 2) {
+  if (scopedBank.length >= 2) {
     for (let attempt = 1; attempt <= 32; attempt++) {
-      const candidate = seededShuffle(unit.wordBank, (baseSeed + attempt * 7919 + 104729) >>> 0);
+      const candidate = seededShuffle(scopedBank, (baseSeed + attempt * 7919 + 104729) >>> 0);
       const matchesDisplayed = countPositionalMatches(candidate, questionsWithShuffledChoices);
       const matchesOriginal = arraysEqualCaseInsensitive(candidate, unit.wordBank);
 

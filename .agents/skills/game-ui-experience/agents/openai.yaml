@@ -1,0 +1,7 @@
+interface:
+  display_name: "Game UI Experience"
+  short_description: "ออกแบบหน้าจอเกม ภารกิจ การ์ด และรางวัล"
+  default_prompt: "ใช้ $game-ui-experience ออกแบบหน้ารับรางวัลภารกิจรายวันให้ผู้เล่นเห็นสถานะและรับรางวัลได้ครั้งเดียว"
+
+policy:
+  allow_implicit_invocation: true

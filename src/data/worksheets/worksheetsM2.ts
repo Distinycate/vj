@@ -634,6 +634,8 @@ export const WORKSHEETS_M2: WorksheetUnit[] = [
       'rock',
       'metal',
       'plastic',
+      'cotton',
+      'glass',
     ],
     questions: [
       { id: 'm2_u17_q1', prompt: 'Any substance such as wood, cloth, glass, or brick from which things can be made.', answer: 'material', thaiMeaning: 'วัสดุ / วัตถุดิบ', explanationTh: 'substance from which things can be made คือวัสดุ (material)' },
@@ -644,6 +646,8 @@ export const WORKSHEETS_M2: WorksheetUnit[] = [
       { id: 'm2_u17_q6', prompt: 'The hard solid mineral material that forms part of the surface of the Earth and mountains.', answer: 'rock', thaiMeaning: 'หินผา / ชั้นหิน', explanationTh: 'hard mineral material forming mountains คือหิน (rock)' },
       { id: 'm2_u17_q7', prompt: 'A hard, strong material such as iron, steel, or copper that conducts heat and electricity.', answer: 'metal', thaiMeaning: 'โลหะ / เหล็ก', explanationTh: 'iron, steel, or copper that conducts electricity คือโลหะ (metal)' },
       { id: 'm2_u17_q8', prompt: 'A light, artificial material made by chemical processes that can be shaped into bottles and bags.', answer: 'plastic', thaiMeaning: 'พลาสติก', explanationTh: 'light artificial material used for bottles and bags คือพลาสติก (plastic)' },
+      { id: 'm2_u17_q9', prompt: 'A soft white natural fiber from a plant used to make T-shirts, towels, and comfortable clothes.', answer: 'cotton', thaiMeaning: 'ผ้าฝ้าย / ใยฝ้าย', explanationTh: 'soft white natural fiber used to make T-shirts คือผ้าฝ้าย (cotton)' },
+      { id: 'm2_u17_q10', prompt: 'A hard, clear material that light can pass through, used to make windows, mirrors, and bottles.', answer: 'glass', thaiMeaning: 'กระจก / แก้ว', explanationTh: 'hard, clear material used for windows and mirrors คือแก้ว/กระจก (glass)' },
     ],
   },
   {

@@ -42,7 +42,14 @@ import {
   type TeachingQuestionSlide,
 } from '@/data/grammar/grammarPresentationData';
 import { QUICK_GRAMMAR_CHEAT_SHEETS } from '@/data/grammar/quickGrammarCheatSheets';
+import dynamic from 'next/dynamic';
 import GrammarCheatSheetDrawer from './GrammarCheatSheetDrawer';
+import { findUnifiedStepByUnitNumber } from '@/lib/grammar/unifiedCourseMeta';
+import type { GrammarQuestion } from '@/lib/grammar/types';
+
+const ClassroomKbDrillModal = dynamic(() => import('./ClassroomKbDrillModal'), {
+  ssr: false,
+});
 import { DualModeLessonPanel } from './DualModeLessonPanel';
 import IrregularVerbWarmupStage from './IrregularVerbWarmupStage';
 import {
@@ -262,7 +269,7 @@ export default function GrammarPresentationDeck({
     initialUnitNumber === undefined,
   );
   const [activeTrackId, setActiveTrackId] = useState<ClassroomTrackId>(
-    () => findPrimaryTrackForUnit(initialUnitNumber ?? 317) ?? 'M1',
+    () => findPrimaryTrackForUnit(initialUnitNumber ?? 317) ?? 'CORE',
   );
 
   const [unitNumber, setUnitNumber] = useState<number>(initialUnitNumber ?? 317);
@@ -274,6 +281,24 @@ export default function GrammarPresentationDeck({
 
   // Quick Grammar Cheat Sheet Side-by-Side Drawer State
   const [showCheatSheet, setShowCheatSheet] = useState<boolean>(false);
+  const [showKbDrill, setShowKbDrill] = useState<boolean>(false);
+  const [kbDrillLoading, setKbDrillLoading] = useState<boolean>(false);
+  const [kbDrillQuestions, setKbDrillQuestions] = useState<GrammarQuestion[]>([]);
+  const currentUnifiedStep = useMemo(
+    () => findUnifiedStepByUnitNumber(unitNumber),
+    [unitNumber],
+  );
+
+  const openKbDrillModal = useCallback(async () => {
+    setKbDrillLoading(true);
+    try {
+      const { getKbQuestionsForTeachUnit } = await import('@/lib/grammar/unifiedCoursePath');
+      setKbDrillQuestions(getKbQuestionsForTeachUnit(unitNumber));
+      setShowKbDrill(true);
+    } finally {
+      setKbDrillLoading(false);
+    }
+  }, [unitNumber]);
   const [activeCheatSheetId, setActiveCheatSheetId] = useState<string>(
     QUICK_GRAMMAR_CHEAT_SHEETS[0].id,
   );
@@ -736,6 +761,10 @@ export default function GrammarPresentationDeck({
       ) {
         return;
       }
+      if (showKbDrill) {
+        if (e.key === 'Escape') setShowKbDrill(false);
+        return;
+      }
       if (!showTopicHub && e.key === 'ArrowRight') {
         e.preventDefault();
         goNext();
@@ -754,7 +783,7 @@ export default function GrammarPresentationDeck({
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [goNext, goPrev, showTopicHub]);
+  }, [goNext, goPrev, showTopicHub, showKbDrill]);
 
   useEffect(() => {
     const onFullscreenChange = () => {
@@ -1099,6 +1128,16 @@ export default function GrammarPresentationDeck({
                 {Math.floor(timerSeconds / 60)}:{String(timerSeconds % 60).padStart(2, '0')}
               </button>
             )}
+
+            <button
+              type="button"
+              disabled={kbDrillLoading}
+              onClick={openKbDrillModal}
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-black border transition cursor-pointer bg-sky-500/20 hover:bg-sky-500/30 disabled:opacity-60 text-sky-200 border-sky-400/50"
+              title="เปิดโจทย์ฝึกทำร่วมกันทั้งห้องแบบจอใหญ่จากคลัง Grammar KB"
+            >
+              <span>{kbDrillLoading ? 'กำลังโหลดโจทย์...' : '🎯 ครูพาทำโจทย์ (จอใหญ่)'}</span>
+            </button>
 
             <button
               type="button"
@@ -2412,6 +2451,19 @@ export default function GrammarPresentationDeck({
           onGoToUnit={(uNum) => selectUnit(uNum, 'concept', 0)}
           onWordClick={handleWordClick}
         />
+
+        {showKbDrill && (
+          <ClassroomKbDrillModal
+            open={showKbDrill}
+            titleTh={
+              currentUnifiedStep
+                ? `บทที่ ${currentUnifiedStep.order}: ${currentUnifiedStep.titleTh}`
+                : currentUnit.title
+            }
+            questions={kbDrillQuestions}
+            onClose={() => setShowKbDrill(false)}
+          />
+        )}
       </div>
 
       {/* ═══════════════════════════════════════════════════════════════════════

@@ -1,13 +1,19 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, CheckCircle2, Compass, RotateCcw, Sparkles, XCircle } from 'lucide-react';
 import { getAllKbLessons } from '@/data/grammar/kb/index';
-import { gradeQuestionResponse, type GradeResult } from '@/lib/grammar/validation';
+import { getRuntimeShuffledOptions, hashString } from '@/lib/grammar/optionShuffle';
+import { gradeQuestionResponse, normalizeAnswerText, type GradeResult } from '@/lib/grammar/validation';
 import type { GrammarQuestion } from '@/lib/grammar/types';
 
 export default function GrammarDiagnosticPage() {
+  const [sessionSeed, setSessionSeed] = useState<number>(() => hashString('diagnostic-v1'));
+
+  useEffect(() => {
+    setSessionSeed(Math.floor(Math.random() * 2147483647) || 1);
+  }, []);
   const diagnosticQuestions = useMemo(() => {
     const all = getAllKbLessons(false);
     // Pick 1 representative assessment question per available module (up to 12 items: Foundation + Advanced)
@@ -33,6 +39,7 @@ export default function GrammarDiagnosticPage() {
   const reset = () => {
     setAnswers({});
     setResults(null);
+    setSessionSeed(Math.floor(Math.random() * 2147483647) || Date.now());
   };
 
   const scorePercent = useMemo(() => {
@@ -128,6 +135,15 @@ export default function GrammarDiagnosticPage() {
           {diagnosticQuestions.map((q, idx) => {
             const selected = answers[q.id] ?? '';
             const res = results?.find((r) => r.questionId === q.id);
+            const displayOptions = getRuntimeShuffledOptions(q, sessionSeed + idx * 19);
+            const correctText = displayOptions
+              .filter((o) =>
+                q.acceptedAnswers.some(
+                  (a) => normalizeAnswerText(a) === normalizeAnswerText(o.canonicalId),
+                ),
+              )
+              .map((o) => `${o.displayLabel}. ${o.text}`)
+              .join(' / ');
             return (
               <div
                 key={q.id}
@@ -140,20 +156,20 @@ export default function GrammarDiagnosticPage() {
                 <p className="text-sm sm:text-base font-bold text-white">{q.promptTh}</p>
                 {q.promptEn && <p className="text-xs sm:text-sm text-sky-300">{q.promptEn}</p>}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  {q.options?.map((opt) => (
+                  {displayOptions.map((opt) => (
                     <button
-                      key={opt.id}
+                      key={opt.canonicalId}
                       type="button"
                       disabled={Boolean(results)}
-                      onClick={() => setAnswers((p) => ({ ...p, [q.id]: opt.id }))}
+                      onClick={() => setAnswers((p) => ({ ...p, [q.id]: opt.canonicalId }))}
                       className={`text-left px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm font-semibold cursor-pointer flex items-start gap-2 ${
-                        selected === opt.id
+                        selected === opt.canonicalId
                           ? 'bg-sky-500/20 border-sky-400 text-white'
                           : 'bg-slate-950/70 border-slate-800 text-slate-300'
                       }`}
                     >
                       <span className="px-1.5 py-0.5 rounded bg-slate-800 text-slate-200 text-[11px] font-black">
-                        {opt.label}
+                        {opt.displayLabel}
                       </span>
                       <span>{opt.text}</span>
                     </button>
@@ -176,7 +192,7 @@ export default function GrammarDiagnosticPage() {
                       <span>
                         {res.isCorrect
                           ? 'ถูกต้อง'
-                          : `คำตอบที่ถูก: ${res.acceptedAnswers.join(' / ')}`}
+                          : `คำตอบที่ถูก: ${correctText || res.acceptedAnswers.join(' / ')}`}
                       </span>
                     </p>
                     <p className="mt-1 text-slate-200">{res.explanationTh}</p>
