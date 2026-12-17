@@ -30,6 +30,40 @@ export type FighterAttackStyle =
   | 'thunder_blink'
   | 'crescent_blade';
 
+export type BattleStageId = 'pirate-storm' | 'colosseum-inferno' | 'dojo';
+
+export interface BattleStageTheme {
+  id: BattleStageId;
+  nameTh: string;
+  subtitleTh: string;
+  src: string;
+}
+
+export const BATTLE_ARENA_STAGES: readonly BattleStageTheme[] = [
+  {
+    id: 'pirate-storm',
+    nameTh: '🏴‍☠️ เรือโจรสลัดกลางพายุฮาคิ',
+    subtitleTh: 'สายฟ้าแดง-ดำ คลื่นยักษ์ โทนวันพีชดุดัน',
+    src: '/images/battle/stage-pirate-storm.jpg',
+  },
+  {
+    id: 'colosseum-inferno',
+    nameTh: '🔥 โคลอสเซียมเพลิงราชันย์',
+    subtitleTh: 'สังเวียนหินแตก ไฟลุกท่วมสนาม',
+    src: '/images/battle/stage-colosseum-inferno.jpg',
+  },
+  {
+    id: 'dojo',
+    nameTh: '⛩️ โรงฝึกซามูไรใต้แสงจันทร์',
+    subtitleTh: 'ลานไม้คลาสสิก กลีบซากุระปลิว',
+    src: '/images/battle/stage-dojo.jpg',
+  },
+] as const;
+
+export function getBattleStageTheme(id: BattleStageId): BattleStageTheme {
+  return BATTLE_ARENA_STAGES.find((s) => s.id === id) ?? BATTLE_ARENA_STAGES[0];
+}
+
 export interface FighterPreset {
   id: FighterId;
   name: string;
@@ -41,6 +75,8 @@ export interface FighterPreset {
   energyName: string;
   ultimateSubtitleTh: string;
   spriteSrc: string;
+  attackSpriteSrc: string;
+  cutInSrc: string;
   ultimateArtSrc: string;
   ultimateVideoSrc: string;
 }
@@ -57,6 +93,8 @@ export const FIGHTER_ROSTER: readonly FighterPreset[] = [
     energyName: 'HYPER HADOU CANNON!',
     ultimateSubtitleTh: 'ปืนใหญ่คลื่นพลังฟ้าทะลวงมิติ',
     spriteSrc: '/images/battle/fighter-striker.png',
+    attackSpriteSrc: '/images/battle/fighter-striker-attack.png',
+    cutInSrc: '/images/battle/cutin-striker.jpg',
     ultimateArtSrc: '/images/battle/ultimate-striker.jpg',
     ultimateVideoSrc: '/videos/battle/ultimate-striker.mp4',
   },
@@ -71,6 +109,8 @@ export const FIGHTER_ROSTER: readonly FighterPreset[] = [
     energyName: 'DRAGON INFERNO!',
     ultimateSubtitleTh: 'หมัดมังกรเพลิงอัคคีผลาญพสุธา',
     spriteSrc: '/images/battle/fighter-brawler.png',
+    attackSpriteSrc: '/images/battle/fighter-brawler.png',
+    cutInSrc: '/images/battle/cutin-brawler.jpg',
     ultimateArtSrc: '/images/battle/ultimate-brawler.jpg',
     ultimateVideoSrc: '/videos/battle/ultimate-brawler.mp4',
   },
@@ -85,6 +125,8 @@ export const FIGHTER_ROSTER: readonly FighterPreset[] = [
     energyName: 'THOUSAND VOLT SLASH!',
     ultimateSubtitleTh: 'ดาบอัสนีพันโวลต์ตัดเงา',
     spriteSrc: '/images/battle/fighter-ninja.png',
+    attackSpriteSrc: '/images/battle/fighter-ninja-attack.png',
+    cutInSrc: '/images/battle/cutin-ninja.jpg',
     ultimateArtSrc: '/images/battle/ultimate-ninja.jpg',
     ultimateVideoSrc: '/videos/battle/ultimate-ninja.mp4',
   },
@@ -99,6 +141,8 @@ export const FIGHTER_ROSTER: readonly FighterPreset[] = [
     energyName: 'EXCALIBUR EMERALD NOVA!',
     ultimateSubtitleTh: 'คลื่นดาบมรกตผ่าจักรวาล',
     spriteSrc: '/images/battle/fighter-knight.png',
+    attackSpriteSrc: '/images/battle/fighter-knight-attack.png',
+    cutInSrc: '/images/battle/cutin-knight.jpg',
     ultimateArtSrc: '/images/battle/ultimate-knight.jpg',
     ultimateVideoSrc: '/videos/battle/ultimate-knight.mp4',
   },

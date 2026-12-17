@@ -32,8 +32,17 @@ const UltimateCutscene = forwardRef<UltimateCutsceneHandle, UltimateCutsceneProp
   function UltimateCutscene({ attack, soundOn = true, onComplete }, ref) {
     const videoRefs = useRef<Partial<Record<FighterId, HTMLVideoElement | null>>>({});
     const soundOnRef = useRef<boolean>(soundOn);
+    const onCompleteRef = useRef(onComplete);
+    const activeAttackIdRef = useRef<string | null>(null);
+    const activeFighterIdRef = useRef<FighterId | null>(null);
+    const completedAttackIdRef = useRef<string | null>(null);
+    const unlockedRef = useRef<boolean>(false);
     const [failedMap, setFailedMap] = useState<Partial<Record<FighterId, boolean>>>({});
     const [needsManualUnmute, setNeedsManualUnmute] = useState(false);
+
+    useEffect(() => {
+      onCompleteRef.current = onComplete;
+    }, [onComplete]);
 
     const isVisible = Boolean(attack?.isUltimate);
     const activeFighterId: FighterId = attack?.fighterId ?? 'striker';
@@ -41,8 +50,28 @@ const UltimateCutscene = forwardRef<UltimateCutsceneHandle, UltimateCutsceneProp
     const isRight = attack?.attackerSide === 'right';
     const activeVideoFailed = Boolean(failedMap[activeFighterId]);
 
+    const finishCutscene = (attackId: string) => {
+      if (completedAttackIdRef.current === attackId) return;
+      completedAttackIdRef.current = attackId;
+      for (const f of FIGHTER_ROSTER) {
+        const v = videoRefs.current[f.id];
+        if (v) {
+          v.pause();
+          try {
+            v.currentTime = 0;
+          } catch {
+            // Ignore seek errors
+          }
+        }
+      }
+      onCompleteRef.current?.();
+    };
+
     useImperativeHandle(ref, () => ({
       unlockVideoAudio() {
+        // Never race against an already-playing Ultimate video!
+        if (unlockedRef.current || activeAttackIdRef.current) return;
+        unlockedRef.current = true;
         for (const f of FIGHTER_ROSTER) {
           const vid = videoRefs.current[f.id];
           if (!vid) continue;
@@ -52,6 +81,8 @@ const UltimateCutscene = forwardRef<UltimateCutsceneHandle, UltimateCutsceneProp
             const p = vid.play();
             if (p && typeof p.then === 'function') {
               p.then(() => {
+                // Guard: if an Ultimate started for this fighter while pre-warming, DO NOT pause it!
+                if (activeAttackIdRef.current && activeFighterIdRef.current === f.id) return;
                 vid.pause();
                 vid.currentTime = 0;
               }).catch(() => {
@@ -77,25 +108,43 @@ const UltimateCutscene = forwardRef<UltimateCutsceneHandle, UltimateCutsceneProp
       if (soundOn) setNeedsManualUnmute(false);
     }, [soundOn]);
 
-    // Trigger playback cleanly whenever a new Ultimate attack starts
+    // Trigger playback cleanly whenever a new Ultimate attack starts (100% freeze-proof)
     useEffect(() => {
-      // Pause all videos first
+      activeAttackIdRef.current = attack?.isUltimate ? attack.id : null;
+      activeFighterIdRef.current = attack?.isUltimate ? attack.fighterId : null;
+
+      // Pause all non-active videos first
       for (const f of FIGHTER_ROSTER) {
         const v = videoRefs.current[f.id];
         if (v && (!attack || !attack.isUltimate || f.id !== attack.fighterId)) {
           v.pause();
-          v.currentTime = 0;
+          try {
+            v.currentTime = 0;
+          } catch {
+            // Ignore seek errors
+          }
         }
       }
 
       if (!attack || !attack.isUltimate) return;
 
-      const vid = videoRefs.current[attack.fighterId];
-      if (!vid) return;
+      const attackId = attack.id;
+      const fighterId = attack.fighterId;
+      completedAttackIdRef.current = null;
+
+      const vid = videoRefs.current[fighterId];
+      if (!vid) {
+        const fallbackEnd = setTimeout(() => finishCutscene(attackId), BATTLE_CONSTANTS.ULTIMATE_CUTSCENE_MS);
+        return () => clearTimeout(fallbackEnd);
+      }
 
       let cancelled = false;
+      let retryTimer: ReturnType<typeof setTimeout> | null = null;
+      let stallRescueTimer: ReturnType<typeof setTimeout> | null = null;
+      let hardWatchdogTimer: ReturnType<typeof setTimeout> | null = null;
+
       setNeedsManualUnmute(false);
-      setFailedMap((prev) => ({ ...prev, [attack.fighterId]: false }));
+      setFailedMap((prev) => ({ ...prev, [fighterId]: false }));
 
       try {
         vid.currentTime = 0;
@@ -105,49 +154,78 @@ const UltimateCutscene = forwardRef<UltimateCutsceneHandle, UltimateCutsceneProp
       vid.muted = !soundOnRef.current;
       vid.volume = 1;
 
-      const startPlayback = () => {
+      const startPlayback = (attempt = 0) => {
         if (cancelled) return;
         const p = vid.play();
         if (p && typeof p.catch === 'function') {
           p.catch((err: unknown) => {
             if (cancelled) return;
             const errName = (err as { name?: string })?.name || '';
-            if (errName === 'AbortError') return;
+            if (errName === 'AbortError' && attempt < 2) {
+              retryTimer = setTimeout(() => startPlayback(attempt + 1), 80);
+              return;
+            }
             if (errName === 'NotAllowedError') {
               vid.muted = true;
               setNeedsManualUnmute(true);
               vid.play().catch(() => {
-                setFailedMap((prev) => ({ ...prev, [attack.fighterId]: true }));
+                setFailedMap((prev) => ({ ...prev, [fighterId]: true }));
               });
               if (soundOnRef.current) {
-                playUltimateCutsceneSfx(attack.fighterId);
+                playUltimateCutsceneSfx(fighterId);
               }
               return;
             }
-            setFailedMap((prev) => ({ ...prev, [attack.fighterId]: true }));
-            if (soundOnRef.current) playUltimateCutsceneSfx(attack.fighterId);
+            setFailedMap((prev) => ({ ...prev, [fighterId]: true }));
+            if (soundOnRef.current) playUltimateCutsceneSfx(fighterId);
           });
         }
       };
 
+      // Stall-rescue: if video is still paused at frame 0 after 900ms, force muted playback + SFX so it NEVER freezes!
+      stallRescueTimer = setTimeout(() => {
+        if (cancelled || completedAttackIdRef.current === attackId) return;
+        if (vid.paused || vid.currentTime < 0.04) {
+          vid.muted = true;
+          if (soundOnRef.current) {
+            setNeedsManualUnmute(true);
+            playUltimateCutsceneSfx(fighterId);
+          }
+          vid.play().catch(() => {
+            setFailedMap((prev) => ({ ...prev, [fighterId]: true }));
+          });
+        }
+      }, 900);
+
+      // Hard safety watchdog: MP4s are 6.7s — guarantee cutscene ALWAYS closes cleanly by 7.4s max!
+      hardWatchdogTimer = setTimeout(() => {
+        if (!cancelled) finishCutscene(attackId);
+      }, Math.max(BATTLE_CONSTANTS.ULTIMATE_CUTSCENE_MS + 2400, 7400));
+
+      let onCanPlay: (() => void) | null = null;
       if (vid.readyState >= 2) {
         startPlayback();
       } else {
-        const onCanPlay = () => {
-          vid.removeEventListener('canplay', onCanPlay);
+        onCanPlay = () => {
+          if (onCanPlay) vid.removeEventListener('canplay', onCanPlay);
           startPlayback();
         };
         vid.addEventListener('canplay', onCanPlay);
-        vid.load();
-        startPlayback();
-        return () => {
-          cancelled = true;
-          vid.removeEventListener('canplay', onCanPlay);
-        };
+        if (vid.networkState === 0 || vid.networkState === 3) {
+          vid.load();
+        }
+        // Try playing once metadata/buffer is available
+        retryTimer = setTimeout(() => {
+          if (!cancelled && vid.paused) startPlayback();
+        }, 180);
       }
 
       return () => {
         cancelled = true;
+        if (onCanPlay) vid.removeEventListener('canplay', onCanPlay);
+        if (retryTimer) clearTimeout(retryTimer);
+        if (stallRescueTimer) clearTimeout(stallRescueTimer);
+        if (hardWatchdogTimer) clearTimeout(hardWatchdogTimer);
       };
     }, [attack]);
 
@@ -164,8 +242,8 @@ const UltimateCutscene = forwardRef<UltimateCutsceneHandle, UltimateCutsceneProp
       <div
         className={`fixed inset-0 bg-black flex flex-col justify-between overflow-hidden transition-opacity duration-150 ${
           isVisible
-            ? 'z-50 opacity-100 visible pointer-events-auto'
-            : '-z-10 opacity-0 invisible pointer-events-none'
+            ? 'z-50 opacity-100 pointer-events-auto'
+            : '-z-10 opacity-0 pointer-events-none'
         }`}
         aria-hidden={!isVisible}
       >
@@ -188,6 +266,15 @@ const UltimateCutscene = forwardRef<UltimateCutsceneHandle, UltimateCutsceneProp
             <span className="text-xs font-mono font-black text-rose-400 tracking-widest">
               SUPER FREEZE
             </span>
+            {attack && (
+              <button
+                type="button"
+                onClick={() => finishCutscene(attack.id)}
+                className="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 border border-white/20 text-[11px] font-bold text-slate-200 cursor-pointer"
+              >
+                ข้าม ⏭
+              </button>
+            )}
           </div>
         </div>
 
@@ -216,8 +303,8 @@ const UltimateCutscene = forwardRef<UltimateCutsceneHandle, UltimateCutsceneProp
                 playsInline
                 preload="auto"
                 onEnded={() => {
-                  if (isVisible && activeFighterId === f.id) {
-                    onComplete?.();
+                  if (isVisible && attack && activeFighterId === f.id) {
+                    finishCutscene(attack.id);
                   }
                 }}
                 onError={() => {

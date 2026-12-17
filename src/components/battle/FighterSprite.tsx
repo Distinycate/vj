@@ -15,6 +15,8 @@ interface FighterSpriteProps {
   actionKey?: string;
   skillMotion?: SkillMotionKind;
   defenderReaction?: DefenderReactionKind;
+  /** Battle phase (2/3 ignites Conqueror's Haki crimson-gold aura!) */
+  battlePhase?: 1 | 2 | 3;
   sizeClass?: string;
 }
 
@@ -25,11 +27,14 @@ export function FighterSprite({
   actionKey = 'idle',
   skillMotion = 'dash_flurry',
   defenderReaction = 'multi_jolt',
+  battlePhase = 1,
   sizeClass = 'w-44 h-44 sm:w-56 sm:h-56 lg:w-64 lg:h-64',
 }: FighterSpriteProps) {
   const preset = getFighterPreset(fighterId);
   const dir = side === 'left' ? 1 : -1;
   const controls = useAnimationControls();
+  const isActionPose = pose === 'attack' || pose === 'ultimate';
+  const hasDistinctAttackPose = preset.attackSpriteSrc !== preset.spriteSrc;
 
   // Imperatively drive GPU-safe transform animations (x/y/scale/rotate/opacity only — never CSS filter keyframes
   // and never key-remounting the <img>!) so fighters NEVER flicker or disappear on Safari/Chrome!
@@ -186,29 +191,47 @@ export function FighterSprite({
         pose === 'attack' || pose === 'ultimate' ? 'z-20' : 'z-10'
       }`}
     >
-      {/* Ground Contact Shadow */}
+      {/* Ground Contact Shadow + Phase 2/3 Conqueror's Haki Aura Ring */}
       <div
-        className="absolute bottom-1 w-3/4 h-5 rounded-full blur-md opacity-75 pointer-events-none"
+        className="absolute bottom-1 w-4/5 h-6 rounded-full blur-md opacity-85 pointer-events-none transition-all duration-300"
         style={{
           background:
             pose === 'ultimate' || pose === 'attack'
-              ? `radial-gradient(ellipse, ${preset.glowHex}, transparent 70%)`
-              : 'radial-gradient(ellipse, rgba(0,0,0,0.85), transparent 70%)',
+              ? `radial-gradient(ellipse, ${preset.glowHex}, rgba(239,68,68,0.55) 55%, transparent 75%)`
+              : battlePhase >= 2
+                ? `radial-gradient(ellipse, rgba(239,68,68,0.85), ${preset.glowHex}88 50%, transparent 75%)`
+                : 'radial-gradient(ellipse, rgba(0,0,0,0.88), transparent 72%)',
         }}
       />
+
+      {/* Phase 2/3 Rising Haki Flame Halo Behind Fighter */}
+      {battlePhase >= 2 && pose !== 'ko' && (
+        <motion.div
+          aria-hidden="true"
+          animate={{ scale: [0.94, 1.08, 0.96], opacity: [0.35, 0.65, 0.35] }}
+          transition={{ duration: battlePhase === 3 ? 0.55 : 0.9, repeat: Infinity, ease: 'easeInOut' }}
+          className="pointer-events-none absolute inset-2 rounded-full blur-2xl"
+          style={{
+            background:
+              battlePhase === 3
+                ? `radial-gradient(circle, rgba(239,68,68,0.55), rgba(250,204,21,0.35) 50%, transparent 75%)`
+                : `radial-gradient(circle, ${preset.glowHex}55, rgba(239,68,68,0.35) 55%, transparent 75%)`,
+          }}
+        />
+      )}
 
       {/* Speed Afterimage Ghost Trail during Cross-Stage Dash Attacks */}
       <AnimatePresence>
         {pose === 'attack' && (
           <motion.img
             key={`ghost-${actionKey}`}
-            src={preset.spriteSrc}
+            src={preset.attackSpriteSrc}
             alt=""
             aria-hidden="true"
-            initial={{ x: '0%', opacity: 0.55, scale: 1 }}
-            animate={{ x: [`${dir * 30}%`, `${dir * 95}%`, `${dir * 115}%`], opacity: [0.5, 0.22, 0] }}
+            initial={{ x: '0%', opacity: 0.6, scale: 1 }}
+            animate={{ x: [`${dir * 30}%`, `${dir * 95}%`, `${dir * 115}%`], opacity: [0.55, 0.25, 0] }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.5, ease: 'easeOut' }}
+            transition={{ duration: 0.48, ease: 'easeOut' }}
             className={`pointer-events-none absolute inset-0 w-full h-full object-contain blur-[1px] ${
               side === 'right' ? '-scale-x-100' : ''
             }`}
@@ -216,7 +239,7 @@ export function FighterSprite({
         )}
       </AnimatePresence>
 
-      {/* Permanently Mounted Fighter Sprite (never key-remounted, never CSS-filter-animated!) */}
+      {/* Permanently Mounted Multi-Pose Fighter Sprites (0ms Idle <-> Attack swap, never key-remounted!) */}
       <motion.div
         animate={controls}
         className="relative w-full h-full flex items-end justify-center"
@@ -225,10 +248,21 @@ export function FighterSprite({
           src={preset.spriteSrc}
           alt={preset.name}
           draggable={false}
-          className={`w-full h-full object-contain drop-shadow-[0_10px_14px_rgba(0,0,0,0.75)] ${
+          className={`w-full h-full object-contain drop-shadow-[0_12px_16px_rgba(0,0,0,0.85)] transition-opacity duration-75 ${
             side === 'right' ? '-scale-x-100' : ''
-          }`}
+          } ${isActionPose && hasDistinctAttackPose ? 'opacity-0' : 'opacity-100'}`}
         />
+        {hasDistinctAttackPose && (
+          <img
+            src={preset.attackSpriteSrc}
+            alt=""
+            aria-hidden="true"
+            draggable={false}
+            className={`pointer-events-none absolute inset-0 w-full h-full object-contain drop-shadow-[0_12px_20px_rgba(239,68,68,0.6)] transition-opacity duration-75 ${
+              side === 'right' ? '-scale-x-100' : ''
+            } ${isActionPose ? 'opacity-100 scale-110' : 'opacity-0'}`}
+          />
+        )}
 
         {/* GPU-safe Red Impact Hit-Flash Ring (replaces WebKit-buggy CSS filter keyframes) */}
         <AnimatePresence>

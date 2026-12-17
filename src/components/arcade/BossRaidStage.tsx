@@ -3,7 +3,18 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence, useAnimationControls } from 'framer-motion';
 import { Flame, Shield, Zap } from 'lucide-react';
-import { getFighterPreset, type FighterId } from '@/lib/battle/battleTypes';
+import { FIGHTER_ROSTER, getFighterPreset, type FighterId } from '@/lib/battle/battleTypes';
+import {
+  playDramaticKoSfx,
+  playEyeCutInSfx,
+  playHakiConquerorBoomSfx,
+} from '@/lib/battle/battleAudio';
+import AnimeBattleVfxCanvas, {
+  type AnimeBattleVfxCanvasHandle,
+} from '@/components/battle/AnimeBattleVfxCanvas';
+import AnimeImpactOverlay, {
+  type ActiveEyeCutIn,
+} from '@/components/battle/AnimeImpactOverlay';
 import type {
   BossPhase,
   BossRaidHudSnapshot,
@@ -266,12 +277,28 @@ function RaidHeroFighter({
           />
         )}
 
-        {/* Actual Hero Character Sprite (ALWAYS opacity: 1!) */}
-        <img
-          src={preset.spriteSrc}
-          alt={preset.name}
-          className={`${sizeCls} object-contain relative z-10`}
-        />
+        {/* Actual Hero Character Sprite (ALWAYS opacity: 1! Instant 0ms multi-pose swap on strike) */}
+        <div className={`relative ${sizeCls} z-10`}>
+          <img
+            src={preset.spriteSrc}
+            alt={preset.name}
+            className={`w-full h-full object-contain transition-opacity duration-75 ${
+              striking && preset.attackSpriteSrc !== preset.spriteSrc
+                ? 'opacity-0'
+                : 'opacity-100'
+            }`}
+          />
+          {preset.attackSpriteSrc !== preset.spriteSrc && (
+            <img
+              src={preset.attackSpriteSrc}
+              alt={`${preset.name} attack`}
+              aria-hidden="true"
+              className={`absolute inset-0 w-full h-full object-contain transition-opacity duration-75 scale-110 ${
+                striking ? 'opacity-100' : 'opacity-0'
+              }`}
+            />
+          )}
+        </div>
 
         {/* Ground Shadow & Class Aura Ring */}
         <div
@@ -321,10 +348,29 @@ export default function BossRaidStage({
   const bossControls = useAnimationControls();
   const arenaShakeControls = useAnimationControls();
   const vfxCanvasRef = useRef<BossRaidVfxCanvasHandle | null>(null);
+  const animeVfxRef = useRef<AnimeBattleVfxCanvasHandle | null>(null);
 
   const [bossFlashOn, setBossFlashOn] = useState(false);
   const [critFlashOn, setCritFlashOn] = useState(false);
   const [castWaveTick, setCastWaveTick] = useState(0);
+  const [impactFrameKey, setImpactFrameKey] = useState<string | null>(null);
+  const [eyeCutIn, setEyeCutIn] = useState<ActiveEyeCutIn | null>(null);
+  const [dramaticKoWinner, setDramaticKoWinner] = useState<string | null>(null);
+  const lastCutInAtRef = useRef<number>(0);
+
+  // Preload anime stages, cut-ins, and attack poses once on mount for 0ms first-hit latency
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const urls = [
+      '/images/battle/stage-colosseum-inferno.jpg',
+      '/images/battle/stage-pirate-storm.jpg',
+      ...FIGHTER_ROSTER.flatMap((f) => [f.spriteSrc, f.attackSpriteSrc, f.cutInSrc]),
+    ];
+    for (const url of urls) {
+      const img = new window.Image();
+      img.src = url;
+    }
+  }, []);
 
   const diffCfg = getBossDifficultyConfig(hud.difficulty);
   const profile = GRAPHICS_PROFILES[settings.graphics];
@@ -365,26 +411,81 @@ export default function BossRaidStage({
   const activeSkillTypeRef = useRef(hud.activeSkill?.type ?? null);
   const allowMotionRef = useRef(allowMotion);
   const allowShakeRef = useRef(allowShake);
+  const mutedRef = useRef(settings.muted);
+  const bossPhaseRef = useRef(hud.bossPhase);
 
   useEffect(() => {
     latestHitRef.current = hitFeed[hitFeed.length - 1] ?? null;
     activeSkillTypeRef.current = hud.activeSkill?.type ?? null;
     allowMotionRef.current = allowMotion;
     allowShakeRef.current = allowShake;
-  }, [hitFeed, hud.activeSkill, allowMotion, allowShake]);
+    mutedRef.current = settings.muted;
+    bossPhaseRef.current = hud.bossPhase;
+  }, [hitFeed, hud.activeSkill, hud.bossPhase, allowMotion, allowShake, settings.muted]);
 
-  // Boss Hit Recoil + Canvas Spark Burst + Micro Screen Shake (timed to hero arrival!)
+  // Boss Hit Recoil + Canvas Spark Burst + Conqueror's Haki Anime VFX (timed to hero arrival!)
   useEffect(() => {
     if (bossHitTick === 0) return;
     const latest = latestHitRef.current;
-    const burstColor = latest ? getFighterPreset(latest.fighterId).glowHex : '#22D3EE';
+    const preset = latest ? getFighterPreset(latest.fighterId) : null;
+    const burstColor = preset?.glowHex ?? '#22D3EE';
 
     // Delay impact recoil 220ms so it syncs with the charging hero's strike connecting!
     let flashTimer: ReturnType<typeof setTimeout> | null = null;
+    let cutInTimer: ReturnType<typeof setTimeout> | null = null;
+    let impactClearTimer: ReturnType<typeof setTimeout> | null = null;
     const impactTimer = setTimeout(() => {
       setBossFlashOn(true);
       flashTimer = setTimeout(() => setBossFlashOn(false), 150);
       vfxCanvasRef.current?.spawnHitBurst(0.73, 0.46, burstColor, Boolean(latest?.isCritical));
+
+      const isSpecialHit = Boolean(
+        latest?.isCritical || latest?.isShieldBreak || latest?.isTeamUltimate,
+      );
+      if (allowMotionRef.current) {
+        animeVfxRef.current?.spawnBurst({
+          xFrac: 0.72,
+          yFrac: 0.48,
+          color: latest?.isCritical ? '#FACC15' : burstColor,
+          secondaryColor: latest?.isShieldBreak ? '#22D3EE' : '#EF4444',
+          isSlash: latest?.fighterId === 'ninja' || latest?.fighterId === 'knight',
+          direction: 1,
+          isHaki: isSpecialHit || bossPhaseRef.current >= 2,
+          isHeavy: isSpecialHit,
+        });
+      }
+
+      // Anime Eye Cut-In + One Piece B&W Impact Frame on Crit / Shield Break / Team Ult (throttled 1.1s)
+      const now = Date.now();
+      if (latest && isSpecialHit && now - lastCutInAtRef.current >= 1100) {
+        lastCutInAtRef.current = now;
+        if (allowMotionRef.current) {
+          setImpactFrameKey(`boss-hit-${latest.id}`);
+          impactClearTimer = setTimeout(() => setImpactFrameKey(null), 200);
+          setEyeCutIn({
+            id: `boss-cutin-${latest.id}`,
+            fighterId: latest.fighterId,
+            playerName: latest.playerName,
+            moveName: latest.isTeamUltimate
+              ? 'CONQUEROR TEAM OVERDRIVE'
+              : latest.isShieldBreak
+              ? 'GUARD SHATTER BREAKER'
+              : preset?.energyName ?? 'HAKI CRITICAL STRIKE',
+            moveNameTh: latest.isTeamUltimate
+              ? 'ปลดปล่อยพลังประสานทั้งห้อง!'
+              : latest.isShieldBreak
+              ? 'ทำลายเกราะบอสแตกกระจาย!'
+              : 'ฮาคิราชันย์ฟาดคริติคอล!',
+            side: 'left',
+            isCritical: latest.isCritical || latest.isTeamUltimate,
+          });
+          cutInTimer = setTimeout(() => setEyeCutIn(null), 980);
+        }
+        if (!mutedRef.current) {
+          playEyeCutInSfx();
+          playHakiConquerorBoomSfx();
+        }
+      }
 
       if (allowMotionRef.current) {
         void bossControls.start({
@@ -406,6 +507,8 @@ export default function BossRaidStage({
     return () => {
       clearTimeout(impactTimer);
       if (flashTimer) clearTimeout(flashTimer);
+      if (cutInTimer) clearTimeout(cutInTimer);
+      if (impactClearTimer) clearTimeout(impactClearTimer);
     };
   }, [bossHitTick, bossControls, arenaShakeControls]);
 
@@ -459,13 +562,55 @@ export default function BossRaidStage({
   useEffect(() => {
     if (teamUltCinematic) {
       vfxCanvasRef.current?.spawnUltimateConvergence(teamUltCinematic.isCritical);
+      if (allowMotionRef.current) {
+        animeVfxRef.current?.spawnHakiClash();
+      }
     }
   }, [teamUltCinematic]);
 
+  // Phase 2 & Phase 3 Conqueror's Haki Shockwave + Impact Frame
   useEffect(() => {
-    if (hud.status === 'victory') {
-      vfxCanvasRef.current?.spawnVictoryDissolve();
+    if (!phaseBanner || phaseBanner < 2) return;
+    let clearTimer: ReturnType<typeof setTimeout> | null = null;
+    if (allowMotionRef.current) {
+      animeVfxRef.current?.spawnHakiClash();
+      setImpactFrameKey(`boss-phase-${phaseBanner}-${Date.now()}`);
+      clearTimer = setTimeout(() => setImpactFrameKey(null), 220);
     }
+    if (!mutedRef.current) {
+      playHakiConquerorBoomSfx();
+    }
+    return () => {
+      if (clearTimer) clearTimeout(clearTimer);
+    };
+  }, [phaseBanner]);
+
+  const topWinnerName = hud.topPlayers[0]?.name ?? 'HERO SQUAD';
+  const topWinnerNameRef = useRef(topWinnerName);
+  useEffect(() => {
+    topWinnerNameRef.current = topWinnerName;
+  }, [topWinnerName]);
+
+  useEffect(() => {
+    if (hud.status !== 'victory') {
+      setDramaticKoWinner(null);
+      return;
+    }
+    vfxCanvasRef.current?.spawnVictoryDissolve();
+    if (allowMotionRef.current) {
+      animeVfxRef.current?.spawnHakiClash();
+      setImpactFrameKey(`boss-victory-${Date.now()}`);
+      setDramaticKoWinner(topWinnerNameRef.current);
+    }
+    if (!mutedRef.current) {
+      playDramaticKoSfx();
+    }
+    const impactClear = setTimeout(() => setImpactFrameKey(null), 220);
+    const koClear = setTimeout(() => setDramaticKoWinner(null), 1500);
+    return () => {
+      clearTimeout(impactClear);
+      clearTimeout(koClear);
+    };
   }, [hud.status]);
 
   // Build latest hit lookup per playerId so each HeroFighter animates when its student scores!
@@ -628,16 +773,44 @@ export default function BossRaidStage({
         {/* LEFT/CENTER (9 cols): CINEMATIC BATTLEGROUND + TEAM ULTIMATE GAUGE */}
         <div className="lg:col-span-9 flex flex-col justify-between gap-2.5 min-h-0">
           <div className="relative flex-1 min-h-[380px] sm:min-h-[450px] rounded-3xl border border-[#A855F7]/25 bg-[#070914]/55 overflow-hidden shadow-[0_0_50px_rgba(7,9,20,0.9)]">
+            {/* Anime Colosseum Inferno (Phase 1) -> Pirate Haki Storm (Phase 2/3) Illustrated Arena */}
+            <img
+              src="/images/battle/stage-colosseum-inferno.jpg"
+              alt=""
+              aria-hidden="true"
+              className={`absolute inset-0 w-full h-full object-cover object-center pointer-events-none z-0 transition-opacity duration-700 ${
+                hud.bossPhase >= 2 ? 'opacity-20' : 'opacity-55'
+              }`}
+            />
+            <img
+              src="/images/battle/stage-pirate-storm.jpg"
+              alt=""
+              aria-hidden="true"
+              className={`absolute inset-0 w-full h-full object-cover object-center pointer-events-none z-0 transition-opacity duration-700 ${
+                hud.bossPhase >= 2 ? 'opacity-65' : 'opacity-0'
+              }`}
+            />
+            {/* High-Contrast Dark Vignette for Projector Readability */}
+            <div
+              className="absolute inset-0 pointer-events-none z-0"
+              style={{
+                background:
+                  hud.bossPhase >= 2
+                    ? 'linear-gradient(180deg, rgba(15,4,12,0.55) 0%, rgba(7,9,20,0.28) 45%, rgba(7,9,20,0.88) 100%)'
+                    : 'linear-gradient(180deg, rgba(7,9,20,0.52) 0%, rgba(7,9,20,0.25) 45%, rgba(7,9,20,0.85) 100%)',
+              }}
+            />
+
             {/* Perspective Stone Battle Floor */}
             <div
-              className="absolute inset-x-0 bottom-0 h-[52%] pointer-events-none z-0"
+              className="absolute inset-x-0 bottom-0 h-[52%] pointer-events-none z-0 opacity-70"
               style={{
                 background:
                   hud.bossPhase === 3
-                    ? 'radial-gradient(ellipse at 68% 85%, rgba(34,211,238,0.22) 0%, rgba(22,11,46,0.92) 55%, rgba(7,9,20,0.98) 100%)'
+                    ? 'radial-gradient(ellipse at 68% 85%, rgba(34,211,238,0.26) 0%, rgba(22,11,46,0.72) 55%, rgba(7,9,20,0.92) 100%)'
                     : hud.bossPhase === 2
-                    ? 'radial-gradient(ellipse at 68% 85%, rgba(255,49,88,0.25) 0%, rgba(22,11,46,0.92) 55%, rgba(7,9,20,0.98) 100%)'
-                    : 'radial-gradient(ellipse at 68% 85%, rgba(168,85,247,0.26) 0%, rgba(15,10,34,0.92) 55%, rgba(7,9,20,0.98) 100%)',
+                    ? 'radial-gradient(ellipse at 68% 85%, rgba(255,49,88,0.28) 0%, rgba(22,11,46,0.72) 55%, rgba(7,9,20,0.92) 100%)'
+                    : 'radial-gradient(ellipse at 68% 85%, rgba(168,85,247,0.24) 0%, rgba(15,10,34,0.68) 55%, rgba(7,9,20,0.9) 100%)',
               }}
             />
             <div className="absolute inset-x-0 bottom-[52%] h-[1px] bg-gradient-to-r from-transparent via-[#A855F7]/50 to-transparent pointer-events-none z-0" />
@@ -671,6 +844,11 @@ export default function BossRaidStage({
               status={hud.status}
               settings={settings}
             />
+
+            {/* SHARED ANIME HAKI LIGHTNING, SLASHES & SPEED LINES CANVAS */}
+            {allowMotion && (
+              <AnimeBattleVfxCanvas ref={animeVfxRef} phase={hud.bossPhase} />
+            )}
 
             {/* ── LEFT SIDE: REAL ANIMATED JRPG HERO SQUAD (EACH HERO PHYSICALLY RUNS TO STRIKE BOSS!) ── */}
             {stageSquad.length === 0 ? (
@@ -819,26 +997,6 @@ export default function BossRaidStage({
 
             {/* ── RIGHT SIDE: COLOSSAL ANIMATED BOSS ENTITY (ALWAYS VISIBLE, opacity: 1 GUARANTEED!) ── */}
             <div className="absolute right-[2%] sm:right-[4%] bottom-[8%] w-[48%] sm:w-[46%] h-[86%] z-20 flex flex-col items-center justify-end pointer-events-none">
-              {profile.enableMagicCircles && (
-                <motion.div
-                  animate={allowMotion ? { rotate: 360 } : undefined}
-                  transition={{
-                    duration: hud.bossPhase === 3 ? 4.5 : hud.bossPhase === 2 ? 7 : 14,
-                    repeat: Infinity,
-                    ease: 'linear',
-                  }}
-                  className={`absolute bottom-1 w-64 h-16 sm:w-80 sm:h-20 rounded-full border-2 border-dashed ${
-                    hud.pendingSkill || hud.activeSkill
-                      ? 'border-[#FF3158] bg-[#FF3158]/20 shadow-[0_0_45px_rgba(255,49,88,0.65)]'
-                      : hud.bossPhase === 3
-                      ? 'border-[#22D3EE] bg-[#22D3EE]/15 shadow-[0_0_45px_rgba(34,211,238,0.55)]'
-                      : hud.bossPhase === 2
-                      ? 'border-[#FF3158]/85 bg-[#FF3158]/15'
-                      : 'border-[#A855F7]/85 bg-[#A855F7]/15'
-                  }`}
-                />
-              )}
-
               <div className="absolute bottom-3 w-56 h-8 rounded-full bg-black/80 blur-md" />
 
               <div
@@ -906,6 +1064,17 @@ export default function BossRaidStage({
                 </motion.div>
               </motion.div>
             </div>
+
+            {/* ── SHARED ONE PIECE ANIME IMPACT FRAME, EYE CUT-IN & DRAMATIC K.O. ── */}
+            {allowMotion && (
+              <AnimeImpactOverlay
+                impactFrameKey={impactFrameKey}
+                eyeCutIn={eyeCutIn}
+                vsClash={null}
+                phaseBanner={null}
+                dramaticKoWinner={dramaticKoWinner}
+              />
+            )}
 
             {/* ── CINEMATIC OVERLAYS ── */}
             <BossRaidCinematics

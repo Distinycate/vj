@@ -40,7 +40,7 @@ function getCtx(): AudioContext | null {
       masterBus = bus;
     }
     if (battleAudioCtx.state === 'suspended') {
-      battleAudioCtx.resume().catch(() => {});
+      battleAudioCtx.resume().catch(() => { });
     }
     return battleAudioCtx;
   } catch {
@@ -699,6 +699,356 @@ export function playBossSkillSfx() {
     osc.start(start);
     osc.stop(start + 0.36);
   });
+}
+
+/** One Piece Conqueror's Haki Bass Wave + Crackling Crimson Lightning SFX */
+export function playHakiConquerorBoomSfx() {
+  const ctx = getCtx();
+  if (!ctx) return;
+  const t = ctx.currentTime;
+  const out = getMasterOut(ctx);
+
+  // 1. Deep Conqueror sub-bass pressure drop (85Hz -> 18Hz)
+  playSubImpact(ctx, t, { startFreq: 110, endFreq: 18, duration: 0.65, gain: 0.78 });
+
+  // 2. Crackling Haki lightning whip sweeps
+  [0, 0.08, 0.17].forEach((offset, idx) => {
+    playNoiseBurst(ctx, t + offset, {
+      duration: 0.14 + idx * 0.04,
+      filterType: 'bandpass',
+      startFreq: 3800 - idx * 600,
+      endFreq: 420,
+      q: 3.4,
+      gain: 0.42,
+    });
+  });
+
+  // 3. Dark resonant pressure hum
+  const osc = ctx.createOscillator();
+  const shaper = ctx.createWaveShaper();
+  shaper.curve = makeDistortionCurve(80);
+  const g = ctx.createGain();
+  osc.type = 'sawtooth';
+  osc.frequency.setValueAtTime(146.83, t); // D3
+  osc.frequency.exponentialRampToValueAtTime(36.71, t + 0.55); // D1
+  g.gain.setValueAtTime(0.24, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + 0.58);
+  osc.connect(shaper);
+  shaper.connect(g);
+  g.connect(out);
+  osc.start(t);
+  osc.stop(t + 0.6);
+}
+
+/** Razor-sharp Anime Eye Cut-In "SHING-WHOOSH!" sting */
+export function playEyeCutInSfx() {
+  const ctx = getCtx();
+  if (!ctx) return;
+  const t = ctx.currentTime;
+  const out = getMasterOut(ctx);
+
+  // High metallic blade glint
+  [2093, 3136].forEach((hz, i) => {
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = i === 0 ? 'triangle' : 'sine';
+    osc.frequency.setValueAtTime(hz, t);
+    osc.frequency.exponentialRampToValueAtTime(hz * 1.18, t + 0.18);
+    g.gain.setValueAtTime(i === 0 ? 0.22 : 0.14, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.26);
+    osc.connect(g);
+    g.connect(out);
+    osc.start(t);
+    osc.stop(t + 0.28);
+  });
+
+  playNoiseBurst(ctx, t, {
+    duration: 0.22,
+    filterType: 'bandpass',
+    startFreq: 900,
+    endFreq: 4200,
+    q: 2.2,
+    gain: 0.34,
+  });
+}
+
+/** Dramatic Match-Start VS Clash Slam + Taiko Strike */
+export function playVsClashSfx() {
+  const ctx = getCtx();
+  if (!ctx) return;
+  const t = ctx.currentTime;
+  const out = getMasterOut(ctx);
+
+  // Two opposing whooshes slamming into center at +0.22s
+  playNoiseBurst(ctx, t, {
+    duration: 0.22,
+    filterType: 'bandpass',
+    startFreq: 600,
+    endFreq: 2800,
+    q: 1.6,
+    gain: 0.28,
+  });
+
+  // Massive clash impact + Taiko hit
+  playSubImpact(ctx, t + 0.22, { startFreq: 190, endFreq: 24, duration: 0.55, gain: 0.72 });
+  playNoiseBurst(ctx, t + 0.22, {
+    duration: 0.36,
+    filterType: 'highpass',
+    startFreq: 2600,
+    endFreq: 700,
+    q: 2.0,
+    gain: 0.44,
+  });
+
+  // Heroic D5 power chord
+  const shaper = ctx.createWaveShaper();
+  shaper.curve = makeDistortionCurve(55);
+  shaper.connect(out);
+  [293.66, 440, 587.33].forEach((hz) => {
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(hz, t + 0.24);
+    g.gain.setValueAtTime(0.14, t + 0.24);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.85);
+    osc.connect(g);
+    g.connect(shaper);
+    osc.start(t + 0.24);
+    osc.stop(t + 0.88);
+  });
+}
+
+/** Phase 2 Haki Awakening / Phase 3 Final Climax Roar */
+export function playPhaseAwakenSfx(phase: 2 | 3) {
+  const ctx = getCtx();
+  if (!ctx) return;
+  const t = ctx.currentTime;
+  const out = getMasterOut(ctx);
+
+  // Rapid Taiko roll leading into Conqueror Boom
+  [0, 0.08, 0.16, 0.24].forEach((off, idx) => {
+    playSubImpact(ctx, t + off, {
+      startFreq: 140 + idx * 18,
+      endFreq: 38,
+      duration: 0.12,
+      gain: 0.36 + idx * 0.08,
+    });
+  });
+
+  // Big thunderous awakening drop
+  playSubImpact(ctx, t + 0.32, { startFreq: 220, endFreq: 20, duration: 0.7, gain: 0.8 });
+  playNoiseBurst(ctx, t + 0.32, {
+    duration: 0.55,
+    filterType: 'lowpass',
+    startFreq: 5600,
+    endFreq: 260,
+    q: 1.5,
+    gain: 0.5,
+  });
+
+  const chord = phase === 3 ? [329.63, 493.88, 659.25, 987.77] : [293.66, 440, 587.33];
+  const shaper = ctx.createWaveShaper();
+  shaper.curve = makeDistortionCurve(65);
+  shaper.connect(out);
+  chord.forEach((hz) => {
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(hz, t + 0.32);
+    g.gain.setValueAtTime(0.13, t + 0.32);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 1.1);
+    osc.connect(g);
+    g.connect(shaper);
+    osc.start(t + 0.32);
+    osc.stop(t + 1.15);
+  });
+}
+
+/** Dramatic Finish K.O. Slow-Mo Sub-Drop + Victory Stinger */
+export function playDramaticKoSfx() {
+  const ctx = getCtx();
+  if (!ctx) return;
+  const t = ctx.currentTime;
+  const out = getMasterOut(ctx);
+
+  playSubImpact(ctx, t, { startFreq: 260, endFreq: 18, duration: 0.85, gain: 0.82 });
+  playNoiseBurst(ctx, t, {
+    duration: 0.65,
+    filterType: 'lowpass',
+    startFreq: 4800,
+    endFreq: 180,
+    q: 1.2,
+    gain: 0.52,
+  });
+
+  // Heroic anime finisher fanfare
+  [587.33, 739.99, 880, 1174.66].forEach((hz, idx) => {
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'triangle';
+    const start = t + 0.35 + idx * 0.09;
+    osc.frequency.setValueAtTime(hz, start);
+    g.gain.setValueAtTime(0.2, start);
+    g.gain.exponentialRampToValueAtTime(0.001, start + 0.55);
+    osc.connect(g);
+    g.connect(out);
+    osc.start(start);
+    osc.stop(start + 0.6);
+  });
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   ADAPTIVE 3-PHASE SHONEN TAIKO + ANIME ROCK BGM SEQUENCER
+   Phase 1 (132 BPM): Driving Taiko + D-minor Rock Bass
+   Phase 2 (150 BPM): Faster Tempo + Distorted Power Chords + Snare Drive
+   Phase 3 (168 BPM): Climax Double-Time Percussion + Heroic Anime Lead Riff
+   ═══════════════════════════════════════════════════════════════════════════ */
+let bgmTimerId: ReturnType<typeof setInterval> | null = null;
+let bgmStep = 0;
+let bgmPhaseLevel: 1 | 2 | 3 = 1;
+let bgmRunning = false;
+
+// D minor heroic shonen bass & lead scale (Hz)
+const BASS_PATTERN = [
+  73.42, 0, 73.42, 87.31, 98.0, 0, 110.0, 98.0,
+  73.42, 0, 73.42, 110.0, 130.81, 110.0, 98.0, 87.31,
+];
+const LEAD_PATTERN_P3 = [
+  587.33, 0, 659.25, 698.46, 880.0, 0, 698.46, 659.25,
+  587.33, 698.46, 880.0, 1046.5, 1174.66, 0, 880.0, 0,
+];
+
+function scheduleBgmTick() {
+  if (!bgmRunning || !isSoundEnabled()) return;
+  const ctx = getCtx();
+  if (!ctx || ctx.state !== 'running') return;
+  const out = getMasterOut(ctx);
+  const t = ctx.currentTime + 0.015;
+  const step = bgmStep % 16;
+  bgmStep += 1;
+
+  // 1. Taiko Kick Drum on driving shonen beats
+  const isTaikoHit =
+    step === 0 ||
+    step === 4 ||
+    step === 8 ||
+    step === 10 ||
+    step === 12 ||
+    (bgmPhaseLevel >= 2 && (step === 6 || step === 14)) ||
+    (bgmPhaseLevel === 3 && step % 2 === 0);
+
+  if (isTaikoHit) {
+    playSubImpact(ctx, t, {
+      startFreq: step === 0 || step === 8 ? 135 : 112,
+      endFreq: 38,
+      duration: 0.14,
+      gain: step === 0 || step === 8 ? 0.24 : 0.16,
+    });
+  }
+
+  // 2. Crisp Rim / Snare accent on backbeats (stronger in Phase 2/3)
+  if (step === 4 || step === 12 || (bgmPhaseLevel >= 2 && step === 15)) {
+    playNoiseBurst(ctx, t, {
+      duration: 0.075,
+      filterType: 'highpass',
+      startFreq: 2400,
+      endFreq: 900,
+      q: 1.5,
+      gain: bgmPhaseLevel >= 2 ? 0.13 : 0.08,
+    });
+  }
+
+  // 3. Aggressive Rock Bassline
+  const bassHz = BASS_PATTERN[step];
+  if (bassHz > 0) {
+    const osc = ctx.createOscillator();
+    const filter = ctx.createBiquadFilter();
+    const g = ctx.createGain();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(bassHz, t);
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(bgmPhaseLevel >= 2 ? 950 : 620, t);
+    g.gain.setValueAtTime(bgmPhaseLevel >= 2 ? 0.11 : 0.085, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.13);
+    osc.connect(filter);
+    filter.connect(g);
+    g.connect(out);
+    osc.start(t);
+    osc.stop(t + 0.14);
+  }
+
+  // 4. Phase 2 & 3 Power-Chord Guitar Stabs on bar starts
+  if (bgmPhaseLevel >= 2 && (step === 0 || step === 8)) {
+    const root = step === 0 ? 146.83 : 174.61; // D3 / F3
+    [root, root * 1.498].forEach((hz) => {
+      const osc = ctx.createOscillator();
+      const filter = ctx.createBiquadFilter();
+      const g = ctx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(hz, t);
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(1600, t);
+      g.gain.setValueAtTime(0.055, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+      osc.connect(filter);
+      filter.connect(g);
+      g.connect(out);
+      osc.start(t);
+      osc.stop(t + 0.3);
+    });
+  }
+
+  // 5. Phase 3 Final Climax Heroic Anime Lead Melody!
+  if (bgmPhaseLevel === 3) {
+    const leadHz = LEAD_PATTERN_P3[step];
+    if (leadHz > 0) {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(leadHz, t);
+      g.gain.setValueAtTime(0.08, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
+      osc.connect(g);
+      g.connect(out);
+      osc.start(t);
+      osc.stop(t + 0.13);
+    }
+  }
+}
+
+function restartBgmInterval() {
+  if (bgmTimerId) {
+    clearInterval(bgmTimerId);
+    bgmTimerId = null;
+  }
+  if (!bgmRunning) return;
+  // 16th-note step duration: P1=132bpm (114ms), P2=150bpm (100ms), P3=168bpm (89ms)
+  const stepMs = bgmPhaseLevel === 3 ? 89 : bgmPhaseLevel === 2 ? 100 : 114;
+  bgmTimerId = setInterval(scheduleBgmTick, stepMs);
+}
+
+export function startBattlePhaseBgm(phase: 1 | 2 | 3 = 1) {
+  bgmPhaseLevel = phase;
+  bgmStep = 0;
+  bgmRunning = true;
+  getCtx();
+  restartBgmInterval();
+}
+
+export function setBattlePhaseBgmLevel(phase: 1 | 2 | 3) {
+  if (bgmPhaseLevel === phase) return;
+  bgmPhaseLevel = phase;
+  if (bgmRunning) {
+    restartBgmInterval();
+  }
+}
+
+export function stopBattlePhaseBgm() {
+  bgmRunning = false;
+  if (bgmTimerId) {
+    clearInterval(bgmTimerId);
+    bgmTimerId = null;
+  }
 }
 
 /** MASSIVE Anime Critical Hit SFX (thunder slam + razor metallic flash + overdrive burst) */

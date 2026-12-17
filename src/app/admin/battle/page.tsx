@@ -23,6 +23,14 @@ import ArcadeModeBar from '@/components/battle/ArcadeModeBar';
 import BattleHud from '@/components/battle/BattleHud';
 import BattleVfxLayer from '@/components/battle/BattleVfxLayer';
 import BattleVictoryOverlay from '@/components/battle/BattleVictoryOverlay';
+import AnimeBattleVfxCanvas, {
+  type AnimeBattleVfxCanvasHandle,
+  type BattlePhaseLevel,
+} from '@/components/battle/AnimeBattleVfxCanvas';
+import AnimeImpactOverlay, {
+  type ActiveEyeCutIn,
+  type ActiveVsClash,
+} from '@/components/battle/AnimeImpactOverlay';
 import UltimateCutscene, {
   type UltimateCutsceneHandle,
 } from '@/components/battle/UltimateCutscene';
@@ -31,14 +39,17 @@ import {
   type FighterPose,
 } from '@/components/battle/FighterSprite';
 import {
+  BATTLE_ARENA_STAGES,
   BATTLE_CONSTANTS,
   BATTLE_TEAM_SIZES,
   FIGHTER_ROSTER,
+  getBattleStageTheme,
   getFighterPreset,
   type BattleAttackEvent,
   type BattleMatchState,
   type BattleQuestion,
   type BattleSide,
+  type BattleStageId,
   type BattleTeamSize,
   type BattleWireEvent,
   type PublicBattleQuestion,
@@ -60,10 +71,18 @@ import {
 import { createBattleChannel, type BattleChannelHandle } from '@/lib/battle/battleRealtime';
 import {
   playCriticalHitSfx,
+  playDramaticKoSfx,
+  playEyeCutInSfx,
   playFightStartSfx,
+  playHakiConquerorBoomSfx,
   playKoFinishSfx,
+  playPhaseAwakenSfx,
   playSkillMultiHitSfx,
   playStunBuzzSfx,
+  playVsClashSfx,
+  setBattlePhaseBgmLevel,
+  startBattlePhaseBgm,
+  stopBattlePhaseBgm,
 } from '@/lib/battle/battleAudio';
 import { resolveFighterSkill, type FighterSkillSpec } from '@/lib/battle/battleSkills';
 import { isSoundEnabled, setSoundEnabled } from '@/utils/soundEffects';
@@ -289,6 +308,7 @@ export default function AdminBattleHostPage() {
   const [questionsError, setQuestionsError] = useState<string | null>(null);
   const [stagesCovered, setStagesCovered] = useState<number>(0);
   const [soundOn, setSoundOn] = useState<boolean>(true);
+  const [stageId, setStageId] = useState<BattleStageId>('pirate-storm');
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
   const [rematchLoading, setRematchLoading] = useState<boolean>(false);
 
@@ -299,6 +319,16 @@ export default function AdminBattleHostPage() {
   const channelRef = useRef<BattleChannelHandle | null>(null);
   const arenaContainerRef = useRef<HTMLDivElement | null>(null);
   const cutsceneRef = useRef<UltimateCutsceneHandle | null>(null);
+  const vfxCanvasRef = useRef<AnimeBattleVfxCanvasHandle | null>(null);
+
+  // Anime Battle Phase & Game-Feel Juice States
+  const [battlePhase, setBattlePhase] = useState<BattlePhaseLevel>(1);
+  const prevPhaseRef = useRef<BattlePhaseLevel>(1);
+  const [phaseBanner, setPhaseBanner] = useState<BattlePhaseLevel | null>(null);
+  const [impactFrameKey, setImpactFrameKey] = useState<string | null>(null);
+  const [eyeCutIn, setEyeCutIn] = useState<ActiveEyeCutIn | null>(null);
+  const [vsClash, setVsClash] = useState<ActiveVsClash | null>(null);
+  const [dramaticKoWinner, setDramaticKoWinner] = useState<string | null>(null);
 
   // Visual FX states
   const [activeAttack, setActiveAttack] = useState<BattleAttackEvent | null>(null);
@@ -322,17 +352,54 @@ export default function AdminBattleHostPage() {
 
   useEffect(() => {
     setSoundOn(isSoundEnabled());
-    // Preload all 4 Ultimate cutscene artworks so 10th/20th hit triggers with 0ms lag
+    // Preload all 4 fighters' Ultimate art, Eye Cut-Ins, Action Attack poses & Arena stages for 0ms lag
     for (const fighter of FIGHTER_ROSTER) {
+      for (const src of [fighter.ultimateArtSrc, fighter.cutInSrc, fighter.attackSpriteSrc]) {
+        const img = new window.Image();
+        img.src = src;
+      }
+    }
+    for (const stage of BATTLE_ARENA_STAGES) {
       const img = new window.Image();
-      img.src = fighter.ultimateArtSrc;
+      img.src = stage.src;
     }
     const onFullscreenChange = () => {
       setIsFullscreen(Boolean(document.fullscreenElement));
     };
     document.addEventListener('fullscreenchange', onFullscreenChange);
-    return () => document.removeEventListener('fullscreenchange', onFullscreenChange);
+    return () => {
+      document.removeEventListener('fullscreenchange', onFullscreenChange);
+      stopBattlePhaseBgm();
+    };
   }, []);
+
+  // Compute & trigger Battle Phase transitions (Phase 1 Clash -> Phase 2 Haki Awakening -> Phase 3 Final Climax)
+  useEffect(() => {
+    if (matchState.status !== 'playing') {
+      stopBattlePhaseBgm();
+      return;
+    }
+    const leftPct = (matchState.sides.left.hp / Math.max(1, matchState.sides.left.maxHp)) * 100;
+    const rightPct = (matchState.sides.right.hp / Math.max(1, matchState.sides.right.maxHp)) * 100;
+    const minHpPct = Math.min(leftPct, rightPct);
+    const maxCombo = Math.max(matchState.sides.left.combo, matchState.sides.right.combo);
+
+    const nextPhase: BattlePhaseLevel =
+      minHpPct <= 25 ? 3 : minHpPct <= 50 || maxCombo >= 5 ? 2 : 1;
+
+    setBattlePhase(nextPhase);
+    setBattlePhaseBgmLevel(nextPhase);
+
+    if (nextPhase > prevPhaseRef.current) {
+      prevPhaseRef.current = nextPhase;
+      setPhaseBanner(nextPhase);
+      setImpactFrameKey(`phase-${nextPhase}-${Date.now()}`);
+      vfxCanvasRef.current?.spawnHakiClash();
+      playPhaseAwakenSfx(nextPhase as 2 | 3);
+      const t = setTimeout(() => setPhaseBanner(null), 2150);
+      return () => clearTimeout(t);
+    }
+  }, [matchState]);
 
   // Tick timer while playing so stun overlays clear smoothly at exact timestamp
   useEffect(() => {
@@ -425,14 +492,67 @@ export default function AdminBattleHostPage() {
 
     setActiveAttack(atk);
     setActiveSkill(skill);
-    // Imperative stage shake (never remounts the stage or FighterSprite <img> DOM nodes!)
+
+    const preset = getFighterPreset(atk.fighterId);
+    const fromLeft = atk.attackerSide === 'left';
+    const isSlash =
+      skill.sfxProfile === 'katana_blitz' || skill.sfxProfile === 'blade_flurry';
+    const isHighImpact =
+      Boolean(atk.isCritical) || atk.isUltimate || atk.isKo || atk.combo >= 3 || prevPhaseRef.current >= 2;
+
+    // 1. Directional Dynamic Camera Zoom + Recoil Shake (One Piece heavy impact feel!)
+    const pushDir = fromLeft ? 1 : -1;
     void stageShakeControls.start({
-      x: atk.isUltimate
-        ? [0, -14, 14, -10, 10, -5, 0]
-        : [0, -6, 6, -9, 9, -12, 8, -4, 0],
-      y: atk.isUltimate ? [0, -6, 6, -3, 0] : [0, -3, 3, -4, 3, -2, 0],
-      transition: { duration: atk.isUltimate ? 0.5 : 0.56, delay: 0.14 },
+      x: atk.isUltimate || atk.isKo
+        ? [0, pushDir * 18, -pushDir * 16, pushDir * 12, -pushDir * 8, 0]
+        : isHighImpact
+          ? [0, pushDir * 12, -pushDir * 10, pushDir * 14, -pushDir * 8, 0]
+          : [0, pushDir * 6, -pushDir * 6, pushDir * 8, -pushDir * 4, 0],
+      y: atk.isUltimate || isHighImpact ? [0, -8, 8, -5, 4, 0] : [0, -3, 3, -2, 0],
+      scale: isHighImpact ? [1, 1.07, 1.03, 1] : [1, 1.03, 1],
+      transition: { duration: isHighImpact ? 0.56 : 0.44, delay: 0.1 },
     });
+
+    // 2. Fire 60fps Conqueror's Haki Canvas VFX synced to each hit offset!
+    if (!atk.isUltimate) {
+      skill.hitOffsetsMs.forEach((offsetMs, idx) => {
+        const isFinisher = idx === skill.hitOffsetsMs.length - 1;
+        setTimeout(() => {
+          vfxCanvasRef.current?.spawnBurst({
+            xFrac: fromLeft ? 0.78 : 0.22,
+            yFrac: 0.56 - (idx % 3) * 0.06,
+            color: skill.vfxColor,
+            secondaryColor: skill.vfxSecondary,
+            isSlash,
+            direction: fromLeft ? 1 : -1,
+            isHaki: isHighImpact && isFinisher,
+            isHeavy: isFinisher && (isHighImpact || atk.isKo),
+          });
+        }, offsetMs);
+      });
+    }
+
+    // 3. Trigger Anime Eye Cut-In + Black-and-White Manga Impact Frame on Heavy/Combo/Critical hits!
+    if (!atk.isUltimate && (atk.isCritical || atk.combo >= 3 || atk.isKo)) {
+      setEyeCutIn({
+        id: `cutin-${atk.id}`,
+        fighterId: atk.fighterId,
+        playerName: atk.playerName,
+        moveName: skill.name,
+        moveNameTh: skill.nameTh,
+        side: atk.attackerSide,
+        isCritical: Boolean(atk.isCritical) || prevPhaseRef.current >= 2,
+      });
+      playEyeCutInSfx();
+      setTimeout(() => setEyeCutIn(null), 980);
+    }
+
+    if (!atk.isUltimate && (atk.isCritical || atk.isKo || (prevPhaseRef.current >= 2 && atk.combo >= 3))) {
+      setTimeout(() => {
+        setImpactFrameKey(`impact-${atk.id}`);
+        playHakiConquerorBoomSfx();
+      }, skill.hitOffsetsMs[skill.hitOffsetsMs.length - 1] ?? 260);
+    }
 
     const attackerPose: FighterPose = atk.isUltimate ? 'ultimate' : 'attack';
     const defenderPose: FighterPose = atk.isKo ? 'ko' : 'hit';
@@ -446,13 +566,29 @@ export default function AdminBattleHostPage() {
     }
 
     if (atk.isUltimate) {
-      // 5-second MP4 cutscene carries its own baked-in stereo soundtrack!
+      // Pause BGM briefly during the 5-second MP4 cutscene's stereo soundtrack!
+      stopBattlePhaseBgm();
       if (atk.isKo) {
-        setTimeout(() => playKoFinishSfx(), BATTLE_CONSTANTS.ULTIMATE_CUTSCENE_MS - 150);
+        setTimeout(() => {
+          setDramaticKoWinner(atk.playerName || preset.name);
+          setImpactFrameKey(`ko-${atk.id}`);
+          playDramaticKoSfx();
+        }, BATTLE_CONSTANTS.ULTIMATE_CUTSCENE_MS - 180);
+      } else {
+        setTimeout(() => {
+          if (matchStateRef.current.status === 'playing' && isSoundEnabled()) {
+            startBattlePhaseBgm(prevPhaseRef.current);
+          }
+        }, BATTLE_CONSTANTS.ULTIMATE_CUTSCENE_MS + 150);
       }
     } else if (atk.isKo) {
       playSkillMultiHitSfx(skill, atk.combo);
-      setTimeout(() => playKoFinishSfx(), 520);
+      setTimeout(() => {
+        setDramaticKoWinner(atk.playerName || preset.name);
+        setImpactFrameKey(`ko-${atk.id}`);
+        vfxCanvasRef.current?.spawnHakiClash();
+        playDramaticKoSfx();
+      }, 420);
     } else {
       playSkillMultiHitSfx(skill, atk.combo);
     }
@@ -630,6 +766,14 @@ export default function AdminBattleHostPage() {
     setRecentFeed([]);
     setActiveAttack(null);
     setActiveSkill(null);
+    setBattlePhase(1);
+    prevPhaseRef.current = 1;
+    setPhaseBanner(null);
+    setImpactFrameKey(null);
+    setEyeCutIn(null);
+    setVsClash(null);
+    setDramaticKoWinner(null);
+    stopBattlePhaseBgm();
   }, []);
 
   const handleCreateNewRoom = () => {
@@ -690,6 +834,29 @@ export default function AdminBattleHostPage() {
     resetVisualFx();
     updateMatchState(started.state);
     playFightStartSfx();
+    playVsClashSfx();
+    const lp = getPlayersOnSide(started.state, 'left')[0];
+    const rp = getPlayersOnSide(started.state, 'right')[0];
+    setVsClash({
+      id: `vs-${Date.now()}`,
+      leftFighterId: lp?.fighterId ?? 'striker',
+      rightFighterId: rp?.fighterId ?? 'brawler',
+      leftName:
+        started.state.teamSize > 1
+          ? `ทีมซ้าย (${getPlayersOnSide(started.state, 'left').length} คน)`
+          : lp?.name || 'Player 1',
+      rightName:
+        started.state.teamSize > 1
+          ? `ทีมขวา (${getPlayersOnSide(started.state, 'right').length} คน)`
+          : rp?.name || 'Player 2',
+    });
+    setTimeout(() => {
+      setVsClash(null);
+      vfxCanvasRef.current?.spawnHakiClash();
+      if (matchStateRef.current.status === 'playing' && isSoundEnabled()) {
+        startBattlePhaseBgm(1);
+      }
+    }, 1850);
     // Unlock persistent <video> audio inside this direct user click gesture (Safari/Chrome)
     cutsceneRef.current?.unlockVideoAudio();
     await channelRef.current?.send({
@@ -775,6 +942,11 @@ export default function AdminBattleHostPage() {
     setSoundEnabled(next);
     if (next) {
       cutsceneRef.current?.unlockVideoAudio();
+      if (matchStateRef.current.status === 'playing') {
+        startBattlePhaseBgm(prevPhaseRef.current);
+      }
+    } else {
+      stopBattlePhaseBgm();
     }
   };
 
@@ -891,18 +1063,52 @@ export default function AdminBattleHostPage() {
           <BattleHud state={matchState} />
         </div>
 
-        {/* Street Fighter Stage + Animated Fighters (never key-remounted so sprites never vanish!) */}
+        {/* Street Fighter / One Piece Shonen Battle Stage (never key-remounted!) */}
         <motion.div
           animate={stageShakeControls}
-          className="relative w-full h-[250px] sm:h-[300px] lg:h-[340px] shrink-0 overflow-hidden border-y-2 border-amber-400/30"
+          className={`relative w-full h-[270px] sm:h-[330px] lg:h-[380px] shrink-0 overflow-hidden border-y-2 transition-colors duration-500 ${
+            battlePhase === 3
+              ? 'border-red-500 shadow-[inset_0_0_80px_rgba(239,68,68,0.45)]'
+              : battlePhase === 2
+                ? 'border-amber-400/80 shadow-[inset_0_0_50px_rgba(239,68,68,0.28)]'
+                : 'border-amber-400/35'
+          }`}
         >
-          {/* 2D Anime Rooftop Dojo Background */}
+          {/* Active Anime Battle Stage Background */}
           <img
-            src="/images/battle/stage-dojo.jpg"
-            alt="Moonlit Dojo Stage"
-            className="absolute inset-0 w-full h-full object-cover object-center"
+            src={getBattleStageTheme(stageId).src}
+            alt={getBattleStageTheme(stageId).nameTh}
+            className="absolute inset-0 w-full h-full object-cover object-center transition-all duration-700"
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-slate-950/35 via-transparent to-slate-950/85" />
+          {/* Phase Dynamic Lighting Atmosphere (Calm -> Haki Crimson -> Final Climax Burn) */}
+          <div
+            className={`absolute inset-0 transition-opacity duration-500 pointer-events-none ${
+              battlePhase === 3
+                ? 'bg-gradient-to-b from-red-950/55 via-red-900/15 to-slate-950/90'
+                : battlePhase === 2
+                  ? 'bg-gradient-to-b from-red-950/35 via-transparent to-slate-950/85'
+                  : 'bg-gradient-to-b from-slate-950/30 via-transparent to-slate-950/85'
+            }`}
+          />
+
+          {/* Live Battle Phase Pill Indicator */}
+          <div className="absolute top-2.5 left-1/2 -translate-x-1/2 z-30 pointer-events-none">
+            <span
+              className={`inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-[11px] font-black tracking-widest uppercase border shadow-lg ${
+                battlePhase === 3
+                  ? 'bg-red-600/95 border-amber-300 text-white animate-pulse shadow-red-600/50'
+                  : battlePhase === 2
+                    ? 'bg-amber-500/90 border-red-400 text-slate-950 shadow-amber-500/40'
+                    : 'bg-slate-950/80 border-slate-700 text-amber-300'
+              }`}
+            >
+              {battlePhase === 3
+                ? '🔥 PHASE 3 • FINAL CLIMAX'
+                : battlePhase === 2
+                  ? '⚡ PHASE 2 • HAKI AWAKENING'
+                  : '⚔️ PHASE 1 • BATTLE CLASH'}
+            </span>
+          </div>
 
           {/* Ultimate Full-Stage Flash Tint */}
           <AnimatePresence>
@@ -918,7 +1124,7 @@ export default function AdminBattleHostPage() {
             )}
           </AnimatePresence>
 
-          {/* Fighters Standing on Dojo Floor */}
+          {/* Fighters Standing on Battle Floor (Multi-Pose + Phase 2/3 Haki Aura!) */}
           <div className="relative z-10 max-w-6xl mx-auto h-full px-6 sm:px-14 pb-3 flex items-end justify-between">
             <FighterSprite
               fighterId={leftDisplayFighter ?? leftLead?.fighterId ?? 'striker'}
@@ -927,6 +1133,7 @@ export default function AdminBattleHostPage() {
               actionKey={activeAttack?.id ?? 'idle'}
               skillMotion={activeSkill?.motion}
               defenderReaction={activeSkill?.defenderReaction}
+              battlePhase={battlePhase}
             />
             <FighterSprite
               fighterId={rightDisplayFighter ?? rightLead?.fighterId ?? 'brawler'}
@@ -935,11 +1142,24 @@ export default function AdminBattleHostPage() {
               actionKey={activeAttack?.id ?? 'idle'}
               skillMotion={activeSkill?.motion}
               defenderReaction={activeSkill?.defenderReaction}
+              battlePhase={battlePhase}
             />
           </div>
 
-          {/* Close-Quarters Multi-Hit Martial Arts VFX + Staggered Damage Ticks */}
+          {/* 60fps HTML5 Canvas Conqueror's Haki Lightning, Slashes, Sparks & Speed Lines */}
+          <AnimeBattleVfxCanvas ref={vfxCanvasRef} phase={battlePhase} />
+
+          {/* Damage Ticks & Technique Callouts */}
           <BattleVfxLayer attack={activeAttack} skill={activeSkill} />
+
+          {/* One Piece B&W Impact Frame, Diagonal Eye Cut-In, VS Clash, Phase Banners & Dramatic K.O. */}
+          <AnimeImpactOverlay
+            impactFrameKey={impactFrameKey}
+            eyeCutIn={eyeCutIn}
+            vsClash={vsClash}
+            phaseBanner={phaseBanner}
+            dramaticKoWinner={dramaticKoWinner}
+          />
         </motion.div>
 
         {/* Bottom Split Panel: 1v1 shows Live Questions, Squad (2v2..10v10) shows Live Team Leaderboard & Hit Feed */}
@@ -1003,26 +1223,54 @@ export default function AdminBattleHostPage() {
         {/* Hero Arena Banner */}
         <div className="relative rounded-3xl overflow-hidden border-2 border-amber-400/50 bg-[#090B16] shadow-2xl">
           <img
-            src="/images/battle/stage-dojo.jpg"
-            alt="Battle Dojo Preview"
-            className="absolute inset-0 w-full h-full object-cover opacity-40"
+            src={getBattleStageTheme(stageId).src}
+            alt={getBattleStageTheme(stageId).nameTh}
+            className="absolute inset-0 w-full h-full object-cover opacity-50 transition-all duration-500"
           />
           <div className="relative z-10 p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6 bg-gradient-to-r from-slate-950/95 via-slate-950/80 to-slate-950/60">
             <div className="space-y-2 max-w-xl">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-400/20 border border-amber-300/60 text-amber-300 text-xs font-black tracking-wider">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-600/30 border border-amber-300/70 text-amber-300 text-xs font-black tracking-wider">
                 <Swords className="w-3.5 h-3.5" />
-                STREET FIGHTER VOCAB ARENA • SQUAD RUSH 1v1–10v10
+                ANIME BATTLE PHASES • 3 PHASES + HAKI VFX + EYE CUT-IN
               </div>
               <h1 className="text-2xl sm:text-4xl font-black text-white tracking-tight">
-                Live Battle — แข่งตอบศัพท์ 2 ฝั่งบนมือถือ
+                Live Battle — ศึกประลองอนิเมะ 3 เฟส
               </h1>
               <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                นักเรียนสแกน QR หรือใส่รหัสห้องบนมือถือเพื่อเข้าดวลแบบ Kahoot รองรับทั้งดวลเดี่ยว{' '}
-                <span className="text-sky-300 font-black">1v1</span> และโหมดทีม{' '}
-                <span className="text-emerald-300 font-black">Squad Rush สูงสุด 10v10</span>{' '}
-                (ทุกคนตอบพร้อมกันบนมือถือ ลดเลือดทีมตรงข้าม + ปล่อยวิดีโอ{' '}
-                <span className="text-amber-300 font-black">⚡ ULTIMATE</span> ร่วมกันทั้งทีม!)
+                นักเรียนสแกน QR เข้าดวลได้ทั้ง{' '}
+                <span className="text-sky-300 font-black">1v1</span> ถึง{' '}
+                <span className="text-emerald-300 font-black">10v10</span>{' '}
+                พร้อมฉากเปิด <span className="text-amber-300 font-black">VS CLASH</span>, ปลุกพลัง{' '}
+                <span className="text-rose-300 font-black">⚡ HAKI AWAKENING</span>, แถบตา Cut-In,
+                เพลงร็อกกลองไทโกะเร่งจังหวะตามเฟส และวิดีโอไม้ตายเต็มจอ!
               </p>
+
+              {/* Stage Theme Picker */}
+              <div className="pt-1.5">
+                <div className="text-[11px] font-bold text-amber-300 mb-1.5">
+                  🗺️ เลือกสนามประลอง (Arena Stage):
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  {BATTLE_ARENA_STAGES.map((st) => {
+                    const active = stageId === st.id;
+                    return (
+                      <button
+                        key={st.id}
+                        type="button"
+                        onClick={() => setStageId(st.id)}
+                        className={`p-2 rounded-xl border text-left transition cursor-pointer ${
+                          active
+                            ? 'bg-red-600/30 border-amber-300 text-white shadow-lg shadow-red-900/30'
+                            : 'bg-slate-900/85 border-slate-700 text-slate-300 hover:border-slate-500'
+                        }`}
+                      >
+                        <div className="text-xs font-black truncate">{st.nameTh}</div>
+                        <div className="text-[10px] text-slate-400 truncate">{st.subtitleTh}</div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
 
               {/* Team Size Selector (All 1v1..10v10 active!) */}
               <div className="pt-2">

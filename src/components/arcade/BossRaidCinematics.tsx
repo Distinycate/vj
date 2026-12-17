@@ -192,58 +192,58 @@ export default function BossRaidCinematics({
         )}
       </AnimatePresence>
 
-      {/* 4. 3.5-SECOND CLASSROOM TEAM ULTIMATE CONVERGENCE CINEMATIC */}
+      {/* 4. CLASSROOM TEAM ULTIMATE VIDEO CONVERGENCE CINEMATIC */}
       <AnimatePresence>
-        {teamUltCinematic && (
+        {teamUltCinematic && (() => {
+          const casterPreset = getFighterPreset(teamUltCinematic.fighterId);
+          return (
           <motion.div
             key={`ult-${teamUltCinematic.id}`}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.25 }}
-            className="absolute inset-0 z-45 pointer-events-none bg-[#070914]/78 flex flex-col justify-between overflow-hidden"
+            transition={{ duration: 0.2 }}
+            className="absolute inset-0 z-45 pointer-events-none bg-black flex flex-col justify-between overflow-hidden"
           >
+            {/* Real Anime Ultimate Video Backdrop (faststart MP4, muted+autoPlay+playsInline = 0ms freeze-free!) */}
+            <video
+              src={casterPreset.ultimateVideoSrc}
+              poster={casterPreset.ultimateArtSrc}
+              autoPlay
+              muted
+              playsInline
+              preload="auto"
+              className="absolute inset-0 w-full h-full object-cover opacity-88"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/70" />
+
             {/* Cinema Top Letterbox */}
-            <div className="h-12 bg-black/95 border-b-2 border-[#22D3EE]/70 flex items-center justify-between px-6">
-              <span className="text-xs sm:text-sm font-black tracking-[0.3em] text-[#22D3EE] uppercase">
-                CLASSROOM SYNERGY OVERDRIVE
+            <div className="relative z-10 h-12 bg-black/90 border-b-2 border-[#FFD166]/80 flex items-center justify-between px-6">
+              <span className="text-xs sm:text-sm font-black tracking-[0.3em] text-[#FFD166] uppercase">
+                ⚡ TEAM ULTIMATE VIDEO • {casterPreset.energyName}
               </span>
-              <span className="text-xs font-black text-[#FFD166]">
+              <span className="text-xs font-black text-[#22D3EE]">
                 LEAD CASTER: {teamUltCinematic.casterName}
               </span>
             </div>
 
-            {/* Energy Core Convergence & Colossal Beam Blast */}
-            <div className="relative flex-1 flex items-center justify-center">
-              {/* Central Energy Core */}
-              <motion.div
-                initial={reducedMotion ? { opacity: 1 } : { scale: 0.2, opacity: 0 }}
-                animate={
-                  reducedMotion
-                    ? { opacity: 1 }
-                    : { scale: [0.2, 1.35, 1.8, 0.9], opacity: [0, 1, 1, 0.85] }
-                }
-                transition={{ duration: 1.45, ease: 'easeOut' }}
-                className="w-36 h-36 sm:w-48 sm:h-48 rounded-full border-4 border-[#F8FAFC] bg-gradient-to-br from-[#22D3EE] via-[#A855F7] to-[#FFD166] shadow-[0_0_95px_rgba(34,211,238,0.95)] flex items-center justify-center"
-              >
-                <Zap className="w-16 h-16 text-white drop-shadow" />
-              </motion.div>
-
-              {/* Colossal Energy Beam firing RIGHT into Boss at t=1.45s */}
+            {/* Energy Beam + Headline + Authoritative Damage Slam */}
+            <div className="relative z-10 flex-1 flex items-center justify-center">
+              {/* Colossal Energy Beam firing RIGHT into Boss at t=1.2s */}
               <motion.div
                 initial={{ scaleX: 0, opacity: 0 }}
-                animate={{ scaleX: [0, 1.2, 1], opacity: [0, 1, 1, 0.3] }}
-                transition={{ delay: 1.4, duration: 1.6, ease: 'easeOut' }}
+                animate={{ scaleX: [0, 1.2, 1], opacity: [0, 0.9, 0.85, 0.25] }}
+                transition={{ delay: 1.2, duration: 1.6, ease: 'easeOut' }}
                 style={{ transformOrigin: 'left center' }}
-                className="absolute left-[46%] right-0 h-28 sm:h-36 bg-gradient-to-r from-white via-[#22D3EE] to-[#FFD166] shadow-[0_0_80px_rgba(34,211,238,0.95)] rounded-l-full"
+                className="absolute left-[38%] right-0 h-24 sm:h-32 bg-gradient-to-r from-white via-[#FFD166] to-[#FF3158] shadow-[0_0_80px_rgba(255,209,102,0.95)] rounded-l-full"
               />
 
               {/* Headline + Authoritative Damage Slam */}
               <motion.div
                 initial={{ scale: 0.65, opacity: 0 }}
                 animate={{ scale: [0.7, 1.12, 1], opacity: 1 }}
-                transition={{ delay: 1.45, duration: 0.45 }}
-                className="absolute z-20 text-center px-6 py-4 rounded-3xl bg-[#070914]/90 border-2 border-[#FFD166] shadow-[0_0_70px_rgba(255,209,102,0.8)]"
+                transition={{ delay: 1.25, duration: 0.45 }}
+                className="relative z-20 text-center px-6 py-4 rounded-3xl bg-[#070914]/88 border-2 border-[#FFD166] shadow-[0_0_70px_rgba(255,209,102,0.85)]"
               >
                 {teamUltCinematic.isCritical && (
                   <div className="inline-block px-3 py-0.5 mb-1 rounded-full bg-[#FFD166] text-slate-950 text-xs sm:text-sm font-black tracking-widest">
@@ -260,13 +260,14 @@ export default function BossRaidCinematics({
             </div>
 
             {/* Cinema Bottom Letterbox */}
-            <div className="h-12 bg-black/95 border-t-2 border-[#FFD166]/70 flex items-center justify-center px-6">
+            <div className="relative z-10 h-12 bg-black/90 border-t-2 border-[#FFD166]/70 flex items-center justify-center px-6">
               <span className="text-xs sm:text-sm font-black text-white tracking-wider">
                 พลังความรู้ของนักเรียนทั้งห้อง {hud.playerCount} คน รวมเป็นหนึ่งเดียว!
               </span>
             </div>
           </motion.div>
-        )}
+          );
+        })()}
       </AnimatePresence>
 
       {/* 5. VICTORY & DEFEAT CINEMATIC SUMMARY OVERLAY */}
