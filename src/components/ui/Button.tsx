@@ -10,16 +10,16 @@ export interface ButtonProps
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ({ className, variant = 'default', size = 'default', ...props }, ref) => {
     const baseStyles =
-      'inline-flex items-center justify-center gap-2 whitespace-nowrap font-bold transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98]';
+      'vj-focus inline-flex items-center justify-center gap-2 whitespace-nowrap font-bold transition-colors cursor-pointer disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98]';
 
     const variants = {
-      default: 'bg-emerald-500 hover:bg-emerald-600 text-slate-950 shadow-sm',
-      primary: 'bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm keep-white',
-      accent: 'bg-orange-600 hover:bg-orange-700 text-white shadow-sm keep-white',
-      secondary: 'bg-sky-600 hover:bg-sky-700 text-white shadow-sm keep-white',
-      outline: 'border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-900',
-      ghost: 'hover:bg-slate-100 text-slate-600 hover:text-slate-900',
-      danger: 'bg-rose-600 hover:bg-rose-700 text-white shadow-sm keep-white',
+      default: 'bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-sm',
+      primary: 'bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm keep-white',
+      accent: 'bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-sm',
+      secondary: 'bg-sky-600 hover:bg-sky-500 text-white shadow-sm keep-white',
+      outline: 'border border-slate-700/80 bg-[#0d1322] hover:bg-[#141c31] text-slate-200 hover:text-white',
+      ghost: 'hover:bg-slate-800/80 text-slate-300 hover:text-white',
+      danger: 'bg-rose-600 hover:bg-rose-500 text-white shadow-sm keep-white',
     };
 
     const sizes = {

@@ -37,10 +37,12 @@ export default function StudentHero({ student, progress, stats, rankConfig, setS
   const rankStyle = rankBadgeStyles[currentRank] || rankBadgeStyles[1];
 
   return (
-    <div className="glass-card p-4 sm:p-6 mb-6 shadow-2xl relative overflow-hidden bg-gradient-to-r from-emerald-500/10 via-slate-900/60 to-indigo-500/10 border border-slate-750 backdrop-blur-xl rounded-3xl">
-      {/* Ambient background glows */}
-      <div className="absolute -top-16 -right-16 w-64 h-64 bg-emerald-500/15 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute -bottom-16 -left-16 w-64 h-64 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none" />
+    <div className="vj-surface-elevated p-4 sm:p-6 mb-6 relative overflow-hidden rounded-3xl">
+      {/* Crisp top hairline accent — zero heavy blur-3xl orbs */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-emerald-400/60 to-transparent"
+      />
       
       <div className="flex flex-col md:flex-row gap-6 items-center justify-between relative z-10">
         <div className="flex flex-col sm:flex-row items-center sm:items-start gap-4 min-w-0 w-full">
@@ -63,7 +65,7 @@ export default function StudentHero({ student, progress, stats, rankConfig, setS
 
           <div className="text-center sm:text-left min-w-0 w-full">
             <div className="flex flex-col sm:flex-row sm:items-center gap-2 mb-2">
-              <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight break-words">
+              <h1 className="vj-heading text-2xl sm:text-3xl font-bold text-white break-words">
                 {student.student_name}
               </h1>
               {progress?.streak_days && progress.streak_days > 1 && (
@@ -121,11 +123,16 @@ export default function StudentHero({ student, progress, stats, rankConfig, setS
 
         {/* Rank Info Modal */}
         {showRankInfo && (
-          <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-            <div className="absolute inset-0 bg-slate-950/70 backdrop-blur-md" onClick={() => setShowRankInfo(false)}></div>
-            <div className="glass-card p-6 max-w-md w-full relative z-10 shadow-2xl rounded-3xl border border-slate-700 bg-slate-900/90">
-              <h3 className="text-xl font-black text-white mb-4 flex items-center gap-2">
-                <Info className="w-5 h-5 text-indigo-400" />
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="rank-info-title"
+            className="fixed inset-0 z-[100] flex items-center justify-center p-4"
+          >
+            <div className="absolute inset-0 bg-slate-950/80 backdrop-blur-sm" onClick={() => setShowRankInfo(false)}></div>
+            <div className="vj-surface-elevated p-6 max-w-md w-full relative z-10 rounded-3xl border border-slate-700/80">
+              <h3 id="rank-info-title" className="vj-heading text-xl font-bold text-white mb-4 flex items-center gap-2">
+                <Info className="w-5 h-5 text-sky-400" aria-hidden="true" />
                 การคำนวณ Rank Score (100 คะแนน)
               </h3>
               <ul className="space-y-3 text-sm text-slate-300">
@@ -166,11 +173,11 @@ export default function StudentHero({ student, progress, stats, rankConfig, setS
         {/* Right action container */}
         <div className="flex flex-col min-[420px]:flex-row md:flex-col items-stretch md:items-end gap-3 w-full md:w-auto">
           {/* Coin capsule */}
-          <div className="flex items-center justify-center gap-2.5 bg-gradient-to-r from-amber-500/15 via-yellow-500/10 to-amber-500/15 border border-amber-500/30 px-5 py-2.5 rounded-2xl shadow-lg shadow-amber-500/5">
-            <span className="text-2xl select-none animate-bounce">🪙</span>
+          <div className="flex items-center justify-center gap-2.5 bg-[#090e1a] border border-amber-500/35 px-5 py-2.5 rounded-2xl">
+            <span className="text-2xl select-none" aria-hidden="true">🪙</span>
             <div>
               <div className="text-[10px] text-amber-400 font-bold uppercase tracking-wider">เหรียญทอง</div>
-              <div className="text-white font-black text-xl font-mono leading-none">
+              <div className="text-white font-black text-xl font-mono tabular-nums leading-tight">
                 {(progress?.coins || 0).toLocaleString()}
               </div>
             </div>
@@ -181,21 +188,23 @@ export default function StudentHero({ student, progress, stats, rankConfig, setS
               <>
                 <Link
                   href="/events"
-                  className="min-h-11 flex-1 md:flex-none px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500/20 to-orange-500/20 hover:from-amber-500/30 hover:to-orange-500/30 text-amber-300 border border-amber-500/30 flex items-center justify-center gap-2 font-bold text-sm shadow-md transition-all cursor-pointer hover:scale-105 active:scale-95"
+                  className="vj-focus min-h-11 flex-1 md:flex-none px-4 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 border border-amber-400/35 flex items-center justify-center gap-2 font-bold text-sm transition cursor-pointer active:scale-[0.98]"
                 >
-                  <Trophy className="w-4 h-4 text-amber-400" /> กิจกรรม
+                  <Trophy className="w-4 h-4 text-amber-400" aria-hidden="true" /> กิจกรรม
                 </Link>
                 <button 
+                  type="button"
                   onClick={() => setShowCardCenter(true)} 
-                  className="min-h-11 flex-1 md:flex-none px-4 py-2 rounded-xl bg-gradient-to-r from-fuchsia-600/20 to-purple-600/20 hover:from-fuchsia-600/30 hover:to-purple-600/30 text-fuchsia-300 border border-fuchsia-500/30 flex items-center justify-center gap-2 font-bold text-sm shadow-md transition-all cursor-pointer hover:scale-105 active:scale-95"
+                  className="vj-focus min-h-11 flex-1 md:flex-none px-4 py-2 rounded-xl bg-fuchsia-500/15 hover:bg-fuchsia-500/25 text-fuchsia-200 border border-fuchsia-400/35 flex items-center justify-center gap-2 font-bold text-sm transition cursor-pointer active:scale-[0.98]"
                 >
-                  <Sparkles className="w-4 h-4 text-fuchsia-400" /> การ์ด
+                  <Sparkles className="w-4 h-4 text-fuchsia-400" aria-hidden="true" /> การ์ด
                 </button>
                 <button 
+                  type="button"
                   onClick={() => setShowShop(true)} 
-                  className="min-h-11 flex-1 md:flex-none px-4 py-2 rounded-xl bg-gradient-to-r from-purple-600/20 to-indigo-600/20 hover:from-purple-600/30 hover:to-indigo-600/30 text-purple-300 border border-purple-500/30 flex items-center justify-center gap-2 font-bold text-sm shadow-md transition-all cursor-pointer hover:scale-105 active:scale-95"
+                  className="vj-focus min-h-11 flex-1 md:flex-none px-4 py-2 rounded-xl bg-violet-500/15 hover:bg-violet-500/25 text-violet-200 border border-violet-400/35 flex items-center justify-center gap-2 font-bold text-sm transition cursor-pointer active:scale-[0.98]"
                 >
-                  <Store className="w-4 h-4 text-purple-400" /> ร้านค้า
+                  <Store className="w-4 h-4 text-violet-400" aria-hidden="true" /> ร้านค้า
                 </button>
               </>
             )}
@@ -203,11 +212,13 @@ export default function StudentHero({ student, progress, stats, rankConfig, setS
               type="button"
               onClick={handleToggleSound} 
               title={soundOn ? "ปิดเสียงเอฟเฟกต์ (Mute)" : "เปิดเสียงเอฟเฟกต์ (Unmute)"}
-              className="min-h-11 px-3.5 py-2 rounded-xl bg-slate-800/60 hover:bg-slate-800 text-slate-300 border border-slate-700 flex items-center justify-center transition-all cursor-pointer hover:scale-105 active:scale-95"
+              aria-label={soundOn ? "ปิดเสียงเอฟเฟกต์" : "เปิดเสียงเอฟเฟกต์"}
+              className="vj-focus min-h-11 px-3.5 py-2 rounded-xl bg-[#090e1a] hover:bg-slate-800 text-slate-300 border border-slate-700/80 flex items-center justify-center transition cursor-pointer active:scale-[0.98]"
             >
-              {soundOn ? <Volume2 className="w-4 h-4 text-emerald-400" /> : <VolumeX className="w-4 h-4 text-slate-500" />}
+              {soundOn ? <Volume2 className="w-4 h-4 text-emerald-400" aria-hidden="true" /> : <VolumeX className="w-4 h-4 text-slate-500" aria-hidden="true" />}
             </button>
             <button 
+              type="button"
               onClick={async () => {
                 const res = await logout();
                 if (res && res.ok === false) {
@@ -215,9 +226,10 @@ export default function StudentHero({ student, progress, stats, rankConfig, setS
                 }
               }} 
               title="ออกจากระบบ"
-              className="min-h-11 px-4 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/30 flex items-center justify-center transition-all cursor-pointer hover:scale-105 active:scale-95"
+              aria-label="ออกจากระบบ"
+              className="vj-focus min-h-11 px-4 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/35 flex items-center justify-center transition cursor-pointer active:scale-[0.98]"
             >
-              <LogOut className="w-4 h-4 text-rose-400" />
+              <LogOut className="w-4 h-4 text-rose-400" aria-hidden="true" />
             </button>
           </div>
         </div>

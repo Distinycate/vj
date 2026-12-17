@@ -691,7 +691,7 @@ export default function AdminPage() {
 
   if (!teacher) {
     return (
-      <div className="min-h-screen bg-slate-950 flex items-center justify-center p-4">
+      <div className="min-h-screen bg-[#070b14] flex items-center justify-center p-4">
         <div className="bg-slate-900 border border-slate-800 p-8 rounded-3xl w-full max-w-md shadow-2xl">
           <div className="text-center mb-6">
             <div className="w-16 h-16 rounded-2xl bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center mx-auto mb-4">
@@ -725,7 +725,7 @@ export default function AdminPage() {
   const previousSection = sectionHistory.length > 0 ? sectionHistory[sectionHistory.length - 1] : null;
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 font-sans safe-bottom lg:grid lg:grid-cols-[16rem_minmax(0,1fr)] lg:items-start">
+    <div className="min-h-screen bg-[#070b14] text-slate-100 font-sans safe-bottom lg:grid lg:grid-cols-[16rem_minmax(0,1fr)] lg:items-start">
       <AdminSidebar current={currentSection} classroomId={selectedClassroom} onSelect={selectSection} onLogout={handleLogout} />
       <main className="min-w-0 w-full max-w-[1600px] mx-auto px-4 py-5 sm:px-6 sm:py-6">
         {(previousSection || currentSection !== 'school-overview') && (

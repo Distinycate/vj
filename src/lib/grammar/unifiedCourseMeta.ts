@@ -4,24 +4,27 @@ export interface UnifiedCourseStep {
   phaseNumber: 1 | 2 | 3 | 4;
   phaseTitle: string;
   titleTh: string;
+  /** Optional English topic name shown softly as reference, never as confusing jargon */
+  englishRef: string;
   shortDescTh: string;
   teachUnitNumber: number;
   kbModuleId: string;
   /** Primary KB lesson ID used to persist scored 10-question exercise mastery */
   kbLessonId: string;
-  /** Extra KB lesson IDs whose questions belong to this exact step (for rich Big-Screen Q&A & drills) */
+  /** Extra KB lesson IDs whose questions belong to this exact step */
   relatedKbLessonIds: string[];
   bibleId: string;
 }
 
 export const UNIFIED_COURSE_PATH: UnifiedCourseStep[] = [
-  // ═══ ช่วงที่ 1: ปูรากฐานประโยค & ชนิดของคำ (บทที่ 1–5) ═══
+  // ═══ ช่วงที่ 1: ปูพื้นฐานประโยคและคำ (บทที่ 1–5) ═══
   {
     order: 1,
     phaseNumber: 1,
-    phaseTitle: 'ช่วงที่ 1: ปูรากฐานประโยค & ชนิดของคำ',
-    titleTh: 'โครงสร้างประโยคพื้นฐาน (S + V + O)',
-    shortDescTh: 'แยกประธาน กริยา กรรม และตำแหน่งส่วนขยายในประโยคอย่างง่าย',
+    phaseTitle: 'ช่วงที่ 1: ปูพื้นฐานประโยคและคำ (เริ่มจาก 0)',
+    titleTh: 'เรียงประโยคให้ถูก (ใคร + ทำอะไร + กับใคร)',
+    englishRef: 'Basic Sentence Order',
+    shortDescTh: 'แยกประธาน กริยา และกรรมในประโยคภาษาอังกฤษแบบเริ่มต้นจากศูนย์',
     teachUnitNumber: 317,
     kbModuleId: 'F-M03',
     kbLessonId: 'F-M03-L02',
@@ -31,9 +34,10 @@ export const UNIFIED_COURSE_PATH: UnifiedCourseStep[] = [
   {
     order: 2,
     phaseNumber: 1,
-    phaseTitle: 'ช่วงที่ 1: ปูรากฐานประโยค & ชนิดของคำ',
-    titleTh: 'Verb to be, ปฏิเสธ และคำถาม WH-Questions',
-    shortDescTh: 'ใช้ is/am/are, do/does และการตั้งประโยคคำถาม-ปฏิเสธพื้นฐาน',
+    phaseTitle: 'ช่วงที่ 1: ปูพื้นฐานประโยคและคำ (เริ่มจาก 0)',
+    titleTh: 'ใช้ is / am / are และตั้งคำถาม–ปฏิเสธ',
+    englishRef: 'Verb to be & Questions',
+    shortDescTh: 'บอกว่าใครเป็นอะไร อยู่ที่ไหน และตั้งประโยคคำถาม–ปฏิเสธง่าย ๆ',
     teachUnitNumber: 1,
     kbModuleId: 'F-M08',
     kbLessonId: 'F-M08-L01',
@@ -43,9 +47,10 @@ export const UNIFIED_COURSE_PATH: UnifiedCourseStep[] = [
   {
     order: 3,
     phaseNumber: 1,
-    phaseTitle: 'ช่วงที่ 1: ปูรากฐานประโยค & ชนิดของคำ',
-    titleTh: 'ชนิดของคำ 8 ชนิด (Parts of Speech)',
-    shortDescTh: 'แยก Noun, Verb, Adj, Adv และรู้ว่าคำชนิดไหนวางตำแหน่งไหน',
+    phaseTitle: 'ช่วงที่ 1: ปูพื้นฐานประโยคและคำ (เริ่มจาก 0)',
+    titleTh: 'แยกหน้าที่ของคำ (คำนาม กริยา คำบอกลักษณะ)',
+    englishRef: 'Parts of Speech',
+    shortDescTh: 'ดูให้ออกว่าคำไหนคือชื่อสิ่งของ คำไหนคือการกระทำ และควรวางตรงไหน',
     teachUnitNumber: 2,
     kbModuleId: 'F-M01',
     kbLessonId: 'F-M01-L01',
@@ -55,9 +60,10 @@ export const UNIFIED_COURSE_PATH: UnifiedCourseStep[] = [
   {
     order: 4,
     phaseNumber: 1,
-    phaseTitle: 'ช่วงที่ 1: ปูรากฐานประโยค & ชนิดของคำ',
-    titleTh: 'คำนาม, a / an / the, พหูพจน์ และ There is / are',
-    shortDescTh: 'แยกนามนับได้/นับไม่ได้ การใช้ Articles และรูปพหูพจน์',
+    phaseTitle: 'ช่วงที่ 1: ปูพื้นฐานประโยคและคำ (เริ่มจาก 0)',
+    titleTh: 'ใช้ a / an / the และบอกจำนวน (1 ชิ้น vs หลายชิ้น)',
+    englishRef: 'Articles & Nouns',
+    shortDescTh: 'เลือกคำนำหน้าคำนามให้ถูก และใช้ There is / There are บอกว่ามีสิ่งของ',
     teachUnitNumber: 11,
     kbModuleId: 'F-M05',
     kbLessonId: 'F-M05-L01',
@@ -67,9 +73,10 @@ export const UNIFIED_COURSE_PATH: UnifiedCourseStep[] = [
   {
     order: 5,
     phaseNumber: 1,
-    phaseTitle: 'ช่วงที่ 1: ปูรากฐานประโยค & ชนิดของคำ',
-    titleTh: 'คำสรรพนามครบ 5 ช่อง (Pronouns)',
-    shortDescTh: 'ใช้ I / me / my / mine / myself แทนคำนามได้ถูกตำแหน่ง',
+    phaseTitle: 'ช่วงที่ 1: ปูพื้นฐานประโยคและคำ (เริ่มจาก 0)',
+    titleTh: 'คำเรียกแทนคนและสิ่งของ (I / me / my / mine / myself)',
+    englishRef: 'Pronouns',
+    shortDescTh: 'เลือกใช้คำแทนตัวให้ถูกตำแหน่ง ทั้งตอนเป็นคนทำ คนถูกทำ และเจ้าของ',
     teachUnitNumber: 12,
     kbModuleId: 'F-M01',
     kbLessonId: 'F-M01-L02',
@@ -77,13 +84,14 @@ export const UNIFIED_COURSE_PATH: UnifiedCourseStep[] = [
     bibleId: 'pronouns',
   },
 
-  // ═══ ช่วงที่ 2: Tenses หลักที่ใช้จริง (บทที่ 6–11) ═══
+  // ═══ ช่วงที่ 2: เล่าเรื่องตามเวลา — อดีต ปัจจุบัน อนาคต (บทที่ 6–11) ═══
   {
     order: 6,
     phaseNumber: 2,
-    phaseTitle: 'ช่วงที่ 2: Tenses หลักที่ใช้จริง',
-    titleTh: 'Present Simple (กิจวัตร & การเติม -s/-es)',
-    shortDescTh: 'เล่ากิจวัตรประจำวัน ความจริงทั่วไป และกฎผันกริยาเอกพจน์',
+    phaseTitle: 'ช่วงที่ 2: เล่าเรื่องตามเวลา (อดีต ปัจจุบัน อนาคต)',
+    titleTh: 'เรื่องที่ทำเป็นประจำทุกวัน (เติม -s / -es)',
+    englishRef: 'Present Simple',
+    shortDescTh: 'เล่ากิจวัตรประจำวัน ความจริงทั่วไป และกฎเติม -s/-es เมื่อประธานมีคนเดียว',
     teachUnitNumber: 304,
     kbModuleId: 'F-M07',
     kbLessonId: 'F-M07-L02',
@@ -93,9 +101,10 @@ export const UNIFIED_COURSE_PATH: UnifiedCourseStep[] = [
   {
     order: 7,
     phaseNumber: 2,
-    phaseTitle: 'ช่วงที่ 2: Tenses หลักที่ใช้จริง',
-    titleTh: 'Present Continuous (กำลังทำอยู่ตอนนี้)',
-    shortDescTh: 'ใช้ is/am/are + V-ing และแยกจาก Present Simple',
+    phaseTitle: 'ช่วงที่ 2: เล่าเรื่องตามเวลา (อดีต ปัจจุบัน อนาคต)',
+    titleTh: 'เรื่องที่กำลังทำอยู่ตอนนี้ (is / am / are + กริยาเติม -ing)',
+    englishRef: 'Present Continuous',
+    shortDescTh: 'เล่าสิ่งที่กำลังเกิดขึ้นต่อหน้าตอนนี้ และแยกให้ชัดจากเรื่องที่ทำประจำ',
     teachUnitNumber: 305,
     kbModuleId: 'F-M07',
     kbLessonId: 'F-M07-L03',
@@ -105,9 +114,10 @@ export const UNIFIED_COURSE_PATH: UnifiedCourseStep[] = [
   {
     order: 8,
     phaseNumber: 2,
-    phaseTitle: 'ช่วงที่ 2: Tenses หลักที่ใช้จริง',
-    titleTh: 'Past Simple + กริยา 3 ช่อง (เล่าเรื่องอดีต)',
-    shortDescTh: 'ใช้ V.2 (Regular/Irregular) และ did ในประโยคปฏิเสธ/คำถามอดีต',
+    phaseTitle: 'ช่วงที่ 2: เล่าเรื่องตามเวลา (อดีต ปัจจุบัน อนาคต)',
+    titleTh: 'เล่าเรื่องที่จบไปแล้วในอดีต (กริยาช่องที่ 2)',
+    englishRef: 'Past Simple',
+    shortDescTh: 'เปลี่ยนกริยาเป็นรูปอดีต (เติม -ed หรือเปลี่ยนรูป) และใช้ did ในประโยคปฏิเสธ/คำถาม',
     teachUnitNumber: 306,
     kbModuleId: 'F-M07',
     kbLessonId: 'F-M07-L04',
@@ -117,9 +127,10 @@ export const UNIFIED_COURSE_PATH: UnifiedCourseStep[] = [
   {
     order: 9,
     phaseNumber: 2,
-    phaseTitle: 'ช่วงที่ 2: Tenses หลักที่ใช้จริง',
-    titleTh: 'Past Continuous (when / while) & used to',
-    shortDescTh: 'เล่าเหตุการณ์อดีตที่กำลังเกิดแล้วมีเหตุการณ์แทรกเข้ามา',
+    phaseTitle: 'ช่วงที่ 2: เล่าเรื่องตามเวลา (อดีต ปัจจุบัน อนาคต)',
+    titleTh: 'กำลังทำอยู่ในอดีต แล้วมีอีกเรื่องแทรกเข้ามา',
+    englishRef: 'Past Continuous & used to',
+    shortDescTh: 'ใช้ was / were + กริยาเติม -ing คู่กับ when / while และคำว่า used to (เคยทำ)',
     teachUnitNumber: 14,
     kbModuleId: 'F-M07',
     kbLessonId: 'F-M07-L05',
@@ -129,9 +140,10 @@ export const UNIFIED_COURSE_PATH: UnifiedCourseStep[] = [
   {
     order: 10,
     phaseNumber: 2,
-    phaseTitle: 'ช่วงที่ 2: Tenses หลักที่ใช้จริง',
-    titleTh: 'Future Forms (will vs be going to)',
-    shortDescTh: 'พูดถึงแผนการและการคาดการณ์ในอนาคตอย่างเป็นธรรมชาติ',
+    phaseTitle: 'ช่วงที่ 2: เล่าเรื่องตามเวลา (อดีต ปัจจุบัน อนาคต)',
+    titleTh: 'เล่าแผนการและเรื่องในอนาคต (will / be going to)',
+    englishRef: 'Future Forms',
+    shortDescTh: 'แยกตอนตัดสินใจเดี๋ยวนั้น (will) กับแผนที่ตั้งใจไว้แล้ว (be going to)',
     teachUnitNumber: 308,
     kbModuleId: 'F-M07',
     kbLessonId: 'F-M07-L06',
@@ -141,9 +153,10 @@ export const UNIFIED_COURSE_PATH: UnifiedCourseStep[] = [
   {
     order: 11,
     phaseNumber: 2,
-    phaseTitle: 'ช่วงที่ 2: Tenses หลักที่ใช้จริง',
-    titleTh: 'Present Perfect vs Past Simple (since / for / yet)',
-    shortDescTh: 'ใช้ have/has + V.3 บอกประสบการณ์และเหตุการณ์ต่อเนื่องถึงปัจจุบัน',
+    phaseTitle: 'ช่วงที่ 2: เล่าเรื่องตามเวลา (อดีต ปัจจุบัน อนาคต)',
+    titleTh: 'เรื่องที่ทำมาตั้งแต่อดีตจนถึงตอนนี้ (since / for / yet)',
+    englishRef: 'Present Perfect',
+    shortDescTh: 'ใช้ have / has + กริยาช่องที่ 3 เล่าประสบการณ์และเรื่องที่ยังทำต่อเนื่องมาถึงวันนี้',
     teachUnitNumber: 309,
     kbModuleId: 'F-M07',
     kbLessonId: 'F-M07-L07',
@@ -151,13 +164,14 @@ export const UNIFIED_COURSE_PATH: UnifiedCourseStep[] = [
     bibleId: 'tenses',
   },
 
-  // ═══ ช่วงที่ 3: กริยาช่วย คำขยาย & โครงสร้างหลัก (บทที่ 12–16) ═══
+  // ═══ ช่วงที่ 3: กริยาช่วย เปรียบเทียบ และประโยคถูกกระทำ (บทที่ 12–16) ═══
   {
     order: 12,
     phaseNumber: 3,
-    phaseTitle: 'ช่วงที่ 3: กริยาช่วย คำขยาย & โครงสร้างหลัก',
-    titleTh: 'Modal Verbs (can / must / should / have to)',
-    shortDescTh: 'ใช้กริยาช่วยบอกความสามารถ คำแนะนำ และข้อบังคับ + V.inf',
+    phaseTitle: 'ช่วงที่ 3: กริยาช่วย เปรียบเทียบ และประโยคถูกกระทำ',
+    titleTh: 'กริยาช่วยบอกความสามารถและคำแนะนำ (can / must / should)',
+    englishRef: 'Modal Verbs',
+    shortDescTh: 'ใช้ can, must, should, have to แล้วตามด้วยกริยาช่องที่ 1 รูปเดิมเสมอ',
     teachUnitNumber: 310,
     kbModuleId: 'F-M06',
     kbLessonId: 'F-M06-L11',
@@ -167,9 +181,10 @@ export const UNIFIED_COURSE_PATH: UnifiedCourseStep[] = [
   {
     order: 13,
     phaseNumber: 3,
-    phaseTitle: 'ช่วงที่ 3: กริยาช่วย คำขยาย & โครงสร้างหลัก',
-    titleTh: 'การเปรียบเทียบ 3 ระดับ (Comparisons)',
-    shortDescTh: 'ใช้ as...as, ขั้นกว่า (-er / more...than) และขั้นสูงสุด (the -est / most)',
+    phaseTitle: 'ช่วงที่ 3: กริยาช่วย เปรียบเทียบ และประโยคถูกกระทำ',
+    titleTh: 'การเปรียบเทียบ 3 ระดับ (เท่ากัน / กว่า / ที่สุด)',
+    englishRef: 'Comparisons',
+    shortDescTh: 'เปรียบเทียบสิ่งของและคน เช่น ใหญ่เท่ากัน ใหญ่กว่า (-er / more) และใหญ่ที่สุด (-est / most)',
     teachUnitNumber: 102,
     kbModuleId: 'F-M09',
     kbLessonId: 'F-M09-L08',
@@ -179,9 +194,10 @@ export const UNIFIED_COURSE_PATH: UnifiedCourseStep[] = [
   {
     order: 14,
     phaseNumber: 3,
-    phaseTitle: 'ช่วงที่ 3: กริยาช่วย คำขยาย & โครงสร้างหลัก',
-    titleTh: 'Subject-Verb Agreement & Adverbs',
-    shortDescTh: 'จับคู่ประธานกับกริยาให้ตรงพจน์ และวางตำแหน่ง Adverb ได้แม่นยำ',
+    phaseTitle: 'ช่วงที่ 3: กริยาช่วย เปรียบเทียบ และประโยคถูกกระทำ',
+    titleTh: 'ผันกริยาให้ตรงกับประธาน และคำบอกความถี่',
+    englishRef: 'Subject-Verb Agreement & Adverbs',
+    shortDescTh: 'ดูให้ออกว่าประธานมี 1 คนหรือหลายคน และวางคำอย่าง always / usually ให้ถูกที่',
     teachUnitNumber: 22,
     kbModuleId: 'F-M05',
     kbLessonId: 'F-M05-L10',
@@ -191,9 +207,10 @@ export const UNIFIED_COURSE_PATH: UnifiedCourseStep[] = [
   {
     order: 15,
     phaseNumber: 3,
-    phaseTitle: 'ช่วงที่ 3: กริยาช่วย คำขยาย & โครงสร้างหลัก',
-    titleTh: 'Gerund (V-ing) & Infinitive (to + V1)',
-    shortDescTh: 'เลือกใช้กริยาตามหลังคำนำ (enjoy + V-ing vs want + to V1)',
+    phaseTitle: 'ช่วงที่ 3: กริยาช่วย เปรียบเทียบ และประโยคถูกกระทำ',
+    titleTh: 'กริยาที่ตามหลังคำอื่น (เติม -ing หรือ to + กริยาเดิม)',
+    englishRef: 'Gerund & Infinitive',
+    shortDescTh: 'แยกคำที่ต้องตามด้วยกริยาเติม -ing (เช่น enjoy) กับคำที่ตามด้วย to + กริยาเดิม (เช่น want)',
     teachUnitNumber: 5,
     kbModuleId: 'F-M10',
     kbLessonId: 'F-M10-L01',
@@ -203,9 +220,10 @@ export const UNIFIED_COURSE_PATH: UnifiedCourseStep[] = [
   {
     order: 16,
     phaseNumber: 3,
-    phaseTitle: 'ช่วงที่ 3: กริยาช่วย คำขยาย & โครงสร้างหลัก',
-    titleTh: 'Passive Voice (be + V.3 ประธานถูกกระทำ)',
-    shortDescTh: 'แยกประธานทำเอง vs ถูกกระทำ และผัน be + V.3 ให้ตรง Tense',
+    phaseTitle: 'ช่วงที่ 3: กริยาช่วย เปรียบเทียบ และประโยคถูกกระทำ',
+    titleTh: 'ประธานเป็นผู้ถูกกระทำ (is / am / are / was / were + ช่อง 3)',
+    englishRef: 'Passive Voice',
+    shortDescTh: 'แยกให้ออกว่าประธานทำเองหรือถูกทำ เช่น "บ้านถูกสร้าง" หรือ "เค้กถูกกิน"',
     teachUnitNumber: 311,
     kbModuleId: 'F-M12',
     kbLessonId: 'F-M12-L02',
@@ -213,13 +231,14 @@ export const UNIFIED_COURSE_PATH: UnifiedCourseStep[] = [
     bibleId: 'passive-voice',
   },
 
-  // ═══ ช่วงที่ 4: ประโยคซับซ้อน & ตะลุยข้อสอบ O-NET (บทที่ 17–20) ═══
+  // ═══ ช่วงที่ 4: ประโยคยาว เงื่อนไข และตะลุยข้อสอบ (บทที่ 17–20) ═══
   {
     order: 17,
     phaseNumber: 4,
-    phaseTitle: 'ช่วงที่ 4: ประโยคซับซ้อน & ตะลุยข้อสอบ O-NET',
-    titleTh: 'If-Clause (Conditionals Type 0, 1, 2)',
-    shortDescTh: 'จับคู่ Tense ซ้าย-ขวาของประโยคเงื่อนไขอย่างเป็นระบบ',
+    phaseTitle: 'ช่วงที่ 4: ประโยคยาว เงื่อนไข และตะลุยข้อสอบ',
+    titleTh: 'ประโยคเงื่อนไข "ถ้า...แล้ว..." (แบบที่ 0, 1, 2)',
+    englishRef: 'If-Clause',
+    shortDescTh: 'จับคู่ฝั่ง "ถ้า (If)" กับฝั่ง "ผลที่ตามมา" ทั้งเรื่องจริง เรื่องเป็นไปได้ และเรื่องสมมติ',
     teachUnitNumber: 312,
     kbModuleId: 'F-M12',
     kbLessonId: 'F-M12-L06',
@@ -229,9 +248,10 @@ export const UNIFIED_COURSE_PATH: UnifiedCourseStep[] = [
   {
     order: 18,
     phaseNumber: 4,
-    phaseTitle: 'ช่วงที่ 4: ประโยคซับซ้อน & ตะลุยข้อสอบ O-NET',
-    titleTh: 'คำเชื่อม (Connectors) & Relative Clauses',
-    shortDescTh: 'ใช้ because/although และ who/which/that เชื่อมประโยคยาว',
+    phaseTitle: 'ช่วงที่ 4: ประโยคยาว เงื่อนไข และตะลุยข้อสอบ',
+    titleTh: 'คำเชื่อมประโยค (because / although) และคำขยาย (who / which)',
+    englishRef: 'Connectors & Relative Clauses',
+    shortDescTh: 'เชื่อมประโยคบอกเหตุผล ขัดแย้ง และบอกขยายเพิ่มว่า "คนไหน / อันไหน"',
     teachUnitNumber: 7,
     kbModuleId: 'F-M11',
     kbLessonId: 'F-M11-L09',
@@ -241,9 +261,10 @@ export const UNIFIED_COURSE_PATH: UnifiedCourseStep[] = [
   {
     order: 19,
     phaseNumber: 4,
-    phaseTitle: 'ช่วงที่ 4: ประโยคซับซ้อน & ตะลุยข้อสอบ O-NET',
-    titleTh: 'Reported Speech (เล่าคำพูด) & Question Tags',
-    shortDescTh: 'แปลงคำพูดทางอ้อม (ผัน Tense ถอยหลัง) และคำถามย้ำท้ายประโยค',
+    phaseTitle: 'ช่วงที่ 4: ประโยคยาว เงื่อนไข และตะลุยข้อสอบ',
+    titleTh: 'เล่าคำพูดคนอื่นต่อ และคำถามย้ำท้ายประโยค',
+    englishRef: 'Reported Speech & Question Tags',
+    shortDescTh: 'เอาคำพูดคนอื่นมาเล่าต่อให้ถูกเวลา และตั้งคำถามย้ำท้ายประโยค ("...ใช่ไหม?")',
     teachUnitNumber: 24,
     kbModuleId: 'F-M12',
     kbLessonId: 'F-M12-L04',
@@ -253,9 +274,10 @@ export const UNIFIED_COURSE_PATH: UnifiedCourseStep[] = [
   {
     order: 20,
     phaseNumber: 4,
-    phaseTitle: 'ช่วงที่ 4: ประโยคซับซ้อน & ตะลุยข้อสอบ O-NET',
-    titleTh: 'สรุปรวม & ตะลุยข้อสอบแนว O-NET',
-    shortDescTh: 'รวมจุดออกสอบบ่อย ฝึกตัดช้อยส์ และประยุกต์ทุกเรื่องที่เรียนมา',
+    phaseTitle: 'ช่วงที่ 4: ประโยคยาว เงื่อนไข และตะลุยข้อสอบ',
+    titleTh: 'สรุปรวมทุกเรื่อง & ตะลุยข้อสอบจริง',
+    englishRef: 'Final Review & Exam Practice',
+    shortDescTh: 'ฝึกสังเกตคำใบ้ ตัดช้อยส์หลอก และทำข้อสอบรวมทุกเรื่องที่เรียนมาครบ 20 บท',
     teachUnitNumber: 109,
     kbModuleId: 'F-M13',
     kbLessonId: 'F-M13-L01',

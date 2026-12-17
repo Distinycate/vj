@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, MotionConfig } from 'framer-motion';
 import { 
   Play, Trophy, Star, LogOut, Award, Compass, Store,
   Bookmark, Eye, CheckCircle2, BookOpen, User, ChevronDown, ChevronUp, BookMarked, Activity, Shuffle, RefreshCw, Mail, CheckSquare
@@ -600,7 +600,8 @@ export default function Dashboard() {
   }, [loadDashboardData, activeTab, loadCollectionData, loadLeaderboardData, loadTeamsData, loadMessagesData, loadQuestsData]);
 
   return (
-    <div data-testid="student-dashboard" className="min-h-screen w-full overflow-x-hidden bg-slate-950 text-slate-100 font-sans p-3 sm:p-5 lg:p-8 safe-bottom">
+    <MotionConfig reducedMotion="user">
+    <div data-testid="student-dashboard" className="min-h-screen w-full overflow-x-hidden bg-[#070b14] text-slate-100 font-sans p-3 sm:p-5 lg:p-8 safe-bottom">
       <div className="max-w-7xl mx-auto w-full space-y-5">
         <StudentHero
           student={student}
@@ -614,9 +615,9 @@ export default function Dashboard() {
 
         {/* Compact AI Teacher Tip */}
         {aiTeacherMessage && (
-          <div className="bg-slate-900/80 border border-slate-800 px-4 py-3 rounded-2xl flex items-center gap-3">
+          <div className="vj-surface px-4 py-3 flex items-center gap-3">
             <span className="text-lg shrink-0" aria-hidden="true">🤖</span>
-            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed text-left">
+            <p className="vj-body text-xs sm:text-sm text-slate-300 text-left">
               <span className="font-bold text-emerald-400 mr-1.5">ครูพี่โอม:</span>
               {aiTeacherMessage}
             </p>
@@ -637,78 +638,117 @@ export default function Dashboard() {
           </div>
         )}
 
-        {/* Primary 4-Pillar Navigation */}
+        {/* Primary 4-Pillar Navigation (Spotlight Beam Tab Dock) */}
         <div className="flex items-center gap-2">
-          <div className="flex-1 grid grid-cols-4 bg-slate-900 border border-slate-800 rounded-2xl p-1 gap-1">
-            <button
-              onClick={() => setActiveTab('roadmap')}
-              className={`min-h-12 py-2 rounded-xl font-bold flex flex-col sm:flex-row items-center justify-center gap-1.5 transition-colors cursor-pointer ${
-                activeTab === 'roadmap'
-                  ? 'bg-emerald-500 text-slate-950 font-black'
-                  : 'text-slate-400 hover:text-white hover:bg-slate-800/60'
-              }`}
-            >
-              <Compass className="w-4 h-4 shrink-0" />
-              <span className="text-[11px] sm:text-xs">ผจญภัย</span>
-            </button>
-
-            <button
-              onClick={() => setActiveTab(activeTab === 'collection' ? 'collection' : 'review')}
-              className={`min-h-12 py-2 rounded-xl font-bold flex flex-col sm:flex-row items-center justify-center gap-1.5 transition-colors cursor-pointer ${
-                activeTab === 'review' || activeTab === 'collection'
-                  ? 'bg-emerald-500 text-slate-950 font-black'
-                  : 'text-slate-400 hover:text-white hover:bg-slate-800/60'
-              }`}
-            >
-              <Bookmark className="w-4 h-4 shrink-0" />
-              <span className="text-[11px] sm:text-xs">ทบทวน ({reviewWords.length})</span>
-            </button>
-
-            <button
-              onClick={() => setActiveTab(['quests', 'teams', 'stats'].includes(activeTab) ? activeTab : 'quests')}
-              className={`min-h-12 py-2 rounded-xl font-bold flex flex-col sm:flex-row items-center justify-center gap-1.5 transition-colors relative cursor-pointer ${
-                ['quests', 'teams', 'stats'].includes(activeTab)
-                  ? 'bg-emerald-500 text-slate-950 font-black'
-                  : 'text-slate-400 hover:text-white hover:bg-slate-800/60'
-              }`}
-            >
-              <Trophy className="w-4 h-4 shrink-0" />
-              <span className="text-[11px] sm:text-xs">ภารกิจ &amp; ทีม</span>
-              {dailyQuests.some(q => q.progress >= q.target_value && !q.claimed) && (
-                <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-rose-500 rounded-full" />
-              )}
-            </button>
-
-            <button
-              onClick={() => {
-                if (activeTab !== 'profile') {
-                  setActiveTab('inbox');
-                  markMessagesAsRead();
-                }
-              }}
-              className={`min-h-12 py-2 rounded-xl font-bold flex flex-col sm:flex-row items-center justify-center gap-1.5 transition-colors relative cursor-pointer ${
-                activeTab === 'inbox' || activeTab === 'profile'
-                  ? 'bg-emerald-500 text-slate-950 font-black'
-                  : 'text-slate-400 hover:text-white hover:bg-slate-800/60'
-              }`}
-            >
-              <User className="w-4 h-4 shrink-0" />
-              <span className="text-[11px] sm:text-xs">โปรไฟล์</span>
-              {messages.filter(m => !m.is_read).length > 0 && (
-                <span className="absolute top-1.5 right-1.5 min-w-4 h-4 px-1 bg-rose-500 text-white text-[10px] font-black rounded-full flex items-center justify-center">
-                  {messages.filter(m => !m.is_read).length}
-                </span>
-              )}
-            </button>
+          <div
+            role="tablist"
+            aria-label="แถบเมนูหลักนักเรียน"
+            className="flex-1 grid grid-cols-4 bg-[#0d1322] border border-slate-800 rounded-2xl p-1.5 gap-1 shadow-lg shadow-black/30"
+          >
+            {([
+              {
+                id: 'roadmap' as const,
+                isActive: activeTab === 'roadmap',
+                onClick: () => setActiveTab('roadmap'),
+                icon: Compass,
+                label: 'ผจญภัย',
+                dot: false,
+                badge: 0,
+              },
+              {
+                id: 'review' as const,
+                isActive: activeTab === 'review' || activeTab === 'collection',
+                onClick: () => setActiveTab(activeTab === 'collection' ? 'collection' : 'review'),
+                icon: Bookmark,
+                label: `ทบทวน (${reviewWords.length})`,
+                dot: false,
+                badge: 0,
+              },
+              {
+                id: 'quests' as const,
+                isActive: ['quests', 'teams', 'stats'].includes(activeTab),
+                onClick: () => setActiveTab(['quests', 'teams', 'stats'].includes(activeTab) ? activeTab : 'quests'),
+                icon: Trophy,
+                label: 'ภารกิจ & ทีม',
+                dot: dailyQuests.some(q => q.progress >= q.target_value && !q.claimed),
+                badge: 0,
+              },
+              {
+                id: 'inbox' as const,
+                isActive: activeTab === 'inbox' || activeTab === 'profile',
+                onClick: () => {
+                  if (activeTab !== 'profile') {
+                    setActiveTab('inbox');
+                    markMessagesAsRead();
+                  }
+                },
+                icon: User,
+                label: 'โปรไฟล์',
+                dot: false,
+                badge: messages.filter(m => !m.is_read).length,
+              },
+            ]).map((item) => {
+              const Icon = item.icon;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={item.isActive}
+                  onClick={item.onClick}
+                  className={`vj-focus relative min-h-12 py-2 px-1 rounded-xl font-bold flex flex-col sm:flex-row items-center justify-center gap-1.5 transition-colors cursor-pointer overflow-hidden ${
+                    item.isActive
+                      ? 'text-white'
+                      : 'text-slate-400 hover:text-slate-100 hover:bg-[#141c31]/60'
+                  }`}
+                >
+                  {item.isActive && (
+                    <>
+                      <motion.span
+                        layoutId="dashboard-spotlight-pill"
+                        transition={{ type: 'spring', stiffness: 420, damping: 34, mass: 0.7 }}
+                        className="absolute inset-0 rounded-xl bg-[#141c31] border border-emerald-400/35"
+                      />
+                      <motion.span
+                        layoutId="dashboard-spotlight-bar"
+                        transition={{ type: 'spring', stiffness: 420, damping: 34, mass: 0.7 }}
+                        aria-hidden="true"
+                        className="absolute top-0 inset-x-4 h-[2.5px] rounded-full bg-emerald-300 shadow-[0_0_10px_rgba(52,211,153,0.9)]"
+                      />
+                      <motion.span
+                        layoutId="dashboard-spotlight-beam"
+                        transition={{ type: 'spring', stiffness: 420, damping: 34, mass: 0.7 }}
+                        aria-hidden="true"
+                        className="vj-spotlight-beam pointer-events-none absolute inset-x-1 top-0 bottom-0"
+                      />
+                    </>
+                  )}
+                  <Icon
+                    className={`w-4 h-4 shrink-0 relative z-10 ${item.isActive ? 'text-emerald-300' : ''}`}
+                    aria-hidden="true"
+                  />
+                  <span className="text-[11px] sm:text-xs relative z-10">{item.label}</span>
+                  {item.dot && (
+                    <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-rose-500 rounded-full z-10" />
+                  )}
+                  {item.badge > 0 && (
+                    <span className="absolute top-1.5 right-1.5 min-w-4 h-4 px-1 bg-rose-500 text-white text-[10px] font-black rounded-full flex items-center justify-center z-10">
+                      {item.badge}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
           </div>
 
           <button
+            type="button"
             onClick={handleManualRefresh}
             title="รีเฟรชข้อมูล"
             aria-label="รีเฟรชข้อมูล"
-            className="min-h-12 w-12 shrink-0 flex items-center justify-center rounded-2xl bg-slate-900 border border-slate-800 text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer"
+            className="vj-focus min-h-12 w-12 shrink-0 flex items-center justify-center rounded-2xl bg-[#0d1322] border border-slate-800 text-slate-400 hover:text-white hover:bg-[#141c31] transition-colors cursor-pointer"
           >
-            <RefreshCw className="w-4 h-4" />
+            <RefreshCw className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
 
@@ -799,34 +839,34 @@ export default function Dashboard() {
         {/* Quick Study Links inside Roadmap only */}
         {activeTab === 'roadmap' && !isExternalUser && (
           <div className="space-y-3">
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               <Link
                 href="/grammar"
-                className="min-h-14 flex flex-col justify-center gap-0.5 text-left bg-gradient-to-br from-sky-950/70 to-slate-900 hover:from-sky-900/70 border border-sky-500/40 px-3.5 py-2.5 rounded-2xl transition"
+                className="vj-focus vj-card-interactive min-h-16 flex flex-col justify-center gap-0.5 text-left border-sky-500/35 hover:border-sky-400/60 px-4 py-3"
               >
-                <span className="text-xs sm:text-sm font-black text-sky-200">📚 ไวยากรณ์</span>
-                <span className="text-[10px] font-bold text-sky-300/75">บทที่ 1–20 • แบบฝึก &amp; เกม</span>
+                <span className="vj-heading text-xs sm:text-sm font-bold text-sky-200">📚 ไวยากรณ์</span>
+                <span className="text-[11px] font-semibold text-sky-300/80">บทที่ 1–20 • แบบฝึก &amp; เกม</span>
               </Link>
               <Link
                 href="/challenge/worksheets"
-                className="min-h-14 flex flex-col justify-center gap-0.5 text-left bg-gradient-to-br from-emerald-950/50 to-slate-900 hover:from-emerald-900/50 border border-emerald-500/30 px-3.5 py-2.5 rounded-2xl transition"
+                className="vj-focus vj-card-interactive min-h-16 flex flex-col justify-center gap-0.5 text-left border-emerald-500/35 hover:border-emerald-400/60 px-4 py-3"
               >
-                <span className="text-xs sm:text-sm font-black text-emerald-200">📖 ใบงานคำศัพท์</span>
-                <span className="text-[10px] font-bold text-slate-400">รอบละ 10 ข้อ • สุ่มใหม่</span>
+                <span className="vj-heading text-xs sm:text-sm font-bold text-emerald-200">📖 ใบงานคำศัพท์</span>
+                <span className="text-[11px] font-semibold text-slate-400">รอบละ 10 ข้อ • สุ่มใหม่</span>
               </Link>
               <Link
                 href="/challenge/onet"
-                className="min-h-14 flex flex-col justify-center gap-0.5 text-left bg-slate-900/90 hover:bg-slate-800 border border-slate-800 hover:border-slate-700 px-3.5 py-2.5 rounded-2xl transition"
+                className="vj-focus vj-card-interactive min-h-16 flex flex-col justify-center gap-0.5 text-left px-4 py-3"
               >
-                <span className="text-xs sm:text-sm font-black text-amber-200">🎯 O-NET Challenge</span>
-                <span className="text-[10px] font-bold text-slate-400">ตะลุยข้อสอบจริง ม.3</span>
+                <span className="vj-heading text-xs sm:text-sm font-bold text-amber-200">🎯 O-NET Challenge</span>
+                <span className="text-[11px] font-semibold text-slate-400">ตะลุยข้อสอบจริง ม.3</span>
               </Link>
               <Link
                 href="/events"
-                className="min-h-14 flex flex-col justify-center gap-0.5 text-left bg-slate-900/90 hover:bg-slate-800 border border-slate-800 hover:border-slate-700 px-3.5 py-2.5 rounded-2xl transition"
+                className="vj-focus vj-card-interactive min-h-16 flex flex-col justify-center gap-0.5 text-left px-4 py-3"
               >
-                <span className="text-xs sm:text-sm font-black text-violet-200">⭐ กิจกรรม / ซ่อมเสริม</span>
-                <span className="text-[10px] font-bold text-slate-400">ภารกิจพิเศษ &amp; แก้ 0/ร</span>
+                <span className="vj-heading text-xs sm:text-sm font-bold text-violet-200">⭐ กิจกรรม / ซ่อมเสริม</span>
+                <span className="text-[11px] font-semibold text-slate-400">ภารกิจพิเศษ &amp; แก้ 0/ร</span>
               </Link>
             </div>
             <CefrFourSkillsHubCard />
@@ -1548,5 +1588,6 @@ export default function Dashboard() {
 
 
     </div>
+    </MotionConfig>
   );
 }

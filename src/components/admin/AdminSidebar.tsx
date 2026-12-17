@@ -86,9 +86,9 @@ export default function AdminSidebar({
   onLogout?: () => void;
 }) {
   const [open, setOpen] = useState(false);
-  const row = 'flex min-h-11 w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-indigo-400';
-  const activeStyle = ' bg-indigo-500/20 font-bold text-indigo-100 border border-indigo-400/30';
-  const inactive = 'text-slate-300 hover:bg-slate-800 hover:text-white border border-transparent';
+  const row = 'vj-focus flex min-h-11 w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm transition-colors cursor-pointer';
+  const activeStyle = ' bg-[#141c31] font-bold text-emerald-200 border border-emerald-400/35 shadow-sm';
+  const inactive = 'text-slate-300 hover:bg-[#141c31]/70 hover:text-white border border-transparent';
 
   const handleLogoutClick = async () => {
     if (onLogout) {
@@ -110,38 +110,38 @@ export default function AdminSidebar({
   };
 
   return (
-    <aside className="border-b border-slate-800 bg-slate-900 lg:sticky lg:top-0 lg:h-dvh lg:overflow-y-auto lg:border-b-0 lg:border-r" aria-label="พื้นที่นำทาง">
+    <aside className="border-b border-slate-800/80 bg-[#0b1120] lg:sticky lg:top-0 lg:h-dvh lg:overflow-y-auto lg:border-b-0 lg:border-r" aria-label="พื้นที่นำทาง">
       <button type="button" aria-controls="admin-navigation" aria-expanded={open} onClick={() => setOpen(!open)}
-        className="flex min-h-12 w-full items-center gap-3 px-4 text-left text-sm font-bold text-white lg:hidden cursor-pointer">
-        {open ? <X size={20} aria-hidden="true" className="text-indigo-400" /> : <Menu size={20} aria-hidden="true" className="text-indigo-400" />}
+        className="vj-focus flex min-h-12 w-full items-center gap-3 px-4 text-left text-sm font-bold text-white lg:hidden cursor-pointer">
+        {open ? <X size={20} aria-hidden="true" className="text-emerald-400" /> : <Menu size={20} aria-hidden="true" className="text-emerald-400" />}
         เมนูครูและแอดมิน
       </button>
       <nav id="admin-navigation" aria-label="เมนูครูและแอดมิน" className={open ? 'block px-3 pb-4 lg:p-4' : 'hidden px-3 pb-4 lg:block lg:p-4'}>
-        <div className="mb-4 hidden border-b border-slate-800 px-2 pb-4 lg:block">
+        <div className="mb-4 hidden border-b border-slate-800/80 px-2 pb-4 lg:block">
           {onSelect ? (
             <button
               type="button"
               onClick={() => onSelect('school-overview')}
-              className="text-left group cursor-pointer w-full"
+              className="vj-focus text-left group cursor-pointer w-full rounded-xl"
             >
               <div className="flex items-center gap-2.5">
-                <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-600 text-white font-bold text-sm">
+                <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 font-black text-sm">
                   VJ
                 </span>
                 <div>
-                  <p className="font-bold text-white group-hover:text-indigo-300 transition-colors leading-tight">Vocab Journey</p>
+                  <p className="vj-heading font-bold text-white group-hover:text-emerald-300 transition-colors">Vocab Journey</p>
                   <p className="text-xs text-slate-400">พื้นที่ครูและแอดมิน</p>
                 </div>
               </div>
             </button>
           ) : (
-            <Link href={buildAdminHref('school-overview', classroomId)} prefetch={false} className="block group">
+            <Link href={buildAdminHref('school-overview', classroomId)} prefetch={false} className="vj-focus block group rounded-xl">
               <div className="flex items-center gap-2.5">
-                <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-600 text-white font-bold text-sm">
+                <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 font-black text-sm">
                   VJ
                 </span>
                 <div>
-                  <p className="font-bold text-white group-hover:text-indigo-300 transition-colors leading-tight">Vocab Journey</p>
+                  <p className="vj-heading font-bold text-white group-hover:text-emerald-300 transition-colors">Vocab Journey</p>
                   <p className="text-xs text-slate-400">พื้นที่ครูและแอดมิน</p>
                 </div>
               </div>

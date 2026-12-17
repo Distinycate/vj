@@ -199,7 +199,7 @@ export default function ExecutiveDashboard() {
 
   if (!executiveUser) {
     return (
-      <div className="min-h-screen bg-slate-950 text-slate-100 flex items-center justify-center p-4 relative overflow-hidden">
+      <div className="min-h-screen bg-[#070b14] text-slate-100 flex items-center justify-center p-4 relative overflow-hidden">
         <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="bg-slate-900/60 backdrop-blur-xl border border-slate-800 p-8 rounded-3xl w-full max-w-md shadow-2xl relative z-10">
           <div className="text-center mb-6">
             <Shield className="w-14 h-14 text-emerald-400 mx-auto mb-3" />
@@ -227,7 +227,7 @@ export default function ExecutiveDashboard() {
 
   if (loadingData) {
     return (
-      <div className="min-h-screen bg-slate-950 flex flex-col justify-center items-center">
+      <div className="min-h-screen bg-[#070b14] flex flex-col justify-center items-center">
         <div className="w-10 h-10 border-4 border-emerald-500/20 border-t-emerald-500 rounded-full animate-spin mb-4"></div>
         <p className="text-slate-400">กำลังประมวลผลข้อมูลทั้งโรงเรียน...</p>
       </div>
@@ -235,23 +235,27 @@ export default function ExecutiveDashboard() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 p-4 md:p-8 pb-20 relative overflow-hidden">
+    <div className="min-h-screen bg-[#070b14] text-slate-100 p-4 md:p-8 pb-20 relative overflow-hidden">
       <div className="max-w-7xl mx-auto relative z-10 space-y-6">
         
         {/* Header */}
-        <header className="flex flex-col md:flex-row justify-between items-center bg-slate-900 border border-slate-800 p-6 rounded-3xl gap-4">
+        <header className="vj-surface-elevated flex flex-col md:flex-row justify-between items-center p-6 rounded-3xl gap-4 relative overflow-hidden">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-emerald-400/55 to-transparent"
+          />
           <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center">
-              <TrendingUp className="w-6 h-6 text-emerald-400" />
+            <div className="w-12 h-12 rounded-2xl bg-emerald-500/15 border border-emerald-400/35 flex items-center justify-center">
+              <TrendingUp className="w-6 h-6 text-emerald-400" aria-hidden="true" />
             </div>
             <div>
-              <h1 className="text-2xl font-black text-white">School Analytics & Policy Portal</h1>
+              <h1 className="vj-heading text-2xl font-bold text-white">School Analytics &amp; Policy Portal</h1>
               <p className="text-slate-400 text-xs">ผู้บริหาร: {executiveUser.name} • สรุปภาพรวมและประกันคุณภาพการศึกษา</p>
             </div>
           </div>
           <div className="flex items-center gap-3">
-            <button onClick={handleLogout} className="px-5 py-2.5 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 font-bold rounded-xl flex items-center gap-2 text-sm transition">
-              <LogOut className="w-4 h-4" /> ออกจากระบบ
+            <button onClick={handleLogout} className="vj-focus min-h-11 px-5 py-2.5 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-300 font-bold rounded-xl flex items-center gap-2 text-sm transition cursor-pointer">
+              <LogOut className="w-4 h-4" aria-hidden="true" /> ออกจากระบบ
             </button>
           </div>
         </header>
@@ -259,28 +263,28 @@ export default function ExecutiveDashboard() {
         {/* Top 4 KPI Metrics */}
         {schoolAggregates && (
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="bg-slate-900/60 border border-slate-800 p-5 rounded-2xl">
-              <span className="text-xs text-slate-400 block mb-1">นักเรียนทั้งหมดในระบบ</span>
-              <div className="text-3xl font-black text-white flex items-center justify-between">
-                {totalStudents} <Users className="w-5 h-5 text-indigo-400" />
+            <div className="vj-surface p-5">
+              <span className="text-xs font-bold text-slate-400 block mb-1">นักเรียนทั้งหมดในระบบ</span>
+              <div className="vj-heading text-3xl font-bold text-white tabular-nums flex items-center justify-between">
+                {totalStudents} <Users className="w-5 h-5 text-sky-400" aria-hidden="true" />
               </div>
             </div>
-            <div className="bg-slate-900/60 border border-slate-800 p-5 rounded-2xl">
-              <span className="text-xs text-slate-400 block mb-1">ห้องเรียนที่ใช้งาน (ม.1 - ม.3)</span>
-              <div className="text-3xl font-black text-white flex items-center justify-between">
-                {classroomSummaries.length} <BookOpen className="w-5 h-5 text-emerald-400" />
+            <div className="vj-surface p-5">
+              <span className="text-xs font-bold text-slate-400 block mb-1">ห้องเรียนที่ใช้งาน (ม.1 - ม.3)</span>
+              <div className="vj-heading text-3xl font-bold text-white tabular-nums flex items-center justify-between">
+                {classroomSummaries.length} <BookOpen className="w-5 h-5 text-emerald-400" aria-hidden="true" />
               </div>
             </div>
-            <div className="bg-slate-900/60 border border-slate-800 p-5 rounded-2xl">
-              <span className="text-xs text-slate-400 block mb-1">Learning Gain เฉลี่ยโรงเรียน</span>
-              <div className="text-3xl font-black text-emerald-400 flex items-center justify-between">
-                +{schoolAggregates.avgGain}% <TrendingUp className="w-5 h-5 text-emerald-400" />
+            <div className="vj-surface p-5">
+              <span className="text-xs font-bold text-slate-400 block mb-1">Learning Gain เฉลี่ยโรงเรียน</span>
+              <div className="vj-heading text-3xl font-bold text-emerald-300 tabular-nums flex items-center justify-between">
+                +{schoolAggregates.avgGain}% <TrendingUp className="w-5 h-5 text-emerald-400" aria-hidden="true" />
               </div>
             </div>
-            <div className="bg-slate-900/60 border border-slate-800 p-5 rounded-2xl">
-              <span className="text-xs text-slate-400 block mb-1">คุณลักษณะระดับดี-ดีเยี่ยม (ปพ.5)</span>
-              <div className="text-3xl font-black text-indigo-400 flex items-center justify-between">
-                {schoolAggregates.traitsOverall.l3Percent + schoolAggregates.traitsOverall.l2Percent}% <Award className="w-5 h-5 text-indigo-400" />
+            <div className="vj-surface p-5">
+              <span className="text-xs font-bold text-slate-400 block mb-1">คุณลักษณะระดับดี-ดีเยี่ยม (ปพ.5)</span>
+              <div className="vj-heading text-3xl font-bold text-sky-300 tabular-nums flex items-center justify-between">
+                {schoolAggregates.traitsOverall.l3Percent + schoolAggregates.traitsOverall.l2Percent}% <Award className="w-5 h-5 text-sky-400" aria-hidden="true" />
               </div>
             </div>
           </div>
@@ -306,38 +310,50 @@ export default function ExecutiveDashboard() {
         )}
 
         {/* Navigation Tabs */}
-        <div className="flex flex-wrap gap-2 bg-slate-900/80 p-1.5 rounded-2xl border border-slate-800">
+        <div role="tablist" aria-label="หมวดรายงานผู้บริหาร" className="flex flex-wrap gap-1.5 bg-[#0d1322] p-1.5 rounded-2xl border border-slate-800 shadow-lg shadow-black/25">
           <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'overview'}
             onClick={() => setActiveTab('overview')}
-            className={`px-4 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2 transition ${
-              activeTab === 'overview' ? 'bg-emerald-500 text-slate-950 shadow-md' : 'text-slate-400 hover:text-white'
+            className={`vj-focus min-h-11 px-4 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2 transition cursor-pointer ${
+              activeTab === 'overview' ? 'bg-[#141c31] text-emerald-200 border border-emerald-400/40 shadow-sm' : 'text-slate-400 hover:text-white border border-transparent'
             }`}
           >
-            <TrendingUp className="w-4 h-4" /> ภาพรวมผลสัมฤทธิ์
+            <TrendingUp className="w-4 h-4" aria-hidden="true" /> ภาพรวมผลสัมฤทธิ์
           </button>
           <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'pp5-traits'}
             onClick={() => setActiveTab('pp5-traits')}
-            className={`px-4 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2 transition ${
-              activeTab === 'pp5-traits' ? 'bg-emerald-500 text-slate-950 shadow-md' : 'text-slate-400 hover:text-white'
+            className={`vj-focus min-h-11 px-4 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2 transition cursor-pointer ${
+              activeTab === 'pp5-traits' ? 'bg-[#141c31] text-emerald-200 border border-emerald-400/40 shadow-sm' : 'text-slate-400 hover:text-white border border-transparent'
             }`}
           >
-            <Award className="w-4 h-4" /> คุณลักษณะ 8 ประการ (ปพ.5)
+            <Award className="w-4 h-4" aria-hidden="true" /> คุณลักษณะ 8 ประการ (ปพ.5)
           </button>
           <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'pp5-reading'}
             onClick={() => setActiveTab('pp5-reading')}
-            className={`px-4 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2 transition ${
-              activeTab === 'pp5-reading' ? 'bg-emerald-500 text-slate-950 shadow-md' : 'text-slate-400 hover:text-white'
+            className={`vj-focus min-h-11 px-4 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2 transition cursor-pointer ${
+              activeTab === 'pp5-reading' ? 'bg-[#141c31] text-emerald-200 border border-emerald-400/40 shadow-sm' : 'text-slate-400 hover:text-white border border-transparent'
             }`}
           >
-            <BookOpen className="w-4 h-4" /> การอ่าน คิดวิเคราะห์ (ปพ.5)
+            <BookOpen className="w-4 h-4" aria-hidden="true" /> การอ่าน คิดวิเคราะห์ (ปพ.5)
           </button>
           <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'card-economy'}
             onClick={() => setActiveTab('card-economy')}
-            className={`px-4 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2 transition ${
-              activeTab === 'card-economy' ? 'bg-emerald-500 text-slate-950 shadow-md' : 'text-slate-400 hover:text-white'
+            className={`vj-focus min-h-11 px-4 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2 transition cursor-pointer ${
+              activeTab === 'card-economy' ? 'bg-[#141c31] text-emerald-200 border border-emerald-400/40 shadow-sm' : 'text-slate-400 hover:text-white border border-transparent'
             }`}
           >
-            <CreditCard className="w-4 h-4" /> การใช้การ์ด & ตั๋วรางวัล
+            <CreditCard className="w-4 h-4" aria-hidden="true" /> การใช้การ์ด &amp; ตั๋วรางวัล
           </button>
         </div>
 

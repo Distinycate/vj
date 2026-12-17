@@ -1,0 +1,175 @@
+/* ============================================================================
+   VOCAB JOURNEY — CENTRAL DESIGN SYSTEM TOKENS (Gamified Learning + Premium Motion)
+   3-Layer Architecture: Primitive -> Semantic -> Component Utilities
+   Zero muddy blur-20px overuse; crisp surface elevation; Thai-safe typography.
+   ============================================================================ */
+
+:root {
+  /* 1. Surface Elevation Hierarchy (60% Calm Dark Canvas) */
+  --vj-surface-canvas: #070b14;
+  --vj-surface-base: #0d1322;
+  --vj-surface-elevated: #141c31;
+  --vj-surface-overlay: #1a2440;
+  --vj-surface-inset: #090e1a;
+
+  /* 2. Crisp Hairline Borders */
+  --vj-border-subtle: rgba(148, 163, 184, 0.14);
+  --vj-border-default: rgba(148, 163, 184, 0.24);
+  --vj-border-strong: rgba(148, 163, 184, 0.38);
+  --vj-border-focus: #38bdf8;
+
+  /* 3. Text Hierarchy (WCAG AA+ contrast on dark surfaces) */
+  --vj-text-primary: #f8fafc;
+  --vj-text-secondary: #cbd5e1;
+  --vj-text-muted: #94a3b8;
+  --vj-text-disabled: #64748b;
+
+  /* 4. Semantic Accents (30% Structural + 10% Action/Reward) */
+  --vj-accent-mastery: #10b981;
+  --vj-accent-mastery-soft: rgba(16, 185, 129, 0.14);
+  --vj-accent-mastery-border: rgba(52, 211, 153, 0.36);
+
+  --vj-accent-learn: #0ea5e9;
+  --vj-accent-learn-soft: rgba(14, 165, 233, 0.14);
+  --vj-accent-learn-border: rgba(56, 189, 248, 0.36);
+
+  --vj-accent-reward: #f59e0b;
+  --vj-accent-reward-soft: rgba(245, 158, 11, 0.14);
+  --vj-accent-reward-border: rgba(251, 191, 36, 0.36);
+
+  --vj-accent-play: #8b5cf6;
+  --vj-accent-play-soft: rgba(139, 92, 246, 0.15);
+  --vj-accent-play-border: rgba(167, 139, 250, 0.36);
+
+  --vj-accent-danger: #f43f5e;
+  --vj-accent-danger-soft: rgba(244, 63, 94, 0.14);
+  --vj-accent-danger-border: rgba(251, 113, 133, 0.38);
+
+  /* 5. Radii & Elevation Shadows */
+  --vj-radius-control: 0.75rem;   /* 12px: buttons, inputs, tabs */
+  --vj-radius-card: 1rem;         /* 16px: standard cards */
+  --vj-radius-hero: 1.5rem;       /* 24px: hero banners & modals */
+
+  --vj-shadow-card: 0 1px 2px rgba(2, 6, 23, 0.45), 0 8px 24px -12px rgba(2, 6, 23, 0.75);
+  --vj-shadow-elevated: 0 4px 12px rgba(2, 6, 23, 0.55), 0 16px 36px -14px rgba(2, 6, 23, 0.85);
+  --vj-shadow-glow-mastery: 0 0 0 1px rgba(52, 211, 153, 0.35), 0 10px 28px -10px rgba(16, 185, 129, 0.35);
+  --vj-shadow-glow-learn: 0 0 0 1px rgba(56, 189, 248, 0.35), 0 10px 28px -10px rgba(14, 165, 233, 0.32);
+
+  /* 6. Motion Timing Tokens */
+  --vj-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --vj-duration-fast: 150ms;
+  --vj-duration-base: 220ms;
+  --vj-duration-reveal: 360ms;
+}
+
+/* Thai-safe typography helpers (prevents clipping tall Thai tone marks / vowels) */
+.vj-heading {
+  font-family: var(--font-heading), var(--font-body), system-ui, sans-serif;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+}
+
+.vj-body {
+  font-family: var(--font-body), system-ui, sans-serif;
+  line-height: 1.6;
+}
+
+/* Crisp Surface Primitives (zero heavy blur cost on school Android devices) */
+.vj-surface {
+  background-color: var(--vj-surface-base);
+  border: 1px solid var(--vj-border-subtle);
+  border-radius: var(--vj-radius-card);
+  box-shadow: var(--vj-shadow-card);
+}
+
+.vj-surface-elevated {
+  background-color: var(--vj-surface-elevated);
+  border: 1px solid var(--vj-border-default);
+  border-radius: var(--vj-radius-card);
+  box-shadow: var(--vj-shadow-elevated);
+}
+
+.vj-card-interactive {
+  background-color: var(--vj-surface-base);
+  border: 1px solid var(--vj-border-subtle);
+  border-radius: var(--vj-radius-card);
+  box-shadow: var(--vj-shadow-card);
+  transition:
+    transform var(--vj-duration-fast) var(--vj-ease-out),
+    border-color var(--vj-duration-fast) var(--vj-ease-out),
+    background-color var(--vj-duration-fast) var(--vj-ease-out),
+    box-shadow var(--vj-duration-fast) var(--vj-ease-out);
+}
+
+.vj-card-interactive:hover {
+  background-color: var(--vj-surface-elevated);
+  border-color: var(--vj-border-default);
+  transform: translateY(-2px);
+  box-shadow: var(--vj-shadow-elevated);
+}
+
+.vj-card-interactive:active {
+  transform: translateY(0) scale(0.99);
+}
+
+/* Accessible Focus Ring */
+.vj-focus:focus-visible {
+  outline: 2px solid var(--vj-border-focus);
+  outline-offset: 2px;
+}
+
+/* Purposeful 3D Flip Card (GPU-only transform + accessible reduced-motion fallback) */
+.vj-flip-scene {
+  perspective: 1100px;
+}
+
+.vj-flip-card {
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 420ms var(--vj-ease-out);
+}
+
+.vj-flip-card[data-flipped="true"] {
+  transform: rotateY(180deg);
+}
+
+.vj-flip-face {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.vj-flip-back {
+  transform: rotateY(180deg);
+}
+
+/* Spotlight Beam Tab Indicator (adapted from IMG_6952 — GPU transform + opacity only) */
+.vj-spotlight-beam {
+  clip-path: polygon(22% 0%, 78% 0%, 98% 100%, 2% 100%);
+  background: linear-gradient(
+    180deg,
+    rgba(52, 211, 153, 0.34) 0%,
+    rgba(56, 189, 248, 0.1) 65%,
+    rgba(56, 189, 248, 0) 100%
+  );
+  transform-origin: top center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vj-card-interactive:hover,
+  .vj-card-interactive:active {
+    transform: none;
+  }
+
+  .vj-flip-card {
+    transition: none;
+    transform-style: flat;
+  }
+
+  .vj-flip-card[data-flipped="true"] {
+    transform: none;
+  }
+
+  .vj-flip-back {
+    transform: none;
+  }
+}

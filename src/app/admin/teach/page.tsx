@@ -16,7 +16,7 @@ export default function AdminTeachPage() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-slate-950 p-2 md:p-4">
+    <div className="min-h-screen bg-[#070b14] p-2 md:p-4">
       <GrammarPresentationDeck
         exitLabel={`กลับไปที่ ${returnTarget.label}`}
         onExit={() => router.push(returnTarget.href)}

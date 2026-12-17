@@ -5,6 +5,8 @@ import { requireRole } from '@/lib/server/session';
 import { assertSameOrigin } from '@/lib/server/security';
 import { supabaseAdmin } from '@/lib/server/supabaseAdmin';
 import { getKbLessonById } from '@/data/grammar/kb/index';
+import { findPlainThaiQuestionForLessonId } from '@/lib/grammar/plainThaiLessonPack';
+import { findUnifiedStepByKbLessonId } from '@/lib/grammar/unifiedCourseMeta';
 import { gradeQuestionResponse, type GradeResult } from '@/lib/grammar/validation';
 import { getMasteryBand } from '@/lib/grammar/taxonomy';
 
@@ -67,19 +69,49 @@ export async function POST(request: Request) {
 
     for (const item of answers) {
       const q = qMap.get(item.questionId);
-      if (!q) continue;
-      const graded = gradeQuestionResponse(q, item.answer);
-      results.push(graded);
+      if (q) {
+        const graded = gradeQuestionResponse(q, item.answer);
+        results.push(graded);
 
-      if (!objectiveBreakdown[q.objectiveId]) {
-        objectiveBreakdown[q.objectiveId] = { correct: 0, total: 0 };
+        if (!objectiveBreakdown[q.objectiveId]) {
+          objectiveBreakdown[q.objectiveId] = { correct: 0, total: 0 };
+        }
+        objectiveBreakdown[q.objectiveId].total += 1;
+        if (graded.isCorrect) {
+          correctCount += 1;
+          objectiveBreakdown[q.objectiveId].correct += 1;
+        } else {
+          incorrectQuestionIds.push(q.id);
+        }
+        continue;
       }
-      objectiveBreakdown[q.objectiveId].total += 1;
-      if (graded.isCorrect) {
+
+      // Support Plain-Thai 10-question unified practice items (canonical index "0".."3")
+      const plainQ = findPlainThaiQuestionForLessonId(lessonId, item.questionId);
+      if (!plainQ) continue;
+
+      const submittedIdx = Number(item.answer);
+      const isCorrect =
+        Number.isInteger(submittedIdx) && submittedIdx === plainQ.correctIndex;
+      const objKey = `plain-${lessonId}`;
+      results.push({
+        questionId: plainQ.id,
+        objectiveId: objKey,
+        isCorrect,
+        submittedAnswer: item.answer,
+        acceptedAnswers: [String(plainQ.correctIndex)],
+        explanationTh: plainQ.explanation,
+      });
+
+      if (!objectiveBreakdown[objKey]) {
+        objectiveBreakdown[objKey] = { correct: 0, total: 0 };
+      }
+      objectiveBreakdown[objKey].total += 1;
+      if (isCorrect) {
         correctCount += 1;
-        objectiveBreakdown[q.objectiveId].correct += 1;
+        objectiveBreakdown[objKey].correct += 1;
       } else {
-        incorrectQuestionIds.push(q.id);
+        incorrectQuestionIds.push(plainQ.id);
       }
     }
 
@@ -90,7 +122,9 @@ export async function POST(request: Request) {
 
     const scorePercent = Math.round((correctCount / totalCount) * 100);
     const band = getMasteryBand(scorePercent);
-    const isMastered = scorePercent >= (lesson.masteryThreshold || 85);
+    const isUnifiedCore = Boolean(findUnifiedStepByKbLessonId(lessonId));
+    const masteryThreshold = isUnifiedCore ? 80 : lesson.masteryThreshold || 85;
+    const isMastered = scorePercent >= masteryThreshold;
 
     // Persist for students (use new grammar tables if migrated, fallback to economy_transactions log)
     let persisted = false;
