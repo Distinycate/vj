@@ -26,6 +26,15 @@ export type CombatEvent =
     }
   | {
       id: string;
+      type: 'BOSS_HEALED';
+      playerId: string;
+      playerName: string;
+      healAmount: number;
+      bossName: string;
+      ts: number;
+    }
+  | {
+      id: string;
       type: 'BOSS_SKILL_WARNING';
       skillType: BossDisruptionType;
       nameEn: string;

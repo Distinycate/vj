@@ -7,7 +7,15 @@ import type {
 export type ArcadeGameMode = 'battle' | 'boss-raid' | 'bomb-pass' | 'survival';
 
 // ── 🐉 BOSS RAID (Co-op 30–40 Players vs Giant Boss) ─────────────────────────
-export type BossRaidDifficulty = 'easy' | 'normal' | 'hard';
+export type BossRaidDifficulty =
+  | 'easy'
+  | 'normal'
+  | 'hard'
+  | 'kru-chon'
+  | 'kru-james'
+  | 'kru-jin'
+  | 'kru-bee'
+  | 'kru-tae';
 export type BossPhase = 1 | 2 | 3;
 
 export type BossDisruptionType =
@@ -15,7 +23,20 @@ export type BossDisruptionType =
   | 'shrink'
   | 'blur'
   | 'freeze-lock'
-  | 'moving-choices';
+  | 'moving-choices'
+  // Special Teacher Boss Skills (Boss Raid exclusive)
+  | 'cane-split'
+  | 'chicken-swarm'
+  | 'trash-storm'
+  | 'teacher-shout'
+  | 'white-mist'
+  | 'choice-swap'
+  | 'strobe-blink'
+  | 'micro-q-mega-a'
+  | 'ice-slow-next'
+  | 'fire-burn-prompt'
+  | 'wind-swing'
+  | 'earth-bury';
 
 export interface BossPendingSkill {
   type: BossDisruptionType;
@@ -284,6 +305,10 @@ export type ArcadeWireEvent =
       isShieldBreak: boolean;
       isTeamUltimate: boolean;
       stunRemainingMs: number;
+      /** Optional Frost Delay before the next question becomes answerable (Final Boss Kru Tae Ice Skill) */
+      nextQuestionDelayMs?: number;
+      /** Optional HP healed by Boss on wrong answer (Final Boss Kru Tae Lifesteal Passive) */
+      bossHealedHp?: number;
       nextQuestion: PublicBattleQuestion | null;
     }
   | {

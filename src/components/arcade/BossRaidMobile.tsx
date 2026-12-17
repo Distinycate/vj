@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { motion } from 'framer-motion';
 import { Loader2, LogOut, Trophy } from 'lucide-react';
 import {
@@ -14,6 +14,16 @@ import {
   getBossDifficultyConfig,
 } from '@/lib/arcade/bossRaidEngine';
 import { triggerHaptic } from '@/utils/soundEffects';
+import {
+  CaneSplitOverlay,
+  ChickenSwarmOverlay,
+  EarthBuryCurtain,
+  IceFrostOverlay,
+  TeacherShoutOverlay,
+  TrashStormOverlay,
+  WhiteMistOverlay,
+  WindGustOverlay,
+} from '@/components/arcade/BossTeacherSkillOverlays';
 
 const CHOICE_STYLES = [
   { label: 'A', shape: '▲', cls: 'bg-rose-600 active:bg-rose-500 border-rose-400 text-white', badge: 'bg-black/30 text-white' },
@@ -29,6 +39,51 @@ const CHAOS_MOVE_PATTERNS = [
   { x: [0, 34, -18, 28, 0], y: [0, -28, 12, -16, 0], rotate: [0, -4, 5, -2, 0], duration: 1.6 },
   { x: [0, -34, 14, -28, 0], y: [0, -24, -14, 16, 0], rotate: [0, 5, -3, 4, 0], duration: 1.5 },
 ] as const;
+
+const FIRE_BURN_DURATION_MS = 2_800;
+const EARTH_BURY_START_MS = 350;
+const EARTH_BURY_DURATION_MS = 4_150;
+const CHOICE_SWAP_INITIAL_DELAY_MS = 1_400;
+const CHOICE_SWAP_INTERVAL_MS = 1_550;
+
+function shuffleSlotOrder(prev: number[]): number[] {
+  const next = [...prev];
+  for (let attempt = 0; attempt < 6; attempt++) {
+    for (let i = next.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [next[i], next[j]] = [next[j], next[i]];
+    }
+    if (next.some((v, idx) => v !== prev[idx])) return next;
+  }
+  return [prev[1], prev[2], prev[3], prev[0]];
+}
+
+/** Slices question or choice text cleanly in half (Kru Chon's Cane Cleave!) */
+function SplitHalfContent({ children }: { children: ReactNode }) {
+  return (
+    <span className="relative inline-block w-full">
+      <span className="invisible block">{children}</span>
+      <span
+        aria-hidden="true"
+        className="absolute inset-0 block -translate-x-2 -translate-y-[2px]"
+        style={{ clipPath: 'inset(0 0 47% 0)' }}
+      >
+        {children}
+      </span>
+      <span
+        aria-hidden="true"
+        className="absolute inset-0 block translate-x-2 translate-y-[2px]"
+        style={{ clipPath: 'inset(51% 0 0 0)' }}
+      >
+        {children}
+      </span>
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute left-[-4%] right-[-4%] top-1/2 h-[2px] -translate-y-1/2 bg-gradient-to-r from-transparent via-amber-300 to-transparent shadow-[0_0_8px_#f59e0b]"
+      />
+    </span>
+  );
+}
 
 export interface RaidFeedback {
   isCorrect: boolean;
@@ -48,6 +103,7 @@ interface BossRaidMobileProps {
   question: PublicBattleQuestion | null;
   feedback?: RaidFeedback | null;
   stunRemainingMs: number;
+  iceDelayRemainingMs?: number;
   onAnswer: (questionIndex: number, choiceIndex: number) => void;
   onLeave: () => void;
 }
@@ -66,16 +122,21 @@ export default function BossRaidMobile({
   hud,
   question,
   stunRemainingMs,
+  iceDelayRemainingMs = 0,
   onAnswer,
   onLeave,
 }: BossRaidMobileProps) {
   const [pendingQIdx, setPendingQIdx] = useState<number | null>(null);
   const [skillRemainingMs, setSkillRemainingMs] = useState<number>(0);
   const [pendingSkillRemMs, setPendingSkillRemMs] = useState<number>(0);
+  const [choiceOrder, setChoiceOrder] = useState<number[]>([0, 1, 2, 3]);
+  const [questionAgeMs, setQuestionAgeMs] = useState<number>(0);
+
   const unlockRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const skillDeadlineRef = useRef<number>(0);
   const pendingDeadlineRef = useRef<number>(0);
   const prevSkillKeyRef = useRef<string | null>(null);
+  const questionShownAtRef = useRef<number>(Date.now());
 
   const preset = getFighterPreset(fighterId);
   const diffCfg = getBossDifficultyConfig(hud.difficulty);
@@ -147,16 +208,62 @@ export default function BossRaidMobile({
   const activeSkillMeta = activeSkillType ? BOSS_DISRUPTION_META[activeSkillType] : null;
   const isBossFreezeLocked = activeSkillType === 'freeze-lock';
 
-  const handleTap = (choiceIdx: number) => {
+  // Kru Jin 'choice-swap': if the student hesitates, physically permute button positions while preserving true choiceIndex!
+  const isChoiceSwap = activeSkillType === 'choice-swap' && hud.status === 'playing';
+  const currentQIndex = question?.questionIndex ?? -1;
+  useEffect(() => {
+    if (!isChoiceSwap) {
+      setChoiceOrder([0, 1, 2, 3]);
+      return;
+    }
+    let intervalId: ReturnType<typeof setInterval> | null = null;
+    const initialTimer = setTimeout(() => {
+      setChoiceOrder((prev) => shuffleSlotOrder(prev));
+      intervalId = setInterval(() => {
+        setChoiceOrder((prev) => shuffleSlotOrder(prev));
+      }, CHOICE_SWAP_INTERVAL_MS);
+    }, CHOICE_SWAP_INITIAL_DELAY_MS);
+
+    return () => {
+      clearTimeout(initialTimer);
+      if (intervalId) clearInterval(intervalId);
+    };
+  }, [isChoiceSwap, currentQIndex]);
+
+  // Final Boss Kru Tae 'fire-burn-prompt' & 'earth-bury': per-question elapsed age timer (0 idle cost when inactive!)
+  const needsQuestionAge =
+    hud.status === 'playing' &&
+    (activeSkillType === 'fire-burn-prompt' || activeSkillType === 'earth-bury');
+  useEffect(() => {
+    if (!needsQuestionAge) {
+      setQuestionAgeMs(0);
+      return;
+    }
+    questionShownAtRef.current = Date.now();
+    setQuestionAgeMs(0);
+    const id = setInterval(() => {
+      setQuestionAgeMs(Math.max(0, Date.now() - questionShownAtRef.current));
+    }, 100);
+    return () => clearInterval(id);
+  }, [needsQuestionAge, currentQIndex, activeSkillType]);
+
+  const handleTap = (originalChoiceIdx: number) => {
     if (hud.status !== 'playing' || !question) return;
-    if (stunRemainingMs > 0 || isBossFreezeLocked || pendingQIdx === question.questionIndex) return;
+    if (
+      stunRemainingMs > 0 ||
+      iceDelayRemainingMs > 0 ||
+      isBossFreezeLocked ||
+      pendingQIdx === question.questionIndex
+    ) {
+      return;
+    }
     setPendingQIdx(question.questionIndex);
     if (unlockRef.current) clearTimeout(unlockRef.current);
     unlockRef.current = setTimeout(() => {
       setPendingQIdx(null);
       unlockRef.current = null;
     }, 2500);
-    onAnswer(question.questionIndex, choiceIdx);
+    onAnswer(question.questionIndex, originalChoiceIdx);
   };
 
   // Waiting Lobby
@@ -169,7 +276,7 @@ export default function BossRaidMobile({
           </div>
           <div>
             <span className="px-3 py-1 rounded-full bg-[#A855F7]/20 text-purple-200 text-xs font-mono font-black">
-              BOSS RAID • {diffCfg.labelTh} • {roomCode}
+              BOSS RAID • {diffCfg.bossName} • {roomCode}
             </span>
             <h1 className="text-2xl font-black mt-2">{name}</h1>
             <p className="text-xs text-slate-400">
@@ -225,34 +332,85 @@ export default function BossRaidMobile({
 
   // Playing Controller — PURELY Boss Skills + Question + 4 Answer Buttons!
   const isStunned = stunRemainingMs > 0;
+  const isIceDelayed = iceDelayRemainingMs > 0;
   const isLocked =
     isStunned ||
+    isIceDelayed ||
     isBossFreezeLocked ||
     (question !== null && pendingQIdx === question.questionIndex);
 
+  // Standard 5 Boss Skills
   const isHalfScreen = activeSkillType === 'half-screen';
   const isShrunk = activeSkillType === 'shrink';
   const isBlurred = activeSkillType === 'blur';
   const isMovingChoices = activeSkillType === 'moving-choices';
 
+  // 12 Special Teacher Boss Skills
+  const isCaneSplit = activeSkillType === 'cane-split';
+  const isChickenSwarm = activeSkillType === 'chicken-swarm';
+  const isTrashStorm = activeSkillType === 'trash-storm';
+  const isTeacherShout = activeSkillType === 'teacher-shout';
+  const isWhiteMist = activeSkillType === 'white-mist';
+  const isStrobeBlink = activeSkillType === 'strobe-blink';
+  const isMicroQMegaA = activeSkillType === 'micro-q-mega-a';
+  const isIceSlowNext = activeSkillType === 'ice-slow-next';
+  const isFireBurn = activeSkillType === 'fire-burn-prompt';
+  const isWindSwing = activeSkillType === 'wind-swing';
+  const isEarthBury = activeSkillType === 'earth-bury';
+
+  const fireRemainingMs = isFireBurn ? Math.max(0, FIRE_BURN_DURATION_MS - questionAgeMs) : 0;
+  const isPromptBurned = isFireBurn && questionAgeMs >= FIRE_BURN_DURATION_MS;
+  const earthBuryProgress = isEarthBury
+    ? Math.min(1, Math.max(0, (questionAgeMs - EARTH_BURY_START_MS) / EARTH_BURY_DURATION_MS))
+    : 0;
+
+  const renderedPromptNodes = question?.prompt
+    ? question.prompt.split(/(_{2,})/).map((part, idx) =>
+        /^_{2,}$/.test(part) ? (
+          <span
+            key={idx}
+            className="inline-block mx-1 px-2 py-0.5 rounded-md bg-[#FFD166]/20 border-b-2 border-[#FFD166] text-[#FFD166] align-baseline"
+          >
+            ______
+          </span>
+        ) : (
+          <span key={idx}>{part}</span>
+        ),
+      )
+    : '...';
+
   return (
-    <div className="min-h-[100dvh] bg-[#070914] text-white flex flex-col justify-between p-3 select-none relative overflow-hidden">
+    <motion.div
+      animate={
+        isTeacherShout
+          ? { x: [0, -3, 3, -2, 2, 0], y: [0, 2, -2, 1, 0] }
+          : { x: 0, y: 0 }
+      }
+      transition={isTeacherShout ? { duration: 0.35, repeat: Infinity } : { duration: 0.15 }}
+      className="min-h-[100dvh] bg-[#070914] text-white flex flex-col justify-between p-3 select-none relative overflow-hidden"
+    >
       {/* ONLY Boss Skill Alert Strip (appears strictly when Boss telegraphs or casts a skill!) */}
       {(activeSkillType || (hud.pendingSkill && pendingSkillRemMs > 0)) && (
-        <div className="relative z-20 mb-2">
+        <div className="relative z-40 mb-2">
           {activeSkillType && activeSkillMeta ? (
-            <div className="rounded-xl bg-[#A855F7]/30 border-2 border-[#A855F7] px-3 py-1.5 text-xs font-black text-white flex items-center justify-between gap-2 animate-pulse shadow-lg">
-              <span>
+            <div
+              className="rounded-xl border-2 px-3 py-1.5 text-xs font-black text-white flex items-center justify-between gap-2 animate-pulse shadow-lg"
+              style={{
+                backgroundColor: `${activeSkillMeta.accentHex}38`,
+                borderColor: activeSkillMeta.accentHex,
+              }}
+            >
+              <span className="truncate">
                 {activeSkillMeta.icon} สกิลบอส: {activeSkillMeta.shortTh}
               </span>
-              <span className="font-mono text-[#FFD166]">
+              <span className="font-mono text-[#FFD166] shrink-0">
                 {(skillRemainingMs / 1000).toFixed(1)}s
               </span>
             </div>
           ) : hud.pendingSkill && pendingSkillRemMs > 0 ? (
             <div className="rounded-xl bg-[#FF3158]/25 border-2 border-[#FF3158] px-3 py-1.5 text-xs font-black text-white flex items-center justify-between gap-2 animate-pulse">
-              <span>⚠ บอสกำลังออกสกิล: {hud.pendingSkill.nameEn}!</span>
-              <span className="font-mono text-[#FFD166]">
+              <span className="truncate">⚠ บอสกำลังออกสกิล: {hud.pendingSkill.nameTh}</span>
+              <span className="font-mono text-[#FFD166] shrink-0">
                 {(pendingSkillRemMs / 1000).toFixed(1)}s
               </span>
             </div>
@@ -271,74 +429,182 @@ export default function BossRaidMobile({
               : 'w-full'
           } ${isBlurred ? 'blur-[3.5px]' : ''}`}
         >
-          {/* Question Card */}
-          <div className="rounded-2xl border-2 border-slate-700 bg-[#0D1022] p-4 sm:p-5 text-center shadow-xl">
-            <div className="text-xs font-bold text-slate-400">
-              {question?.promptLabel || 'รอโจทย์...'}
-            </div>
-            <div
-              className={`font-black text-white mt-1 leading-tight break-words ${
-                isHalfScreen ? 'text-xl' : 'text-3xl sm:text-4xl'
-              }`}
-            >
-              {question?.prompt || '...'}
-            </div>
-          </div>
+          {/* Question Card (auto-scales for Vocab & Grammar, reacts to Teacher Boss Skills!) */}
+          <motion.div
+            animate={
+              isStrobeBlink
+                ? { opacity: [1, 0.08, 1] }
+                : { opacity: 1 }
+            }
+            transition={
+              isStrobeBlink
+                ? { duration: 0.48, repeat: Infinity, ease: 'easeInOut' }
+                : { duration: 0.15 }
+            }
+            className={`relative overflow-hidden rounded-2xl border-2 text-center shadow-xl transition-all duration-300 ${
+              isPromptBurned
+                ? 'border-orange-500/80 bg-gradient-to-b from-stone-950 via-red-950/60 to-black p-4'
+                : isFireBurn
+                ? 'border-orange-400 bg-[#1A0905] p-3.5 sm:p-5 shadow-[0_0_24px_rgba(239,68,68,0.45)]'
+                : isMicroQMegaA
+                ? 'border-pink-500/80 bg-[#0D1022] px-2 py-1.5 scale-[0.54] origin-top -mb-5'
+                : 'border-slate-700 bg-[#0D1022] p-3.5 sm:p-5'
+            }`}
+          >
+            {isPromptBurned ? (
+              <div className="py-2 space-y-1">
+                <div className="text-2xl animate-pulse">🔥💨</div>
+                <div className="text-sm font-black text-orange-300">
+                  โจทย์ถูกไฟไหม้หมดแล้ว!
+                </div>
+                <div className="text-[11px] font-bold text-stone-400">
+                  เหลือแต่ตัวเลือกคำตอบด้านล่าง — รีบตอบจากความจำ!
+                </div>
+              </div>
+            ) : (
+              <>
+                {isFireBurn && (
+                  <div className="mb-2 space-y-1">
+                    <div className="flex items-center justify-between text-[10px] font-black text-orange-300">
+                      <span>🔥 ไฟกำลังเผาโจทย์! รีบอ่าน!</span>
+                      <span className="font-mono text-amber-300">
+                        {(fireRemainingMs / 1000).toFixed(1)}s
+                      </span>
+                    </div>
+                    <div className="h-1.5 rounded-full bg-stone-900 overflow-hidden">
+                      <div
+                        className="h-full bg-gradient-to-r from-yellow-300 via-orange-500 to-red-600 transition-[width] duration-100 ease-linear"
+                        style={{
+                          width: `${Math.round((fireRemainingMs / FIRE_BURN_DURATION_MS) * 100)}%`,
+                        }}
+                      />
+                    </div>
+                  </div>
+                )}
 
-          {/* 4 Giant Tactile Answer Buttons (Glide around during 'moving-choices'!) */}
-          <div
-            className={`grid gap-2.5 flex-1 min-h-[260px] ${
+                <div
+                  className={`font-bold text-[#22D3EE] leading-snug ${
+                    isMicroQMegaA ? 'text-[9px]' : 'text-[11px] sm:text-xs'
+                  }`}
+                >
+                  {question?.promptLabel || 'รอโจทย์...'}
+                </div>
+                <div
+                  className={`font-black text-white mt-1.5 break-words ${
+                    isMicroQMegaA
+                      ? 'text-[11px] leading-tight'
+                      : isHalfScreen
+                      ? (question?.prompt.length ?? 0) > 30
+                        ? 'text-sm leading-snug'
+                        : 'text-xl leading-tight'
+                      : (question?.prompt.length ?? 0) > 58
+                      ? 'text-base sm:text-xl leading-snug'
+                      : (question?.prompt.length ?? 0) > 26
+                      ? 'text-xl sm:text-2xl leading-snug'
+                      : 'text-3xl sm:text-4xl leading-tight'
+                  }`}
+                >
+                  {isCaneSplit ? (
+                    <SplitHalfContent>{renderedPromptNodes}</SplitHalfContent>
+                  ) : (
+                    renderedPromptNodes
+                  )}
+                </div>
+              </>
+            )}
+
+            {/* Kru Tae Earth Skill: rising soil inside the Question Card */}
+            {isEarthBury && <EarthBuryCurtain progress={earthBuryProgress} />}
+          </motion.div>
+
+          {/* 4 Giant Tactile Answer Buttons (Swings on Wind, Shuffles on Choice-Swap, Glides on Moving-Choices!) */}
+          <motion.div
+            animate={
+              isWindSwing
+                ? { x: ['-46%', '46%', '-46%'], rotate: [-6, 6, -6] }
+                : { x: 0, rotate: 0 }
+            }
+            transition={
+              isWindSwing
+                ? { duration: 2.25, repeat: Infinity, ease: 'easeInOut' }
+                : { duration: 0.2 }
+            }
+            className={`relative grid gap-2.5 flex-1 min-h-[260px] will-change-transform ${
               isHalfScreen ? 'grid-cols-1' : 'grid-cols-2'
             }`}
           >
-            {(question?.choices || ['', '', '', '']).map((choice, idx) => {
-              const st = CHOICE_STYLES[idx];
-              const chaos = CHAOS_MOVE_PATTERNS[idx % CHAOS_MOVE_PATTERNS.length];
+            {choiceOrder.map((originalIdx, visualSlot) => {
+              const choice = question?.choices?.[originalIdx] ?? '';
+              const st = CHOICE_STYLES[originalIdx] ?? CHOICE_STYLES[0];
+              const chaos = CHAOS_MOVE_PATTERNS[visualSlot % CHAOS_MOVE_PATTERNS.length];
               return (
                 <motion.button
-                  key={`${question?.id || 'rq'}-${idx}`}
+                  key={`${question?.id || 'rq'}-opt-${originalIdx}`}
+                  layout={isChoiceSwap}
                   type="button"
                   disabled={isLocked || !choice}
-                  onClick={() => handleTap(idx)}
+                  onClick={() => handleTap(originalIdx)}
                   animate={
                     isMovingChoices
                       ? {
                           x: [...chaos.x],
                           y: [...chaos.y],
                           rotate: [...chaos.rotate],
+                          opacity: 1,
                         }
-                      : { x: 0, y: 0, rotate: 0 }
+                      : isStrobeBlink
+                      ? { x: 0, y: 0, rotate: 0, opacity: [1, 0.06, 1] }
+                      : { x: 0, y: 0, rotate: 0, opacity: 1 }
                   }
                   transition={
                     isMovingChoices
                       ? { duration: chaos.duration, repeat: Infinity, ease: 'easeInOut' }
-                      : { duration: 0.2 }
+                      : isStrobeBlink
+                      ? {
+                          duration: 0.52 + visualSlot * 0.04,
+                          repeat: Infinity,
+                          ease: 'easeInOut',
+                        }
+                      : { type: 'spring', stiffness: 420, damping: 28 }
                   }
-                  className={`rounded-2xl border-b-4 p-3 flex flex-col items-center justify-center text-center gap-1.5 active:scale-95 cursor-pointer disabled:opacity-50 ${st.cls} ${
+                  className={`relative overflow-hidden rounded-2xl border-b-4 flex flex-col items-center justify-center text-center gap-1.5 active:scale-95 cursor-pointer disabled:opacity-50 ${st.cls} ${
+                    isMicroQMegaA ? 'p-1 scale-[1.05]' : 'p-3'
+                  } ${
                     isMovingChoices ? 'shadow-[0_0_20px_rgba(168,85,247,0.55)]' : ''
+                  } ${
+                    isChoiceSwap ? 'ring-2 ring-slate-200/75' : ''
                   }`}
                 >
-                  <span className={`text-xs font-black px-2 py-0.5 rounded-md ${st.badge}`}>
+                  <span
+                    className={`font-black px-2 py-0.5 rounded-md ${st.badge} ${
+                      isMicroQMegaA ? 'text-[10px]' : 'text-xs'
+                    }`}
+                  >
                     {st.shape} {st.label}
                   </span>
                   <span
-                    className={`font-black leading-snug break-words whitespace-normal ${
-                      isHalfScreen
-                        ? 'text-xs'
+                    className={`font-black break-words whitespace-normal w-full ${
+                      isMicroQMegaA
+                        ? 'text-3xl sm:text-4xl leading-[0.9] tracking-tighter scale-y-125'
+                        : isHalfScreen
+                        ? 'text-xs leading-snug'
                         : choice.length > 26
-                        ? 'text-sm sm:text-base'
-                        : 'text-lg sm:text-xl'
+                        ? 'text-sm sm:text-base leading-snug'
+                        : 'text-lg sm:text-xl leading-snug'
                     }`}
                   >
-                    {choice}
+                    {isCaneSplit ? <SplitHalfContent>{choice}</SplitHalfContent> : choice}
                   </span>
+
+                  {/* Kru Tae Earth Skill: rising soil inside each Choice Button */}
+                  {isEarthBury && <EarthBuryCurtain progress={earthBuryProgress} />}
                 </motion.button>
               );
             })}
-          </div>
+          </motion.div>
         </div>
 
-        {/* HALF-SCREEN DARKNESS CURTAIN */}
+        {/* STANDARD BOSS OVERLAYS */}
         {isHalfScreen && (
           <div className="absolute inset-y-0 right-0 w-1/2 z-20 rounded-2xl bg-gradient-to-b from-[#070914] via-[#160B2E] to-black border-l-4 border-[#A855F7] flex flex-col items-center justify-center p-4 text-center shadow-2xl pointer-events-none">
             <div className="text-sm font-black text-[#A855F7] tracking-wider">DARKNESS SLASH</div>
@@ -351,9 +617,19 @@ export default function BossRaidMobile({
           </div>
         )}
 
-        {/* SHADOW MIST VEIL */}
         {isBlurred && (
           <div className="absolute inset-0 z-10 pointer-events-none rounded-2xl bg-[radial-gradient(circle_at_center,rgba(168,85,247,0.18),rgba(7,9,20,0.55))]" />
+        )}
+
+        {/* SPECIAL TEACHER BOSS OVERLAYS (Mounted strictly when active!) */}
+        {isCaneSplit && <CaneSplitOverlay />}
+        {isChickenSwarm && <ChickenSwarmOverlay />}
+        {isTrashStorm && <TrashStormOverlay />}
+        {isTeacherShout && <TeacherShoutOverlay />}
+        {isWhiteMist && <WhiteMistOverlay />}
+        {isWindSwing && <WindGustOverlay />}
+        {(isIceSlowNext || isIceDelayed) && (
+          <IceFrostOverlay delayRemainingMs={iceDelayRemainingMs} />
         )}
       </div>
 
@@ -370,15 +646,20 @@ export default function BossRaidMobile({
         </div>
       )}
 
-      {/* Brief Personal Cooldown on Wrong Answer (respectful, minimal) */}
-      {isStunned && !isBossFreezeLocked && (
-        <div className="absolute inset-0 z-30 bg-[#070914]/82 backdrop-blur-xs flex flex-col items-center justify-center p-6 text-center">
-          <div className="text-xl font-black text-slate-200">ลองข้อถัดไป!</div>
-          <div className="text-sm font-mono font-bold text-[#FFD166] mt-1">
-            พร้อมตอบใน {(stunRemainingMs / 1000).toFixed(1)} วินาที
+      {/* WRONG ANSWER STUN OVERLAY (only when not already covered by Kru Tae's Ice Delay screen) */}
+      {isStunned && !isBossFreezeLocked && !isIceDelayed && (
+        <div className="absolute inset-0 z-30 bg-rose-950/90 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center space-y-2">
+          <div className="text-2xl font-black text-white">ตอบผิด! รอแป๊บนะ</div>
+          {diffCfg.healOnWrongHp ? (
+            <div className="px-3 py-1 rounded-full bg-emerald-500/25 border border-emerald-400 text-xs font-black text-emerald-200">
+              💚 {diffCfg.bossName} ดูดเลือดฟื้นฟู +{diffCfg.healOnWrongHp.toLocaleString()} HP!
+            </div>
+          ) : null}
+          <div className="text-sm font-mono font-bold text-rose-200">
+            ตอบต่อได้ใน {(stunRemainingMs / 1000).toFixed(1)} วินาที
           </div>
         </div>
       )}
-    </div>
+    </motion.div>
   );
 }

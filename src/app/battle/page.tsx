@@ -84,6 +84,7 @@ function BattleStudentControllerInner() {
     ts: number;
   } | null>(null);
   const [stunRemainingMs, setStunRemainingMs] = useState<number>(0);
+  const [iceDelayRemainingMs, setIceDelayRemainingMs] = useState<number>(0);
   const [freezeRemainingMs, setFreezeRemainingMs] = useState<number>(0);
 
   // Unified Classroom Arcade mode state (auto-detected via arcade_ack from teacher room)
@@ -104,6 +105,7 @@ function BattleStudentControllerInner() {
   const feedbackTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pendingUnlockTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const stunUntilRef = useRef<number>(0);
+  const iceDelayUntilRef = useRef<number>(0);
   const freezeUntilRef = useRef<number>(0);
   const arcadeDeadlineRef = useRef<number>(0);
 
@@ -155,6 +157,7 @@ function BattleStudentControllerInner() {
     const id = setInterval(() => {
       const now = Date.now();
       setStunRemainingMs(Math.max(0, stunUntilRef.current - now));
+      setIceDelayRemainingMs(Math.max(0, iceDelayUntilRef.current - now));
       setFreezeRemainingMs(Math.max(0, freezeUntilRef.current - now));
       setArcadeCountdownMs(Math.max(0, arcadeDeadlineRef.current - now));
     }, 100);
@@ -313,7 +316,9 @@ function BattleStudentControllerInner() {
             setRaidQuestion(null);
             setRaidFeedback(null);
             stunUntilRef.current = 0;
+            iceDelayUntilRef.current = 0;
             setStunRemainingMs(0);
+            setIceDelayRemainingMs(0);
           }
           return;
         }
@@ -329,6 +334,11 @@ function BattleStudentControllerInner() {
               stunUntilRef.current = Date.now() + ev.stunRemainingMs;
               setStunRemainingMs(ev.stunRemainingMs);
             }
+          }
+          // Final Boss Kru Tae Ice Skill slows down the next question even on correct answers!
+          if (ev.nextQuestionDelayMs && ev.nextQuestionDelayMs > 0) {
+            iceDelayUntilRef.current = Date.now() + ev.nextQuestionDelayMs;
+            setIceDelayRemainingMs(ev.nextQuestionDelayMs);
           }
           return;
         }
@@ -533,6 +543,7 @@ function BattleStudentControllerInner() {
           question={raidQuestion}
           feedback={raidFeedback}
           stunRemainingMs={stunRemainingMs}
+          iceDelayRemainingMs={iceDelayRemainingMs}
           onAnswer={handleArcadeAnswer}
           onLeave={handleLeave}
         />

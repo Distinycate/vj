@@ -1,4 +1,5 @@
 import type { FighterId } from '../battle/battleTypes';
+import type { BossDisruptionType } from './arcadeTypes';
 import type { BossRaidPresentationSettings } from './bossRaidSettings';
 import { DEFAULT_BOSS_RAID_SETTINGS } from './bossRaidSettings';
 
@@ -496,12 +497,119 @@ export class BossRaidAudioManager {
     this.subHit(t, 120, 48, 0.35, 0.32);
   }
 
-  public playBossSkillCast(): void {
+  public playBossSkillCast(skillType?: BossDisruptionType): void {
     if (this.settings.muted) return;
     const ctx = this.ensureContext();
     if (!ctx || !this.sfxGain) return;
     const t = ctx.currentTime;
 
+    if (skillType === 'cane-split') {
+      // Sharp rattan cane whip-crack + wooden slap!
+      this.noiseHit(t, 0.16, 'highpass', 3600, 1200, 0.52, 2.4);
+      this.subHit(t + 0.04, 240, 48, 0.22, 0.55);
+      this.noiseHit(t + 0.06, 0.14, 'bandpass', 2800, 900, 0.48, 3.2);
+      return;
+    }
+
+    if (skillType === 'chicken-swarm') {
+      // Comical energetic rooster cluck/crow synth bursts!
+      [0, 0.14, 0.28, 0.44].forEach((offset, idx) => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'sawtooth';
+        const s = t + offset;
+        const base = idx === 3 ? 680 : 520 + idx * 55;
+        osc.frequency.setValueAtTime(base, s);
+        osc.frequency.exponentialRampToValueAtTime(base * 1.48, s + 0.07);
+        osc.frequency.exponentialRampToValueAtTime(base * 0.72, s + (idx === 3 ? 0.24 : 0.11));
+        g.gain.setValueAtTime(0.18, s);
+        g.gain.exponentialRampToValueAtTime(0.001, s + (idx === 3 ? 0.26 : 0.12));
+        osc.connect(g);
+        g.connect(this.sfxGain!);
+        osc.start(s);
+        osc.stop(s + 0.28);
+      });
+      return;
+    }
+
+    if (skillType === 'trash-storm') {
+      // Metallic school trash-can clatter + rattle!
+      [0, 0.09, 0.2, 0.34].forEach((offset, i) => {
+        this.noiseHit(t + offset, 0.16, 'bandpass', 2200 - i * 280, 620, 0.38, 4.5);
+        this.subHit(t + offset, 190 - i * 20, 55, 0.16, 0.36);
+      });
+      return;
+    }
+
+    if (skillType === 'teacher-shout') {
+      // Booming megaphone shout shockwave!
+      this.duckMusic(1200);
+      this.subHit(t, 210, 32, 0.6, 0.72);
+      this.noiseHit(t, 0.42, 'bandpass', 1100, 380, 0.45, 2.2);
+      return;
+    }
+
+    if (skillType === 'white-mist' || skillType === 'choice-swap') {
+      // Quiet eerie whisper + soft misty shimmer (Kru Jin's calm voice!)
+      this.duckMusic(1600);
+      this.noiseHit(t, 0.7, 'bandpass', 1800, 700, 0.24, 3.0);
+      [659.25, 783.99, 987.77].forEach((hz, idx) => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'sine';
+        const s = t + idx * 0.09;
+        osc.frequency.setValueAtTime(hz, s);
+        g.gain.setValueAtTime(0.1, s);
+        g.gain.exponentialRampToValueAtTime(0.001, s + 0.35);
+        osc.connect(g);
+        g.connect(this.sfxGain!);
+        osc.start(s);
+        osc.stop(s + 0.38);
+      });
+      return;
+    }
+
+    if (skillType === 'ice-slow-next') {
+      // Crystalline freezing chime!
+      [1567.98, 2093, 2637.02, 3135.96].forEach((hz, i) => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'sine';
+        const s = t + i * 0.055;
+        osc.frequency.setValueAtTime(hz, s);
+        g.gain.setValueAtTime(0.16, s);
+        g.gain.exponentialRampToValueAtTime(0.001, s + 0.45);
+        osc.connect(g);
+        g.connect(this.sfxGain!);
+        osc.start(s);
+        osc.stop(s + 0.48);
+      });
+      this.noiseHit(t, 0.35, 'highpass', 4200, 2000, 0.28, 2.0);
+      return;
+    }
+
+    if (skillType === 'fire-burn-prompt') {
+      // Blazing ignition roar!
+      this.subHit(t, 160, 34, 0.55, 0.6);
+      this.noiseHit(t, 0.65, 'lowpass', 2800, 320, 0.5, 1.3);
+      return;
+    }
+
+    if (skillType === 'wind-swing') {
+      // Sweeping gale tornado whoosh!
+      this.noiseHit(t, 0.72, 'bandpass', 420, 2600, 0.42, 3.4);
+      this.noiseHit(t + 0.25, 0.55, 'bandpass', 2400, 480, 0.36, 3.0);
+      return;
+    }
+
+    if (skillType === 'earth-bury') {
+      // Deep seismic rumble!
+      this.subHit(t, 115, 22, 0.85, 0.75);
+      this.noiseHit(t, 0.68, 'lowpass', 720, 120, 0.48, 1.2);
+      return;
+    }
+
+    // Default / Standard dragon / Kru Bee electric glare cast
     this.subHit(t, 175, 22, 0.72, 0.65);
     this.noiseHit(t + 0.02, 0.58, 'bandpass', 1450, 210, 0.44, 1.9);
     [440, 311.13, 220].forEach((hz, idx) => {
@@ -517,6 +625,28 @@ export class BossRaidAudioManager {
       g.connect(this.sfxGain!);
       osc.start(s);
       osc.stop(s + 0.36);
+    });
+  }
+
+  public playBossHeal(): void {
+    if (this.settings.muted || !this.allowCombatVoice(Date.now(), false)) return;
+    const ctx = this.ensureContext();
+    if (!ctx || !this.sfxGain) return;
+    const t = ctx.currentTime;
+    // Sinister-emerald ascending lifesteal chime when Final Boss Kru Tae heals!
+    [392.0, 523.25, 659.25].forEach((hz, idx) => {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'triangle';
+      const s = t + idx * 0.05;
+      osc.frequency.setValueAtTime(hz, s);
+      osc.frequency.exponentialRampToValueAtTime(hz * 1.08, s + 0.22);
+      g.gain.setValueAtTime(0.18, s);
+      g.gain.exponentialRampToValueAtTime(0.001, s + 0.26);
+      osc.connect(g);
+      g.connect(this.sfxGain!);
+      osc.start(s);
+      osc.stop(s + 0.28);
     });
   }
 

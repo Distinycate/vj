@@ -5,7 +5,9 @@ import path from 'node:path';
 import type { BattleQuestion } from '../battle/battleTypes.ts';
 import {
   BOSS_DIFFICULTY_CONFIGS,
+  BOSS_DISRUPTION_META,
   BOSS_RAID_CONSTANTS,
+  BOSS_TEACHER_DIFFICULTIES,
   applyBossRaidAnswer,
   buildBossRaidHudSnapshot,
   computeBossRaidAwards,
@@ -254,4 +256,156 @@ test('5. Regression guard: Boss sprites exist, Boss never mounts stuck at opacit
   assert.match(stageSrc, /initial=\{false\}/);
   assert.match(stageSrc, /function RaidHeroFighter/);
   assert.match(stageSrc, /moveControls\.start/);
+});
+
+test('6. Special Teacher Bosses (5 bosses, 12 unique skills) configure cleanly with valid sprites & skill pools', () => {
+  assert.deepEqual(
+    [...BOSS_TEACHER_DIFFICULTIES],
+    ['kru-chon', 'kru-james', 'kru-jin', 'kru-bee', 'kru-tae'],
+  );
+
+  // Verify every teacher boss has unique skills registered in BOSS_DISRUPTION_META
+  const seenSkills = new Set<string>();
+  for (const id of BOSS_TEACHER_DIFFICULTIES) {
+    const cfg = BOSS_DIFFICULTY_CONFIGS[id];
+    assert.equal(cfg.category, 'teacher');
+    assert.ok(cfg.skillPool.length >= 2, `${id} must have >= 2 signature skills`);
+    for (const sk of cfg.skillPool) {
+      assert.ok(BOSS_DISRUPTION_META[sk], `Missing disruption meta for ${sk}`);
+      assert.equal(seenSkills.has(sk), false, `Duplicate teacher skill ${sk}`);
+      seenSkills.add(sk);
+    }
+  }
+  assert.equal(seenSkills.size, 12, '5 teacher bosses must provide all 12 exclusive disruption skills');
+
+  // Verify ascending HP challenge up to Final Boss Kru Tae
+  assert.ok(BOSS_DIFFICULTY_CONFIGS['kru-chon'].hpPerPlayer < BOSS_DIFFICULTY_CONFIGS['kru-james'].hpPerPlayer);
+  assert.ok(BOSS_DIFFICULTY_CONFIGS['kru-james'].hpPerPlayer < BOSS_DIFFICULTY_CONFIGS['kru-jin'].hpPerPlayer);
+  assert.ok(BOSS_DIFFICULTY_CONFIGS['kru-jin'].hpPerPlayer < BOSS_DIFFICULTY_CONFIGS['kru-bee'].hpPerPlayer);
+  assert.ok(BOSS_DIFFICULTY_CONFIGS['kru-bee'].hpPerPlayer < BOSS_DIFFICULTY_CONFIGS['kru-tae'].hpPerPlayer);
+});
+
+test('7. Final Boss Kru Tae heals on wrong answers, enforces Frost Delay on right/wrong answers, and demands ~90% class accuracy', () => {
+  let st = createInitialBossRaidState({
+    roomCode: 'KRUTAE',
+    questions: makeQs(40),
+    difficulty: 'kru-tae',
+  });
+  st = joinBossRaidPlayer(st, { playerId: 'p1', name: 'Ace', fighterId: 'knight' }).state;
+  st = startBossRaid(st, 10_000).state;
+
+  // 1. Deal 1 correct hit so Boss HP drops below max
+  const q1 = getBossRaidQuestionForPlayer(st, 'p1')!;
+  const hit1 = applyBossRaidAnswer(
+    st,
+    {
+      playerId: 'p1',
+      questionIndex: q1.questionIndex,
+      choiceIndex: st.questions[q1.questionIndex % st.questions.length].correctIndex,
+      nowMs: 11_000,
+    },
+    () => 0.99,
+  );
+  assert.equal(hit1.accepted, true);
+  assert.equal(hit1.isCorrect, true);
+  assert.ok(hit1.state.bossHp < hit1.state.bossMaxHp);
+  const hpAfterHit = hit1.state.bossHp;
+
+  // 2. Wrong answer triggers Kru Tae passive heal (+780 HP, clamped to bossMaxHp)
+  const q2 = getBossRaidQuestionForPlayer(hit1.state, 'p1')!;
+  const wrongChoice = (hit1.state.questions[q2.questionIndex % hit1.state.questions.length].correctIndex + 1) % 4;
+  const miss1 = applyBossRaidAnswer(
+    hit1.state,
+    {
+      playerId: 'p1',
+      questionIndex: q2.questionIndex,
+      choiceIndex: wrongChoice,
+      nowMs: 12_000,
+    },
+    () => 0.99,
+  );
+  assert.equal(miss1.accepted, true);
+  assert.equal(miss1.isCorrect, false);
+  assert.ok(miss1.bossHealedHp > 0, 'Kru Tae must heal HP when a student answers wrong');
+  assert.equal(miss1.state.bossHp, Math.min(miss1.state.bossMaxHp, hpAfterHit + (BOSS_DIFFICULTY_CONFIGS['kru-tae'].healOnWrongHp ?? 0)));
+
+  // 3. Advance clock to trigger Kru Tae's first skill ('ice-slow-next')
+  let iceState = miss1.state;
+  const warnAt = 10_000 + BOSS_DIFFICULTY_CONFIGS['kru-tae'].skillFirstDelayMs + 50;
+  iceState = tickBossRaid(iceState, warnAt, () => 0.5);
+  assert.equal(iceState.pendingSkill?.type, 'ice-slow-next');
+  const castAt = iceState.pendingSkill!.firesAtMs + 50;
+  iceState = tickBossRaid(iceState, castAt, () => 0.5);
+  assert.equal(iceState.activeSkill?.type, 'ice-slow-next');
+
+  // Even a CORRECT answer under 'ice-slow-next' incurs nextQuestionDelayMs (2000ms) and blocks premature taps!
+  const qIce = getBossRaidQuestionForPlayer(iceState, 'p1')!;
+  const iceCorrect = applyBossRaidAnswer(
+    iceState,
+    {
+      playerId: 'p1',
+      questionIndex: qIce.questionIndex,
+      choiceIndex: iceState.questions[qIce.questionIndex % iceState.questions.length].correctIndex,
+      nowMs: castAt + 300,
+    },
+    () => 0.99,
+  );
+  assert.equal(iceCorrect.accepted, true);
+  assert.equal(iceCorrect.isCorrect, true);
+  assert.equal(iceCorrect.nextQuestionDelayMs, BOSS_DIFFICULTY_CONFIGS['kru-tae'].iceDelayMs);
+
+  const qNext = getBossRaidQuestionForPlayer(iceCorrect.state, 'p1')!;
+  const tooEarly = applyBossRaidAnswer(
+    iceCorrect.state,
+    {
+      playerId: 'p1',
+      questionIndex: qNext.questionIndex,
+      choiceIndex: iceCorrect.state.questions[qNext.questionIndex % iceCorrect.state.questions.length].correctIndex,
+      nowMs: castAt + 800,
+    },
+    () => 0.99,
+  );
+  assert.equal(tooEarly.accepted, false, 'Frost delay must authoritatively block premature next answers');
+
+  // 4. Class Accuracy Simulation (10 students x 28 answers): 80% accuracy FAILS vs 93% accuracy WINS!
+  const simulateClass = (accuracy: number) => {
+    let sim = createInitialBossRaidState({
+      roomCode: 'SIMTAE',
+      questions: makeQs(60),
+      difficulty: 'kru-tae',
+    });
+    for (let i = 0; i < 10; i++) {
+      sim = joinBossRaidPlayer(sim, { playerId: `s${i}`, name: `S${i}`, fighterId: 'striker' }).state;
+    }
+    sim = startBossRaid(sim, 10_000).state;
+    let clock = 12_500;
+    const totalPerStudent = 28;
+    const missEvery = Math.max(2, Math.round(1 / Math.max(0.01, 1 - accuracy)));
+
+    for (let round = 0; round < totalPerStudent && sim.status === 'playing'; round++) {
+      const shouldBeCorrect = (round + 1) % missEvery !== 0;
+      for (let i = 0; i < 10 && sim.status === 'playing'; i++) {
+        const pid = `s${i}`;
+        const q = getBossRaidQuestionForPlayer(sim, pid);
+        if (!q) continue;
+        const realCorrect = sim.questions[q.questionIndex % sim.questions.length].correctIndex;
+        const choice = shouldBeCorrect ? realCorrect : (realCorrect + 1) % 4;
+        const ans = applyBossRaidAnswer(
+          sim,
+          { playerId: pid, questionIndex: q.questionIndex, choiceIndex: choice, nowMs: clock },
+          () => 0.5,
+        );
+        if (ans.accepted) sim = ans.state;
+      }
+      clock += 3_200;
+    }
+    return sim;
+  };
+
+  const sim80 = simulateClass(0.8);
+  assert.equal(sim80.status, 'playing', '80% classroom accuracy must NOT defeat Final Boss Kru Tae');
+  assert.ok(sim80.bossHp > sim80.bossMaxHp * 0.4, 'Kru Tae should still have substantial HP vs 80% class');
+
+  const sim93 = simulateClass(0.93);
+  assert.equal(sim93.status, 'victory', '93% elite classroom accuracy must be able to defeat Final Boss Kru Tae');
 });

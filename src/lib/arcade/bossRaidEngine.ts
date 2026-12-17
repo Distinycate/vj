@@ -73,6 +73,9 @@ export function resolveBossPhase(bossHp: number, bossMaxHp: number): BossPhase {
 
 export interface BossDifficultyConfig {
   id: BossRaidDifficulty;
+  category: 'standard' | 'teacher';
+  tierBadgeTh?: string;
+  accentHex: string;
   labelTh: string;
   subTh: string;
   bossName: string;
@@ -87,12 +90,32 @@ export interface BossDifficultyConfig {
   freezeDurationMs: number;
   /** Fraction of the class hit by each Boss Skill (multi-target!) */
   skillTargetRatio: number;
+  /** Optional flat HP healed per wrong answer (Final Boss Kru Tae 90%-accuracy challenge!) */
+  healOnWrongHp?: number;
+  /** Optional Frost Delay (ms) before next question opens during 'ice-slow-next' */
+  iceDelayMs?: number;
   skillPool: readonly BossDisruptionType[];
 }
+
+export const BOSS_STANDARD_DIFFICULTIES: readonly BossRaidDifficulty[] = [
+  'easy',
+  'normal',
+  'hard',
+] as const;
+
+export const BOSS_TEACHER_DIFFICULTIES: readonly BossRaidDifficulty[] = [
+  'kru-chon',
+  'kru-james',
+  'kru-jin',
+  'kru-bee',
+  'kru-tae',
+] as const;
 
 export const BOSS_DIFFICULTY_CONFIGS: Record<BossRaidDifficulty, BossDifficultyConfig> = {
   easy: {
     id: 'easy',
+    category: 'standard',
+    accentHex: '#10B981',
     labelTh: 'ง่าย (Easy)',
     subTh: 'เลือดน้อย สกิลเบา เหมาะอุ่นเครื่อง',
     bossName: 'EMERALD WYRMLING',
@@ -110,6 +133,8 @@ export const BOSS_DIFFICULTY_CONFIGS: Record<BossRaidDifficulty, BossDifficultyC
   },
   normal: {
     id: 'normal',
+    category: 'standard',
+    accentHex: '#A855F7',
     labelTh: 'กลาง (Normal)',
     subTh: 'สมดุล สกิลครบ 5 แบบ โดนหลายคน',
     bossName: 'DARK VOCAB DRAGON',
@@ -127,6 +152,8 @@ export const BOSS_DIFFICULTY_CONFIGS: Record<BossRaidDifficulty, BossDifficultyC
   },
   hard: {
     id: 'hard',
+    category: 'standard',
+    accentHex: '#FF3158',
     labelTh: 'ยาก (Hard)',
     subTh: 'บอสนรก! เลือดหนา สกิลรัว โดนทั้งห้อง!',
     bossName: 'ABYSSAL OVERLORD',
@@ -141,6 +168,108 @@ export const BOSS_DIFFICULTY_CONFIGS: Record<BossRaidDifficulty, BossDifficultyC
     freezeDurationMs: 3_000,
     skillTargetRatio: 1.0,
     skillPool: ['half-screen', 'moving-choices', 'freeze-lock', 'shrink', 'blur'],
+  },
+  'kru-chon': {
+    id: 'kru-chon',
+    category: 'teacher',
+    tierBadgeTh: 'บอสครูพิเศษ ★',
+    accentHex: '#F59E0B',
+    labelTh: 'บอสครูชล (วัย 54 • ไม้เรียว)',
+    subTh: 'ฟาดไม้เรียวทำโจทย์-คำตอบขาดครึ่ง & ปล่อยฝูงไก่เดินกวนหน้าจอ!',
+    bossName: 'BOSS ครูชล',
+    bossEmoji: '🐓',
+    bossSpriteSrc: '/images/battle/boss-kru-chon.png',
+    minHp: 4_800,
+    hpPerPlayer: 1_550,
+    shieldIntervalMs: 24_000,
+    skillFirstDelayMs: 8_000,
+    skillIntervalMs: 13_500,
+    skillDurationMs: 6_000,
+    freezeDurationMs: 2_500,
+    skillTargetRatio: 0.85,
+    skillPool: ['cane-split', 'chicken-swarm'],
+  },
+  'kru-james': {
+    id: 'kru-james',
+    category: 'teacher',
+    tierBadgeTh: 'บอสครูพิเศษ ★★',
+    accentHex: '#F97316',
+    labelTh: 'บอสครูเจมส์ (วัย 36 • ตัวใหญ่)',
+    subTh: 'สกิลเก็บขยะโปรยถังขยะบังจอ & ตะโกนคำติดปากลอยป่วนทุกทิศ!',
+    bossName: 'BOSS ครูเจมส์',
+    bossEmoji: '🗑️',
+    bossSpriteSrc: '/images/battle/boss-kru-james.png',
+    minHp: 5_600,
+    hpPerPlayer: 1_800,
+    shieldIntervalMs: 23_000,
+    skillFirstDelayMs: 7_500,
+    skillIntervalMs: 12_500,
+    skillDurationMs: 6_500,
+    freezeDurationMs: 2_500,
+    skillTargetRatio: 0.9,
+    skillPool: ['trash-storm', 'teacher-shout'],
+  },
+  'kru-jin': {
+    id: 'kru-jin',
+    category: 'teacher',
+    tierBadgeTh: 'บอสครูพิเศษ ★★★',
+    accentHex: '#CBD5E1',
+    labelTh: 'บอสครูจิน (เสียงเบา • นิ่งเยือกเย็น)',
+    subTh: 'ปล่อยหมอกขาวบังโจทย์-คำตอบ & สลับตำแหน่งคำตอบไปมาเมื่อเลือกช้า!',
+    bossName: 'BOSS ครูจิน',
+    bossEmoji: '🌫️',
+    bossSpriteSrc: '/images/battle/boss-kru-jin.png',
+    minHp: 6_000,
+    hpPerPlayer: 1_950,
+    shieldIntervalMs: 22_000,
+    skillFirstDelayMs: 7_500,
+    skillIntervalMs: 12_000,
+    skillDurationMs: 6_800,
+    freezeDurationMs: 2_500,
+    skillTargetRatio: 0.9,
+    skillPool: ['white-mist', 'choice-swap'],
+  },
+  'kru-bee': {
+    id: 'kru-bee',
+    category: 'teacher',
+    tierBadgeTh: 'บอสครูพิเศษ ★★★★',
+    accentHex: '#EC4899',
+    labelTh: 'บอสครูบี (ครูหญิงจอมโหด)',
+    subTh: 'โจทย์-คำตอบกระพริบตาพร่า & ย่อคำถามจิ๋ว-ขยายคำตอบยักษ์จนมองยาก!',
+    bossName: 'BOSS ครูบี',
+    bossEmoji: '⚡',
+    bossSpriteSrc: '/images/battle/boss-kru-bee.png',
+    minHp: 6_800,
+    hpPerPlayer: 2_150,
+    shieldIntervalMs: 20_000,
+    skillFirstDelayMs: 7_000,
+    skillIntervalMs: 11_000,
+    skillDurationMs: 6_200,
+    freezeDurationMs: 2_500,
+    skillTargetRatio: 0.95,
+    skillPool: ['strobe-blink', 'micro-q-mega-a'],
+  },
+  'kru-tae': {
+    id: 'kru-tae',
+    category: 'teacher',
+    tierBadgeTh: '👑 FINAL BOSS • 90% ACCURACY',
+    accentHex: '#FACC15',
+    labelTh: 'FINAL BOSS ครูเต้ (ครูอังกฤษ 4 ธาตุ)',
+    subTh: 'ตอบผิดบอสดูดเลือดฮีล + น้ำแข็ง/ไฟไหม้/ลมพัดชิงช้า/ดินถม — ต้องแม่น 90% ถึงชนะ!',
+    bossName: 'FINAL BOSS ครูเต้',
+    bossEmoji: '👑',
+    bossSpriteSrc: '/images/battle/boss-kru-tae.png',
+    minHp: 7_500,
+    hpPerPlayer: 3_000,
+    shieldIntervalMs: 19_000,
+    skillFirstDelayMs: 6_000,
+    skillIntervalMs: 9_500,
+    skillDurationMs: 7_200,
+    freezeDurationMs: 3_000,
+    skillTargetRatio: 1.0,
+    healOnWrongHp: 780,
+    iceDelayMs: 2_000,
+    skillPool: ['ice-slow-next', 'fire-burn-prompt', 'wind-swing', 'earth-bury'],
   },
 };
 
@@ -183,6 +312,91 @@ export const BOSS_DISRUPTION_META: Record<
     icon: '✦',
     accentHex: '#22D3EE',
   },
+  // ── Special Teacher Boss Skills ───────────────────────────────────────────
+  'cane-split': {
+    nameEn: 'CANE CLEAVE',
+    nameTh: 'ไม้เรียวครูชล — ฟาดคำถามและคำตอบขาดครึ่ง!',
+    shortTh: 'ไม้เรียวฟาดขาดครึ่ง!',
+    icon: '🥢',
+    accentHex: '#F59E0B',
+  },
+  'chicken-swarm': {
+    nameEn: 'CHICKEN STAMPEDE',
+    nameTh: 'ครูชลปล่อยไก่ — ฝูงไก่เดินป่วนเต็มจอ!',
+    shortTh: 'ฝูงไก่เดินกวนจอ!',
+    icon: '🐓',
+    accentHex: '#EF4444',
+  },
+  'trash-storm': {
+    nameEn: 'TRASH BARRAGE',
+    nameTh: 'เก็บขยะครูเจมส์ — ถังขยะและเศษขยะบังคำตอบ!',
+    shortTh: 'ถังขยะบังคำตอบ!',
+    icon: '🗑️',
+    accentHex: '#F97316',
+  },
+  'teacher-shout': {
+    nameEn: 'MEGA LECTURE',
+    nameTh: 'ครูเจมส์ตะโกน — คำติดปากพุ่งป่วนทุกทิศ!',
+    shortTh: 'เสียงตะโกนป่วนสมาธิ!',
+    icon: '📢',
+    accentHex: '#FB923C',
+  },
+  'white-mist': {
+    nameEn: 'SILENT WHITE MIST',
+    nameTh: 'หมอกขาวครูจิน — หมอกหนานิ่งๆ บดบังตัวหนังสือ!',
+    shortTh: 'หมอกขาวบังจอ!',
+    icon: '🌫️',
+    accentHex: '#E2E8F0',
+  },
+  'choice-swap': {
+    nameEn: 'QUIET SWAP',
+    nameTh: 'ครูจินสลับคำตอบ — เลือกช้าคำตอบสลับที่ทันที!',
+    shortTh: 'คำตอบสลับที่ไปมา!',
+    icon: '🔀',
+    accentHex: '#94A3B8',
+  },
+  'strobe-blink': {
+    nameEn: 'BLINKING GLARE',
+    nameTh: 'สายตาจอมโหดครูบี — โจทย์และคำตอบกระพริบ!',
+    shortTh: 'โจทย์-คำตอบกระพริบ!',
+    icon: '👁️',
+    accentHex: '#EC4899',
+  },
+  'micro-q-mega-a': {
+    nameEn: 'SIZE DISTORTION',
+    nameTh: 'อำนาจครูบี — คำถามจิ๋วหลิว คำตอบใหญ่ล้นจอ!',
+    shortTh: 'โจทย์จิ๋ว คำตอบยักษ์!',
+    icon: '🔍',
+    accentHex: '#F43F5E',
+  },
+  'ice-slow-next': {
+    nameEn: 'FROST DELAY',
+    nameTh: 'ธาตุน้ำแข็งครูเต้ — น้ำแข็งเกาะ โจทย์ข้อต่อไปมาช้า!',
+    shortTh: 'น้ำแข็งเกาะ โจทย์มาช้า!',
+    icon: '❄️',
+    accentHex: '#38BDF8',
+  },
+  'fire-burn-prompt': {
+    nameEn: 'INFERNO BURN',
+    nameTh: 'ธาตุไฟครูเต้ — โจทย์โดนไฟไหม้หาย เหลือแต่คำตอบ!',
+    shortTh: 'ไฟไหม้โจทย์หาย!',
+    icon: '🔥',
+    accentHex: '#EF4444',
+  },
+  'wind-swing': {
+    nameEn: 'GALE PENDULUM',
+    nameTh: 'ธาตุลมครูเต้ — ลมพัดคำตอบเหวี่ยงหลุดจอเหมือนชิงช้า!',
+    shortTh: 'ลมพัดคำตอบแกว่ง!',
+    icon: '🌪️',
+    accentHex: '#34D399',
+  },
+  'earth-bury': {
+    nameEn: 'QUICKSAND BURY',
+    nameTh: 'ธาตุดินครูเต้ — ตอบช้าดินถมบังโจทย์และคำตอบจนมิด!',
+    shortTh: 'ดินกำลังถมบังจอ!',
+    icon: '🪨',
+    accentHex: '#B45309',
+  },
 };
 
 export function getBossDifficultyConfig(difficulty: BossRaidDifficulty): BossDifficultyConfig {
@@ -201,7 +415,17 @@ export function getBossShieldMaxHp(
   playerCount: number,
   difficulty: BossRaidDifficulty = 'normal',
 ): number {
-  const mult = difficulty === 'hard' ? 1.25 : difficulty === 'easy' ? 0.75 : 1;
+  const multMap: Record<BossRaidDifficulty, number> = {
+    easy: 0.75,
+    normal: 1.0,
+    hard: 1.25,
+    'kru-chon': 1.05,
+    'kru-james': 1.15,
+    'kru-jin': 1.2,
+    'kru-bee': 1.3,
+    'kru-tae': 1.45,
+  };
+  const mult = multMap[difficulty] ?? 1;
   return Math.max(350, Math.round(Math.max(1, playerCount) * 250 * mult));
 }
 
@@ -573,6 +797,20 @@ export function tickBossRaid(
   return changed ? next : state;
 }
 
+function isPlayerUnderBossSkill(
+  state: BossRaidState,
+  playerId: string,
+  skillType: BossDisruptionType,
+  nowMs: number,
+): boolean {
+  return Boolean(
+    state.activeSkill &&
+      state.activeSkill.type === skillType &&
+      nowMs < state.activeSkill.expiresAtMs &&
+      state.activeSkill.targetPlayerIds.includes(playerId),
+  );
+}
+
 export function applyBossRaidAnswer(
   state: BossRaidState,
   input: {
@@ -587,6 +825,8 @@ export function applyBossRaidAnswer(
   accepted: boolean;
   isCorrect?: boolean;
   damage: number;
+  bossHealedHp: number;
+  nextQuestionDelayMs: number;
   isCritical: boolean;
   isShieldBreak: boolean;
   isTeamUltimate: boolean;
@@ -597,6 +837,8 @@ export function applyBossRaidAnswer(
     state,
     accepted: false,
     damage: 0,
+    bossHealedHp: 0,
+    nextQuestionDelayMs: 0,
     isCritical: false,
     isShieldBreak: false,
     isTeamUltimate: false,
@@ -625,23 +867,36 @@ export function applyBossRaidAnswer(
     return reject();
   }
 
+  const cfg = getBossDifficultyConfig(state.difficulty);
+  const iceActive = isPlayerUnderBossSkill(state, input.playerId, 'ice-slow-next', input.nowMs);
+  const iceDelayMs = iceActive ? (cfg.iceDelayMs ?? 2_000) : 0;
+
   const q = state.questions[player.currentQuestionIndex % state.questions.length];
   const isCorrect = input.choiceIndex === q.correctIndex;
   const nextQIdx = player.currentQuestionIndex + 1;
 
   if (!isCorrect) {
-    const stunUntil = input.nowMs + BATTLE_CONSTANTS.STUN_MS;
+    const stunMs = Math.max(BATTLE_CONSTANTS.STUN_MS, iceDelayMs);
+    const stunUntil = input.nowMs + stunMs;
+    const healRaw = cfg.healOnWrongHp ?? 0;
+    const nextBossHp =
+      healRaw > 0 ? Math.min(state.bossMaxHp, state.bossHp + healRaw) : state.bossHp;
+    const bossHealedHp = Math.max(0, nextBossHp - state.bossHp);
+
     return {
       accepted: true,
       isCorrect: false,
       damage: 0,
+      bossHealedHp,
+      nextQuestionDelayMs: iceDelayMs,
       isCritical: false,
       isShieldBreak: false,
       isTeamUltimate: false,
       phaseChangedTo: null,
-      stunRemainingMs: BATTLE_CONSTANTS.STUN_MS,
+      stunRemainingMs: stunMs,
       state: {
         ...state,
+        bossHp: nextBossHp,
         players: {
           ...state.players,
           [player.playerId]: {
@@ -657,7 +912,6 @@ export function applyBossRaidAnswer(
     };
   }
 
-  const cfg = getBossDifficultyConfig(state.difficulty);
   const elapsed = Math.max(0, input.nowMs - player.questionStartedAtMs);
   const speedBonus =
     elapsed <= BATTLE_CONSTANTS.SPEED_BONUS_FAST_MS
@@ -730,9 +984,14 @@ export function applyBossRaidAnswer(
 
   const nextBossHp = Math.max(0, state.bossHp - hpDamage);
   const isVictory = nextBossHp === 0;
-  const nextBossPhase = resolveBossPhase(nextBossHp, state.bossMaxHp);
+  const resolvedPhase = resolveBossPhase(nextBossHp, state.bossMaxHp);
+  const nextBossPhase: BossPhase =
+    resolvedPhase > state.bossPhase ? resolvedPhase : state.bossPhase;
   const phaseChangedTo: BossPhase | null =
     !isVictory && nextBossPhase > state.bossPhase ? nextBossPhase : null;
+
+  const nextQuestionDelayMs = !isVictory && iceDelayMs > 0 ? iceDelayMs : 0;
+  const nextAvailableAtMs = input.nowMs + nextQuestionDelayMs;
 
   const nextPlayerCombo = player.combo + 1;
   const nextClassCombo = state.classCombo + 1;
@@ -741,6 +1000,8 @@ export function applyBossRaidAnswer(
     accepted: true,
     isCorrect: true,
     damage: hpDamage,
+    bossHealedHp: 0,
+    nextQuestionDelayMs,
     isCritical,
     isShieldBreak,
     isTeamUltimate,
@@ -775,8 +1036,8 @@ export function applyBossRaidAnswer(
           maxCombo: Math.max(player.maxCombo, nextPlayerCombo),
           ultContributions: player.ultContributions + 1,
           currentQuestionIndex: nextQIdx,
-          questionStartedAtMs: input.nowMs,
-          stunUntilMs: 0,
+          questionStartedAtMs: nextAvailableAtMs,
+          stunUntilMs: nextQuestionDelayMs > 0 ? nextAvailableAtMs : 0,
         },
       },
     },

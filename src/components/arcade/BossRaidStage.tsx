@@ -67,11 +67,19 @@ export interface BossRaidMissFeedItem {
   playerName: string;
 }
 
+export interface BossRaidHealFeedItem {
+  id: number;
+  amount: number;
+  xPercent: number;
+  yPercent: number;
+}
+
 interface BossRaidStageProps {
   hud: BossRaidHudSnapshot;
   settings: BossRaidPresentationSettings;
   hitFeed: BossRaidHitFeedItem[];
   missFeed: BossRaidMissFeedItem[];
+  healFeed?: BossRaidHealFeedItem[];
   bossHitTick: number;
   bossCritTick: number;
   bossCastTick: number;
@@ -336,6 +344,7 @@ export default function BossRaidStage({
   settings,
   hitFeed,
   missFeed,
+  healFeed = [],
   bossHitTick,
   bossCritTick,
   bossCastTick,
@@ -931,6 +940,28 @@ export default function BossRaidStage({
                   </motion.div>
                 );
               })}
+            </AnimatePresence>
+
+            {/* ── FINAL BOSS KRU TAE LIFESTEAL HEAL POPUPS (+HP ON WRONG ANSWER!) ── */}
+            <AnimatePresence>
+              {healFeed.slice(-5).map((heal) => (
+                <motion.div
+                  key={`heal-${heal.id}`}
+                  initial={{ opacity: 0, scale: 0.65, y: 12 }}
+                  animate={{ opacity: [0, 1, 1, 0], scale: [0.7, 1.2, 1.05, 0.95], y: -58 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.95, ease: 'easeOut' }}
+                  style={{ left: `${heal.xPercent}%`, top: `${heal.yPercent}%` }}
+                  className="absolute z-45 -translate-x-1/2 pointer-events-none flex flex-col items-center"
+                >
+                  <div className="px-2.5 py-0.5 rounded-full bg-emerald-500/95 border border-emerald-200 text-slate-950 font-black text-sm sm:text-lg shadow-[0_0_24px_rgba(16,185,129,0.85)] whitespace-nowrap">
+                    +{heal.amount.toLocaleString()} HP 💚
+                  </div>
+                  <span className="text-[10px] font-black text-emerald-200 drop-shadow-[0_2px_2px_#000]">
+                    ดูดเลือดจากข้อผิด!
+                  </span>
+                </motion.div>
+              ))}
             </AnimatePresence>
 
             {/* ── BOSS TELEGRAPH DANGER ZONE ── */}

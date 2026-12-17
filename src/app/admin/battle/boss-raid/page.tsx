@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import QRCode from 'qrcode';
 import { toast } from 'sonner';
 import {
+  BookOpen,
   Copy,
   ExternalLink,
   Flame,
@@ -20,6 +21,7 @@ import {
 import AdminSubpageShell from '@/components/admin/AdminSubpageShell';
 import ArcadeModeBar from '@/components/battle/ArcadeModeBar';
 import BossRaidStage, {
+  type BossRaidHealFeedItem,
   type BossRaidHitFeedItem,
   type BossRaidMissFeedItem,
 } from '@/components/arcade/BossRaidStage';
@@ -40,6 +42,8 @@ import {
   BOSS_DISRUPTION_META,
   BOSS_RAID_CONSTANTS,
   BOSS_RAID_DURATION_OPTIONS_MS,
+  BOSS_STANDARD_DIFFICULTIES,
+  BOSS_TEACHER_DIFFICULTIES,
   buildBossRaidHudSnapshot,
   createInitialBossRaidState,
   getBossRaidQuestionForPlayer,
@@ -58,8 +62,44 @@ import {
 } from '@/lib/arcade/bossRaidSettings';
 import { BossRaidAudioManager } from '@/lib/arcade/bossRaidAudioEngine';
 import { BossRaidEventBus } from '@/lib/arcade/bossRaidEventBus';
+import { UNIFIED_COURSE_PATH } from '@/lib/grammar/unifiedCourseMeta';
+import type {
+  BattleQuestionMode,
+  GrammarScopeId,
+} from '@/lib/battle/grammarQuestionBuilder';
 
-const DIFFICULTY_LIST: BossRaidDifficulty[] = ['easy', 'normal', 'hard'];
+const QUESTION_MODE_OPTIONS: ReadonlyArray<{
+  id: BattleQuestionMode;
+  icon: string;
+  labelTh: string;
+  subTh: string;
+}> = [
+  { id: 'vocab', icon: '📖', labelTh: 'คำศัพท์', subTh: 'คลังศัพท์ 100 ด่าน' },
+  { id: 'grammar', icon: '✏️', labelTh: 'ไวยากรณ์ (Grammar)', subTh: 'เลือกทุกบทหรือเจาะบทที่สอน' },
+  { id: 'mixed', icon: '⚡', labelTh: 'ผสม ศัพท์ + ไวยากรณ์', subTh: 'สลับข้อทบทวนครบทั้งสองแบบ' },
+];
+
+const GRAMMAR_PHASE_GROUPS = [
+  { id: 'phase-1' as const, label: 'ช่วงที่ 1: ปูพื้นฐานประโยคและคำ (บทที่ 1–5)' },
+  { id: 'phase-2' as const, label: 'ช่วงที่ 2: เล่าเรื่องตามเวลา — อดีต ปัจจุบัน อนาคต (บทที่ 6–11)' },
+  { id: 'phase-3' as const, label: 'ช่วงที่ 3: เชื่อมประโยคและขยายความ (บทที่ 12–16)' },
+  { id: 'phase-4' as const, label: 'ช่วงที่ 4: รูปประโยคสำคัญและเตรียมสอบ (บทที่ 17–20)' },
+];
+
+function getActiveTopicBadge(mode: BattleQuestionMode, scope: GrammarScopeId): string {
+  if (mode === 'vocab') return '📖 คลังคำศัพท์';
+  let scopeText = 'ทุกบท (1–20)';
+  if (scope.startsWith('phase-')) {
+    scopeText = `ช่วงที่ ${scope.slice(6)}`;
+  } else if (scope.startsWith('lesson-')) {
+    const order = Number(scope.slice(7));
+    const step = UNIFIED_COURSE_PATH.find((s) => s.order === order);
+    scopeText = step ? `บทที่ ${step.order}: ${step.titleTh}` : `บทที่ ${order}`;
+  }
+  return mode === 'grammar'
+    ? `✏️ ไวยากรณ์ • ${scopeText}`
+    : `⚡ ผสม ศัพท์ + ไวยากรณ์ (${scopeText})`;
+}
 
 export default function TeacherBossRaidPage() {
   const [roomCode, setRoomCode] = useState<string>(() => createRoomCode());
@@ -72,6 +112,8 @@ export default function TeacherBossRaidPage() {
   const [settingsOpen, setSettingsOpen] = useState(false);
 
   const [questionsLoading, setQuestionsLoading] = useState(true);
+  const [questionMode, setQuestionMode] = useState<BattleQuestionMode>('vocab');
+  const [grammarScope, setGrammarScope] = useState<GrammarScopeId>('all');
   const [totalStagesCovered, setTotalStagesCovered] = useState(0);
   const [rematchLoading, setRematchLoading] = useState(false);
   const [qrDataUrl, setQrDataUrl] = useState('');
@@ -81,6 +123,7 @@ export default function TeacherBossRaidPage() {
 
   const [hitFeed, setHitFeed] = useState<BossRaidHitFeedItem[]>([]);
   const [missFeed, setMissFeed] = useState<BossRaidMissFeedItem[]>([]);
+  const [healFeed, setHealFeed] = useState<BossRaidHealFeedItem[]>([]);
   const [bossHitTick, setBossHitTick] = useState(0);
   const [bossCritTick, setBossCritTick] = useState(0);
   const [bossCastTick, setBossCastTick] = useState(0);
@@ -132,12 +175,15 @@ export default function TeacherBossRaidPage() {
         case 'ANSWER_INCORRECT':
           audio.playSoftMiss();
           break;
+        case 'BOSS_HEALED':
+          audio.playBossHeal();
+          break;
         case 'BOSS_SKILL_WARNING':
           audio.playBossTelegraph();
           audio.announce('Warning! Boss attack incoming!', 3);
           break;
         case 'BOSS_SKILL_CAST':
-          audio.playBossSkillCast();
+          audio.playBossSkillCast(ev.skillType);
           break;
         case 'BOSS_PHASE_CHANGED':
           audio.playPhaseTransition();
@@ -198,20 +244,29 @@ export default function TeacherBossRaidPage() {
     setRaidState(next);
   }, []);
 
-  const fetchMixedQuestions = useCallback(async (): Promise<BattleQuestion[]> => {
-    const res = await fetch('/api/battle/questions', { cache: 'no-store' });
-    const data = await res.json();
-    if (!res.ok || !data?.success) {
-      throw new Error(data?.message || 'ไม่สามารถโหลดคลังคำศัพท์ได้');
-    }
-    setTotalStagesCovered(Number(data.totalStagesCovered || 0));
-    return (data.questions || []) as BattleQuestion[];
-  }, []);
+  const fetchMixedQuestions = useCallback(
+    async (
+      mode: BattleQuestionMode = questionMode,
+      scope: GrammarScopeId = grammarScope,
+    ): Promise<BattleQuestion[]> => {
+      const params = new URLSearchParams({ mode, grammarScope: scope });
+      const res = await fetch(`/api/battle/questions?${params.toString()}`, {
+        cache: 'no-store',
+      });
+      const data = await res.json();
+      if (!res.ok || !data?.success) {
+        throw new Error(data?.error || data?.message || 'ไม่สามารถโหลดคลังโจทย์ได้');
+      }
+      setTotalStagesCovered(Number(data.totalStagesCovered || 0));
+      return (data.questions || []) as BattleQuestion[];
+    },
+    [questionMode, grammarScope],
+  );
 
   useEffect(() => {
     let active = true;
     setQuestionsLoading(true);
-    fetchMixedQuestions()
+    fetchMixedQuestions(questionMode, grammarScope)
       .then((qs) => {
         if (!active) return;
         updateRaidState({ ...raidStateRef.current, questions: qs });
@@ -226,7 +281,7 @@ export default function TeacherBossRaidPage() {
     return () => {
       active = false;
     };
-  }, [fetchMixedQuestions, updateRaidState]);
+  }, [fetchMixedQuestions, questionMode, grammarScope, updateRaidState]);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -429,6 +484,8 @@ export default function TeacherBossRaidPage() {
           isShieldBreak: res.isShieldBreak,
           isTeamUltimate: res.isTeamUltimate,
           stunRemainingMs: res.stunRemainingMs,
+          nextQuestionDelayMs: res.nextQuestionDelayMs,
+          bossHealedHp: res.bossHealedHp,
           nextQuestion: nextQ,
         });
 
@@ -553,11 +610,34 @@ export default function TeacherBossRaidPage() {
             fighterId: player.fighterId,
             ts: now,
           });
+          // Final Boss Kru Tae passive: heals HP on every wrong answer!
+          if (res.bossHealedHp > 0) {
+            const healItem: BossRaidHealFeedItem = {
+              id: seqId,
+              amount: res.bossHealedHp,
+              xPercent: 68 + ((seqId * 9) % 18),
+              yPercent: 22 + ((seqId * 11) % 24),
+            };
+            setHealFeed((prev) => [...prev.slice(-4), healItem]);
+            setTimeout(() => {
+              setHealFeed((prev) => prev.filter((h) => h.id !== seqId));
+            }, 1050);
+            busRef.current?.emit({
+              id: `heal-${seqId}`,
+              type: 'BOSS_HEALED',
+              playerId: player.playerId,
+              playerName: player.name,
+              healAmount: res.bossHealedHp,
+              bossName: res.state.bossName,
+              ts: now,
+            });
+          }
         }
 
         const mustForce =
           res.isShieldBreak ||
           res.isTeamUltimate ||
+          res.bossHealedHp > 0 ||
           res.phaseChangedTo !== null ||
           res.state.status === 'victory';
         await broadcastHud(res.state, mustForce);
@@ -631,7 +711,7 @@ export default function TeacherBossRaidPage() {
     setRematchLoading(true);
     audioRef.current?.unlock();
     try {
-      const fresh = await fetchMixedQuestions();
+      const fresh = await fetchMixedQuestions(questionMode, grammarScope);
       const base: BossRaidState = { ...raidStateRef.current, questions: fresh };
       const res = startBossRaid(base, Date.now());
       if (res.ok) {
@@ -721,6 +801,7 @@ export default function TeacherBossRaidPage() {
   const hud = buildBossRaidHudSnapshot(raidState, nowTick);
   const playerList = Object.values(raidState.players);
   const activeDiffCfg = BOSS_DIFFICULTY_CONFIGS[raidState.difficulty];
+  const activeTopicBadge = getActiveTopicBadge(questionMode, grammarScope);
 
   const settingsModal = (
     <BossRaidSettingsModal
@@ -744,6 +825,9 @@ export default function TeacherBossRaidPage() {
               </span>
               <span className="text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300">
                 {channelStatus === 'SUBSCRIBED' ? '● LIVE' : channelStatus}
+              </span>
+              <span className="hidden md:inline-block text-[10px] px-2.5 py-0.5 rounded-full bg-[#FFD166]/15 border border-[#FFD166]/45 text-[#FFD166] max-w-[280px] truncate font-sans">
+                {activeTopicBadge}
               </span>
             </div>
             <div className="flex items-center gap-2">
@@ -794,6 +878,7 @@ export default function TeacherBossRaidPage() {
             settings={settings}
             hitFeed={hitFeed}
             missFeed={missFeed}
+            healFeed={healFeed}
             bossHitTick={bossHitTick}
             bossCritTick={bossCritTick}
             bossCastTick={bossCastTick}
@@ -845,14 +930,80 @@ export default function TeacherBossRaidPage() {
                   และปล่อย <span className="text-[#FFD166] font-black">TEAM ULTIMATE CONVERGENCE</span> พลิกเกม!
                 </p>
 
-                {/* 3-Level Boss Difficulty Selector with Real Anime Boss Portraits */}
-                <div className="pt-1 space-y-1.5">
-                  <div className="text-[11px] font-black text-[#FFD166] flex items-center gap-1.5">
-                    <ShieldAlert className="w-3.5 h-3.5" />
-                    <span>เลือกระดับบอส (Boss Difficulty):</span>
+                {/* Question Pack Selector: Vocab / Grammar (All, Phase, or Specific Lesson 1..20) / Mixed */}
+                <div className="pt-1 space-y-2">
+                  <div className="text-[11px] font-black text-emerald-300 flex items-center gap-1.5">
+                    <BookOpen className="w-3.5 h-3.5" />
+                    <span>เลือกแนวโจทย์ที่ใช้ปราบบอส (Question Pack):</span>
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                    {DIFFICULTY_LIST.map((diff) => {
+                    {QUESTION_MODE_OPTIONS.map((opt) => {
+                      const active = questionMode === opt.id;
+                      return (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => setQuestionMode(opt.id)}
+                          className={`rounded-2xl border-2 px-3 py-2 text-left transition-all cursor-pointer ${
+                            active
+                              ? 'bg-emerald-500/20 border-emerald-400 text-white shadow-lg shadow-emerald-500/15'
+                              : 'bg-[#070914]/90 hover:bg-slate-900 border-slate-800 text-slate-300'
+                          }`}
+                        >
+                          <div className="text-xs sm:text-sm font-black flex items-center gap-1.5">
+                            <span>{opt.icon}</span>
+                            <span className="truncate">{opt.labelTh}</span>
+                          </div>
+                          <div className="text-[10px] text-slate-300/85 mt-0.5 truncate">
+                            {opt.subTh}
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {questionMode !== 'vocab' && (
+                    <div className="flex flex-col sm:flex-row sm:items-center gap-2 rounded-2xl bg-[#070914]/90 border border-emerald-400/35 px-3 py-2">
+                      <label
+                        htmlFor="boss-grammar-scope"
+                        className="text-[11px] font-black text-emerald-200 shrink-0"
+                      >
+                        หัวข้อไวยากรณ์:
+                      </label>
+                      <select
+                        id="boss-grammar-scope"
+                        value={grammarScope}
+                        onChange={(e) => setGrammarScope(e.target.value as GrammarScopeId)}
+                        className="flex-1 min-w-0 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-white px-3 py-1.5 focus:outline-none focus:border-emerald-400"
+                      >
+                        <option value="all">✨ รวมไวยากรณ์ทุกบท (บทที่ 1–20)</option>
+                        <optgroup label="เลือกตามช่วงบทเรียน (4 ช่วง)">
+                          {GRAMMAR_PHASE_GROUPS.map((g) => (
+                            <option key={g.id} value={g.id}>
+                              {g.label}
+                            </option>
+                          ))}
+                        </optgroup>
+                        <optgroup label="เจาะจงบทที่เพิ่งสอน (ตรงกับหน้า /admin/teach)">
+                          {UNIFIED_COURSE_PATH.map((step) => (
+                            <option key={step.order} value={`lesson-${step.order}`}>
+                              บทที่ {step.order}: {step.titleTh}
+                            </option>
+                          ))}
+                        </optgroup>
+                      </select>
+                    </div>
+                  )}
+                </div>
+
+                {/* 3-Level Standard Dragon Boss Selector */}
+                <div className="pt-1 space-y-2">
+                  <div className="text-[11px] font-black text-[#FFD166] flex items-center gap-1.5">
+                    <ShieldAlert className="w-3.5 h-3.5" />
+                    <span>เลือกระดับบอสมังกรมาตรฐาน (Standard Bosses):</span>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    {BOSS_STANDARD_DIFFICULTIES.map((diff) => {
                       const cfg = BOSS_DIFFICULTY_CONFIGS[diff];
                       const selected = raidState.difficulty === diff;
                       const activeCls =
@@ -891,6 +1042,90 @@ export default function TeacherBossRaidPage() {
                       );
                     })}
                   </div>
+
+                  {/* Special Teacher Bosses (5 Exclusive Bosses culminating in Final Boss Kru Tae!) */}
+                  <div className="pt-2 space-y-2">
+                    <div className="text-[11px] font-black text-amber-300 flex items-center gap-1.5">
+                      <Flame className="w-3.5 h-3.5 text-[#FF3158]" />
+                      <span>บอสครูพิเศษ (Special Teacher Bosses — เฉพาะโหมด Boss Raid!):</span>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      {BOSS_TEACHER_DIFFICULTIES.map((diff) => {
+                        const cfg = BOSS_DIFFICULTY_CONFIGS[diff];
+                        const selected = raidState.difficulty === diff;
+                        const isFinalBoss = diff === 'kru-tae';
+                        return (
+                          <button
+                            key={diff}
+                            type="button"
+                            onClick={() => handleSelectDifficulty(diff)}
+                            style={
+                              selected
+                                ? {
+                                    borderColor: cfg.accentHex,
+                                    boxShadow: `0 0 22px ${cfg.accentHex}38`,
+                                  }
+                                : undefined
+                            }
+                            className={`rounded-2xl border-2 p-2.5 text-left transition-all cursor-pointer ${
+                              isFinalBoss ? 'sm:col-span-2' : ''
+                            } ${
+                              selected
+                                ? isFinalBoss
+                                  ? 'bg-gradient-to-r from-amber-500/25 via-rose-500/25 to-sky-500/25 text-white'
+                                  : 'bg-slate-800/95 text-white'
+                                : isFinalBoss
+                                ? 'bg-gradient-to-r from-[#1D1105]/95 via-[#1A0812]/95 to-[#061826]/95 hover:brightness-110 border-amber-500/45 text-amber-100'
+                                : 'bg-[#070914]/90 hover:bg-slate-900 border-slate-800 text-slate-300'
+                            }`}
+                          >
+                            <div className="flex items-center gap-2.5">
+                              <img
+                                src={cfg.bossSpriteSrc}
+                                alt={cfg.bossName}
+                                className={`${
+                                  isFinalBoss ? 'w-14 h-14' : 'w-12 h-12'
+                                } object-contain shrink-0 drop-shadow`}
+                              />
+                              <div className="min-w-0 flex-1">
+                                <div className="flex flex-wrap items-center gap-1.5">
+                                  {cfg.tierBadgeTh && (
+                                    <span
+                                      className="px-1.5 py-0.5 rounded-md text-[9px] font-black uppercase tracking-wider text-slate-950"
+                                      style={{ backgroundColor: cfg.accentHex }}
+                                    >
+                                      {cfg.tierBadgeTh}
+                                    </span>
+                                  )}
+                                  <span className="text-xs sm:text-sm font-black truncate text-white">
+                                    {cfg.labelTh}
+                                  </span>
+                                </div>
+                                <div className="text-[10px] leading-snug text-slate-300/90 mt-0.5 line-clamp-2">
+                                  {cfg.subTh}
+                                </div>
+                                <div className="flex flex-wrap items-center gap-1 mt-1">
+                                  {cfg.skillPool.map((sk) => (
+                                    <span
+                                      key={sk}
+                                      className="text-[9px] px-1.5 py-0.5 rounded bg-black/50 border border-white/10 text-slate-200 font-bold"
+                                    >
+                                      {BOSS_DISRUPTION_META[sk].icon} {BOSS_DISRUPTION_META[sk].shortTh}
+                                    </span>
+                                  ))}
+                                  {cfg.healOnWrongHp ? (
+                                    <span className="text-[9px] px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 font-black">
+                                      💚 ตอบผิดบอสฮีล +{cfg.healOnWrongHp} HP
+                                    </span>
+                                  ) : null}
+                                </div>
+                              </div>
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
                 </div>
 
                 {/* Configurable Boss Raid Timer Selector */}
@@ -928,8 +1163,17 @@ export default function TeacherBossRaidPage() {
                   <span className="px-3 py-1 rounded-xl bg-[#070914]/90 border border-[#A855F7]/40 text-purple-200">
                     สกิลบอส: {activeDiffCfg.skillPool.map((s) => BOSS_DISRUPTION_META[s].icon).join(' ')} (ทุก {(activeDiffCfg.skillIntervalMs / 1000).toFixed(0)}s)
                   </span>
-                  <span className="px-3 py-1 rounded-xl bg-[#070914]/90 border border-slate-700 text-slate-300">
-                    คลังคำศัพท์ {raidState.questions.length} ข้อ ({totalStagesCovered} ด่าน)
+                  {activeDiffCfg.healOnWrongHp ? (
+                    <span className="px-3 py-1 rounded-xl bg-emerald-500/15 border border-emerald-400/50 text-emerald-200 font-black">
+                      💚 ตอบผิดบอสฮีล +{activeDiffCfg.healOnWrongHp.toLocaleString()} HP
+                    </span>
+                  ) : null}
+                  <span className="px-3 py-1 rounded-xl bg-[#070914]/90 border border-emerald-400/40 text-emerald-200">
+                    {questionsLoading
+                      ? 'กำลังโหลดคลังโจทย์...'
+                      : `${activeTopicBadge} • ${raidState.questions.length} ข้อ${
+                          questionMode === 'vocab' ? ` (${totalStagesCovered} ด่าน)` : ''
+                        }`}
                   </span>
                 </div>
               </div>
@@ -1013,7 +1257,7 @@ export default function TeacherBossRaidPage() {
                 <Flame className="w-5 h-5" />
                 <span>
                   {questionsLoading
-                    ? 'กำลังโหลดคลังศัพท์...'
+                    ? 'กำลังโหลดคลังโจทย์...'
                     : `START BOSS RAID (${activeDiffCfg.labelTh})`}
                 </span>
               </button>
