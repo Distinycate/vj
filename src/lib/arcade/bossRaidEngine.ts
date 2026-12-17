@@ -181,12 +181,12 @@ export const BOSS_DIFFICULTY_CONFIGS: Record<BossRaidDifficulty, BossDifficultyC
     bossSpriteSrc: '/images/battle/boss-kru-chon.png',
     minHp: 4_800,
     hpPerPlayer: 1_550,
-    shieldIntervalMs: 24_000,
-    skillFirstDelayMs: 8_000,
-    skillIntervalMs: 13_500,
-    skillDurationMs: 6_000,
+    shieldIntervalMs: 26_000,
+    skillFirstDelayMs: 3_500,
+    skillIntervalMs: 5_500,
+    skillDurationMs: 10_500,
     freezeDurationMs: 2_500,
-    skillTargetRatio: 0.85,
+    skillTargetRatio: 1.0,
     skillPool: ['cane-split', 'chicken-swarm'],
   },
   'kru-james': {
@@ -201,12 +201,12 @@ export const BOSS_DIFFICULTY_CONFIGS: Record<BossRaidDifficulty, BossDifficultyC
     bossSpriteSrc: '/images/battle/boss-kru-james.png',
     minHp: 5_600,
     hpPerPlayer: 1_800,
-    shieldIntervalMs: 23_000,
-    skillFirstDelayMs: 7_500,
-    skillIntervalMs: 12_500,
-    skillDurationMs: 6_500,
+    shieldIntervalMs: 25_000,
+    skillFirstDelayMs: 3_500,
+    skillIntervalMs: 5_200,
+    skillDurationMs: 10_500,
     freezeDurationMs: 2_500,
-    skillTargetRatio: 0.9,
+    skillTargetRatio: 1.0,
     skillPool: ['trash-storm', 'teacher-shout'],
   },
   'kru-jin': {
@@ -221,12 +221,12 @@ export const BOSS_DIFFICULTY_CONFIGS: Record<BossRaidDifficulty, BossDifficultyC
     bossSpriteSrc: '/images/battle/boss-kru-jin.png',
     minHp: 6_000,
     hpPerPlayer: 1_950,
-    shieldIntervalMs: 22_000,
-    skillFirstDelayMs: 7_500,
-    skillIntervalMs: 12_000,
-    skillDurationMs: 6_800,
+    shieldIntervalMs: 24_000,
+    skillFirstDelayMs: 3_500,
+    skillIntervalMs: 5_000,
+    skillDurationMs: 11_000,
     freezeDurationMs: 2_500,
-    skillTargetRatio: 0.9,
+    skillTargetRatio: 1.0,
     skillPool: ['white-mist', 'choice-swap'],
   },
   'kru-bee': {
@@ -241,12 +241,12 @@ export const BOSS_DIFFICULTY_CONFIGS: Record<BossRaidDifficulty, BossDifficultyC
     bossSpriteSrc: '/images/battle/boss-kru-bee.png',
     minHp: 6_800,
     hpPerPlayer: 2_150,
-    shieldIntervalMs: 20_000,
-    skillFirstDelayMs: 7_000,
-    skillIntervalMs: 11_000,
-    skillDurationMs: 6_200,
+    shieldIntervalMs: 22_000,
+    skillFirstDelayMs: 3_200,
+    skillIntervalMs: 4_800,
+    skillDurationMs: 11_000,
     freezeDurationMs: 2_500,
-    skillTargetRatio: 0.95,
+    skillTargetRatio: 1.0,
     skillPool: ['strobe-blink', 'micro-q-mega-a'],
   },
   'kru-tae': {
@@ -261,14 +261,14 @@ export const BOSS_DIFFICULTY_CONFIGS: Record<BossRaidDifficulty, BossDifficultyC
     bossSpriteSrc: '/images/battle/boss-kru-tae.png',
     minHp: 7_500,
     hpPerPlayer: 3_000,
-    shieldIntervalMs: 19_000,
-    skillFirstDelayMs: 6_000,
-    skillIntervalMs: 9_500,
-    skillDurationMs: 7_200,
+    shieldIntervalMs: 22_000,
+    skillFirstDelayMs: 3_000,
+    skillIntervalMs: 4_200,
+    skillDurationMs: 12_000,
     freezeDurationMs: 3_000,
     skillTargetRatio: 1.0,
     healOnWrongHp: 780,
-    iceDelayMs: 2_000,
+    iceDelayMs: 2_600,
     skillPool: ['ice-slow-next', 'fire-burn-prompt', 'wind-swing', 'earth-bury'],
   },
 };
@@ -966,8 +966,11 @@ export function applyBossRaidAnswer(
   }
 
   if (isTeamUltimate) {
-    nextPendingSkill = null;
-    nextActiveSkill = null;
+    // Standard dragons get interrupted by Team Ultimate, while Special Teacher Bosses keep disrupting relentlessly!
+    if (cfg.category !== 'teacher') {
+      nextPendingSkill = null;
+      nextActiveSkill = null;
+    }
     const timeRem = state.endsAtMs ? Math.max(0, state.endsAtMs - input.nowMs) : 999_999;
     const critChance =
       state.bossPhase >= 2 || timeRem <= 60_000

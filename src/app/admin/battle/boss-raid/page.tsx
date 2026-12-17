@@ -462,13 +462,54 @@ export default function TeacherBossRaidPage() {
       }
 
       if (ev.type === 'player_answer') {
-        const res = applyBossRaidAnswer(cur, {
+        // Also advance boss skill/shield clock on incoming answers so Boss Skills NEVER stall even if host tab is throttled!
+        const ticked = tickBossRaid(cur, now);
+        const stateBeforeAnswer = ticked !== cur ? ticked : cur;
+        if (ticked !== cur) {
+          if (
+            ticked.pendingSkill &&
+            ticked.pendingSkill.startedAtMs !== cur.pendingSkill?.startedAtMs
+          ) {
+            busRef.current?.emit({
+              id: `warn-${ticked.pendingSkill.startedAtMs}`,
+              type: 'BOSS_SKILL_WARNING',
+              skillType: ticked.pendingSkill.type,
+              nameEn: ticked.pendingSkill.nameEn,
+              nameTh: ticked.pendingSkill.nameTh,
+              durationMs: ticked.pendingSkill.firesAtMs - ticked.pendingSkill.startedAtMs,
+              ts: now,
+            });
+          }
+          if (
+            ticked.activeSkill &&
+            ticked.activeSkill.startedAtMs !== cur.activeSkill?.startedAtMs
+          ) {
+            setBossCastTick((t) => t + 1);
+            busRef.current?.emit({
+              id: `cast-${ticked.activeSkill.startedAtMs}`,
+              type: 'BOSS_SKILL_CAST',
+              skillType: ticked.activeSkill.type,
+              nameEn: ticked.activeSkill.nameEn,
+              nameTh: ticked.activeSkill.nameTh,
+              targetCount: ticked.activeSkill.targetPlayerIds.length,
+              ts: now,
+            });
+          }
+        }
+
+        const res = applyBossRaidAnswer(stateBeforeAnswer, {
           playerId: ev.playerId,
           questionIndex: ev.questionIndex,
           choiceIndex: ev.choiceIndex,
           nowMs: now,
         });
-        if (!res.accepted) return;
+        if (!res.accepted) {
+          if (ticked !== cur) {
+            updateRaidState(ticked);
+            await broadcastHud(ticked, true);
+          }
+          return;
+        }
 
         updateRaidState(res.state);
         const player = res.state.players[ev.playerId];
@@ -635,6 +676,7 @@ export default function TeacherBossRaidPage() {
         }
 
         const mustForce =
+          ticked !== cur ||
           res.isShieldBreak ||
           res.isTeamUltimate ||
           res.bossHealedHp > 0 ||

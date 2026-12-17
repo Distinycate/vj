@@ -3,86 +3,97 @@
 import { motion } from 'framer-motion';
 
 /**
- * Modular, GPU-composited (pointer-events-none) mobile disruption overlays
+ * High-impact, GPU-composited (pointer-events-none) mobile disruption overlays
  * exclusively for Special Teacher Bosses in Boss Raid mode.
- * Mounted strictly while the matching Boss Skill is active (zero idle overhead).
+ * Engineered to genuinely challenge student focus & reading speed while staying 60fps.
  */
 
-// ── 1. KRU CHON: CANE SLASH LINE ─────────────────────────────────────────────
+// ── 1. KRU CHON: FIERY RATTAN CANE SLASH OVERLAY ─────────────────────────────
 export function CaneSplitOverlay() {
   return (
     <div className="absolute inset-0 z-30 pointer-events-none overflow-hidden">
+      {/* Animated whipping cane flashes slashing across question & choices */}
       <motion.div
-        initial={{ opacity: 0, scaleX: 0.2 }}
-        animate={{ opacity: [0.95, 0.55, 0.9], scaleX: 1 }}
-        transition={{ duration: 0.45, repeat: Infinity, repeatType: 'reverse' }}
-        className="absolute left-[-15%] right-[-15%] top-[24%] h-1.5 -rotate-6 bg-gradient-to-r from-transparent via-amber-300 to-transparent shadow-[0_0_18px_#f59e0b]"
+        initial={{ scaleX: 0, opacity: 1 }}
+        animate={{ scaleX: [0.1, 1.15, 1], opacity: [1, 0.95, 0.65, 1] }}
+        transition={{ duration: 0.7, repeat: Infinity, repeatType: 'reverse' }}
+        className="absolute left-[-15%] right-[-15%] top-[18%] h-2.5 -rotate-6 bg-gradient-to-r from-transparent via-amber-300 to-transparent shadow-[0_0_24px_#f59e0b]"
       />
       <motion.div
-        initial={{ opacity: 0, scaleX: 0.2 }}
-        animate={{ opacity: [0.85, 0.45, 0.85], scaleX: 1 }}
-        transition={{ duration: 0.5, delay: 0.15, repeat: Infinity, repeatType: 'reverse' }}
-        className="absolute left-[-15%] right-[-15%] top-[62%] h-1.5 rotate-3 bg-gradient-to-r from-transparent via-rose-400 to-transparent shadow-[0_0_18px_#ef4444]"
+        initial={{ scaleX: 0, opacity: 1 }}
+        animate={{ scaleX: [0.15, 1.15, 1], opacity: [0.95, 0.55, 1] }}
+        transition={{ duration: 0.65, delay: 0.2, repeat: Infinity, repeatType: 'reverse' }}
+        className="absolute left-[-15%] right-[-15%] top-[53%] h-2.5 rotate-3 bg-gradient-to-r from-transparent via-rose-400 to-transparent shadow-[0_0_24px_#ef4444]"
+      />
+      <motion.div
+        initial={{ scaleX: 0, opacity: 1 }}
+        animate={{ scaleX: [0.1, 1.1, 1], opacity: [0.9, 0.5, 0.95] }}
+        transition={{ duration: 0.6, delay: 0.35, repeat: Infinity, repeatType: 'reverse' }}
+        className="absolute left-[-15%] right-[-15%] top-[80%] h-2 -rotate-3 bg-gradient-to-r from-transparent via-amber-400 to-transparent shadow-[0_0_20px_#f59e0b]"
       />
     </div>
   );
 }
 
-// ── 2. KRU CHON: WALKING CHICKEN SWARM (ปล่อยไก่!) ───────────────────────────
+// ── 2. KRU CHON: MASSIVE WALKING CHICKEN SWARM (ปล่อยไก่เต็มจอ!) ─────────────
 const CHICKEN_LANES = [
-  { id: 'c1', top: '12%', fromLeft: true, duration: 2.6, delay: 0, scale: 1.08, quote: 'กุ๊กๆ!' },
-  { id: 'c2', top: '26%', fromLeft: false, duration: 2.3, delay: 0.35, scale: 0.95, quote: 'เอ้กอี๊เอ้ก!' },
-  { id: 'c3', top: '44%', fromLeft: true, duration: 2.1, delay: 0.15, scale: 1.15, quote: 'กะต๊าก!' },
-  { id: 'c4', top: '58%', fromLeft: false, duration: 2.5, delay: 0.6, scale: 1.05, quote: 'กุ๊กๆ!' },
-  { id: 'c5', top: '72%', fromLeft: true, duration: 2.2, delay: 0.45, scale: 1.12, quote: 'ไก่มาแล้ว!' },
-  { id: 'c6', top: '82%', fromLeft: false, duration: 2.4, delay: 0.85, scale: 0.98, quote: 'กะต๊าก!' },
+  { id: 'c1', top: '6%', fromLeft: true, duration: 2.3, delay: 0, scale: 1.28, quote: 'กุ๊กๆ!!' },
+  { id: 'c2', top: '14%', fromLeft: false, duration: 2.0, delay: 0.2, scale: 1.22, quote: 'เอ้กอี๊เอ้กๆ!' },
+  { id: 'c3', top: '28%', fromLeft: true, duration: 1.9, delay: 0.45, scale: 1.35, quote: 'กะต๊าก!!' },
+  { id: 'c4', top: '38%', fromLeft: false, duration: 2.2, delay: 0.1, scale: 1.3, quote: 'ไก่ครูชล!' },
+  { id: 'c5', top: '48%', fromLeft: true, duration: 1.85, delay: 0.3, scale: 1.38, quote: 'กุ๊กๆ!!' },
+  { id: 'c6', top: '56%', fromLeft: false, duration: 2.1, delay: 0.55, scale: 1.32, quote: 'บังคำตอบ!' },
+  { id: 'c7', top: '66%', fromLeft: true, duration: 2.0, delay: 0.15, scale: 1.35, quote: 'เอ้กอี๊เอ้ก!' },
+  { id: 'c8', top: '74%', fromLeft: false, duration: 1.9, delay: 0.4, scale: 1.28, quote: 'กะต๊าก!!' },
+  { id: 'c9', top: '82%', fromLeft: true, duration: 2.15, delay: 0.7, scale: 1.25, quote: 'กุ๊กๆ!!' },
+  { id: 'c10', top: '44%', fromLeft: false, duration: 1.65, delay: 0.85, scale: 1.45, quote: 'หนีไป!!' },
 ] as const;
 
 function AnimatedCartoonChicken({ flip }: { flip: boolean }) {
   return (
     <svg
       viewBox="0 0 120 110"
-      className="w-20 h-20 drop-shadow-[0_6px_10px_rgba(0,0,0,0.65)]"
+      className="w-28 h-28 drop-shadow-[0_8px_14px_rgba(0,0,0,0.85)]"
       style={{ transform: flip ? 'scaleX(-1)' : undefined }}
     >
       {/* Tail feathers */}
-      <path d="M26 52 Q6 24 14 60 Q4 66 24 72 Z" fill="#dc2626" stroke="#18181b" strokeWidth="4" />
+      <path d="M26 52 Q4 20 12 60 Q2 68 24 74 Z" fill="#dc2626" stroke="#18181b" strokeWidth="4.5" />
       {/* Plump body */}
-      <ellipse cx="58" cy="64" rx="34" ry="26" fill="#fef3c7" stroke="#18181b" strokeWidth="4" />
+      <ellipse cx="58" cy="64" rx="35" ry="27" fill="#fef3c7" stroke="#18181b" strokeWidth="4.5" />
       {/* Flapping wing */}
       <motion.path
-        d="M44 54 Q66 36 80 62 Q64 76 46 68 Z"
+        d="M44 54 Q66 34 82 62 Q64 78 46 68 Z"
         fill="#f59e0b"
         stroke="#18181b"
-        strokeWidth="4"
-        animate={{ rotate: [-14, 18, -14] }}
-        transition={{ duration: 0.26, repeat: Infinity, ease: 'easeInOut' }}
+        strokeWidth="4.5"
+        animate={{ rotate: [-22, 26, -22] }}
+        transition={{ duration: 0.2, repeat: Infinity, ease: 'easeInOut' }}
         style={{ originX: '48px', originY: '58px' }}
       />
       {/* Head */}
-      <circle cx="84" cy="40" r="19" fill="#fffbeb" stroke="#18181b" strokeWidth="4" />
+      <circle cx="84" cy="40" r="20" fill="#fffbeb" stroke="#18181b" strokeWidth="4.5" />
       {/* Red Comb */}
-      <path d="M72 22 Q78 4 86 16 Q94 6 96 24 Z" fill="#ef4444" stroke="#18181b" strokeWidth="3.5" />
-      {/* Beak & Goofy Fierce Eye */}
-      <polygon points="101,38 118,44 100,50" fill="#f59e0b" stroke="#18181b" strokeWidth="3" />
-      <circle cx="89" cy="36" r="4" fill="#18181b" />
-      {/* Walking Feet */}
+      <path d="M72 22 Q78 2 86 16 Q94 4 98 24 Z" fill="#ef4444" stroke="#18181b" strokeWidth="3.5" />
+      {/* Beak & Fierce Eye */}
+      <polygon points="101,37 120,44 100,51" fill="#f59e0b" stroke="#18181b" strokeWidth="3" />
+      <circle cx="89" cy="36" r="4.5" fill="#18181b" />
+      {/* Rapidly striding feet */}
       <motion.path
-        d="M48 88 L42 104 M42 104 L34 106 M42 104 L50 106"
+        d="M48 88 L40 105 M40 105 L31 107 M40 105 L49 107"
         stroke="#d97706"
-        strokeWidth="4.5"
+        strokeWidth="5"
         strokeLinecap="round"
-        animate={{ rotate: [-18, 22, -18] }}
-        transition={{ duration: 0.24, repeat: Infinity }}
+        animate={{ rotate: [-26, 28, -26] }}
+        transition={{ duration: 0.2, repeat: Infinity }}
         style={{ originX: '48px', originY: '88px' }}
       />
       <motion.path
-        d="M68 88 L74 104 M74 104 L66 106 M74 104 L82 106"
+        d="M68 88 L76 105 M76 105 L67 107 M76 105 L85 107"
         stroke="#d97706"
-        strokeWidth="4.5"
+        strokeWidth="5"
         strokeLinecap="round"
-        animate={{ rotate: [22, -18, 22] }}
-        transition={{ duration: 0.24, repeat: Infinity }}
+        animate={{ rotate: [28, -26, 28] }}
+        transition={{ duration: 0.2, repeat: Infinity }}
         style={{ originX: '68px', originY: '88px' }}
       />
     </svg>
@@ -95,19 +106,19 @@ export function ChickenSwarmOverlay() {
       {CHICKEN_LANES.map((c) => (
         <motion.div
           key={c.id}
-          initial={{ x: c.fromLeft ? '-28vw' : '112vw', y: 0 }}
+          initial={{ x: c.fromLeft ? '-35vw' : '115vw', y: 0 }}
           animate={{
-            x: c.fromLeft ? ['0vw', '115vw'] : ['105vw', '-28vw'],
-            y: [0, -10, 4, -8, 0],
+            x: c.fromLeft ? ['-30vw', '115vw'] : ['110vw', '-35vw'],
+            y: [0, -14, 6, -12, 0],
           }}
           transition={{
             x: { duration: c.duration, delay: c.delay, repeat: Infinity, ease: 'linear' },
-            y: { duration: 0.45, repeat: Infinity, ease: 'easeInOut' },
+            y: { duration: 0.36, repeat: Infinity, ease: 'easeInOut' },
           }}
           style={{ top: c.top, scale: c.scale }}
           className="absolute left-0 flex flex-col items-center will-change-transform"
         >
-          <span className="px-2 py-0.5 rounded-full bg-amber-300 text-slate-950 text-[10px] font-black shadow border border-amber-600 -mb-2">
+          <span className="px-2.5 py-0.5 rounded-full bg-amber-300 text-slate-950 text-xs font-black shadow-lg border-2 border-amber-700 -mb-3">
             {c.quote}
           </span>
           <AnimatedCartoonChicken flip={!c.fromLeft} />
@@ -117,35 +128,42 @@ export function ChickenSwarmOverlay() {
   );
 }
 
-// ── 3. KRU JAMES: TRASH STORM (เก็บขยะ!) ─────────────────────────────────────
+// ── 3. KRU JAMES: DENSE OVERFLOWING TRASH STORM (ถังขยะ & เศษขยะท่วมคำตอบ!) ─
 const TRASH_ITEMS = [
-  { id: 't1', left: '6%', top: '42%', size: 'text-5xl', icon: '🗑️', rot: [-16, 12, -16], dur: 2.1 },
-  { id: 't2', left: '54%', top: '46%', size: 'text-5xl', icon: '🗑️', rot: [14, -18, 14], dur: 2.3 },
-  { id: 't3', left: '22%', top: '56%', size: 'text-4xl', icon: '🗞️', rot: [-25, 25, -25], dur: 1.8 },
-  { id: 't4', left: '72%', top: '58%', size: 'text-4xl', icon: '🥤', rot: [20, -24, 20], dur: 1.9 },
-  { id: 't5', left: '12%', top: '74%', size: 'text-5xl', icon: '🛍️', rot: [-12, 18, -12], dur: 2.2 },
-  { id: 't6', left: '40%', top: '70%', size: 'text-5xl', icon: '🗑️', rot: [10, -14, 10], dur: 2.0 },
-  { id: 't7', left: '68%', top: '78%', size: 'text-4xl', icon: '🍌', rot: [-28, 22, -28], dur: 1.7 },
-  { id: 't8', left: '34%', top: '48%', size: 'text-4xl', icon: '📄', rot: [18, -22, 18], dur: 1.6 },
-  { id: 't9', left: '80%', top: '42%', size: 'text-4xl', icon: '🥫', rot: [-20, 20, -20], dur: 2.4 },
-  { id: 't10', left: '16%', top: '22%', size: 'text-4xl', icon: '🗞️', rot: [-18, 18, -18], dur: 2.0 },
-  { id: 't11', left: '72%', top: '20%', size: 'text-4xl', icon: '🥤', rot: [16, -20, 16], dur: 2.1 },
+  { id: 't1', left: '2%', top: '34%', size: 'text-7xl', icon: '🗑️', rot: [-18, 16, -18], dur: 1.7 },
+  { id: 't2', left: '34%', top: '38%', size: 'text-7xl', icon: '🗑️', rot: [16, -20, 16], dur: 1.9 },
+  { id: 't3', left: '66%', top: '35%', size: 'text-7xl', icon: '🗑️', rot: [-14, 20, -14], dur: 1.8 },
+  { id: 't4', left: '12%', top: '48%', size: 'text-6xl', icon: '🛍️', rot: [-25, 25, -25], dur: 1.5 },
+  { id: 't5', left: '48%', top: '50%', size: 'text-7xl', icon: '🗞️', rot: [22, -26, 22], dur: 1.6 },
+  { id: 't6', left: '78%', top: '52%', size: 'text-6xl', icon: '🥤', rot: [-24, 20, -24], dur: 1.7 },
+  { id: 't7', left: '4%', top: '64%', size: 'text-7xl', icon: '🗞️', rot: [18, -22, 18], dur: 1.8 },
+  { id: 't8', left: '28%', top: '62%', size: 'text-7xl', icon: '🗑️', rot: [-16, 18, -16], dur: 1.6 },
+  { id: 't9', left: '56%', top: '66%', size: 'text-7xl', icon: '🛍️', rot: [20, -18, 20], dur: 1.7 },
+  { id: 't10', left: '80%', top: '68%', size: 'text-6xl', icon: '🍌', rot: [-30, 28, -30], dur: 1.5 },
+  { id: 't11', left: '14%', top: '78%', size: 'text-7xl', icon: '🥫', rot: [24, -24, 24], dur: 1.65 },
+  { id: 't12', left: '42%', top: '80%', size: 'text-7xl', icon: '🗞️', rot: [-22, 22, -22], dur: 1.55 },
+  { id: 't13', left: '68%', top: '79%', size: 'text-7xl', icon: '🗑️', rot: [16, -18, 16], dur: 1.75 },
+  { id: 't14', left: '22%', top: '44%', size: 'text-6xl', icon: '📄', rot: [-28, 28, -28], dur: 1.4 },
+  { id: 't15', left: '60%', top: '44%', size: 'text-6xl', icon: '📦', rot: [14, -16, 14], dur: 1.85 },
+  { id: 't16', left: '8%', top: '12%', size: 'text-5xl', icon: '🗞️', rot: [-20, 22, -20], dur: 1.7 },
+  { id: 't17', left: '74%', top: '10%', size: 'text-5xl', icon: '🥤', rot: [20, -20, 20], dur: 1.8 },
+  { id: 't18', left: '38%', top: '56%', size: 'text-6xl', icon: '📦', rot: [-15, 15, -15], dur: 1.6 },
 ] as const;
 
 export function TrashStormOverlay() {
   return (
     <div className="absolute inset-0 z-30 pointer-events-none overflow-hidden">
-      {/* Subtle dusty orange trash-pile tint over the answer area */}
-      <div className="absolute inset-x-0 bottom-0 h-[66%] bg-gradient-to-t from-amber-950/65 via-orange-950/35 to-transparent" />
+      {/* Dense dirty amber/slate garbage haze specifically obscuring the answer grid */}
+      <div className="absolute inset-x-0 bottom-0 h-[72%] bg-gradient-to-t from-stone-950/88 via-amber-950/65 to-transparent backdrop-blur-[1.5px]" />
       {TRASH_ITEMS.map((item) => (
         <motion.div
           key={item.id}
-          initial={{ y: -40, opacity: 0 }}
+          initial={{ y: -30, opacity: 0.9 }}
           animate={{
-            y: [0, 14, -8, 10, 0],
-            x: [0, 8, -10, 6, 0],
+            y: [0, 20, -14, 16, 0],
+            x: [0, 14, -16, 10, 0],
             rotate: [...item.rot],
-            opacity: 0.96,
+            opacity: 1,
           }}
           transition={{
             duration: item.dur,
@@ -153,7 +171,7 @@ export function TrashStormOverlay() {
             ease: 'easeInOut',
           }}
           style={{ left: item.left, top: item.top }}
-          className={`absolute ${item.size} drop-shadow-[0_8px_12px_rgba(0,0,0,0.85)] select-none will-change-transform`}
+          className={`absolute ${item.size} drop-shadow-[0_10px_14px_rgba(0,0,0,0.95)] select-none will-change-transform`}
         >
           {item.icon}
         </motion.div>
@@ -162,91 +180,126 @@ export function TrashStormOverlay() {
   );
 }
 
-// ── 4. KRU JAMES: MEGA SHOUT DANMAKU (ตะโกนคำติดปาก!) ────────────────────────
+// ── 4. KRU JAMES: ALL-DIRECTION MEGA SHOUT DANMAKU (ตะโกนคำติดปากทุกทิศ!) ──
 const SHOUT_STREAMS = [
   {
     id: 's1',
     text: '📢 ผมบอกพวกคุณแล้ว!!',
-    top: '10%',
+    top: '8%',
     fromX: '105vw',
-    toX: '-120vw',
+    toX: '-130vw',
     fromY: '0vh',
-    toY: '6vh',
-    rot: -4,
-    dur: 2.7,
+    toY: '8vh',
+    rot: -5,
+    dur: 2.3,
     delay: 0,
-    cls: 'bg-orange-600/95 border-yellow-300 text-white text-xl',
+    cls: 'bg-orange-600 border-yellow-300 text-white text-2xl',
   },
   {
     id: 's2',
     text: '💢 นักเรียนครับ!!',
-    top: '28%',
-    fromX: '-95vw',
-    toX: '115vw',
+    top: '20%',
+    fromX: '-105vw',
+    toX: '120vw',
     fromY: '0vh',
-    toY: '-4vh',
-    rot: 5,
-    dur: 2.2,
-    delay: 0.25,
-    cls: 'bg-rose-600/95 border-white text-yellow-200 text-2xl',
+    toY: '-5vh',
+    rot: 6,
+    dur: 1.9,
+    delay: 0.15,
+    cls: 'bg-rose-600 border-white text-yellow-200 text-3xl',
   },
   {
     id: 's3',
     text: '🔥 คุณไม่ให้เกียรติผม ผมก็จะไม่ให้เกียรติคุณ!!',
-    top: '46%',
+    top: '36%',
     fromX: '110vw',
-    toX: '-155vw',
-    fromY: '-3vh',
-    toY: '5vh',
-    rot: -2,
-    dur: 3.3,
-    delay: 0.1,
-    cls: 'bg-red-700/95 border-amber-300 text-white text-lg',
+    toX: '-175vw',
+    fromY: '-4vh',
+    toY: '8vh',
+    rot: -3,
+    dur: 2.9,
+    delay: 0.05,
+    cls: 'bg-red-700 border-amber-300 text-white text-xl',
   },
   {
     id: 's4',
     text: '📢 ผมบอกพวกคุณแล้ว!!',
-    top: '63%',
-    fromX: '-115vw',
-    toX: '115vw',
-    fromY: '4vh',
-    toY: '-5vh',
-    rot: 4,
-    dur: 2.5,
-    delay: 0.65,
-    cls: 'bg-amber-500/95 border-slate-950 text-slate-950 text-xl',
+    top: '50%',
+    fromX: '-125vw',
+    toX: '125vw',
+    fromY: '6vh',
+    toY: '-8vh',
+    rot: 5,
+    dur: 2.1,
+    delay: 0.4,
+    cls: 'bg-amber-400 border-slate-950 text-slate-950 text-2xl',
   },
   {
     id: 's5',
     text: '💢 นักเรียนครับ!!',
-    top: '78%',
+    top: '64%',
     fromX: '105vw',
-    toX: '-110vw',
+    toX: '-120vw',
     fromY: '0vh',
-    toY: '-8vh',
-    rot: -6,
-    dur: 2.1,
-    delay: 0.45,
-    cls: 'bg-orange-700/95 border-yellow-200 text-white text-2xl',
+    toY: '-10vh',
+    rot: -7,
+    dur: 1.85,
+    delay: 0.25,
+    cls: 'bg-orange-700 border-yellow-200 text-white text-3xl',
   },
   {
     id: 's6',
     text: '🔥 คุณไม่ให้เกียรติผม ผมก็จะไม่ให้เกียรติคุณ!!',
-    top: '36%',
-    fromX: '-150vw',
-    toX: '120vw',
-    fromY: '12vh',
-    toY: '-14vh',
-    rot: -7,
-    dur: 3.4,
-    delay: 1.0,
-    cls: 'bg-slate-950/95 border-orange-400 text-orange-300 text-base',
+    top: '76%',
+    fromX: '-165vw',
+    toX: '125vw',
+    fromY: '10vh',
+    toY: '-12vh',
+    rot: -5,
+    dur: 3.0,
+    delay: 0.6,
+    cls: 'bg-slate-950 border-orange-400 text-orange-300 text-xl',
+  },
+  {
+    id: 's7',
+    text: '💢 นักเรียนครับ!!',
+    top: '2%',
+    fromX: '12vw',
+    toX: '28vw',
+    fromY: '-18vh',
+    toY: '115vh',
+    rot: 10,
+    dur: 2.2,
+    delay: 0.3,
+    cls: 'bg-red-600 border-yellow-200 text-white text-2xl',
+  },
+  {
+    id: 's8',
+    text: '📢 ผมบอกพวกคุณแล้ว!!',
+    top: '85%',
+    fromX: '18vw',
+    toX: '-12vw',
+    fromY: '18vh',
+    toY: '-115vh',
+    rot: -9,
+    dur: 2.4,
+    delay: 0.5,
+    cls: 'bg-orange-500 border-white text-slate-950 text-2xl',
   },
 ] as const;
 
 export function TeacherShoutOverlay() {
   return (
     <div className="absolute inset-0 z-30 pointer-events-none overflow-hidden">
+      {/* Pulsing center comic megaphone blast */}
+      <motion.div
+        animate={{ scale: [0.88, 1.08, 0.92], opacity: [0.92, 1, 0.85] }}
+        transition={{ duration: 0.65, repeat: Infinity, ease: 'easeInOut' }}
+        className="absolute left-1/2 top-[44%] -translate-x-1/2 -translate-y-1/2 px-4 py-2 rounded-2xl bg-red-600/90 border-4 border-yellow-300 text-white font-black text-lg sm:text-xl text-center shadow-[0_0_40px_rgba(239,68,68,0.9)] max-w-[92%]"
+      >
+        📢 นักเรียนครับ! ผมบอกพวกคุณแล้ว!!
+      </motion.div>
+
       {SHOUT_STREAMS.map((s) => (
         <motion.div
           key={s.id}
@@ -254,7 +307,7 @@ export function TeacherShoutOverlay() {
           animate={{ x: [s.fromX, s.toX], y: [s.fromY, s.toY] }}
           transition={{ duration: s.dur, delay: s.delay, repeat: Infinity, ease: 'linear' }}
           style={{ top: s.top, rotate: s.rot }}
-          className={`absolute left-0 whitespace-nowrap px-4 py-1.5 rounded-2xl border-2 font-black shadow-[0_8px_24px_rgba(0,0,0,0.85)] will-change-transform ${s.cls}`}
+          className={`absolute left-0 whitespace-nowrap px-4 py-2 rounded-2xl border-2 font-black shadow-[0_10px_28px_rgba(0,0,0,0.9)] will-change-transform ${s.cls}`}
         >
           {s.text}
         </motion.div>
@@ -263,21 +316,27 @@ export function TeacherShoutOverlay() {
   );
 }
 
-// ── 5. KRU JIN: SILENT WHITE MIST (หมอกขาวเสียงเบา) ──────────────────────────
+// ── 5. KRU JIN: THICK MILKY WHITE MIST (หมอกขาวหนานิ่งๆ บังตัวหนังสือ!) ────
 export function WhiteMistOverlay() {
   return (
-    <div className="absolute inset-0 z-20 pointer-events-none overflow-hidden">
-      <div className="absolute inset-0 bg-white/40 backdrop-blur-[2.5px]" />
+    <div className="absolute inset-0 z-30 pointer-events-none overflow-hidden">
+      {/* Dense frosted milky veil making dark cards & white text wash out */}
+      <div className="absolute inset-0 bg-white/75 backdrop-blur-[5.5px]" />
       <motion.div
-        animate={{ x: ['-12%', '12%', '-12%'], opacity: [0.68, 0.88, 0.68] }}
-        transition={{ duration: 4.2, repeat: Infinity, ease: 'easeInOut' }}
-        className="absolute -inset-x-16 top-[8%] h-[42%] rounded-full bg-[radial-gradient(ellipse_at_center,rgba(255,255,255,0.92),rgba(241,245,249,0.58)_55%,transparent_80%)]"
+        animate={{ x: ['-18%', '18%', '-18%'], opacity: [0.85, 0.98, 0.85] }}
+        transition={{ duration: 3.4, repeat: Infinity, ease: 'easeInOut' }}
+        className="absolute -inset-x-24 top-[2%] h-[48%] rounded-full bg-[radial-gradient(ellipse_at_center,rgba(255,255,255,0.98),rgba(241,245,249,0.85)_60%,transparent_88%)]"
       />
       <motion.div
-        animate={{ x: ['12%', '-12%', '12%'], opacity: [0.72, 0.9, 0.72] }}
-        transition={{ duration: 3.8, repeat: Infinity, ease: 'easeInOut' }}
-        className="absolute -inset-x-16 bottom-[6%] h-[52%] rounded-full bg-[radial-gradient(ellipse_at_center,rgba(255,255,255,0.9),rgba(226,232,240,0.6)_55%,transparent_80%)]"
+        animate={{ x: ['18%', '-18%', '18%'], opacity: [0.88, 0.98, 0.88] }}
+        transition={{ duration: 3.0, repeat: Infinity, ease: 'easeInOut' }}
+        className="absolute -inset-x-24 bottom-[2%] h-[58%] rounded-full bg-[radial-gradient(ellipse_at_center,rgba(255,255,255,0.98),rgba(226,232,240,0.86)_60%,transparent_88%)]"
       />
+      <div className="absolute bottom-3 inset-x-0 text-center">
+        <span className="px-3 py-1 rounded-full bg-slate-900/60 text-white text-[11px] font-bold tracking-wider">
+          🌫️ ชู่ว... ครูจินปล่อยหมอกขาว
+        </span>
+      </div>
     </div>
   );
 }
@@ -286,10 +345,16 @@ export function WhiteMistOverlay() {
 export function IceFrostOverlay({ delayRemainingMs }: { delayRemainingMs: number }) {
   return (
     <>
-      {/* Persistent icy frost rim while Ice Skill is active */}
-      <div className="absolute inset-0 z-25 pointer-events-none rounded-2xl border-[6px] border-sky-300/80 shadow-[inset_0_0_45px_rgba(56,189,248,0.65)]">
-        <div className="absolute top-0 inset-x-0 flex justify-around text-sky-200/90 text-xl select-none">
+      {/* Thick frozen crystal border & frost glaze while Ice Skill is active */}
+      <div className="absolute inset-0 z-25 pointer-events-none rounded-2xl border-[8px] border-sky-300/90 bg-sky-400/12 shadow-[inset_0_0_65px_rgba(56,189,248,0.85)]">
+        <div className="absolute top-0 inset-x-0 flex justify-around text-sky-100 text-2xl drop-shadow-[0_2px_6px_rgba(14,165,233,0.95)] select-none">
           <span>❄️</span>
+          <span>🧊</span>
+          <span>❄️</span>
+          <span>🧊</span>
+          <span>❄️</span>
+        </div>
+        <div className="absolute bottom-1 inset-x-0 flex justify-around text-sky-200/90 text-xl select-none">
           <span>🧊</span>
           <span>❄️</span>
           <span>🧊</span>
@@ -299,16 +364,16 @@ export function IceFrostOverlay({ delayRemainingMs }: { delayRemainingMs: number
 
       {/* Frost Cooldown Veil between questions (triggers on BOTH correct & wrong answers!) */}
       {delayRemainingMs > 0 && (
-        <div className="absolute inset-0 z-35 rounded-2xl bg-sky-950/88 backdrop-blur-md border-2 border-sky-300 flex flex-col items-center justify-center p-6 text-center space-y-2.5">
-          <div className="text-4xl animate-bounce">❄️🧊</div>
-          <div className="px-3 py-1 rounded-full bg-sky-400/25 border border-sky-300 text-sky-200 text-xs font-black tracking-widest">
-            FROST DELAY • ธาตุน้ำแข็งครูเต้
+        <div className="absolute inset-0 z-35 rounded-2xl bg-sky-950/92 backdrop-blur-md border-4 border-sky-300 flex flex-col items-center justify-center p-6 text-center space-y-3 shadow-[inset_0_0_60px_rgba(56,189,248,0.6)]">
+          <div className="text-5xl animate-bounce">❄️🧊❄️</div>
+          <div className="px-3.5 py-1 rounded-full bg-sky-400/25 border border-sky-300 text-sky-100 text-xs font-black tracking-widest">
+            FROST DELAY • น้ำแข็งเกาะครูเต้
           </div>
-          <div className="text-xl font-black text-white">
-            น้ำแข็งเกาะ! โจทย์ข้อต่อไปมาช้าลง...
+          <div className="text-2xl font-black text-white">
+            ติดน้ำแข็ง! โจทย์ข้อต่อไปมาช้าลง!
           </div>
-          <div className="text-base font-mono font-black text-sky-300">
-            ละลายใน {(delayRemainingMs / 1000).toFixed(1)} วินาที
+          <div className="text-lg font-mono font-black text-sky-300">
+            กำลังละลายใน {(delayRemainingMs / 1000).toFixed(1)} วินาที
           </div>
         </div>
       )}
@@ -320,13 +385,13 @@ export function IceFrostOverlay({ delayRemainingMs }: { delayRemainingMs: number
 export function WindGustOverlay() {
   return (
     <div className="absolute inset-0 z-25 pointer-events-none overflow-hidden">
-      {[18, 45, 68, 84].map((topPct, i) => (
+      {[14, 34, 52, 70, 86].map((topPct, i) => (
         <motion.div
           key={topPct}
-          animate={{ x: i % 2 === 0 ? ['-100%', '120%'] : ['120%', '-100%'] }}
-          transition={{ duration: 1.15 + i * 0.15, repeat: Infinity, ease: 'linear' }}
+          animate={{ x: i % 2 === 0 ? ['-100%', '130%'] : ['130%', '-100%'] }}
+          transition={{ duration: 0.85 + i * 0.12, repeat: Infinity, ease: 'linear' }}
           style={{ top: `${topPct}%` }}
-          className="absolute inset-x-0 h-1.5 bg-gradient-to-r from-transparent via-emerald-300/75 to-transparent blur-[1px]"
+          className="absolute inset-x-0 h-2 bg-gradient-to-r from-transparent via-emerald-300/85 to-transparent blur-[1px]"
         />
       ))}
     </div>
@@ -344,15 +409,19 @@ export function EarthBuryCurtain({ progress }: { progress: number }) {
       style={{ height: pct }}
       className="absolute inset-x-0 bottom-0 z-20 pointer-events-none transition-[height] duration-100 ease-linear overflow-hidden rounded-b-2xl"
     >
-      {/* Jagged muddy crest at top of rising earth */}
-      <div className="w-full h-3 bg-gradient-to-r from-amber-800 via-stone-700 to-amber-900 border-t-2 border-amber-500/80" />
-      {/* Thick opaque soil layer burying text */}
-      <div className="w-full h-full bg-gradient-to-b from-[#6b3e1b] via-[#4a2910] to-[#2b1708] flex items-center justify-center">
-        {clamped > 0.45 && (
-          <span className="text-[11px] font-black text-amber-200/85 tracking-wider px-2 text-center">
-            🪨 ดินกำลังถม ({Math.round(clamped * 100)}%) — รีบตอบก่อนมิด!
+      {/* Jagged rocky muddy crest at top of rising earth */}
+      <div className="w-full h-3.5 bg-gradient-to-r from-amber-700 via-stone-600 to-amber-800 border-t-2 border-amber-400" />
+      {/* Solid opaque mud/earth layer completely hiding buried text */}
+      <div className="w-full h-full bg-gradient-to-b from-[#6e3f19] via-[#4a280e] to-[#241205] flex items-center justify-center px-2">
+        {clamped >= 0.92 ? (
+          <span className="text-xs font-black text-amber-200 tracking-wide text-center animate-pulse">
+            🪨 ดินถมมิดแล้ว! เดาเลย!
           </span>
-        )}
+        ) : clamped > 0.35 ? (
+          <span className="text-[11px] font-black text-amber-200/90 tracking-wider text-center">
+            🪨 ดินกำลังถม ({Math.round(clamped * 100)}%)
+          </span>
+        ) : null}
       </div>
     </div>
   );

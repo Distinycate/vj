@@ -40,11 +40,11 @@ const CHAOS_MOVE_PATTERNS = [
   { x: [0, -34, 14, -28, 0], y: [0, -24, -14, 16, 0], rotate: [0, 5, -3, 4, 0], duration: 1.5 },
 ] as const;
 
-const FIRE_BURN_DURATION_MS = 2_800;
-const EARTH_BURY_START_MS = 350;
-const EARTH_BURY_DURATION_MS = 4_150;
-const CHOICE_SWAP_INITIAL_DELAY_MS = 1_400;
-const CHOICE_SWAP_INTERVAL_MS = 1_550;
+const FIRE_BURN_DURATION_MS = 1_800;
+const EARTH_BURY_START_MS = 0;
+const EARTH_BURY_DURATION_MS = 2_600;
+const CHOICE_SWAP_INITIAL_DELAY_MS = 700;
+const CHOICE_SWAP_INTERVAL_MS = 900;
 
 function shuffleSlotOrder(prev: number[]): number[] {
   const next = [...prev];
@@ -58,28 +58,31 @@ function shuffleSlotOrder(prev: number[]): number[] {
   return [prev[1], prev[2], prev[3], prev[0]];
 }
 
-/** Slices question or choice text cleanly in half (Kru Chon's Cane Cleave!) */
+/** Violently slices question or choice text in half with missing center gap (Kru Chon's Cane Cleave!) */
 function SplitHalfContent({ children }: { children: ReactNode }) {
   return (
     <span className="relative inline-block w-full">
       <span className="invisible block">{children}</span>
+      {/* Upper half cleaved far left & tilted */}
       <span
         aria-hidden="true"
-        className="absolute inset-0 block -translate-x-2 -translate-y-[2px]"
-        style={{ clipPath: 'inset(0 0 47% 0)' }}
+        className="absolute inset-0 block -translate-x-4 -translate-y-1.5 -rotate-2"
+        style={{ clipPath: 'inset(0 0 54% 0)' }}
       >
         {children}
       </span>
+      {/* Lower half cleaved far right & tilted opposite (center 10% literally cut away!) */}
       <span
         aria-hidden="true"
-        className="absolute inset-0 block translate-x-2 translate-y-[2px]"
-        style={{ clipPath: 'inset(51% 0 0 0)' }}
+        className="absolute inset-0 block translate-x-4 translate-y-1.5 rotate-2"
+        style={{ clipPath: 'inset(56% 0 0 0)' }}
       >
         {children}
       </span>
+      {/* Thick glowing crimson-gold cane slash scar across the split */}
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute left-[-4%] right-[-4%] top-1/2 h-[2px] -translate-y-1/2 bg-gradient-to-r from-transparent via-amber-300 to-transparent shadow-[0_0_8px_#f59e0b]"
+        className="pointer-events-none absolute left-[-8%] right-[-8%] top-1/2 h-[3px] -translate-y-1/2 -rotate-2 bg-gradient-to-r from-rose-500 via-amber-200 to-rose-500 shadow-[0_0_12px_#f59e0b]"
       />
     </span>
   );
@@ -129,12 +132,14 @@ export default function BossRaidMobile({
   const [pendingQIdx, setPendingQIdx] = useState<number | null>(null);
   const [skillRemainingMs, setSkillRemainingMs] = useState<number>(0);
   const [pendingSkillRemMs, setPendingSkillRemMs] = useState<number>(0);
+  const [localIceDelayMs, setLocalIceDelayMs] = useState<number>(0);
   const [choiceOrder, setChoiceOrder] = useState<number[]>([0, 1, 2, 3]);
   const [questionAgeMs, setQuestionAgeMs] = useState<number>(0);
 
   const unlockRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const skillDeadlineRef = useRef<number>(0);
   const pendingDeadlineRef = useRef<number>(0);
+  const localIceDeadlineRef = useRef<number>(0);
   const prevSkillKeyRef = useRef<string | null>(null);
   const questionShownAtRef = useRef<number>(Date.now());
 
@@ -144,7 +149,7 @@ export default function BossRaidMobile({
   const isMeTargeted = Boolean(
     hud.activeSkill &&
       hud.activeSkill.remainingMs > 0 &&
-      hud.activeSkill.targetPlayerIds.includes(playerId),
+      (diffCfg.skillTargetRatio >= 1 || hud.activeSkill.targetPlayerIds.includes(playerId)),
   );
 
   // Sync host-relative Boss Skill & Telegraph countdowns smoothly at 100ms
@@ -174,14 +179,15 @@ export default function BossRaidMobile({
     }
   }, [hud.pendingSkill]);
 
-  // Only run 100ms countdown interval when a Boss Skill or Telegraph is actually active (0 idle CPU/battery drain!)
-  const hasSkillTimers = Boolean(hud.activeSkill || hud.pendingSkill);
+  // Only run 100ms countdown interval when a Boss Skill, Telegraph, or local Frost Delay is active (0 idle drain!)
+  const hasSkillTimers = Boolean(hud.activeSkill || hud.pendingSkill || localIceDelayMs > 0);
   useEffect(() => {
     if (!hasSkillTimers) return;
     const id = setInterval(() => {
       const now = Date.now();
       setSkillRemainingMs(Math.max(0, skillDeadlineRef.current - now));
       setPendingSkillRemMs(Math.max(0, pendingDeadlineRef.current - now));
+      setLocalIceDelayMs(Math.max(0, localIceDeadlineRef.current - now));
     }, 100);
     return () => clearInterval(id);
   }, [hasSkillTimers]);
@@ -202,7 +208,16 @@ export default function BossRaidMobile({
     };
   }, []);
 
-  const hasAnyBossSkill = Boolean(hud.activeSkill && skillRemainingMs > 0);
+  // Zero-flicker active skill resolution (activates immediately on frame 0 when host broadcasts!)
+  const effectiveSkillRemMs = hud.activeSkill
+    ? skillRemainingMs > 0
+      ? skillRemainingMs
+      : hud.activeSkill.remainingMs
+    : 0;
+  const effectiveIceDelayMs = Math.max(iceDelayRemainingMs, localIceDelayMs);
+  const hasAnyBossSkill = Boolean(
+    hud.activeSkill && hud.activeSkill.remainingMs > 0 && effectiveSkillRemMs > 0,
+  );
   const activeSkillType: BossDisruptionType | null =
     hasAnyBossSkill && isMeTargeted && hud.activeSkill ? hud.activeSkill.type : null;
   const activeSkillMeta = activeSkillType ? BOSS_DISRUPTION_META[activeSkillType] : null;
@@ -251,7 +266,7 @@ export default function BossRaidMobile({
     if (hud.status !== 'playing' || !question) return;
     if (
       stunRemainingMs > 0 ||
-      iceDelayRemainingMs > 0 ||
+      effectiveIceDelayMs > 0 ||
       isBossFreezeLocked ||
       pendingQIdx === question.questionIndex
     ) {
@@ -263,6 +278,12 @@ export default function BossRaidMobile({
       setPendingQIdx(null);
       unlockRef.current = null;
     }, 2500);
+    // Immediate zero-latency Frost Delay feedback while Kru Tae's Ice Skill is active (host also enforces authoritatively!)
+    if (activeSkillType === 'ice-slow-next') {
+      const delayMs = diffCfg.iceDelayMs ?? 2_600;
+      localIceDeadlineRef.current = Date.now() + delayMs;
+      setLocalIceDelayMs(delayMs);
+    }
     onAnswer(question.questionIndex, originalChoiceIdx);
   };
 
@@ -332,7 +353,7 @@ export default function BossRaidMobile({
 
   // Playing Controller — PURELY Boss Skills + Question + 4 Answer Buttons!
   const isStunned = stunRemainingMs > 0;
-  const isIceDelayed = iceDelayRemainingMs > 0;
+  const isIceDelayed = effectiveIceDelayMs > 0;
   const isLocked =
     isStunned ||
     isIceDelayed ||
@@ -383,10 +404,10 @@ export default function BossRaidMobile({
     <motion.div
       animate={
         isTeacherShout
-          ? { x: [0, -3, 3, -2, 2, 0], y: [0, 2, -2, 1, 0] }
+          ? { x: [0, -6, 6, -5, 5, -3, 0], y: [0, 4, -4, 3, -3, 0] }
           : { x: 0, y: 0 }
       }
-      transition={isTeacherShout ? { duration: 0.35, repeat: Infinity } : { duration: 0.15 }}
+      transition={isTeacherShout ? { duration: 0.28, repeat: Infinity } : { duration: 0.15 }}
       className="min-h-[100dvh] bg-[#070914] text-white flex flex-col justify-between p-3 select-none relative overflow-hidden"
     >
       {/* ONLY Boss Skill Alert Strip (appears strictly when Boss telegraphs or casts a skill!) */}
@@ -404,7 +425,7 @@ export default function BossRaidMobile({
                 {activeSkillMeta.icon} สกิลบอส: {activeSkillMeta.shortTh}
               </span>
               <span className="font-mono text-[#FFD166] shrink-0">
-                {(skillRemainingMs / 1000).toFixed(1)}s
+                {(effectiveSkillRemMs / 1000).toFixed(1)}s
               </span>
             </div>
           ) : hud.pendingSkill && pendingSkillRemMs > 0 ? (
@@ -433,21 +454,21 @@ export default function BossRaidMobile({
           <motion.div
             animate={
               isStrobeBlink
-                ? { opacity: [1, 0.08, 1] }
+                ? { opacity: [1, 0, 0, 1] }
                 : { opacity: 1 }
             }
             transition={
               isStrobeBlink
-                ? { duration: 0.48, repeat: Infinity, ease: 'easeInOut' }
+                ? { duration: 0.46, times: [0, 0.22, 0.74, 1], repeat: Infinity, ease: 'linear' }
                 : { duration: 0.15 }
             }
             className={`relative overflow-hidden rounded-2xl border-2 text-center shadow-xl transition-all duration-300 ${
               isPromptBurned
-                ? 'border-orange-500/80 bg-gradient-to-b from-stone-950 via-red-950/60 to-black p-4'
+                ? 'border-orange-500 bg-gradient-to-b from-stone-950 via-red-950/75 to-black p-4'
                 : isFireBurn
-                ? 'border-orange-400 bg-[#1A0905] p-3.5 sm:p-5 shadow-[0_0_24px_rgba(239,68,68,0.45)]'
+                ? 'border-orange-400 bg-[#1A0905] p-3.5 sm:p-5 shadow-[0_0_28px_rgba(239,68,68,0.65)]'
                 : isMicroQMegaA
-                ? 'border-pink-500/80 bg-[#0D1022] px-2 py-1.5 scale-[0.54] origin-top -mb-5'
+                ? 'border-pink-500 bg-[#0D1022] px-1.5 py-1 scale-[0.38] origin-top -mb-10'
                 : 'border-slate-700 bg-[#0D1022] p-3.5 sm:p-5'
             }`}
           >
@@ -492,7 +513,7 @@ export default function BossRaidMobile({
                 <div
                   className={`font-black text-white mt-1.5 break-words ${
                     isMicroQMegaA
-                      ? 'text-[11px] leading-tight'
+                      ? 'text-[9px] leading-none'
                       : isHalfScreen
                       ? (question?.prompt.length ?? 0) > 30
                         ? 'text-sm leading-snug'
@@ -517,19 +538,9 @@ export default function BossRaidMobile({
             {isEarthBury && <EarthBuryCurtain progress={earthBuryProgress} />}
           </motion.div>
 
-          {/* 4 Giant Tactile Answer Buttons (Swings on Wind, Shuffles on Choice-Swap, Glides on Moving-Choices!) */}
-          <motion.div
-            animate={
-              isWindSwing
-                ? { x: ['-46%', '46%', '-46%'], rotate: [-6, 6, -6] }
-                : { x: 0, rotate: 0 }
-            }
-            transition={
-              isWindSwing
-                ? { duration: 2.25, repeat: Infinity, ease: 'easeInOut' }
-                : { duration: 0.2 }
-            }
-            className={`relative grid gap-2.5 flex-1 min-h-[260px] will-change-transform ${
+          {/* 4 Giant Tactile Answer Buttons (Swings wildly on Wind, Shuffles on Choice-Swap, Glides on Moving-Choices!) */}
+          <div
+            className={`relative grid gap-2.5 flex-1 min-h-[260px] ${
               isHalfScreen ? 'grid-cols-1' : 'grid-cols-2'
             }`}
           >
@@ -537,6 +548,7 @@ export default function BossRaidMobile({
               const choice = question?.choices?.[originalIdx] ?? '';
               const st = CHOICE_STYLES[originalIdx] ?? CHOICE_STYLES[0];
               const chaos = CHAOS_MOVE_PATTERNS[visualSlot % CHAOS_MOVE_PATTERNS.length];
+              const swingDir = visualSlot < 2 ? 1 : -1;
               return (
                 <motion.button
                   key={`${question?.id || 'rq'}-opt-${originalIdx}`}
@@ -545,7 +557,14 @@ export default function BossRaidMobile({
                   disabled={isLocked || !choice}
                   onClick={() => handleTap(originalIdx)}
                   animate={
-                    isMovingChoices
+                    isWindSwing
+                      ? {
+                          x: [`${-82 * swingDir}%`, `${82 * swingDir}%`, `${-82 * swingDir}%`],
+                          y: [16, -14, 16],
+                          rotate: [-14 * swingDir, 14 * swingDir, -14 * swingDir],
+                          opacity: 1,
+                        }
+                      : isMovingChoices
                       ? {
                           x: [...chaos.x],
                           y: [...chaos.y],
@@ -553,26 +572,29 @@ export default function BossRaidMobile({
                           opacity: 1,
                         }
                       : isStrobeBlink
-                      ? { x: 0, y: 0, rotate: 0, opacity: [1, 0.06, 1] }
+                      ? { x: 0, y: 0, rotate: 0, opacity: [0, 1, 1, 0] }
                       : { x: 0, y: 0, rotate: 0, opacity: 1 }
                   }
                   transition={
-                    isMovingChoices
+                    isWindSwing
+                      ? { duration: 1.75, repeat: Infinity, ease: 'easeInOut' }
+                      : isMovingChoices
                       ? { duration: chaos.duration, repeat: Infinity, ease: 'easeInOut' }
                       : isStrobeBlink
                       ? {
-                          duration: 0.52 + visualSlot * 0.04,
+                          duration: 0.46 + visualSlot * 0.03,
+                          times: [0, 0.25, 0.55, 1],
                           repeat: Infinity,
-                          ease: 'easeInOut',
+                          ease: 'linear',
                         }
-                      : { type: 'spring', stiffness: 420, damping: 28 }
+                      : { type: 'spring', stiffness: 460, damping: 26 }
                   }
-                  className={`relative overflow-hidden rounded-2xl border-b-4 flex flex-col items-center justify-center text-center gap-1.5 active:scale-95 cursor-pointer disabled:opacity-50 ${st.cls} ${
-                    isMicroQMegaA ? 'p-1 scale-[1.05]' : 'p-3'
+                  className={`relative overflow-hidden rounded-2xl border-b-4 flex flex-col items-center justify-center text-center gap-1.5 active:scale-95 cursor-pointer disabled:opacity-50 will-change-transform ${st.cls} ${
+                    isMicroQMegaA ? 'p-0.5 scale-[1.08]' : 'p-3'
                   } ${
                     isMovingChoices ? 'shadow-[0_0_20px_rgba(168,85,247,0.55)]' : ''
                   } ${
-                    isChoiceSwap ? 'ring-2 ring-slate-200/75' : ''
+                    isChoiceSwap ? 'ring-2 ring-slate-200/85 shadow-[0_0_18px_rgba(226,232,240,0.45)]' : ''
                   }`}
                 >
                   <span
@@ -585,7 +607,7 @@ export default function BossRaidMobile({
                   <span
                     className={`font-black break-words whitespace-normal w-full ${
                       isMicroQMegaA
-                        ? 'text-3xl sm:text-4xl leading-[0.9] tracking-tighter scale-y-125'
+                        ? 'text-5xl sm:text-6xl leading-[0.8] tracking-tighter scale-x-125 scale-y-150 break-all'
                         : isHalfScreen
                         ? 'text-xs leading-snug'
                         : choice.length > 26
@@ -601,7 +623,7 @@ export default function BossRaidMobile({
                 </motion.button>
               );
             })}
-          </motion.div>
+          </div>
         </div>
 
         {/* STANDARD BOSS OVERLAYS */}
@@ -629,7 +651,7 @@ export default function BossRaidMobile({
         {isWhiteMist && <WhiteMistOverlay />}
         {isWindSwing && <WindGustOverlay />}
         {(isIceSlowNext || isIceDelayed) && (
-          <IceFrostOverlay delayRemainingMs={iceDelayRemainingMs} />
+          <IceFrostOverlay delayRemainingMs={effectiveIceDelayMs} />
         )}
       </div>
 
