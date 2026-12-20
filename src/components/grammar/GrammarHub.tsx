@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
+import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import {
@@ -19,32 +20,41 @@ import { VJ_SPRING_GENTLE, panelVariants } from '@/lib/design/motion';
 import GrammarGamesGrid from './GrammarGamesGrid';
 import type { MasterySummary } from './GrammarFullLibrary';
 
-export type GrammarHubTab = 'exercises' | 'games' | 'bible';
+const LazyAdvancedLibrary = dynamic(() => import('./GrammarFullLibrary'), {
+  loading: () => (
+    <div className="vj-surface p-8 text-center text-sm text-slate-400">
+      กำลังโหลดคลังการเรียนขั้นสูง (A-M01–A-M12 / C1–C2)...
+    </div>
+  ),
+});
+
+export type GrammarHubTab = 'exercises' | 'games' | 'advanced' | 'bible';
 
 interface GrammarHubProps {
   initialTab: GrammarHubTab;
 }
 
 const HUB_TABS: Array<{
-  id: 'exercises' | 'games';
+  id: 'exercises' | 'games' | 'advanced';
   label: string;
   icon: React.ComponentType<{ className?: string }>;
 }> = [
   { id: 'exercises', label: 'บทเรียน & แบบฝึก (20 บท)', icon: ClipboardCheck },
   { id: 'games', label: 'เกมฝึกสนุก (4 เกม)', icon: Gamepad2 },
+  { id: 'advanced', label: 'การเรียนขั้นสูง (C1/C2)', icon: GraduationCap },
 ];
 
 export default function GrammarHub({ initialTab }: GrammarHubProps) {
   const router = useRouter();
-  const normalizedInitial: 'exercises' | 'games' =
-    initialTab === 'games' ? 'games' : 'exercises';
-  const [activeTab, setActiveTab] = useState<'exercises' | 'games'>(normalizedInitial);
+  const normalizedInitial: 'exercises' | 'games' | 'advanced' =
+    initialTab === 'games' ? 'games' : initialTab === 'advanced' ? 'advanced' : 'exercises';
+  const [activeTab, setActiveTab] = useState<'exercises' | 'games' | 'advanced'>(normalizedInitial);
   const [masteryMap, setMasteryMap] = useState<Record<string, MasterySummary>>({});
   const [selectedGameModule, setSelectedGameModule] = useState<string>('');
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
   useEffect(() => {
-    setActiveTab(initialTab === 'games' ? 'games' : 'exercises');
+    setActiveTab(initialTab === 'games' ? 'games' : initialTab === 'advanced' ? 'advanced' : 'exercises');
   }, [initialTab]);
 
   useEffect(() => {
@@ -65,7 +75,7 @@ export default function GrammarHub({ initialTab }: GrammarHubProps) {
     };
   }, []);
 
-  const switchTab = (tab: 'exercises' | 'games') => {
+  const switchTab = (tab: 'exercises' | 'games' | 'advanced') => {
     setActiveTab(tab);
     router.replace(`/grammar?tab=${tab}`, { scroll: false });
   };
@@ -499,6 +509,28 @@ export default function GrammarHub({ initialTab }: GrammarHubProps) {
                 </section>
 
                 <GrammarGamesGrid moduleId={selectedGameModule || undefined} hideSupplemental />
+              </motion.div>
+            )}
+
+            {activeTab === 'advanced' && (
+              <motion.div
+                key="advanced"
+                variants={panelVariants}
+                initial="initial"
+                animate="animate"
+                exit="exit"
+                className="space-y-4"
+              >
+                <div className="vj-surface-elevated p-5 border-indigo-500/30">
+                  <h2 className="text-lg font-bold text-white flex items-center gap-2">
+                    <GraduationCap className="w-5 h-5 text-indigo-300" />
+                    การเรียนขั้นสูง (A-M01–A-M12 / C1–C2)
+                  </h2>
+                  <p className="text-xs sm:text-sm text-slate-300 mt-1 leading-relaxed">
+                    แยกโหลดแบบ Dynamic Import (Lazy Loading) เพื่อไม่ให้มือถือของนักเรียนระดับพื้นฐานต้องโหลดเนื้อหาขั้นสูงล่วงหน้า
+                  </p>
+                </div>
+                <LazyAdvancedLibrary masteryMap={masteryMap} initialCurriculum="advanced" />
               </motion.div>
             )}
           </AnimatePresence>

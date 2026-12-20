@@ -20,10 +20,11 @@ export interface MasterySummary {
 
 interface GrammarFullLibraryProps {
   masteryMap: Record<string, MasterySummary>;
+  initialCurriculum?: GrammarCurriculumId;
 }
 
-export default function GrammarFullLibrary({ masteryMap }: GrammarFullLibraryProps) {
-  const [activeCurriculum, setActiveCurriculum] = useState<GrammarCurriculumId>('foundation');
+export default function GrammarFullLibrary({ masteryMap, initialCurriculum = 'foundation' }: GrammarFullLibraryProps) {
+  const [activeCurriculum, setActiveCurriculum] = useState<GrammarCurriculumId>(initialCurriculum);
   const [searchQuery, setSearchQuery] = useState('');
 
   const allPublished = useMemo(() => getAllKbLessons(false), []);

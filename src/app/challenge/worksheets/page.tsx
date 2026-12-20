@@ -15,9 +15,9 @@ import { VJ_SPRING_GENTLE } from '@/lib/design/motion';
 import { StatePanel } from '@/components/ui/StatePanel';
 
 const GRADES: Array<{ key: WorksheetGrade; label: string; sub: string }> = [
-  { key: 'M1', label: 'มัธยมศึกษาปีที่ 1', sub: 'ระดับ A2 • 18 บท' },
-  { key: 'M2', label: 'มัธยมศึกษาปีที่ 2', sub: 'ระดับ A2 • 19 บท' },
-  { key: 'M3', label: 'มัธยมศึกษาปีที่ 3', sub: 'ระดับ A2/B1 • 20 บท' },
+  { key: 'M1', label: 'ม.1', sub: 'ระดับ A2 • 18 บท' },
+  { key: 'M2', label: 'ม.2', sub: 'ระดับ A2 • 19 บท' },
+  { key: 'M3', label: 'ม.3', sub: 'ระดับ A2/B1 • 20 บท' },
 ];
 
 export default function WorksheetsHubPage() {
@@ -112,7 +112,7 @@ export default function WorksheetsHubPage() {
               className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-emerald-400/60 to-transparent"
             />
             <div className="space-y-1.5">
-              <span className="inline-block text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-emerald-300">
+              <span className="inline-block text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-emerald-300">
                 OXFORD 3000 A2 • 10 QUESTIONS / ROUND
               </span>
               <h1 className="vj-heading text-xl sm:text-2xl font-bold text-white">

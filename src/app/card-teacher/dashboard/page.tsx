@@ -32,7 +32,7 @@ export default function CardTeacherDashboardPage() {
           <h1 className="text-2xl font-black">ยังไม่ได้เข้าสู่ระบบการ์ด</h1>
           <p className="text-slate-400 mt-2">บัญชีครูการ์ดแยกจากระบบแอดมินและระบบวิเคราะห์การเรียน</p>
           <button onClick={() => window.location.href = '/card-teacher'} className="w-full mt-6 py-3 bg-fuchsia-500 rounded-xl font-bold flex items-center justify-center gap-2">
-            <LogIn className="w-5 h-5" /> สมัครหรือเข้าสู่ระบบการ์ด
+            <LogIn className="w-5 h-5" /> เข้าสู่ระบบครูการ์ด
           </button>
           <button onClick={() => window.location.href = '/'} className="w-full mt-2 py-3 bg-slate-800 rounded-xl font-bold flex items-center justify-center gap-2">
             <ArrowLeft className="w-4 h-4" /> กลับหน้าเข้าใช้งานหลัก

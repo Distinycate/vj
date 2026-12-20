@@ -484,9 +484,9 @@ export default function Home() {
             <button 
               type="button" 
               onClick={() => window.location.href = '/card-teacher'} 
-              className="w-full min-h-[58px] py-4 px-5 rounded-2xl bg-gradient-to-r from-fuchsia-600 via-purple-600 to-pink-600 hover:from-fuchsia-500 hover:to-pink-500 text-white font-black text-sm sm:text-base transition-all shadow-2xl shadow-fuchsia-600/40 hover:shadow-fuchsia-500/60 flex items-center justify-center gap-2.5 border-2 border-fuchsia-300/60 mt-1 hover:scale-[1.02] active:scale-[0.98]"
+              className="w-full min-h-11 py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 hover:text-white font-semibold text-xs sm:text-sm transition-colors flex items-center justify-center gap-2 mt-1 cursor-pointer vj-focus"
             >
-              <Sparkles className="w-5 h-5 text-yellow-300 shrink-0 animate-pulse" />
+              <Sparkles className="w-4 h-4 text-fuchsia-300 shrink-0" />
               <span>🃏 ระบบการ์ดคำศัพท์สำหรับคุณครู (สรุปผล/จัดการ) &rarr;</span>
             </button>
           </div>

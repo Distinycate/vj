@@ -29,6 +29,7 @@ import FeaturedEventBanners from '@/components/dashboard/FeaturedEventBanners';
 const SpacedRepetitionTab = dynamic(() => import('@/components/dashboard/SpacedRepetitionTab'));
 const WordCollectionTab = dynamic(() => import('@/components/dashboard/WordCollectionTab'));
 import CefrFourSkillsHubCard from '@/components/CefrFourSkillsHubCard';
+import TodayMissionStrip from '@/components/dashboard/TodayMissionStrip';
 
 const CARD_RARITY_RANK: Record<string, number> = { N: 0, R: 1, SR: 2, SSR: 3, UR: 4 };
 
@@ -885,7 +886,24 @@ export default function Dashboard() {
               exit={{ opacity: 0, y: -10 }}
               className="space-y-6 text-left"
             >
+              <TodayMissionStrip
+                pretestDone={Boolean(progress?.pretest_date)}
+                currentStage={progress?.current_stage || 1}
+                reviewCount={reviewWords.length}
+                hasRemedial={false}
+                isExternal={isExternalUser}
+                onOpenPretest={() => { setScreen(progress?.pretest_date ? 'posttest' : 'dashboard'); }}
+                onContinueStage={() => {
+                  const stageNum = Math.min(100, Math.max(1, progress?.current_stage || 1));
+                  useAppStore.getState().setSelectedStageNumber(stageNum);
+                  setScreen('study');
+                }}
+                onOpenReview={() => setActiveTab('review')}
+                onOpenCards={() => setShowCardCenter(true)}
+              />
+
               {/* V3 Progression Error Banner (fail-closed) */}
+              <div id="vocab-quest-map" className="scroll-mt-20" />
               {v3Progression.error && (
                 <div className="glass-card border-amber-500/50 p-4 mb-4 text-center">
                   <p className="text-amber-400 text-sm font-bold">

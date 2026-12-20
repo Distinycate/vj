@@ -40,28 +40,33 @@ type MenuItem = { label: string; icon: LucideIcon } & (
 );
 
 const groups: { label: string; items: MenuItem[] }[] = [
-  { label: 'นักเรียนและห้องเรียน', items: [
+  { label: 'โหมดสอนขึ้นจอ (Classroom Screen)', items: [
+    { href: '/admin/teach', label: 'กระดานสอนหน้าห้อง (Smart Teach)', icon: GraduationCap },
+    { href: '/admin/battle/boss-raid', label: 'สนามบอสยกห้อง (Boss Raid)', icon: Swords },
+    { href: '/admin/battle', label: 'เกมดวลท้ายคาบ (Live Arcade)', icon: Swords },
+    { href: '/admin/onet/tv', label: 'จอติวข้อสอบสด (O-NET Live TV)', icon: Target },
+    { href: '/admin/cards', label: 'จอประกาศการ์ด (Card Live)', icon: Gift },
+  ] },
+  { label: 'เรดาร์ติดตามเด็ก (Student Radar)', items: [
     { section: 'school-overview', label: 'ภาพรวมโรงเรียน', icon: LayoutDashboard },
     { section: 'students', label: 'รายชื่อนักเรียน', icon: Users },
     { section: 'overview', label: 'สถิติห้องเรียน', icon: Activity },
     { section: 'weak-words', label: 'คำศัพท์ที่ตอบผิด', icon: BookOpen },
     { section: 'risks', label: 'นักเรียนที่ต้องติดตาม', icon: AlertTriangle },
   ] },
-  { label: 'การสอนและวัดผล', items: [
-    { href: '/admin/teach', label: 'โหมดสอน Grammar (หน้าชั้น)', icon: GraduationCap },
-    { href: '/admin/grammar', label: 'คะแนนแบบฝึกไวยากรณ์', icon: BookOpen },
-    { href: '/admin/worksheets', label: 'แบบฝึกหัดคำศัพท์', icon: BookOpen },
-    { section: 'onet', label: 'วิเคราะห์ผล O-NET', icon: Target },
+  { label: 'ศูนย์ข้อมูลวิจัย & วัดผล', items: [
     { section: 'pre-post', label: 'คะแนนก่อน–หลังเรียน', icon: Activity },
     { section: 'term-archive', label: 'ผลย้อนหลังและข้อมูลวิจัย', icon: Archive },
+    { section: 'onet', label: 'วิเคราะห์ผล O-NET', icon: Target },
+    { href: '/admin/grammar', label: 'คะแนนแบบฝึกไวยากรณ์', icon: BookOpen },
+    { href: '/admin/worksheets', label: 'แบบฝึกหัดคำศัพท์', icon: BookOpen },
   ] },
-  { label: 'กิจกรรมและการ์ด', items: [
-    { href: '/admin/battle', label: 'Live Battle Arena', icon: Swords },
+  { label: 'งานซ่อมเสริม การ์ด & ทีม', items: [
     { section: 'events', label: 'กิจกรรมและแก้ 0/ร', icon: CalendarDays },
     { section: 'teams', label: 'Team Battle', icon: Trophy },
-    { href: '/admin/cards', label: 'จัดการการ์ด', icon: Gift },
+    { href: '/admin/cards', label: 'จัดการการ์ด (ครู/ครูการ์ด)', icon: Gift },
   ] },
-  { label: 'จัดการระบบ', items: [
+  { label: 'ตั้งค่าระบบ (Control Center)', items: [
     { href: '/admin/external-network', label: 'โรงเรียนเครือข่าย', icon: Globe2 },
     { href: '/admin/audit', label: 'ตรวจสอบคลังคำศัพท์', icon: ShieldAlert },
     { section: 'settings', label: 'ตั้งค่าระบบ', icon: Settings },

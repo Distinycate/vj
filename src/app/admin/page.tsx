@@ -19,17 +19,18 @@ import {
 import { calculateLearningGain, calculateRiskScore, getRiskLevel, getProgressTrend, calculateClassroomWeakestSkill, calculateStudentSkillRadar } from '@/utils/analyticsUtils';
 import { generateStudentInsight } from '@/utils/aiTeacherInsight';
 
-import TeamLeaderboard from '@/components/TeamLeaderboard';
-import SeasonManager from '@/components/admin/SeasonManager';
-import SchoolLevelDashboard from '@/components/admin/SchoolLevelDashboard';
-import ClassLevelAnalytics from '@/components/admin/ClassLevelAnalytics';
-import IndividualStudentProfile from '@/components/admin/IndividualStudentProfile';
-import EventAnalyticsTab from '@/components/admin/EventAnalyticsTab';
-import SettingsTab from '@/components/admin/SettingsTab';
-import EditStudentModal from '@/components/admin/EditStudentModal';
-import IndividualComparisonTable from '@/components/admin/IndividualComparisonTable';
-import TermArchiveTab from '@/components/admin/TermArchiveTab';
-import OnetAnalyticsManager from '@/components/admin/OnetAnalyticsManager';
+import dynamic from 'next/dynamic';
+const TeamLeaderboard = dynamic(() => import('@/components/TeamLeaderboard'));
+const SeasonManager = dynamic(() => import('@/components/admin/SeasonManager'));
+const SchoolLevelDashboard = dynamic(() => import('@/components/admin/SchoolLevelDashboard'));
+const ClassLevelAnalytics = dynamic(() => import('@/components/admin/ClassLevelAnalytics'));
+const IndividualStudentProfile = dynamic(() => import('@/components/admin/IndividualStudentProfile'));
+const EventAnalyticsTab = dynamic(() => import('@/components/admin/EventAnalyticsTab'));
+const SettingsTab = dynamic(() => import('@/components/admin/SettingsTab'));
+const EditStudentModal = dynamic(() => import('@/components/admin/EditStudentModal'));
+const IndividualComparisonTable = dynamic(() => import('@/components/admin/IndividualComparisonTable'));
+const TermArchiveTab = dynamic(() => import('@/components/admin/TermArchiveTab'));
+const OnetAnalyticsManager = dynamic(() => import('@/components/admin/OnetAnalyticsManager'));
 import AdminSidebar, { adminSectionLabel, type AdminSection } from '@/components/admin/AdminSidebar';
 import { buildAdminHref, buildAdminSubpageHref, parseAdminLocationState } from '@/lib/adminNavigation';
 

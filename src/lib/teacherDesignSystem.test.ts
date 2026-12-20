@@ -2,9 +2,9 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 
-test('root layout loads Thai Google Fonts (Anuphan + Mitr), sets lang="th", and mounts Sonner toaster', () => {
+test('root layout loads looped Thai Google Fonts (IBM Plex Sans Thai Looped + Nunito), sets lang="th", and mounts Sonner toaster', () => {
   const layout = readFileSync('src/app/layout.tsx', 'utf8');
-  assert.match(layout, /import\s*\{\s*Anuphan,\s*Mitr\s*\}\s*from\s*["']next\/font\/google["']/);
+  assert.match(layout, /import\s*\{\s*IBM_Plex_Sans_Thai_Looped,\s*Nunito\s*\}\s*from\s*["']next\/font\/google["']/);
   assert.match(layout, /lang="th"/);
   assert.match(layout, /<ToasterProvider\s*\/>/);
 });

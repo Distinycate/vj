@@ -22,6 +22,8 @@ import {
   VolumeX,
 } from 'lucide-react';
 import { NATIONAL_BENCHMARKS } from '@/data/onet/onetData';
+import TeacherSessionGuard from '@/components/teacher/TeacherSessionGuard';
+import LivePollOverlay from '@/components/teacher/LivePollOverlay';
 
 interface StudentInfo {
   id: string;
@@ -820,7 +822,10 @@ export default function OnetTvScoreboardPage() {
         </div>
       }
     >
-      <OnetTvScoreboardInner />
+      <TeacherSessionGuard>
+        <OnetTvScoreboardInner />
+        <LivePollOverlay contextLabel="O-NET Live TV" />
+      </TeacherSessionGuard>
     </Suspense>
   );
 }
