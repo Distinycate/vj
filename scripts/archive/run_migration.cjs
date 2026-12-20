@@ -8,7 +8,7 @@ const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PU
 const supabase = createClient(supabaseUrl, supabaseKey);
 
 async function run() {
-  const sql = fs.readFileSync('MIGRATION_VOCAB_JOURNEY_V5.sql', 'utf8');
+  const sql = fs.readFileSync('supabase/legacy/MIGRATION_VOCAB_JOURNEY_V5.sql', 'utf8');
   
   // Since we can't execute raw SQL directly through supabase-js client via anon key,
   // we might need to use RPC, but we can't create an RPC from supabase-js unless we have pg connection string.

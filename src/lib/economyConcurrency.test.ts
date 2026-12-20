@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import crypto from 'node:crypto';
 
-const migrationSql = readFileSync('MIGRATION_USER_SESSIONS_AND_HARDENING.sql', 'utf8');
+const migrationSql = readFileSync('supabase/legacy/MIGRATION_USER_SESSIONS_AND_HARDENING.sql', 'utf8');
 const shopRoute = readFileSync('src/app/api/shop/purchase/route.ts', 'utf8');
 const gameCompleteRoute = readFileSync('src/app/api/game/complete/route.ts', 'utf8');
 const eventRewardRoute = readFileSync('src/app/api/events/reward/route.ts', 'utf8');

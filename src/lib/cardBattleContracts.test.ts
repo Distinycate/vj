@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
-const migration = readFileSync(new URL('../../MIGRATION_CARD_BATTLE.sql', import.meta.url), 'utf8');
+const migration = readFileSync(new URL('../../supabase/legacy/MIGRATION_CARD_BATTLE.sql', import.meta.url), 'utf8');
 
 test('card battle migration exposes every atomic workflow RPC', () => {
   for (const functionName of [

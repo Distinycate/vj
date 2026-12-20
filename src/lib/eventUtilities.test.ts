@@ -85,7 +85,7 @@ describe('Event Utilities - Scoring', () => {
 
 test('event workflow supports the internal student session and records wrong answers', () => {
   const service = readFileSync(new URL('../services/verbEventService.ts', import.meta.url), 'utf8');
-  const migration = readFileSync(new URL('../../MIGRATION_EVENT_CENTER.sql', import.meta.url), 'utf8');
+  const migration = readFileSync(new URL('../../supabase/legacy/MIGRATION_EVENT_CENTER.sql', import.meta.url), 'utf8');
   assert.match(service, /\.eq\('user_id', studentId\)/);
   assert.match(service, /wrong_count/);
   assert.match(service, /total_questions/);

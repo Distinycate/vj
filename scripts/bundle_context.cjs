@@ -3,15 +3,15 @@ const path = require('path');
 
 const filesToInclude = [
   { title: "README", path: "README.md" },
-  { title: "AI Context", path: "AI_CONTEXT.md" },
-  { title: "Card Battle AI Handoff", path: "AI_HANDOFF_CARD_BATTLE.md" },
+  { title: "AI Context", path: "docs/handoffs/AI_CONTEXT.md" },
+  { title: "Card Battle AI Handoff", path: "docs/handoffs/AI_HANDOFF_CARD_BATTLE.md" },
   { title: "Academic Summary", path: "/Users/distinycate/.gemini/antigravity-ide/brain/e45066d0-793b-4468-bc65-8ea66247b982/vocab_journey_academic_summary.md", absolute: true },
   
   // Database Schemas & Migrations
-  { title: "Base Schema", path: "SUPABASE_SCHEMA.sql" },
-  { title: "Team Battle Migration", path: "MIGRATION_TEAM_BATTLE_FIX.sql" },
-  { title: "Card Battle Migration", path: "MIGRATION_CARD_BATTLE.sql" },
-  { title: "Card Admin Dashboard Migration", path: "MIGRATION_CARD_ADMIN_DASHBOARD.sql" },
+  { title: "Base Schema", path: "supabase/legacy/SUPABASE_SCHEMA.sql" },
+  { title: "Team Battle Migration", path: "supabase/legacy/MIGRATION_TEAM_BATTLE_FIX.sql" },
+  { title: "Card Battle Migration", path: "supabase/legacy/MIGRATION_CARD_BATTLE.sql" },
+  { title: "Card Admin Dashboard Migration", path: "supabase/legacy/MIGRATION_CARD_ADMIN_DASHBOARD.sql" },
   { title: "System Reset RPC", path: "scripts/add_reset_rpc.sql" },
   { title: "Team Battle Rewards Logic", path: "scripts/update_team_battle_rewards.sql" },
   { title: "Force Pretest Logic", path: "scripts/force_pretest_retake.sql" },

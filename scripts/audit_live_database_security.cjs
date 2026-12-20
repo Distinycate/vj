@@ -12,7 +12,7 @@ console.log('================================================================');
 console.log('FINAL RE-AUDIT B: LIVE DATABASE PERMISSION & RLS VERIFICATION');
 console.log('================================================================');
 
-const sqlPath = path.join(process.cwd(), 'AUDIT_LIVE_DATABASE_SECURITY.sql');
+const sqlPath = path.join(process.cwd(), 'supabase/legacy/AUDIT_LIVE_DATABASE_SECURITY.sql');
 if (!fs.existsSync(sqlPath)) {
   console.error('Missing AUDIT_LIVE_DATABASE_SECURITY.sql');
   process.exit(1);

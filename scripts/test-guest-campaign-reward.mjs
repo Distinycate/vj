@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 const { PGlite } = await import(process.env.PGLITE_MODULE || '@electric-sql/pglite');
 const db = new PGlite();
 const sql = await readFile(new URL('../supabase/migrations/20261124121500_campaign_guest_reward_guard.sql', import.meta.url), 'utf8');
-const v3 = await readFile(new URL('../MIGRATION_RANK_AND_PASS_SCORE_UPDATE.sql', import.meta.url), 'utf8');
+const v3 = await readFile(new URL('../supabase/legacy/MIGRATION_RANK_AND_PASS_SCORE_UPDATE.sql', import.meta.url), 'utf8');
 const id = n => '00000000-0000-4000-8000-' + String(n).padStart(12, '0');
 const answers = count => JSON.stringify(Array.from({ length: 10 }, (_, i) => ({
   word_id: id(100 + i), is_correct: i < count, response_time_ms: 1000,

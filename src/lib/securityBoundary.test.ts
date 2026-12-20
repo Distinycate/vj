@@ -4,7 +4,7 @@ import test from 'node:test';
 import crypto from 'node:crypto';
 import { calculateNormalizedGain, formatNormalizedGain } from '../utils/analyticsUtils.ts';
 
-const migrationSql = readFileSync('MIGRATION_USER_SESSIONS_AND_HARDENING.sql', 'utf8');
+const migrationSql = readFileSync('supabase/legacy/MIGRATION_USER_SESSIONS_AND_HARDENING.sql', 'utf8');
 const loginRoute = readFileSync('src/app/api/auth/login/route.ts', 'utf8');
 const logoutRoute = readFileSync('src/app/api/auth/logout/route.ts', 'utf8');
 const gameCompleteRoute = readFileSync('src/app/api/game/complete/route.ts', 'utf8');

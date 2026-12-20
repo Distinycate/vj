@@ -11,7 +11,7 @@ try {
   await db.exec(`CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role;
     CREATE TABLE classrooms(id uuid PRIMARY KEY); CREATE TABLE teachers(id uuid PRIMARY KEY);
     CREATE TABLE students(id uuid PRIMARY KEY); INSERT INTO students VALUES ('${id(2)}');`);
-  await db.exec(await readFile(new URL('../MIGRATION_REMEDIAL_EVENT_RUNS.sql', import.meta.url), 'utf8'));
+  await db.exec(await readFile(new URL('../supabase/legacy/MIGRATION_REMEDIAL_EVENT_RUNS.sql', import.meta.url), 'utf8'));
   await db.exec(`INSERT INTO event_runs(id, template_id, title) VALUES ('${id(1)}','fixture','Fixture');
     INSERT INTO event_participants(event_run_id, student_id,target_stages) VALUES ('${id(1)}','${id(2)}',2);`);
   await db.exec(await readFile(new URL('../supabase/migrations/20261124120000_atomic_remedial_stage.sql', import.meta.url), 'utf8'));

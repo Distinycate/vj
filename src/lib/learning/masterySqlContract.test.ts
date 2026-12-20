@@ -9,7 +9,7 @@ import {
 } from './masteryModel.ts';
 
 test('SQL Migration matches TypeScript Reference Model contract', () => {
-  const sqlPath = path.join(process.cwd(), 'MIGRATION_MASTERY_V2.sql');
+  const sqlPath = path.join(process.cwd(), 'supabase/legacy/MIGRATION_MASTERY_V2.sql');
   assert.ok(fs.existsSync(sqlPath), 'MIGRATION_MASTERY_V2.sql must exist');
 
   const sqlContent = fs.readFileSync(sqlPath, 'utf8');

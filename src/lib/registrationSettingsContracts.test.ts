@@ -6,7 +6,7 @@ const settingsSource = readFileSync('src/components/admin/SettingsTab.tsx', 'utf
 const adminSystemApi = readFileSync('src/app/api/admin/system/route.ts', 'utf8');
 const homeSource = readFileSync('src/app/page.tsx', 'utf8');
 const adminSource = readFileSync('src/app/admin/page.tsx', 'utf8');
-const migrationSource = readFileSync('MIGRATION_REGISTRATION_SETTINGS_FIX.sql', 'utf8');
+const migrationSource = readFileSync('supabase/legacy/MIGRATION_REGISTRATION_SETTINGS_FIX.sql', 'utf8');
 
 test('registration toggle routes through authenticated admin API and calls custom teacher RPC with session subjectId', () => {
   assert.match(settingsSource, /\/api\/admin\/system/);

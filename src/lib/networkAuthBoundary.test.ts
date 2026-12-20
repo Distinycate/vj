@@ -17,7 +17,7 @@ const aiInsightRoute = readFileSync(new URL('../app/api/ai-insight/route.ts', im
 const networkClassroomsRoute = readFileSync(new URL('../app/api/network/classrooms/route.ts', import.meta.url), 'utf8');
 const networkStudentsRoute = readFileSync(new URL('../app/api/network/students/route.ts', import.meta.url), 'utf8');
 const networkResetPasswordRoute = readFileSync(new URL('../app/api/network/students/reset-password/route.ts', import.meta.url), 'utf8');
-const migrationSql = readFileSync(new URL('../../MIGRATION_ADD_TEACHER_TYPE.sql', import.meta.url), 'utf8');
+const migrationSql = readFileSync(new URL('../../supabase/legacy/MIGRATION_ADD_TEACHER_TYPE.sql', import.meta.url), 'utf8');
 
 test('1. Additive Migration specifies teacher_type column with default INTERNAL', () => {
   assert.match(migrationSql, /ALTER TABLE public\.teachers/);

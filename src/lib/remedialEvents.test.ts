@@ -108,7 +108,7 @@ test('Stage route GET sanitizes questions to never leak correctIndex or answer t
 });
 
 test('Database migration contains event_runs, event_participants, and event_progress definitions', () => {
-  const migration = readFileSync(new URL('../../MIGRATION_REMEDIAL_EVENT_RUNS.sql', import.meta.url), 'utf8');
+  const migration = readFileSync(new URL('../../supabase/legacy/MIGRATION_REMEDIAL_EVENT_RUNS.sql', import.meta.url), 'utf8');
 
   assert.match(migration, /CREATE TABLE IF NOT EXISTS public\.event_runs/);
   assert.match(migration, /CREATE TABLE IF NOT EXISTS public\.event_participants/);

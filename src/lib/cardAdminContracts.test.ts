@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
 const migration = readFileSync(
-  new URL('../../MIGRATION_CARD_ADMIN_DASHBOARD.sql', import.meta.url),
+  new URL('../../supabase/legacy/MIGRATION_CARD_ADMIN_DASHBOARD.sql', import.meta.url),
   'utf8',
 );
 const cardTeacherAccess = readFileSync(
@@ -31,7 +31,7 @@ const cardManagementDashboard = readFileSync(
   'utf8',
 );
 const crossClassMigration = readFileSync(
-  new URL('../../MIGRATION_CROSS_CLASS_CARD_USAGE.sql', import.meta.url),
+  new URL('../../supabase/legacy/MIGRATION_CROSS_CLASS_CARD_USAGE.sql', import.meta.url),
   'utf8',
 );
 

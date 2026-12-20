@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
-const migration = readFileSync(new URL('../../MIGRATION_TEAM_BATTLE_FIX.sql', import.meta.url), 'utf8');
+const migration = readFileSync(new URL('../../supabase/legacy/MIGRATION_TEAM_BATTLE_FIX.sql', import.meta.url), 'utf8');
 
 test('team repair seeds school teams and one active season', () => {
   for (const team of ['Phoenix', 'Ocean', 'Thunder', 'Forest', 'Guardian', 'Rocket']) {

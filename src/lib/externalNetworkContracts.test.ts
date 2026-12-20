@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
-const migration = readFileSync(new URL('../../MIGRATION_EXTERNAL_NETWORK.sql', import.meta.url), 'utf8');
+const migration = readFileSync(new URL('../../supabase/legacy/MIGRATION_EXTERNAL_NETWORK.sql', import.meta.url), 'utf8');
 const networkRegister = readFileSync(new URL('../app/register/network/page.tsx', import.meta.url), 'utf8');
 const dashboard = readFileSync(new URL('../components/Dashboard.tsx', import.meta.url), 'utf8');
 const studentHero = readFileSync(new URL('../components/StudentHero.tsx', import.meta.url), 'utf8');
