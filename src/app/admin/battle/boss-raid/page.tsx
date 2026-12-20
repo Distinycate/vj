@@ -63,6 +63,7 @@ import {
 import { BossRaidAudioManager } from '@/lib/arcade/bossRaidAudioEngine';
 import { BossRaidEventBus } from '@/lib/arcade/bossRaidEventBus';
 import { UNIFIED_COURSE_PATH } from '@/lib/grammar/unifiedCourseMeta';
+import { getG40LessonByCode, resolveG40Target } from '@/lib/grammar/curriculum40';
 import type {
   BattleQuestionMode,
   GrammarScopeId,
@@ -111,6 +112,8 @@ export default function TeacherBossRaidPage() {
   const [settings, setSettings] = useState<BossRaidPresentationSettings>(DEFAULT_BOSS_RAID_SETTINGS);
   const [settingsOpen, setSettingsOpen] = useState(false);
 
+  const [paramsReady, setParamsReady] = useState(false);
+  const [launchLessonCode, setLaunchLessonCode] = useState<string | null>(null);
   const [questionsLoading, setQuestionsLoading] = useState(true);
   const [questionMode, setQuestionMode] = useState<BattleQuestionMode>('vocab');
   const [grammarScope, setGrammarScope] = useState<GrammarScopeId>('all');
@@ -264,6 +267,21 @@ export default function TeacherBossRaidPage() {
   );
 
   useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const sp = new URLSearchParams(window.location.search);
+    const source = sp.get('source');
+    const lessonParam = sp.get('lesson');
+    const target = resolveG40Target(lessonParam);
+    if (source === 'grammar' && target && lessonParam) {
+      setQuestionMode('grammar');
+      setGrammarScope(`lesson-${target.unifiedStepOrder}`);
+      setLaunchLessonCode(lessonParam);
+    }
+    setParamsReady(true);
+  }, []);
+
+  useEffect(() => {
+    if (!paramsReady) return;
     let active = true;
     setQuestionsLoading(true);
     fetchMixedQuestions(questionMode, grammarScope)
@@ -281,7 +299,7 @@ export default function TeacherBossRaidPage() {
     return () => {
       active = false;
     };
-  }, [fetchMixedQuestions, questionMode, grammarScope, updateRaidState]);
+  }, [paramsReady, fetchMixedQuestions, questionMode, grammarScope, updateRaidState]);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -843,7 +861,10 @@ export default function TeacherBossRaidPage() {
   const hud = buildBossRaidHudSnapshot(raidState, nowTick);
   const playerList = Object.values(raidState.players);
   const activeDiffCfg = BOSS_DIFFICULTY_CONFIGS[raidState.difficulty];
-  const activeTopicBadge = getActiveTopicBadge(questionMode, grammarScope);
+  const launchLessonMeta = launchLessonCode ? getG40LessonByCode(launchLessonCode) : null;
+  const activeTopicBadge = launchLessonMeta && questionMode !== 'vocab'
+    ? `${questionMode === 'grammar' ? '✏️ ไวยากรณ์' : '⚡ ผสม'} • ${launchLessonMeta.code}: ${launchLessonMeta.titleTh}`
+    : getActiveTopicBadge(questionMode, grammarScope);
 
   const settingsModal = (
     <BossRaidSettingsModal

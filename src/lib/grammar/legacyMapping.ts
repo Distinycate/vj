@@ -157,3 +157,28 @@ export const LEGACY_MODULE_MAPPINGS: Record<string, LegacyModuleMapping> = {
     noteTh: 'ข้อสอบประยุกต์ระดับ ม.ปลาย (แนว TGAT / A-Level) และ Diagnostic Mastery',
   },
 };
+
+
+// ─── Backward-Compatible Mapping: Legacy KB IDs -> New 10-Chapter / 40-Lesson Codes (G01.1–G10.4) ───
+import { ALL_G40_LESSONS } from './curriculum40.ts';
+
+export const LEGACY_TO_G40_LESSON_MAP: Record<string, string> = (() => {
+  const map: Record<string, string> = {};
+  for (const lesson of ALL_G40_LESSONS) {
+    for (const legacyId of lesson.legacyKbLessonIds) {
+      if (!map[legacyId]) {
+        map[legacyId] = lesson.code;
+      }
+    }
+  }
+  return map;
+})();
+
+export function resolveLegacyTo40LessonId(legacyLessonId: string): string | null {
+  return LEGACY_TO_G40_LESSON_MAP[legacyLessonId] ?? null;
+}
+
+export function get40LessonLegacyIds(g40Code: string): string[] {
+  const found = ALL_G40_LESSONS.find((l) => l.code === g40Code);
+  return found ? [...found.legacyKbLessonIds] : [];
+}

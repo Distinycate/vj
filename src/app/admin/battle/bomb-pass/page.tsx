@@ -36,6 +36,8 @@ import {
 } from '@/lib/battle/battleAudio';
 import { setSoundEnabled } from '@/utils/soundEffects';
 import type { BombPassState } from '@/lib/arcade/arcadeTypes';
+import type { BattleQuestionMode, GrammarScopeId } from '@/lib/battle/grammarQuestionBuilder';
+import { getG40LessonByCode, resolveG40Target } from '@/lib/grammar/curriculum40';
 import {
   applyBombPassAnswer,
   BOMB_PASS_CONSTANTS,
@@ -57,6 +59,10 @@ export default function TeacherBombPassPage() {
   );
   const bombStateRef = useRef<BombPassState>(bombState);
 
+  const [paramsReady, setParamsReady] = useState(false);
+  const [questionMode, setQuestionMode] = useState<BattleQuestionMode>('vocab');
+  const [grammarScope, setGrammarScope] = useState<GrammarScopeId>('all');
+  const [launchLessonCode, setLaunchLessonCode] = useState<string | null>(null);
   const [questionsLoading, setQuestionsLoading] = useState(true);
   const [totalStagesCovered, setTotalStagesCovered] = useState(0);
   const [rematchLoading, setRematchLoading] = useState(false);
@@ -77,20 +83,42 @@ export default function TeacherBombPassPage() {
     setBombState(next);
   }, []);
 
-  const fetchMixedQuestions = useCallback(async (): Promise<BattleQuestion[]> => {
-    const res = await fetch('/api/battle/questions', { cache: 'no-store' });
-    const data = await res.json();
-    if (!res.ok || !data?.success) {
-      throw new Error(data?.message || 'ไม่สามารถโหลดคลังคำศัพท์ได้');
+  const fetchMixedQuestions = useCallback(
+    async (
+      mode: BattleQuestionMode = questionMode,
+      scope: GrammarScopeId = grammarScope,
+    ): Promise<BattleQuestion[]> => {
+      const params = new URLSearchParams({ mode, grammarScope: scope });
+      const res = await fetch(`/api/battle/questions?${params.toString()}`, { cache: 'no-store' });
+      const data = await res.json();
+      if (!res.ok || !data?.success) {
+        throw new Error(data?.error || data?.message || 'ไม่สามารถโหลดคลังโจทย์ได้');
+      }
+      setTotalStagesCovered(Number(data.totalStagesCovered || 0));
+      return (data.questions || []) as BattleQuestion[];
+    },
+    [questionMode, grammarScope],
+  );
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const sp = new URLSearchParams(window.location.search);
+    const source = sp.get('source');
+    const lessonParam = sp.get('lesson');
+    const target = resolveG40Target(lessonParam);
+    if (source === 'grammar' && target && lessonParam) {
+      setQuestionMode('grammar');
+      setGrammarScope(`lesson-${target.unifiedStepOrder}`);
+      setLaunchLessonCode(lessonParam);
     }
-    setTotalStagesCovered(Number(data.totalStagesCovered || 0));
-    return (data.questions || []) as BattleQuestion[];
+    setParamsReady(true);
   }, []);
 
   useEffect(() => {
+    if (!paramsReady) return;
     let active = true;
     setQuestionsLoading(true);
-    fetchMixedQuestions()
+    fetchMixedQuestions(questionMode, grammarScope)
       .then((qs) => {
         if (!active) return;
         updateBombState({ ...bombStateRef.current, questions: qs });
@@ -105,7 +133,7 @@ export default function TeacherBombPassPage() {
     return () => {
       active = false;
     };
-  }, [fetchMixedQuestions, updateBombState]);
+  }, [paramsReady, fetchMixedQuestions, questionMode, grammarScope, updateBombState]);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -300,7 +328,7 @@ export default function TeacherBombPassPage() {
   const handleRematch = async () => {
     setRematchLoading(true);
     try {
-      const fresh = await fetchMixedQuestions();
+      const fresh = await fetchMixedQuestions(questionMode, grammarScope);
       const base: BombPassState = { ...bombStateRef.current, questions: fresh };
       const res = startBombPass(base, Date.now());
       if (res.ok) {
@@ -384,6 +412,14 @@ export default function TeacherBombPassPage() {
     }
   };
 
+  const launchLessonMeta = launchLessonCode ? getG40LessonByCode(launchLessonCode) : null;
+  const topicLabel = questionMode === 'vocab'
+    ? `คำศัพท์ (${totalStagesCovered} ด่าน)`
+    : launchLessonMeta
+      ? `ไวยากรณ์ • ${launchLessonMeta.code} ${launchLessonMeta.titleTh}`
+      : questionMode === 'grammar'
+        ? 'ไวยากรณ์ (ตามบทเรียน)'
+        : 'ผสม ศัพท์ + ไวยากรณ์';
   const snap = buildBombPassSnapshot(bombState, nowTick);
   const playerList = Object.values(bombState.players);
 
@@ -488,9 +524,35 @@ export default function TeacherBombPassPage() {
                 <span className="px-3 py-1 rounded-xl bg-slate-900/90 border border-orange-500/40 text-orange-200">
                   ⏱️ ชนวนเริ่ม {Math.round(bombState.initialFuseMs / 1000)}s → ลดเหลือ 5.5s
                 </span>
-                <span className="px-3 py-1 rounded-xl bg-slate-900/90 border border-slate-700 text-slate-300">
-                  📚 {bombState.questions.length} ข้อ ({totalStagesCovered} ด่าน)
+                <span className="px-3 py-1 rounded-xl bg-slate-900/90 border border-slate-700 text-slate-200">
+                  📚 {bombState.questions.length} ข้อ • {topicLabel}
                 </span>
+                {questionMode !== 'vocab' && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setQuestionMode('vocab');
+                      setGrammarScope('all');
+                    }}
+                    className="px-3 py-1 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-600 text-sky-300 cursor-pointer transition"
+                  >
+                    สลับเป็นคลังคำศัพท์
+                  </button>
+                )}
+                {questionMode === 'vocab' && launchLessonMeta && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const t = resolveG40Target(launchLessonMeta.code);
+                      if (!t) return;
+                      setQuestionMode('grammar');
+                      setGrammarScope(`lesson-${t.unifiedStepOrder}`);
+                    }}
+                    className="px-3 py-1 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/50 text-indigo-200 cursor-pointer transition"
+                  >
+                    กลับไปโจทย์ {launchLessonMeta.code}
+                  </button>
+                )}
               </div>
             </div>
 

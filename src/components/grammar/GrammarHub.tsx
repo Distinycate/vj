@@ -13,6 +13,7 @@ import {
   ClipboardCheck,
   Gamepad2,
   GraduationCap,
+  Layers,
   Play,
 } from 'lucide-react';
 import { UNIFIED_COURSE_PATH } from '@/lib/grammar/unifiedCourseMeta';
@@ -28,33 +29,45 @@ const LazyAdvancedLibrary = dynamic(() => import('./GrammarFullLibrary'), {
   ),
 });
 
-export type GrammarHubTab = 'exercises' | 'games' | 'advanced' | 'bible';
+const LazyCurriculum40Board = dynamic(() => import('./Curriculum40Board'), {
+  loading: () => (
+    <div className="vj-surface p-8 text-center text-sm text-slate-400">
+      กำลังโหลดแผนหลักสูตร 10 บท (40 คาบ)...
+    </div>
+  ),
+});
+
+export type GrammarHubTab = 'exercises' | 'curriculum40' | 'games' | 'advanced' | 'bible';
 
 interface GrammarHubProps {
   initialTab: GrammarHubTab;
 }
 
+type VisibleGrammarTab = 'exercises' | 'curriculum40' | 'games' | 'advanced';
+
+const normalizeVisibleTab = (tab: GrammarHubTab): VisibleGrammarTab =>
+  tab === 'games' || tab === 'advanced' || tab === 'curriculum40' ? tab : 'exercises';
+
 const HUB_TABS: Array<{
-  id: 'exercises' | 'games' | 'advanced';
+  id: VisibleGrammarTab;
   label: string;
   icon: React.ComponentType<{ className?: string }>;
 }> = [
-  { id: 'exercises', label: 'บทเรียน & แบบฝึก (20 บท)', icon: ClipboardCheck },
-  { id: 'games', label: 'เกมฝึกสนุก (4 เกม)', icon: Gamepad2 },
-  { id: 'advanced', label: 'การเรียนขั้นสูง (C1/C2)', icon: GraduationCap },
+  { id: 'exercises', label: 'บทเรียน (20 บท)', icon: ClipboardCheck },
+  { id: 'curriculum40', label: 'แผน 40 คาบ', icon: Layers },
+  { id: 'games', label: 'เกมฝึก (4 เกม)', icon: Gamepad2 },
+  { id: 'advanced', label: 'ขั้นสูง (C1/C2)', icon: GraduationCap },
 ];
 
 export default function GrammarHub({ initialTab }: GrammarHubProps) {
   const router = useRouter();
-  const normalizedInitial: 'exercises' | 'games' | 'advanced' =
-    initialTab === 'games' ? 'games' : initialTab === 'advanced' ? 'advanced' : 'exercises';
-  const [activeTab, setActiveTab] = useState<'exercises' | 'games' | 'advanced'>(normalizedInitial);
+  const [activeTab, setActiveTab] = useState<VisibleGrammarTab>(() => normalizeVisibleTab(initialTab));
   const [masteryMap, setMasteryMap] = useState<Record<string, MasterySummary>>({});
   const [selectedGameModule, setSelectedGameModule] = useState<string>('');
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
   useEffect(() => {
-    setActiveTab(initialTab === 'games' ? 'games' : initialTab === 'advanced' ? 'advanced' : 'exercises');
+    setActiveTab(normalizeVisibleTab(initialTab));
   }, [initialTab]);
 
   useEffect(() => {
@@ -75,7 +88,7 @@ export default function GrammarHub({ initialTab }: GrammarHubProps) {
     };
   }, []);
 
-  const switchTab = (tab: 'exercises' | 'games' | 'advanced') => {
+  const switchTab = (tab: VisibleGrammarTab) => {
     setActiveTab(tab);
     router.replace(`/grammar?tab=${tab}`, { scroll: false });
   };
@@ -156,7 +169,7 @@ export default function GrammarHub({ initialTab }: GrammarHubProps) {
             <div
               role="tablist"
               aria-label="หมวดไวยากรณ์"
-              className="grid grid-cols-2 gap-1 bg-[#0d1322] p-1.5 rounded-2xl border border-slate-800 shadow-lg shadow-black/30 w-full sm:w-auto"
+              className="grid grid-cols-2 sm:grid-cols-4 gap-1 bg-[#0d1322] p-1.5 rounded-2xl border border-slate-800 shadow-lg shadow-black/30 w-full lg:w-auto"
             >
               {HUB_TABS.map((tab, idx) => {
                 const Icon = tab.icon;
@@ -460,6 +473,26 @@ export default function GrammarHub({ initialTab }: GrammarHubProps) {
               </motion.div>
             )}
 
+            {/* ═══ TAB: 10 CHAPTERS / 40 SUB-LESSONS (G01.1–G10.4) ═══ */}
+            {activeTab === 'curriculum40' && (
+              <motion.div
+                key="panel-curriculum40"
+                role="tabpanel"
+                id="grammar-panel-curriculum40"
+                aria-labelledby="grammar-tab-curriculum40"
+                variants={panelVariants}
+                initial="initial"
+                animate="animate"
+                exit="exit"
+                className="space-y-4"
+              >
+                <LazyCurriculum40Board
+                  masteryMap={masteryMap}
+                  onOpenAdvanced={() => switchTab('advanced')}
+                />
+              </motion.div>
+            )}
+
             {/* ═══ TAB 2: 4 CORE UNGRADED PRACTICE GAMES ═══ */}
             {activeTab === 'games' && (
               <motion.div
@@ -515,6 +548,9 @@ export default function GrammarHub({ initialTab }: GrammarHubProps) {
             {activeTab === 'advanced' && (
               <motion.div
                 key="advanced"
+                role="tabpanel"
+                id="grammar-panel-advanced"
+                aria-labelledby="grammar-tab-advanced"
                 variants={panelVariants}
                 initial="initial"
                 animate="animate"
