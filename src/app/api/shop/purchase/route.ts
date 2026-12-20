@@ -13,6 +13,12 @@ export async function POST(request: Request) {
   try {
     assertSameOrigin(request);
     const session = await requireRole(['STUDENT']);
+    if (session.user.userType === 'EXTERNAL') {
+      return NextResponse.json(
+        { error: 'ร้านค้าและกาชาปิดใช้งานสำหรับโรงเรียนเครือข่าย' },
+        { status: 403 },
+      );
+    }
 
     const body = await request.json().catch(() => null);
     const parsed = purchaseSchema.safeParse(body);

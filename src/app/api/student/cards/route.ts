@@ -6,6 +6,12 @@ import { assertSameOrigin } from '@/lib/server/security';
 export async function GET(request: Request) {
   try {
     const session = await requireSession();
+    if (session.user.userType === 'EXTERNAL') {
+      return NextResponse.json(
+        { error: 'ระบบการ์ดเปิดใช้เฉพาะโรงเรียนหลักเท่านั้น (ปิดสำหรับโรงเรียนเครือข่าย)' },
+        { status: 403 },
+      );
+    }
     const studentId = session.subjectId;
     const { searchParams } = new URL(request.url);
     const targetStudentId = searchParams.get('targetStudentId');
@@ -99,6 +105,12 @@ export async function POST(request: Request) {
   try {
     assertSameOrigin(request);
     const session = await requireSession();
+    if (session.user.userType === 'EXTERNAL') {
+      return NextResponse.json(
+        { error: 'ระบบการ์ดเปิดใช้เฉพาะโรงเรียนหลักเท่านั้น (ปิดสำหรับโรงเรียนเครือข่าย)' },
+        { status: 403 },
+      );
+    }
     const studentId = session.subjectId;
     const body = await request.json();
     const { action, cardId, targetId, targetCardId, targetCard2Id, metadata } = body;

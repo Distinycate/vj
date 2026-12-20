@@ -211,6 +211,57 @@ export default function NetworkHomePage() {
 
           </div>
 
+          {/* Mode A (0 Student PII) & Mode B (1 row/code) Lightweight Network Summary */}
+          <section className="rounded-3xl bg-slate-900/90 border-2 border-emerald-500/35 p-5 sm:p-6 space-y-4 shadow-xl">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div className="space-y-1">
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 text-xs font-black">
+                  โหมด A • สอนหน้าห้องทันที (0 ข้อมูลเด็ก / ไม่ต้องสร้างบัญชีนักเรียน)
+                </div>
+                <h2 className="text-lg sm:text-xl font-black text-white">
+                  เปิดกระดานสอน BBL ตอบสด QR และเกมสดได้ทันที — แยกขาดจากระบบการ์ด
+                </h2>
+                <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                  นักเรียนสแกน QR ตั้งชื่อเล่นเฉพาะคาบเพื่อตอบสดหรือสู้บอส (ไม่เขียนชื่อจริงลงฐานข้อมูล)
+                  • สำหรับติดตามผลรายปีใช้ <strong>โหมด B</strong> ในแดชบอร์ดครู (เก็บเฉพาะรหัสย่อ 1 แถว/คน เช่น SCH02-M1-01)
+                </p>
+              </div>
+              <span className="px-3 py-1 rounded-full bg-slate-950 border border-slate-700 text-[11px] font-bold text-slate-300 shrink-0">
+                ปิดระบบการ์ด / กาชา / ร้านค้าในเครือข่าย
+              </span>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <button
+                type="button"
+                onClick={() => router.push('/admin/teach')}
+                className="min-h-12 px-4 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-black transition cursor-pointer text-left"
+              >
+                กระดานสอน BBL + QR ตอบสด &rarr;
+              </button>
+              <button
+                type="button"
+                onClick={() => router.push('/live')}
+                className="min-h-12 px-4 py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-black transition cursor-pointer text-left"
+              >
+                จอนักเรียนเข้าตอบสด (QR/รหัส 6 หลัก) &rarr;
+              </button>
+              <button
+                type="button"
+                onClick={() => router.push('/admin/battle/boss-raid')}
+                className="min-h-12 px-4 py-3 rounded-2xl bg-purple-600 hover:bg-purple-500 text-white text-xs sm:text-sm font-black transition cursor-pointer text-left"
+              >
+                สนามบอสยกห้อง (Boss Raid) &rarr;
+              </button>
+              <button
+                type="button"
+                onClick={() => router.push('/admin/battle/bomb-pass')}
+                className="min-h-12 px-4 py-3 rounded-2xl bg-orange-500 hover:bg-orange-400 text-slate-950 text-xs sm:text-sm font-black transition cursor-pointer text-left"
+              >
+                เกมดวลท้ายคาบ (Bomb Pass) &rarr;
+              </button>
+            </div>
+          </section>
+
           {/* O-NET M.3 Writing Booster & Video Studio Banner for Network Schools */}
           <div className="rounded-3xl bg-gradient-to-r from-amber-950/60 via-slate-900 to-indigo-950/60 border-2 border-amber-500/40 p-5 sm:p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-xl">
             <div className="space-y-1.5">

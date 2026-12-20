@@ -2,6 +2,18 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
+import dynamic from 'next/dynamic';
+
+const NetworkSummaryLitePanel = dynamic(
+  () => import('@/components/network/NetworkSummaryLitePanel'),
+  {
+    loading: () => (
+      <div className="bg-slate-900/80 border border-slate-800 rounded-3xl p-6 text-center text-xs text-slate-400">
+        กำลังโหลดรายงานสรุปโหมด B...
+      </div>
+    ),
+  },
+);
 import {
   School,
   LogOut,
@@ -540,6 +552,43 @@ export default function NetworkTeacherDashboard() {
 
       {/* Main Content Body */}
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+        {/* Mode A Quick Classroom Launch (0 Student PII) */}
+        <section className="bg-slate-900/90 border border-indigo-500/35 rounded-3xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-3 shadow-lg">
+          <div className="space-y-0.5">
+            <div className="text-xs font-black text-indigo-300">
+              โหมด A • สอนหน้าห้องทันที (0 ข้อมูลเด็ก) • ปิดระบบการ์ด/กาชาแล้ว
+            </div>
+            <p className="text-xs text-slate-300">
+              เปิดกระดานสอนสี BBL พร้อมตอบสด QR หรือเกมสดได้ทันทีโดยไม่ต้องใช้บัญชีนักเรียน
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => router.push('/admin/teach')}
+              className="min-h-10 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold cursor-pointer transition"
+            >
+              Smart Teach Board + QR
+            </button>
+            <button
+              type="button"
+              onClick={() => router.push('/admin/battle/boss-raid')}
+              className="min-h-10 px-3.5 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold cursor-pointer transition"
+            >
+              Boss Raid
+            </button>
+            <button
+              type="button"
+              onClick={() => router.push('/admin/battle/bomb-pass')}
+              className="min-h-10 px-3.5 py-2 rounded-xl bg-orange-500 hover:bg-orange-400 text-slate-950 text-xs font-black cursor-pointer transition"
+            >
+              Bomb Pass
+            </button>
+          </div>
+        </section>
+
+        {/* Mode B: 1-row-per-code Anonymized Summary (0 PII) */}
+        <NetworkSummaryLitePanel />
         {/* Error Alert Bar */}
         {fetchError && (
           <div className="p-4 bg-rose-500/10 border border-rose-500/30 rounded-2xl flex items-center justify-between gap-3 text-xs text-rose-300">
