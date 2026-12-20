@@ -46,16 +46,16 @@ export async function generateStageQuestions(studentId: string, stageNumber: num
        questionTypes = ['spelling', 'context_mc'];
     }
 
-    // Skull Mode / External Student Override (100% Multiple Choice only)
-    let isSkullOrExternal = false;
+    // External Student (Lite) Override (100% Multiple Choice only)
+    let isExternalStudent = false;
     try {
       const res = await fetch(`/api/student/profile${studentId ? `?studentId=${studentId}` : ''}`);
       if (res.ok) {
         const json = await res.json();
-        isSkullOrExternal = json?.student?.is_skull || json?.student?.user_type === 'EXTERNAL' || false;
+        isExternalStudent = json?.student?.user_type === 'EXTERNAL' || false;
       }
     } catch {}
-    if (isSkullOrExternal) {
+    if (isExternalStudent) {
       questionTypes = ['meaning_mc', 'word_mc']; // Force multiple choice only
     }
 

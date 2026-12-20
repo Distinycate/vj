@@ -53,7 +53,7 @@ const groups: { label: string; items: MenuItem[] }[] = [
     { href: '/admin/worksheets', label: 'แบบฝึกหัดคำศัพท์', icon: BookOpen },
     { section: 'onet', label: 'วิเคราะห์ผล O-NET', icon: Target },
     { section: 'pre-post', label: 'คะแนนก่อน–หลังเรียน', icon: Activity },
-    { section: 'term-archive', label: 'ผลย้อนหลังและ ปพ.5', icon: Archive },
+    { section: 'term-archive', label: 'ผลย้อนหลังและข้อมูลวิจัย', icon: Archive },
   ] },
   { label: 'กิจกรรมและการ์ด', items: [
     { href: '/admin/battle', label: 'Live Battle Arena', icon: Swords },

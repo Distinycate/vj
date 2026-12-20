@@ -184,7 +184,6 @@ test('S7: all 31 SECURITY DEFINER RPCs are locked to service_role and routed thr
     'src/components/StudentVerificationModal.tsx',
     'src/app/admin/page.tsx',
     'src/components/admin/SettingsTab.tsx',
-    'src/app/executive/page.tsx',
   ];
   for (const file of clientFiles) {
     const src = readFileSync(file, 'utf8');

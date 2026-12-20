@@ -9,13 +9,6 @@ import {
   WORKSHEET_PASS_ACCURACY_MIN,
 } from '../../data/worksheets/index.ts';
 import { buildShuffledWorksheetSession, hashSeed } from './shuffle.ts';
-import {
-  calculateStudentReading,
-  calculateStudentTrait,
-  getStudentOverallReading,
-  getStudentRationale,
-  isStudentTested,
-} from '../../utils/pp5Evaluation.ts';
 
 test('1. Worksheets dataset completeness (57 units across M1, M2, M3) and structure', () => {
   assert.equal(ALL_WORKSHEETS.length, 57, 'Must have all 57 units populated (18 M1 + 19 M2 + 20 M3)');
@@ -139,24 +132,6 @@ test('4. calculateWorksheetStars logic', () => {
   assert.equal(calculateWorksheetStars(5, 15), 0);  // 33.3%
 });
 
-test('5. P.P.5 authentic assessment integration with worksheet metrics', () => {
-  const untestedStudent = { id: 's0', worksheetsCompleted: 0, worksheetAccuracy: 0 };
-  assert.equal(isStudentTested(untestedStudent), false);
-  assert.equal(calculateStudentReading(untestedStudent, 'r1'), -1);
-
-  const diligentWorksheetStudent = {
-    id: 's1',
-    worksheetsCompleted: 5,
-    worksheetAccuracy: 80,
-  };
-  assert.equal(isStudentTested(diligentWorksheetStudent), true);
-  assert.equal(calculateStudentReading(diligentWorksheetStudent, 'r1'), 3);
-  assert.equal(calculateStudentReading(diligentWorksheetStudent, 'r2'), 3);
-  assert.equal(calculateStudentReading(diligentWorksheetStudent, 'r3'), 3);
-  assert.equal(getStudentOverallReading(diligentWorksheetStudent), 3);
-  assert.equal(calculateStudentTrait(diligentWorksheetStudent, 't4'), 3);
-  assert.ok(getStudentRationale(diligentWorksheetStudent).includes('ส่งใบงานคำศัพท์ครบ 5 บท'));
-});
 
 test('6. Anti-pattern shuffle standardizes to 10 questions/round, breaks 1-to-1 wordBank ordering, and varies by seed', () => {
   for (const unit of ALL_WORKSHEETS) {

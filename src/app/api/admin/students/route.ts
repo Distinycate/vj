@@ -15,7 +15,6 @@ const ALLOWED_STUDENT_PATCH_FIELDS = new Set([
   'academic_year',
   'is_active',
   'is_verified',
-  'is_skull',
 ]);
 
 export const dynamic = 'force-dynamic';

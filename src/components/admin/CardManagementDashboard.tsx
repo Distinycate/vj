@@ -11,18 +11,8 @@ import {
   adjustStudentCoins, adjustStudentTickets, BehaviorCategory, removeStudentCard,
 } from '@/utils/cardBattle';
 import CardWorkflowPanel from './CardWorkflowPanel';
-import {
-  DESIRABLE_8_TRAITS,
-  READING_5_INDICATORS,
-  calculateStudentTrait as calcTrait,
-  calculateStudentReading as calcReading,
-  getStudentOverallTrait,
-  getStudentOverallReading,
-  getStudentRationale as calcRationale,
-  isStudentTested,
-} from '@/utils/pp5Evaluation';
 
-type CardPageTab = 'overview' | 'cards' | 'behavior' | 'pp5-traits' | 'pp5-reading' | 'workflow' | 'history';
+type CardPageTab = 'overview' | 'cards' | 'behavior' | 'workflow' | 'history';
 
 interface StudentSummary {
   id: string;
@@ -108,8 +98,6 @@ export default function CardManagementDashboard({
   const [copiedNotification, setCopiedNotification] = useState('');
   
   // Custom teacher score overrides for P.P.5 (studentId -> record of scores)
-  const [traitOverrides, setTraitOverrides] = useState<Record<string, Record<string, number>>>({});
-  const [readingOverrides, setReadingOverrides] = useState<Record<string, Record<string, number>>>({});
 
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -225,95 +213,6 @@ export default function CardManagementDashboard({
     loadData();
   }, [loadData]);
 
-  // Standardized authentic assessment calculation
-  const calculateStudentTrait = useCallback((student: StudentSummary, traitId: string) => {
-    return calcTrait(student, traitId, traitOverrides[student.id]);
-  }, [traitOverrides]);
-
-  const calculateStudentReading = useCallback((student: StudentSummary, indicatorId: string) => {
-    return calcReading(student, indicatorId, readingOverrides[student.id]);
-  }, [readingOverrides]);
-
-  // Short diagnostic rationale generator
-  const getStudentRationale = useCallback((student: StudentSummary) => {
-    return calcRationale(student);
-  }, []);
-
-  // Classroom P.P.5 Aggregates
-  const classStats = useMemo(() => {
-    if (!students.length) return null;
-    const count = students.length;
-    let l3 = 0, l2 = 0, l1 = 0, l0 = 0;
-    let r3 = 0, r2 = 0, r1 = 0, r0 = 0;
-
-    students.forEach((s) => {
-      // Overall trait grade is mode/average of traits
-      const tScore = calculateStudentTrait(s, 't4'); // based on diligence/learning
-      if (tScore === 3) l3++;
-      else if (tScore === 2) l2++;
-      else if (tScore === 1) l1++;
-      else l0++;
-
-      const rScore = calculateStudentReading(s, 'r1');
-      if (rScore === 3) r3++;
-      else if (rScore === 2) r2++;
-      else if (rScore === 1) r1++;
-      else r0++;
-    });
-
-    const activeRoom = classrooms.find((c) => c.id === classroomId)?.class_name || 'ห้องเรียน';
-
-    return {
-      activeRoom,
-      total: count,
-      traits: {
-        l3, l2, l1, l0,
-        l3Pct: Math.round((l3 / count) * 100),
-        l2Pct: Math.round((l2 / count) * 100),
-        l1Pct: Math.round((l1 / count) * 100),
-        l0Pct: Math.round((l0 / count) * 100),
-      },
-      reading: {
-        r3, r2, r1, r0,
-        r3Pct: Math.round((r3 / count) * 100),
-        r2Pct: Math.round((r2 / count) * 100),
-        r1Pct: Math.round((r1 / count) * 100),
-        r0Pct: Math.round((r0 / count) * 100),
-      },
-      rationaleText: `นักเรียน ${count} คน ส่วนใหญ่ ${Math.round(((l3 + l2) / count) * 100)}% อยู่ในเกณฑ์ระดับดี-ดีเยี่ยม มีความกระตือรือร้นในการสะสมคำศัพท์และมีวินัยสูง แม้นักเรียนบางส่วนมีข้อจำกัดด้านอุปกรณ์แต่แสดงความพยายามสูง`,
-    };
-  }, [students, classrooms, classroomId, calculateStudentTrait, calculateStudentReading]);
-
-  // Copy to Excel handler (TSV format for direct 1:1 paste into Excel)
-  const handleCopyTraitsForExcel = () => {
-    if (!students.length) return;
-    const rows = students.map((s, idx) => {
-      const traitScores = DESIRABLE_8_TRAITS.map(t => calculateStudentTrait(s, t.id));
-      const overall = calculateStudentTrait(s, 't4');
-      const rationale = getStudentRationale(s);
-      return [idx + 1, s.student_id, s.student_name, ...traitScores, overall, rationale].join('\t');
-    });
-    const header = ['เลขที่', 'รหัสประจำตัว', 'ชื่อ-สกุล', ...DESIRABLE_8_TRAITS.map(t => t.short), 'สรุปผล', 'เหตุผลประกอบ'].join('\t');
-    const tsv = [header, ...rows].join('\n');
-    navigator.clipboard.writeText(tsv);
-    setCopiedNotification('คัดลอกตารางคุณลักษณะ 8 ประการ (Excel Format) เรียบร้อยแล้ว!');
-    setTimeout(() => setCopiedNotification(''), 3000);
-  };
-
-  const handleCopyReadingForExcel = () => {
-    if (!students.length) return;
-    const rows = students.map((s, idx) => {
-      const readingScores = READING_5_INDICATORS.map(r => calculateStudentReading(s, r.id));
-      const overall = calculateStudentReading(s, 'r1');
-      const rationale = getStudentRationale(s);
-      return [idx + 1, s.student_id, s.student_name, ...readingScores, overall, rationale].join('\t');
-    });
-    const header = ['เลขที่', 'รหัสประจำตัว', 'ชื่อ-สกุล', ...READING_5_INDICATORS.map(r => r.short), 'สรุปผล', 'หลักฐานเชิงประจักษ์'].join('\t');
-    const tsv = [header, ...rows].join('\n');
-    navigator.clipboard.writeText(tsv);
-    setCopiedNotification('คัดลอกตารางการอ่านคิดวิเคราะห์ (Excel Format) เรียบร้อยแล้ว!');
-    setTimeout(() => setCopiedNotification(''), 3000);
-  };
 
   const filteredStudents = useMemo(() => {
     let list = students;
@@ -464,7 +363,7 @@ export default function CardManagementDashboard({
             </div>
             <div>
               <h1 className="text-2xl font-black text-white">Teacher Card & P.P.5 Dashboard</h1>
-              <p className="text-slate-400 text-xs">ครูผู้สอน: {teacher.name} • จัดการการ์ด ตั๋วรางวัล และประเมิน ปพ.5</p>
+              <p className="text-slate-400 text-xs">ครูผู้สอน: {teacher.name} • จัดการการ์ด ตั๋วรางวัล และกิจกรรมห้องเรียน (แยกขาดจากคะแนนสอบวิจัย)</p>
             </div>
           </div>
           {!embeddedInAdmin && (
@@ -526,87 +425,6 @@ export default function CardManagementDashboard({
           </div>
         )}
 
-        {/* Classroom Summary Header Card (For P.P.5 Reports) */}
-        {classStats && (
-          <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 relative overflow-hidden shadow-2xl">
-            <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 border-b border-slate-800 pb-5">
-              <div>
-                <div className="flex items-center gap-2">
-                  <span className="text-xs bg-fuchsia-500/20 text-fuchsia-300 font-bold px-3 py-1 rounded-full">สรุปผล ปพ.5 ประจำห้องเรียน</span>
-                  <h2 className="text-xl font-black text-white">{classStats.activeRoom} (นักเรียน {classStats.total} คน)</h2>
-                </div>
-                <p className="text-xs text-slate-400 mt-1">{classStats.rationaleText}</p>
-              </div>
-              <div className="flex gap-2">
-                <button
-                  onClick={handleCopyTraitsForExcel}
-                  className="px-4 py-2 bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/30 text-emerald-300 font-bold rounded-xl text-xs flex items-center gap-2 transition"
-                >
-                  <Copy className="w-3.5 h-3.5" /> คัดลอกคุณลักษณะ 8 ข้อ (Excel)
-                </button>
-                <button
-                  onClick={handleCopyReadingForExcel}
-                  className="px-4 py-2 bg-indigo-600/20 hover:bg-indigo-600/30 border border-indigo-500/30 text-indigo-300 font-bold rounded-xl text-xs flex items-center gap-2 transition"
-                >
-                  <Copy className="w-3.5 h-3.5" /> คัดลอกการอ่าน 5 ข้อ (Excel)
-                </button>
-                <button
-                  onClick={() => window.print()}
-                  className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold rounded-xl text-xs flex items-center gap-2 transition"
-                >
-                  <Printer className="w-3.5 h-3.5" /> พิมพ์ ปพ.5
-                </button>
-              </div>
-            </div>
-
-            {/* Trait & Reading Mini Progress Bars */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-5">
-              <div className="bg-slate-950/60 p-4 rounded-2xl border border-slate-800/80">
-                <span className="text-xs font-bold text-slate-300 block mb-2">🏆 สัดส่วนคุณลักษณะอันพึงประสงค์ 8 ประการ:</span>
-                <div className="grid grid-cols-4 gap-2 text-center text-xs">
-                  <div className="bg-emerald-500/10 p-2 rounded-xl border border-emerald-500/20">
-                    <div className="text-emerald-400 font-black">{classStats.traits.l3} คน ({classStats.traits.l3Pct}%)</div>
-                    <div className="text-[10px] text-slate-400">ระดับ 3 (ดีเยี่ยม)</div>
-                  </div>
-                  <div className="bg-indigo-500/10 p-2 rounded-xl border border-indigo-500/20">
-                    <div className="text-indigo-400 font-black">{classStats.traits.l2} คน ({classStats.traits.l2Pct}%)</div>
-                    <div className="text-[10px] text-slate-400">ระดับ 2 (ดี)</div>
-                  </div>
-                  <div className="bg-amber-500/10 p-2 rounded-xl border border-amber-500/20">
-                    <div className="text-amber-400 font-black">{classStats.traits.l1} คน ({classStats.traits.l1Pct}%)</div>
-                    <div className="text-[10px] text-slate-400">ระดับ 1 (ผ่าน)</div>
-                  </div>
-                  <div className="bg-rose-500/10 p-2 rounded-xl border border-rose-500/20">
-                    <div className="text-rose-400 font-black">{classStats.traits.l0} คน ({classStats.traits.l0Pct}%)</div>
-                    <div className="text-[10px] text-slate-400">ระดับ 0 (ปรับปรุง)</div>
-                  </div>
-                </div>
-              </div>
-
-              <div className="bg-slate-950/60 p-4 rounded-2xl border border-slate-800/80">
-                <span className="text-xs font-bold text-slate-300 block mb-2">📚 สัดส่วนการอ่าน คิดวิเคราะห์ และเขียน:</span>
-                <div className="grid grid-cols-4 gap-2 text-center text-xs">
-                  <div className="bg-emerald-500/10 p-2 rounded-xl border border-emerald-500/20">
-                    <div className="text-emerald-400 font-black">{classStats.reading.r3} คน ({classStats.reading.r3Pct}%)</div>
-                    <div className="text-[10px] text-slate-400">ระดับ 3 (ดีเยี่ยม)</div>
-                  </div>
-                  <div className="bg-indigo-500/10 p-2 rounded-xl border border-indigo-500/20">
-                    <div className="text-indigo-400 font-black">{classStats.reading.r2} คน ({classStats.reading.r2Pct}%)</div>
-                    <div className="text-[10px] text-slate-400">ระดับ 2 (ดี)</div>
-                  </div>
-                  <div className="bg-amber-500/10 p-2 rounded-xl border border-amber-500/20">
-                    <div className="text-amber-400 font-black">{classStats.reading.r1} คน ({classStats.reading.r1Pct}%)</div>
-                    <div className="text-[10px] text-slate-400">ระดับ 1 (ผ่าน)</div>
-                  </div>
-                  <div className="bg-rose-500/10 p-2 rounded-xl border border-rose-500/20">
-                    <div className="text-rose-400 font-black">{classStats.reading.r0} คน ({classStats.reading.r0Pct}%)</div>
-                    <div className="text-[10px] text-slate-400">ระดับ 0 (ปรับปรุง)</div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
 
         {/* Dashboard Main Tabs */}
         <div className="flex flex-wrap gap-2 bg-slate-900/80 p-1.5 rounded-2xl border border-slate-800">
@@ -625,22 +443,6 @@ export default function CardManagementDashboard({
             }`}
           >
             <Package className="w-4 h-4" /> คลังการ์ด
-          </button>
-          <button
-            onClick={() => setTab('pp5-traits')}
-            className={`px-4 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2 transition ${
-              tab === 'pp5-traits' ? 'bg-emerald-500 text-slate-950 shadow-md' : 'text-slate-400 hover:text-white'
-            }`}
-          >
-            <Award className="w-4 h-4" /> ตาราง ปพ.5: คุณลักษณะ 8 ข้อ
-          </button>
-          <button
-            onClick={() => setTab('pp5-reading')}
-            className={`px-4 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2 transition ${
-              tab === 'pp5-reading' ? 'bg-indigo-500 text-white shadow-md' : 'text-slate-400 hover:text-white'
-            }`}
-          >
-            <BookOpen className="w-4 h-4" /> ตาราง ปพ.5: อ่านคิดวิเคราะห์ 5 ข้อ
           </button>
           <button
             onClick={() => setTab('behavior')}
@@ -778,9 +580,6 @@ export default function CardManagementDashboard({
                           {student.student_name}
                         </div>
                         <div className="text-[11px] text-slate-500 mt-0.5 font-mono">{student.student_id}</div>
-                        <div className="text-[10px] text-slate-400 mt-1 max-w-[170px] truncate" title={getStudentRationale(student)}>
-                          {getStudentRationale(student)}
-                        </div>
                       </div>
                     </div>
 
@@ -800,221 +599,6 @@ export default function CardManagementDashboard({
         )}
 
         {/* Tab: P.P.5 8 Desirable Characteristics Matrix */}
-        {tab === 'pp5-traits' && (
-          <div className="bg-slate-900/60 border border-slate-800 rounded-3xl p-6 space-y-4">
-            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-              <div>
-                <h3 className="text-lg font-black text-white flex items-center gap-2">
-                  <Award className="w-5 h-5 text-emerald-400" /> ตารางบันทึกคุณลักษณะอันพึงประสงค์ 8 ประการ (แบบตาราง ปพ.5)
-                </h3>
-                <p className="text-xs text-slate-400">ระบบถอดแบบคอลัมน์ 1:1 ตรงตามเล่ม ปพ.5 สามารถคลิกปรับระดับคะแนนรายคน หรือกด Copy ลง Excel ได้ทันที</p>
-              </div>
-              <button
-                onClick={handleCopyTraitsForExcel}
-                className="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-black rounded-xl text-xs flex items-center gap-2 transition"
-              >
-                <Copy className="w-4 h-4" /> คัดลอกไปวางลง Excel (Ctrl+V)
-              </button>
-            </div>
-
-            <div className="overflow-x-auto rounded-2xl border border-slate-800/80 bg-slate-950/40 custom-scrollbar shadow-inner">
-              <table className="w-full min-w-[1300px] text-left text-xs border-collapse">
-                <thead>
-                  <tr className="bg-slate-950 border-b border-slate-800 text-slate-300 font-bold uppercase tracking-wider text-center">
-                    <th className="p-3 w-12 min-w-[50px] text-center">เลขที่</th>
-                    <th className="p-3 w-24 min-w-[90px] text-center">รหัสนักเรียน</th>
-                    <th className="p-3 min-w-[180px] text-left">ชื่อ - นามสกุล</th>
-                    {DESIRABLE_8_TRAITS.map((t, idx) => (
-                      <th key={t.id} className="p-2.5 min-w-[80px] text-center" title={t.name}>
-                        <div className="text-[10px] text-emerald-400 font-bold">ข้อ {idx + 1}</div>
-                        <div className="text-xs font-black text-slate-200 mt-0.5">{t.short}</div>
-                      </th>
-                    ))}
-                    <th className="p-3 min-w-[140px] text-center text-emerald-400 whitespace-nowrap">สรุปผล ปพ.5</th>
-                    <th className="p-3 min-w-[280px] text-left">เหตุผลประกอบการวิเคราะห์ (สั้น)</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-800/60 text-slate-200">
-                  {students.map((student, idx) => {
-                    const overall = getStudentOverallTrait(student, traitOverrides[student.id]);
-                    const rationale = getStudentRationale(student);
-                    return (
-                      <tr key={student.id} className="hover:bg-slate-800/30 transition">
-                        <td className="p-3 text-center text-slate-400 font-bold align-middle">{idx + 1}</td>
-                        <td className="p-3 text-center text-slate-400 font-mono text-[11px] align-middle">{student.student_id}</td>
-                        <td className="p-3 font-bold text-white align-middle">{student.student_name}</td>
-                        {DESIRABLE_8_TRAITS.map((t) => {
-                          const val = calculateStudentTrait(student, t.id);
-                          return (
-                            <td key={t.id} className="p-2 text-center align-middle">
-                              <div className="flex items-center justify-center">
-                                <select
-                                  value={val}
-                                  onChange={(e) => {
-                                    const newVal = Number(e.target.value);
-                                    setTraitOverrides((prev) => ({
-                                      ...prev,
-                                      [student.id]: { ...(prev[student.id] || {}), [t.id]: newVal }
-                                    }));
-                                  }}
-                                  className={`w-12 h-9 text-center font-black rounded-xl text-xs border transition-all cursor-pointer shadow-sm focus:outline-none focus:ring-2 focus:ring-emerald-400 appearance-none ${
-                                    val === 3 ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40 hover:bg-emerald-500/30' :
-                                    val === 2 ? 'bg-indigo-500/20 text-indigo-300 border-indigo-500/40 hover:bg-indigo-500/30' :
-                                    val === 1 ? 'bg-amber-500/20 text-amber-300 border-amber-500/40 hover:bg-amber-500/30' :
-                                    val === 0 ? 'bg-rose-500/20 text-rose-300 border-rose-500/40 hover:bg-rose-500/30' :
-                                    'bg-slate-800/40 text-slate-400 border-slate-700/50'
-                                  }`}
-                                  style={{ textAlignLast: 'center' }}
-                                  title={`${t.name}: ${val >= 0 ? `ระดับ ${val}` : 'รอประเมิน'}`}
-                                >
-                                  <option value={-1} className="bg-slate-900 text-slate-400 font-bold">-</option>
-                                  <option value={3} className="bg-slate-900 text-emerald-300 font-bold">3</option>
-                                  <option value={2} className="bg-slate-900 text-indigo-300 font-bold">2</option>
-                                  <option value={1} className="bg-slate-900 text-amber-300 font-bold">1</option>
-                                  <option value={0} className="bg-slate-900 text-rose-300 font-bold">0</option>
-                                </select>
-                              </div>
-                            </td>
-                          );
-                        })}
-                        <td className="p-3 text-center whitespace-nowrap align-middle">
-                          {overall === -1 ? (
-                            <span className="inline-flex items-center justify-center px-3 py-1.5 rounded-xl text-xs font-bold border bg-slate-800/50 text-slate-400 border-slate-700/60 shadow-sm">
-                              รอประเมิน
-                            </span>
-                          ) : (
-                            <span className={`inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-black border shadow-sm ${
-                              overall === 3 ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' :
-                              overall === 2 ? 'bg-indigo-500/20 text-indigo-300 border-indigo-500/40' :
-                              overall === 1 ? 'bg-amber-500/20 text-amber-300 border-amber-500/40' :
-                              'bg-rose-500/20 text-rose-300 border-rose-500/40'
-                            }`}>
-                              <span className="text-sm font-extrabold">{overall}</span>
-                              <span className="text-[11px] font-bold">({overall === 3 ? 'ดีเยี่ยม' : overall === 2 ? 'ดี' : overall === 1 ? 'ผ่าน' : 'ปรับปรุง'})</span>
-                            </span>
-                          )}
-                        </td>
-                        <td className="p-3 text-slate-300 text-xs leading-relaxed align-middle">
-                          {rationale}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        )}
-
-        {/* Tab: P.P.5 Reading, Analytical Thinking & Writing Matrix */}
-        {tab === 'pp5-reading' && (
-          <div className="bg-slate-900/60 border border-slate-800 rounded-3xl p-6 space-y-4">
-            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-              <div>
-                <h3 className="text-lg font-black text-white flex items-center gap-2">
-                  <BookOpen className="w-5 h-5 text-indigo-400" /> ตารางบันทึกการอ่าน คิดวิเคราะห์ และเขียน (ปพ.5 ส่วนที่ 2)
-                </h3>
-                <p className="text-xs text-slate-400">ประเมิน 5 ตัวชี้วัดสำคัญ พร้อมระบุคะแนนผลสัมฤทธิ์และพัฒนาการ (Learning Gain) เป็นหลักฐานเชิงประจักษ์</p>
-              </div>
-              <button
-                onClick={handleCopyReadingForExcel}
-                className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white font-black rounded-xl text-xs flex items-center gap-2 transition"
-              >
-                <Copy className="w-4 h-4" /> คัดลอกไปวางลง Excel (Ctrl+V)
-              </button>
-            </div>
-
-            <div className="overflow-x-auto rounded-2xl border border-slate-800/80 bg-slate-950/40 custom-scrollbar shadow-inner">
-              <table className="w-full min-w-[1250px] text-left text-xs border-collapse">
-                <thead>
-                  <tr className="bg-slate-950 border-b border-slate-800 text-slate-300 font-bold uppercase tracking-wider text-center">
-                    <th className="p-3 w-12 min-w-[50px] text-center">เลขที่</th>
-                    <th className="p-3 w-24 min-w-[90px] text-center">รหัสนักเรียน</th>
-                    <th className="p-3 min-w-[180px] text-left">ชื่อ - นามสกุล</th>
-                    {READING_5_INDICATORS.map((r, idx) => (
-                      <th key={r.id} className="p-2.5 min-w-[90px] text-center" title={r.name}>
-                        <div className="text-[10px] text-indigo-400 font-bold">ตัวชี้วัดที่ {idx + 1}</div>
-                        <div className="text-xs font-black text-slate-200 mt-0.5">{r.short}</div>
-                      </th>
-                    ))}
-                    <th className="p-3 min-w-[140px] text-center text-indigo-400 whitespace-nowrap">สรุปผล ปพ.5</th>
-                    <th className="p-3 min-w-[300px] text-left">หลักฐานเชิงประจักษ์ & เหตุผลสรุป (Evidence)</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-800/60 text-slate-200">
-                  {students.map((student, idx) => {
-                    const overall = getStudentOverallReading(student, readingOverrides[student.id]);
-                    const evidence = isStudentTested(student)
-                      ? `Post-test ${student.posttestScore || 0}%, Gain +${Math.round(student.learningGain || 0)}%, Accuracy ${student.accuracy || 0}%`
-                      : 'ยังไม่มีข้อมูลการประเมิน (รอทำแบบทดสอบหรือเริ่มเล่นในภาคเรียนนี้)';
-                    return (
-                      <tr key={student.id} className="hover:bg-slate-800/30 transition">
-                        <td className="p-3 text-center text-slate-400 font-bold align-middle">{idx + 1}</td>
-                        <td className="p-3 text-center text-slate-400 font-mono text-[11px] align-middle">{student.student_id}</td>
-                        <td className="p-3 font-bold text-white align-middle">{student.student_name}</td>
-                        {READING_5_INDICATORS.map((r) => {
-                          const val = calculateStudentReading(student, r.id);
-                          return (
-                            <td key={r.id} className="p-2 text-center align-middle">
-                              <div className="flex items-center justify-center">
-                                <select
-                                  value={val}
-                                  onChange={(e) => {
-                                    const newVal = Number(e.target.value);
-                                    setReadingOverrides((prev) => ({
-                                      ...prev,
-                                      [student.id]: { ...(prev[student.id] || {}), [r.id]: newVal }
-                                    }));
-                                  }}
-                                  className={`w-12 h-9 text-center font-black rounded-xl text-xs border transition-all cursor-pointer shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-400 appearance-none ${
-                                    val === 3 ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40 hover:bg-emerald-500/30' :
-                                    val === 2 ? 'bg-indigo-500/20 text-indigo-300 border-indigo-500/40 hover:bg-indigo-500/30' :
-                                    val === 1 ? 'bg-amber-500/20 text-amber-300 border-amber-500/40 hover:bg-amber-500/30' :
-                                    val === 0 ? 'bg-rose-500/20 text-rose-300 border-rose-500/40 hover:bg-rose-500/30' :
-                                    'bg-slate-800/40 text-slate-400 border-slate-700/50'
-                                  }`}
-                                  style={{ textAlignLast: 'center' }}
-                                  title={`${r.name}: ${val >= 0 ? `ระดับ ${val}` : 'รอประเมิน'}`}
-                                >
-                                  <option value={-1} className="bg-slate-900 text-slate-400 font-bold">-</option>
-                                  <option value={3} className="bg-slate-900 text-emerald-300 font-bold">3</option>
-                                  <option value={2} className="bg-slate-900 text-indigo-300 font-bold">2</option>
-                                  <option value={1} className="bg-slate-900 text-amber-300 font-bold">1</option>
-                                  <option value={0} className="bg-slate-900 text-rose-300 font-bold">0</option>
-                                </select>
-                              </div>
-                            </td>
-                          );
-                        })}
-                        <td className="p-3 text-center whitespace-nowrap align-middle">
-                          {overall === -1 ? (
-                            <span className="inline-flex items-center justify-center px-3 py-1.5 rounded-xl text-xs font-bold border bg-slate-800/50 text-slate-400 border-slate-700/60 shadow-sm">
-                              รอประเมิน
-                            </span>
-                          ) : (
-                            <span className={`inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-black border shadow-sm ${
-                              overall === 3 ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' :
-                              overall === 2 ? 'bg-indigo-500/20 text-indigo-300 border-indigo-500/40' :
-                              overall === 1 ? 'bg-amber-500/20 text-amber-300 border-amber-500/40' :
-                              'bg-rose-500/20 text-rose-300 border-rose-500/40'
-                            }`}>
-                              <span className="text-sm font-extrabold">{overall}</span>
-                              <span className="text-[11px] font-bold">({overall === 3 ? 'ดีเยี่ยม' : overall === 2 ? 'ดี' : overall === 1 ? 'ผ่าน' : 'ปรับปรุง'})</span>
-                            </span>
-                          )}
-                        </td>
-                        <td className="p-3 text-slate-300 text-xs leading-relaxed align-middle">
-                          <div className="text-indigo-300 font-mono text-[11px] font-bold">{evidence}</div>
-                          <div className="text-slate-400 mt-0.5">{getStudentRationale(student)}</div>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        )}
 
         {/* Tab: Behavior Analytics (Top Positive vs Needs Attention) */}
         {tab === 'behavior' && (
@@ -1050,9 +634,6 @@ export default function CardManagementDashboard({
                         <div className="text-xl font-black text-rose-400">{correctiveActions.length} ครั้ง</div>
                       </div>
                     </div>
-                    <p className="text-[11px] text-slate-400 mt-3 border-t border-slate-800/80 pt-2 leading-relaxed">
-                      💡 {getStudentRationale(student)}
-                    </p>
                   </div>
                 );
               })}

@@ -32,58 +32,15 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'ข้อมูลสำหรับวิเคราะห์เสียงไม่ถูกต้อง' }, { status: 400 });
     }
 
-    const { referenceText, spokenTranscript, expectedKeywords, l1TipTh } = parsed.data;
+    const { referenceText, spokenTranscript, expectedKeywords } = parsed.data;
     const evaluation = evaluatePronunciation({
       referenceText,
       spokenTranscript,
       expectedKeywords,
     });
 
-    let aiCoachNoteTh: string | null = null;
-    let aiEnhanced = false;
-
-    // Optional AI coach enrichment when OPENAI_API_KEY is configured on Vercel
-    if (process.env.OPENAI_API_KEY && evaluation.retryWords.length > 0) {
-      try {
-        const { default: OpenAI } = await import('openai');
-        const client = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 5500);
-
-        const weakList = evaluation.retryWords
-          .slice(0, 5)
-          .map((w) => `${w.word} (heard: ${w.heardWord || 'missed'})`)
-          .join(', ');
-
-        const completion = await client.chat.completions.create(
-          {
-            model: 'gpt-4o-mini',
-            max_tokens: 180,
-            temperature: 0.4,
-            messages: [
-              {
-                role: 'system',
-                content:
-                  'You are an encouraging English pronunciation coach for Thai middle-school students. Give 2 short, practical Thai coaching sentences focused strictly on the weak words provided.',
-              },
-              {
-                role: 'user',
-                content: `Target: "${referenceText}"\nStudent said: "${spokenTranscript}"\nWeak words: ${weakList}\nL1 context: ${l1TipTh || 'Thai EFL'}`,
-              },
-            ],
-          },
-          { signal: controller.signal }
-        );
-        clearTimeout(timeoutId);
-        const text = completion.choices?.[0]?.message?.content?.trim();
-        if (text) {
-          aiCoachNoteTh = text;
-          aiEnhanced = true;
-        }
-      } catch {
-        // Fallback cleanly to deterministic Thai L1 pronunciation coaching
-      }
-    }
+    const aiCoachNoteTh: string | null = null;
+    const aiEnhanced = false;
 
     return NextResponse.json(
       {

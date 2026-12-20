@@ -53,7 +53,9 @@ export default function AdminPage() {
   const [sectionHistory, setSectionHistory] = useState<AdminSection[]>([]);
   const currentSection = activeTab === 'assessments' ? assessmentSubTab : activeTab;
   const currentSectionRef = useRef<AdminSection>('school-overview');
-  currentSectionRef.current = currentSection;
+  useEffect(() => {
+    currentSectionRef.current = currentSection;
+  }, [currentSection]);
   const sectionHeading = useRef<HTMLHeadingElement>(null);
   const requestedClassroomRef = useRef<string | null>(null);
   const isClassroomSection = ['students', 'overview', 'weak-words', 'risks', 'pre-post', 'teams'].includes(currentSection);
@@ -417,24 +419,6 @@ export default function AdminPage() {
     });
   };
 
-  const handleToggleSkull = async (studentId: string, studentName: string, currentSkull: boolean) => {
-    const nextVal = !currentSkull;
-    try {
-      const res = await fetch('/api/admin/students', {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ studentId, updates: { is_skull: nextVal } }),
-      });
-      const json = await res.json();
-      if (!res.ok) throw new Error(json.error || 'Failed to update skull mode');
-      setStudentsList(prev => prev.map(s => s.id === studentId ? { ...s, is_skull: nextVal } : s));
-      toast.success(
-        `${nextVal ? 'เปิดโหมดเด็กพิเศษ (ข้อสอบปรนัย 100%)' : 'ปิดโหมดเด็กพิเศษ'} ให้ ${studentName} เรียบร้อยแล้ว`,
-      );
-    } catch (err: any) {
-      toast.error(err.message || 'เกิดข้อผิดพลาดในการเปลี่ยนโหมดเด็กพิเศษ');
-    }
-  };
 
 
   // Sync URL query params (?section=...&classroom=...) and browser Back/Forward
@@ -677,7 +661,6 @@ export default function AdminPage() {
     return base.filter((s) => {
       if (studentFilter === 'unverified' && s.is_verified) return false;
       if (studentFilter === 'risk' && s.riskLevel !== 'Critical' && s.riskLevel !== 'High') return false;
-      if (studentFilter === 'special' && !s.is_skull) return false;
       if (!q) return true;
       return (
         String(s.student_name || '').toLowerCase().includes(q) ||
@@ -1036,7 +1019,6 @@ export default function AdminPage() {
                       { id: 'all', label: `ทั้งหมด (${studentsList.length})` },
                       { id: 'unverified', label: `ยังไม่ยืนยัน (${studentsList.filter(s => !s.is_verified).length})` },
                       { id: 'risk', label: `กลุ่มเสี่ยง (${classroomMetrics?.highRiskCount ?? 0})` },
-                      { id: 'special', label: `เด็กพิเศษ (${studentsList.filter(s => s.is_skull).length})` },
                     ] as const).map((pill) => (
                       <button
                         key={pill.id}
@@ -1140,12 +1122,6 @@ export default function AdminPage() {
                                   <CheckCircle2 className="w-3.5 h-3.5" />
                                 </span>
                               )}
-                              {s.is_skull && (
-                                <Badge variant="danger" title="โหมดเด็กพิเศษ: ข้อสอบปรนัยเลือกตอบ 100%">
-                                  <ShieldAlert className="w-3.5 h-3.5" aria-hidden="true" />
-                                  พิเศษ
-                                </Badge>
-                              )}
                             </div>
                             <div className="text-[11px] text-slate-500">{s.first_name} {s.last_name}</div>
                           </td>
@@ -1176,19 +1152,6 @@ export default function AdminPage() {
                           </td>
                           <td className="py-2.5 px-3 text-right">
                             <div className="flex justify-end gap-1.5 items-center">
-                            <button
-                              type="button"
-                              onClick={() => handleToggleSkull(s.id, s.student_name, Boolean(s.is_skull))}
-                              className={`min-h-10 px-3 py-1.5 rounded-xl text-xs font-bold transition-colors border flex items-center gap-1.5 cursor-pointer ${
-                                s.is_skull
-                                  ? 'bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 border-rose-500/40'
-                                  : 'bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border-slate-700'
-                              }`}
-                              title={s.is_skull ? 'คลิกเพื่อปิดโหมดเด็กพิเศษ' : 'คลิกเพื่อเปิดโหมดเด็กพิเศษ (ปรนัยล้วน 100%)'}
-                            >
-                              <ShieldAlert className="w-3.5 h-3.5" aria-hidden="true" />
-                              <span>{s.is_skull ? 'พิเศษ (เปิด)' : 'พิเศษ'}</span>
-                            </button>
                             <button onClick={() => openEditStudent(s)} className="px-2.5 py-1 bg-slate-850 hover:bg-slate-800 text-slate-200 border border-slate-700 rounded-lg text-xs font-bold transition-all shadow-sm">
                               แก้ไข
                             </button>

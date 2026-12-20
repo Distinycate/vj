@@ -133,7 +133,7 @@ export default function ClassLevelAnalytics({ studentsList, weakestSkill }: Clas
       if (data.insight) setInsight(data.insight);
       else setInsight('พบข้อผิดพลาดในการเรียก AI กรุณาตรวจสอบ API Key');
     } catch (e) {
-      setInsight('ไม่สามารถเชื่อมต่อกับ AI ได้ (อาจต้องตั้งค่า OPENAI_API_KEY ก่อน)');
+      setInsight('ไม่สามารถคำนวณบทวิเคราะห์เชิงสถิติได้ กรุณาลองใหม่อีกครั้ง');
     } finally {
       setInsightLoading(false);
     }

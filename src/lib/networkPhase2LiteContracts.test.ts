@@ -22,10 +22,10 @@ test('A & B: Pre-test gate strictly gates first-time EXTERNAL students and allow
   assert.match(studentDashboardPage, /setActiveView\('map'\)/);
 });
 
-test('C: EXTERNAL student gameplay generates 100% Multiple Choice across ALL stage types (Skull Mode)', () => {
+test('C: EXTERNAL student gameplay generates 100% Multiple Choice across ALL stage types', () => {
   // Both the preferred and fallback types are multiple-choice for EXTERNAL students.
   assert.match(gameStartRoute, /session\.user\.userType === 'EXTERNAL'/);
-  assert.match(gameStartRoute, /isExternalStudent \|\| isSkullStudent \? basicType/);
+  assert.match(gameStartRoute, /isExternalStudent \|\| isAdaptiveSupport \? basicType/);
   assert.match(gameStartRoute, /basicType = i % 2 === 0 \? 'meaning_mc' : 'word_mc'/);
 
   // 2. adaptiveEngine.ts fallback also enforces MCQ only for EXTERNAL students

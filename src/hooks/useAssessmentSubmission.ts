@@ -1,10 +1,11 @@
 'use client';
 import { useRef, useState } from 'react';
+import type { SubmittedAssessmentAnswer } from '@/lib/assessmentPrivate';
 
 interface Submission {
+  attemptId: string;
   type: 'PRE_TEST' | 'POST_TEST';
-  score: number;
-  totalQuestions: number;
+  answers: SubmittedAssessmentAnswer[];
   timeSpentSec: number;
   epoch: string;
   stageCheckpoint?: number;
@@ -23,7 +24,7 @@ export function useAssessmentSubmission() {
       const bytes = crypto.getRandomValues(new Uint8Array(16));
       bytes[6] = (bytes[6] & 0x0f) | 0x40;
       bytes[8] = (bytes[8] & 0x3f) | 0x80;
-      const hex = Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
+      const hex = Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
       const submissionId = [hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16), hex.slice(16, 20), hex.slice(20)].join('-');
       pending.current = { ...input, submissionId };
     }
@@ -35,8 +36,10 @@ export function useAssessmentSubmission() {
     const timeout = setTimeout(() => controller.abort(), 30000);
     try {
       const response = await fetch('/api/student/assessment', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(pending.current), signal: controller.signal,
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(pending.current),
+        signal: controller.signal,
       });
       const result = await response.json();
       if (!response.ok || !result.success) {
@@ -53,10 +56,12 @@ export function useAssessmentSubmission() {
       setSaving(false);
     }
   }
+
   function reset() {
     pending.current = null;
     setError('');
     setReloadRequired(false);
   }
+
   return { submit, reset, saving, error, reloadRequired };
 }

@@ -42,7 +42,6 @@ interface StudentItem {
   classroom: string;
   gradeLevel?: string;
   roomNumber?: string;
-  isSkull?: boolean;
 }
 
 interface AttemptItem {
@@ -179,7 +178,6 @@ export default function OnetAnalyticsManager() {
               gradeLevel: 'ม.3',
               roomNumber: '1',
               classroom: room,
-              isSkull: false,
             });
             existingStudentIds.add(id);
           }
@@ -1152,11 +1150,6 @@ export default function OnetAnalyticsManager() {
                                     {/* Name */}
                                     <td className="py-2.5 px-3 font-bold text-white flex items-center gap-1.5">
                                       <span>{s.name}</span>
-                                      {s.isSkull && (
-                                        <span className="text-[10px] px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">
-                                          💀 พิเศษ
-                                        </span>
-                                      )}
                                     </td>
 
                                     {/* Live Status Badge */}

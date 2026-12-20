@@ -37,7 +37,7 @@ export default function PdfHandoutModal({
         ? `/pdfs/onet-content.pdf#page=${customHandoutPage}`
         : handoutDocTab === 'exam'
           ? `/pdfs/onet-exam.pdf#page=${customHandoutPage}`
-          : `/pdfs/onet-key.pdf#page=${customHandoutPage}`;
+          : `/api/admin/onet-key?type=pdf#page=${customHandoutPage}`;
 
   const activeImageUrl =
     handoutDocTab === 'auto'
@@ -46,7 +46,7 @@ export default function PdfHandoutModal({
         ? `/pdfs/pages/content-p${customHandoutPage}.jpg`
         : handoutDocTab === 'exam'
           ? `/pdfs/pages/exam-p${customHandoutPage}.jpg`
-          : `/pdfs/pages/key-p${customHandoutPage}.jpg`;
+          : `/api/admin/onet-key?type=page&page=${customHandoutPage}`;
 
   return (
     <div

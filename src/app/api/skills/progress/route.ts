@@ -112,6 +112,8 @@ export async function POST(request: Request) {
         scorePercent,
         isSelfAssessed,
         verificationStatus: isSelfAssessed ? 'self_practice' : 'auto_checked',
+        practiceOnly: isSelfAssessed,
+        researchEligible: false,
       },
     });
 

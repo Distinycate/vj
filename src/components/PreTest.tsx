@@ -1,19 +1,16 @@
 'use client';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { motion } from 'framer-motion';
-import { supabase } from '@/utils/supabase/client';
 import { useAppStore } from '@/store/useAppStore';
 import { Volume2 } from 'lucide-react';
 import { playWordAudio } from '@/utils/audio';
 import { useAssessmentSubmission } from '@/hooks/useAssessmentSubmission';
 import AssessmentSaveStatus from './AssessmentSaveStatus';
-import {
-  filterDistractors,
-  getVocabularyField,
-  QuizChoice,
-  shuffleArray,
-  uniqueChoicesByText,
-} from '@/lib/quizUtils';
+import type {
+  PublicAssessmentChoice,
+  PublicAssessmentQuestion,
+  SubmittedAssessmentAnswer,
+} from '@/lib/assessmentPrivate';
 
 export default function PreTest({
   onExit,
@@ -23,9 +20,12 @@ export default function PreTest({
   onDashboard?: () => void;
 } = {}) {
   const { student, progress, setProgress, setScreen, logout } = useAppStore();
-  const [questions, setQuestions] = useState<any[]>([]);
+  const [attemptId, setAttemptId] = useState('');
+  const [questions, setQuestions] = useState<PublicAssessmentQuestion[]>([]);
+  const [answers, setAnswers] = useState<SubmittedAssessmentAnswer[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [score, setScore] = useState(0);
+  const [serverScore, setServerScore] = useState<number | null>(null);
+  const [serverFirstScore, setServerFirstScore] = useState<number | null>(null);
   const [isFinished, setIsFinished] = useState(false);
   const [loading, setLoading] = useState(true);
   const [startTime, setStartTime] = useState<number>(Date.now());
@@ -37,119 +37,95 @@ export default function PreTest({
   const submission = useAssessmentSubmission();
   const requiredRounds = student?.user_type === 'EXTERNAL' ? 1 : 5;
 
-  function generateQuestion(correctWord: any, allVocab: any[]) {
-    const distractors = filterDistractors({
-      targetWord: correctWord,
-      candidates: shuffleArray(allVocab),
-      answerField: 'meaning_th',
-      limit: 3,
-    });
-    const correctChoice: QuizChoice = {
-      word_id: correctWord.id,
-      text: getVocabularyField(correctWord, 'meaning_th'),
-      is_correct: true,
-    };
-    const wrongChoices: QuizChoice[] = (distractors as any[]).map((word: any) => ({
-      word_id: word.id,
-      text: getVocabularyField(word, 'meaning_th'),
-      is_correct: false,
-    }));
-
-    return {
-      id: correctWord.id,
-      word: correctWord.word,
-      correct_word_id: correctWord.id,
-      correct_answer: correctChoice.text,
-      choices: shuffleArray(uniqueChoicesByText([correctChoice, ...wrongChoices])),
-    };
-  }
-
-  const fetchPretestData = async () => {
+  const fetchPretestData = useCallback(async () => {
     setLoading(true);
     setLoadError('');
     try {
-      // History and vocabulary are independent and can load together.
-      const [historyResult, vocabularyResult] = await Promise.all([
-        fetch('/api/student/assessment', { cache: 'no-store' }).then(async response => {
-          const state = await response.json();
-          if (!response.ok) throw new Error(state.error || 'โหลดสถานะข้อสอบไม่สำเร็จ');
-          return state;
-        }),
-        supabase.from('vocabulary').select('id, word, meaning, meaning_th').eq('is_active', true).limit(100),
-      ]);
-      if (vocabularyResult.error) throw vocabularyResult.error;
-      const pretestHistory = [...historyResult.pretests].reverse();
-      const count = historyResult.summary.count;
-      setEpoch(historyResult.epoch);
-      if (historyResult.summary.completed) {
-        setProgress(historyResult.progress);
+      const response = await fetch('/api/student/assessment/start', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ type: 'PRE_TEST' }),
+        cache: 'no-store',
+      });
+      const state = await response.json();
+      if (!response.ok || !state.success) {
+        throw new Error(state.error || 'โหลดข้อสอบไม่สำเร็จ');
+      }
+
+      if (state.summary?.completed) {
+        setProgress(state.progress);
         setScreen('dashboard');
         return;
       }
-      
-      setPretestCount(count || 0);
-      setPreviousPretests(pretestHistory || []);
 
-      const { data: vocab } = vocabularyResult;
-        
-      if (vocab && vocab.length > 0) {
-         const shuffled = vocab.sort(() => 0.5 - Math.random()).slice(0, vocab.length > 25 ? 25 : vocab.length);
-         setQuestions(
-           shuffled
-             .map(v => generateQuestion(v, vocab))
-             .filter(question => question.choices.length === 4)
-         );
-      }
+      setAttemptId(state.attemptId);
+      setEpoch(state.epoch);
+      setPretestCount(state.summary?.count || 0);
+      setPreviousPretests([...(state.pretests || [])].reverse());
+      setQuestions(state.publicQuestions || []);
+      setAnswers([]);
+      setCurrentIndex(0);
+      setStartTime(Date.now());
     } catch (e) {
       console.error(e);
       setLoadError(e instanceof Error ? e.message : 'โหลดข้อสอบไม่สำเร็จ กรุณาลองใหม่');
     } finally {
       setLoading(false);
     }
-  };
+  }, [setProgress, setScreen]);
 
   useEffect(() => {
     fetchPretestData();
-  }, [student.id]);
+  }, [student.id, fetchPretestData]);
 
-  const handleAnswer = (choice: QuizChoice) => {
+  const acceptSavedResult = (result: any) => {
+    setSavedCount(result.count);
+    setServerScore(typeof result.score === 'number' ? result.score : null);
+    setServerFirstScore(typeof result.firstScore === 'number' ? result.firstScore : null);
+    setIsFinished(true);
+    setProgress({
+      ...progress,
+      current_stage: result.newStage ?? progress?.current_stage ?? 1,
+      pretest_score: result.preScore,
+      pretest_date: result.completedAll ? new Date().toISOString() : null,
+    });
+  };
+
+  const handleAnswer = async (choice: PublicAssessmentChoice) => {
     if (submission.saving || submission.error || isFinished) return;
     const currentQuestion = questions[currentIndex];
-    const isCorrect =
-      choice.is_correct === true &&
-      choice.word_id === currentQuestion.correct_word_id;
-    if (isCorrect) setScore(score + 1);
+    const nextAnswers: SubmittedAssessmentAnswer[] = [
+      ...answers,
+      { questionId: currentQuestion.questionId, choiceId: choice.choiceId },
+    ];
+    setAnswers(nextAnswers);
 
     if (currentIndex + 1 < questions.length) {
       setCurrentIndex(currentIndex + 1);
     } else {
-      finishTest(score + (isCorrect ? 1 : 0));
+      const duration = Math.round((Date.now() - startTime) / 1000);
+      const result = await submission.submit({
+        attemptId,
+        type: 'PRE_TEST',
+        answers: nextAnswers,
+        timeSpentSec: duration,
+        epoch,
+      });
+      if (result) acceptSavedResult(result);
     }
   };
 
-  const finishTest = async (finalScore: number) => {
-    const duration = Math.round((Date.now() - startTime) / 1000);
-
-    const result = await submission.submit({ type: 'PRE_TEST', score: finalScore,
-      totalQuestions: questions.length, timeSpentSec: duration, epoch });
+  const retrySave = async () => {
+    const result = await submission.submit();
     if (result) acceptSavedResult(result);
   };
-
-  const acceptSavedResult = (result: any) => {
-    setSavedCount(result.count);
-    setIsFinished(true);
-    setProgress({ ...progress, current_stage: result.newStage,
-      pretest_score: result.preScore, pretest_date: result.completedAll ? new Date().toISOString() : null });
-  };
-  const retrySave = async () => { const result = await submission.submit(); if (result) acceptSavedResult(result); };
 
   const handleNextAttempt = () => {
     submission.reset();
     setSavedCount(null);
-    setCurrentIndex(0);
-    setScore(0);
+    setServerScore(null);
+    setServerFirstScore(null);
     setIsFinished(false);
-    setStartTime(Date.now());
     fetchPretestData();
   };
 
@@ -172,14 +148,26 @@ export default function PreTest({
   if (loading) {
     return (
       <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col justify-center items-center">
-        <div className="w-12 h-12 border-4 border-emerald-500/20 border-t-emerald-500 rounded-full animate-spin mb-4"></div>
-        <p className="text-slate-400">กำลังเตรียมข้อสอบ Pre-Test...</p>
+        <div className="w-12 h-12 border-4 border-emerald-500/20 border-t-emerald-500 rounded-full animate-spin mb-4" />
+        <p className="text-slate-400">กำลังเตรียมข้อสอบ Pre-Test (ตรวจบน Server)...</p>
       </div>
     );
   }
 
-  if (loadError || (!loading && questions.length === 0)) return <AssessmentSaveStatus mode="load" saving={false} error={loadError || 'ยังไม่มีข้อสอบที่พร้อมใช้งาน กรุณาแจ้งครู'} reloadRequired={false} onRetry={fetchPretestData} />;
-  if (submission.saving || submission.error) return <AssessmentSaveStatus {...submission} onRetry={retrySave} />;
+  if (loadError || (!loading && questions.length === 0)) {
+    return (
+      <AssessmentSaveStatus
+        mode="load"
+        saving={false}
+        error={loadError || 'ยังไม่มีข้อสอบที่พร้อมใช้งาน กรุณาแจ้งครู'}
+        reloadRequired={false}
+        onRetry={fetchPretestData}
+      />
+    );
+  }
+  if (submission.saving || submission.error) {
+    return <AssessmentSaveStatus {...submission} onRetry={retrySave} />;
+  }
 
   if (isFinished) {
     const currentAttemptNum = savedCount ?? pretestCount + 1;
@@ -187,158 +175,149 @@ export default function PreTest({
 
     return (
       <div data-testid="pretest-result" className="min-h-screen bg-slate-950 flex justify-center items-center p-4">
-        <motion.div 
-          initial={{ scale: 0.9, opacity: 0 }} 
-          animate={{ scale: 1, opacity: 1 }} 
-          className="glass-card p-8 text-center w-full max-w-md"
+        <motion.div
+          initial={{ scale: 0.9, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+          className="vj-surface-elevated p-8 text-center w-full max-w-md"
         >
-          <div className="w-20 h-20 bg-emerald-500/20 rounded-full flex items-center justify-center mx-auto mb-6 shadow-[0_0_20px_rgba(16,185,129,0.3)]">
+          <div className="w-20 h-20 bg-emerald-500/20 rounded-full flex items-center justify-center mx-auto mb-6">
             <span className="text-4xl">{isAllCompleted ? '🎉' : '🏆'}</span>
           </div>
-          <h2 className="text-3xl font-extrabold text-white mb-2">
-            {isAllCompleted ? 'จบการประเมินครบ 5 ครั้ง!' : `จบการประเมินรอบที่ ${currentAttemptNum}`}
+          <h2 className="text-3xl font-bold text-white mb-2">
+            {isAllCompleted ? `จบการประเมินครบ ${requiredRounds} ครั้ง!` : `จบการประเมินรอบที่ ${currentAttemptNum}`}
           </h2>
-          
-          <p className="text-slate-400 text-lg mb-6">
-            คะแนนรอบนี้: <strong className="text-emerald-400 text-2xl font-black">{score} / {questions.length}</strong>
+
+          <p className="text-slate-300 text-lg mb-2">
+            คะแนนรอบนี้ (ตรวจบน Server):{' '}
+            <strong className="text-emerald-400 text-2xl font-bold">
+              {serverScore ?? '-'} / {questions.length}
+            </strong>
           </p>
-
-          {!isAllCompleted ? (
-            <div className="bg-slate-800/40 rounded-2xl p-4 border border-slate-800/60 mb-8 text-left space-y-2">
-              <p className="text-slate-300 text-sm font-bold">📢 ข้อมูลความก้าวหน้าการประเมิน:</p>
-              <p className="text-slate-400 text-xs leading-relaxed">
-                นักเรียนจำเป็นต้องทดสอบ Pre-Test ให้ครบ **5 ครั้ง** เพื่อสร้างฐานคะแนนเฉลี่ยที่แม่นยำก่อนปลดล็อกด่านจริง
-              </p>
-              <div className="flex justify-between items-center bg-slate-950 px-3 py-2 rounded-xl border border-slate-900 mt-2">
-                <span className="text-slate-500 text-xs">ทำเสร็จแล้ว:</span>
-                <span className="text-emerald-400 font-bold text-sm">{currentAttemptNum} / 5 ครั้ง</span>
-              </div>
-            </div>
-          ) : (
-            <div className="bg-emerald-500/10 rounded-2xl p-4 border border-emerald-500/20 mb-8 text-left">
-              <p className="text-emerald-400 text-sm font-bold flex items-center gap-1.5 mb-1">
-                ✅ ประเมินครบ 5 ครั้งเรียบร้อย!
-              </p>
-              <p className="text-slate-400 text-xs leading-relaxed">
-                บันทึกคะแนนเพื่อใช้เปรียบเทียบความก้าวหน้าแล้ว กดเข้าสู่ Dashboard เพื่อเริ่มเรียนรู้ได้เลย
-              </p>
-            </div>
-          )}
-
-          {/* History list of all pretest scores */}
-          {previousPretests.length > 0 && (
-            <div className="mt-2 mb-6 border-t border-slate-800 pt-4 text-left">
-              <p className="text-slate-300 text-xs font-bold mb-2">📜 คะแนนการประเมินแต่ละรอบ:</p>
-              <div className="grid grid-cols-2 gap-2 max-h-28 overflow-y-auto pr-1">
-                {previousPretests.map((p, idx) => (
-                  <div key={p.id || idx} className="bg-slate-950/80 border border-slate-900 px-3 py-1.5 rounded-xl flex justify-between items-center text-xs">
-                    <span className="text-slate-500">รอบที่ {idx + 1}:</span>
-                    <span className="text-emerald-400 font-bold">{p.score} / {p.total_questions || 25}</span>
-                  </div>
-                ))}
-                {previousPretests.length < currentAttemptNum && (
-                  <div className="bg-slate-950/80 border border-slate-900 px-3 py-1.5 rounded-xl flex justify-between items-center text-xs border-emerald-500/20">
-                    <span className="text-slate-400">รอบที่ {currentAttemptNum} (ล่าสุด):</span>
-                    <span className="text-emerald-400 font-black">{score} / {questions.length}</span>
-                  </div>
-                )}
-              </div>
-            </div>
+          {serverFirstScore !== null && (
+            <p className="text-xs text-slate-400 mb-6">
+              คะแนนครั้งแรกล็อกสำหรับงานวิจัย: {serverFirstScore} / {questions.length}
+            </p>
           )}
 
           {!isAllCompleted ? (
-            <button 
-              onClick={handleNextAttempt} 
-              className="w-full premium-btn bg-secondary py-4 text-white font-bold"
-            >
-              ทำแบบประเมินรอบถัดไป ({currentAttemptNum + 1}/5) 🚀
-            </button>
+            <div className="bg-slate-900/80 rounded-2xl p-4 border border-slate-800 mb-8 text-left space-y-2">
+              <p className="text-slate-200 text-sm font-bold">ข้อมูลความก้าวหน้าการประเมิน</p>
+              <p className="text-slate-400 text-xs leading-relaxed">
+                ทำ Pre-Test ให้ครบ {requiredRounds} ครั้ง เพื่อสร้างฐานคะแนนก่อนปลดล็อกด่านจริง
+                (ทำไปแล้ว {currentAttemptNum}/{requiredRounds} ครั้ง)
+              </p>
+            </div>
           ) : (
-            <button 
-              onClick={handleDashboard} 
-              className="w-full premium-btn bg-primary py-4 text-slate-950 font-bold"
-            >
-              เข้าสู่ Dashboard 🚀
-            </button>
+            <div className="bg-emerald-500/10 rounded-2xl p-4 border border-emerald-500/30 mb-8">
+              <p className="text-emerald-300 font-bold text-sm">
+                บันทึกฐานคะแนนครบเรียบร้อย พร้อมเริ่มด่าน 1 แล้ว!
+              </p>
+            </div>
           )}
+
+          <div className="flex flex-col gap-3">
+            {!isAllCompleted ? (
+              <button
+                onClick={handleNextAttempt}
+                className="w-full py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold cursor-pointer"
+              >
+                ทำรอบที่ {currentAttemptNum + 1} ต่อ
+              </button>
+            ) : (
+              <button
+                onClick={handleDashboard}
+                className="w-full py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold cursor-pointer"
+              >
+                เข้าสู่หน้าหลักเพื่อเริ่มผจญภัย
+              </button>
+            )}
+            <button
+              onClick={handleExit}
+              className="w-full py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold cursor-pointer"
+            >
+              ออกจากระบบ
+            </button>
+          </div>
         </motion.div>
       </div>
     );
   }
 
-  if (questions.length === 0) return null;
-
-  const currentQ = questions[currentIndex];
+  const currentQuestion = questions[currentIndex];
+  const progressPct = Math.round(((currentIndex + 1) / questions.length) * 100);
 
   return (
-    <div 
-      data-testid="pretest-start"
-      className="min-h-screen bg-slate-950 p-6 flex flex-col justify-center items-center relative overflow-hidden select-none"
-      onContextMenu={(e) => e.preventDefault()}
+    <div
+      className="min-h-screen bg-slate-950 text-slate-100 flex flex-col justify-center items-center p-4 select-none relative overflow-hidden"
+      style={{
+        backgroundImage: 'radial-gradient(circle at 18% 12%, rgba(16, 185, 129, 0.14) 0%, transparent 45%)',
+      }}
     >
-      <div className="absolute top-[-10%] left-[-10%] w-[400px] h-[400px] bg-primary/20 glow-orb pointer-events-none"></div>
-      
-      <div className="w-full max-w-xl flex justify-between items-center mb-4 relative z-10">
-          <div className="text-slate-400 font-bold tracking-wider text-sm flex flex-col">
-            <span>Vocab Journey Pre-Test</span>
-            <span className="text-indigo-400 text-xs mt-0.5">ประเมินรอบที่ {pretestCount + 1} / 5</span>
+      <div className="w-full max-w-xl space-y-5 relative z-10">
+        {/* Progress Header */}
+        <div className="vj-surface p-4 flex items-center justify-between gap-4">
+          <div>
+            <span className="text-xs font-bold text-emerald-400 block">
+              วัดระดับก่อนเรียน (Pre-Test) • รอบที่ {pretestCount + 1} / {requiredRounds}
+            </span>
+            <span className="text-sm font-bold text-white">
+              ข้อที่ {currentIndex + 1} จาก {questions.length}
+            </span>
           </div>
-          <div className="flex items-center gap-3">
-            <div className="bg-slate-900 border border-slate-800 px-4 py-2 rounded-full text-emerald-400 font-bold text-xs">
-              ข้อ {currentIndex + 1} / {questions.length}
-            </div>
-            <button 
-              onClick={handleExit}
-              className="bg-slate-900 hover:bg-slate-850 border border-slate-800 px-3.5 py-2 rounded-xl text-rose-400 hover:text-rose-300 text-xs font-bold transition-all flex items-center gap-1"
-            >
-              🚪 ออก
-            </button>
-          </div>
-      </div>
+          <span className="text-xs px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 font-mono">
+            {progressPct}%
+          </span>
+        </div>
 
-      <div className="w-full max-w-xl text-center mb-8 relative z-10">
-         <div className="w-full bg-slate-900 h-2.5 rounded-full overflow-hidden shadow-inner border border-slate-800">
-            <div className="bg-gradient-to-r from-emerald-500 to-teal-400 h-full transition-all duration-300" style={{ width: `${(currentIndex / questions.length) * 100}%` }}></div>
-         </div>
-      </div>
-      
-      <motion.div 
-        key={currentIndex}
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="glass-card w-full max-w-xl p-8 relative z-10"
-      >
-        <div className="text-center mb-12">
-          <span className="text-slate-500 text-sm tracking-widest uppercase block mb-2">คำศัพท์</span>
-          <h2 
-            className="text-3xl sm:text-5xl font-black text-white tracking-tight notranslate break-all pointer-events-none select-none" 
-            translate="no"
-            onContextMenu={(e) => e.preventDefault()}
-          >
-            {String(currentQ.word).split('').map((char: string, i: number) => (
-              <span key={i}>{char}&#8203;</span>
-            ))}
-          </h2>
-          <button 
-            onClick={() => playWordAudio(currentQ.word)}
-            className="mt-3 text-emerald-400 hover:text-emerald-300 font-bold flex items-center justify-center gap-1.5 mx-auto transition-colors"
-          >
-            <Volume2 className="w-5 h-5" /> ฟังออกเสียง (TTS)
-          </button>
+        <div className="w-full h-2 bg-slate-900 rounded-full overflow-hidden border border-slate-800">
+          <div
+            className="h-full bg-emerald-500 transition-all duration-300"
+            style={{ width: `${progressPct}%` }}
+          />
         </div>
-        
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {currentQ.choices.map((choice: QuizChoice) => (
-            <button 
-              key={choice.word_id}
-              onClick={() => handleAnswer(choice)}
-              className="glass-input p-4 sm:p-5 text-base sm:text-lg font-bold text-center break-words hover-lift hover:border-primary/50 hover:text-primary cursor-pointer transition-all"
+
+        {/* Question Card */}
+        <motion.div
+          key={currentQuestion.questionId}
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="vj-surface-elevated p-6 sm:p-8 text-center"
+        >
+          <p className="text-xs text-slate-400 mb-3">คำศัพท์นี้แปลว่าอะไร?</p>
+          <div className="flex items-center justify-center gap-3 mb-6">
+            <h1 className="text-3xl sm:text-4xl font-bold text-white tracking-tight">
+              {currentQuestion.word}
+            </h1>
+            <button
+              type="button"
+              onClick={() => playWordAudio(currentQuestion.word)}
+              aria-label="ฟังเสียงคำศัพท์"
+              className="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-emerald-400 transition cursor-pointer"
             >
-              {choice.text}
+              <Volume2 className="w-5 h-5" />
             </button>
-          ))}
-        </div>
-      </motion.div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-3 text-left">
+            {currentQuestion.choices.map((choice) => (
+              <button
+                key={choice.choiceId}
+                type="button"
+                onClick={() => handleAnswer(choice)}
+                className="w-full min-h-[52px] px-5 py-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 hover:border-emerald-400/60 text-white font-semibold text-base transition cursor-pointer vj-focus"
+              >
+                {choice.text}
+              </button>
+            ))}
+          </div>
+        </motion.div>
+
+        {previousPretests.length > 0 && (
+          <p className="text-center text-xs text-slate-500">
+            บันทึกแล้ว {previousPretests.length} รอบในภาคเรียนนี้ • ตรวจคำตอบบน Server 100%
+          </p>
+        )}
+      </div>
     </div>
   );
 }

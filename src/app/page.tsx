@@ -213,7 +213,7 @@ export default function Home() {
         window.location.href = '/card-teacher/dashboard';
       } else if (data.role === 'EXECUTIVE') {
         localStorage.setItem('vocab_journey_executive', JSON.stringify(data.user));
-        window.location.href = '/executive';
+        window.location.href = '/admin?section=school-overview';
       }
     } catch (err: any) {
       console.error('Login failure:', err);

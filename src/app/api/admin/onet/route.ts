@@ -22,7 +22,7 @@ export async function GET(request: Request) {
 
     let studentQuery = supabaseAdmin
       .from('students')
-      .select('id, student_id, student_name, grade_level, room_number, academic_year, is_skull')
+      .select('id, student_id, student_name, grade_level, room_number, academic_year')
       .eq('user_type', 'INTERNAL');
 
     if (targetAcademicYear !== 'ALL') {
@@ -125,7 +125,6 @@ export async function GET(request: Request) {
         gradeLevel: s.grade_level,
         roomNumber: s.room_number,
         classroom: roomLabel,
-        isSkull: Boolean(s.is_skull),
       };
     });
 

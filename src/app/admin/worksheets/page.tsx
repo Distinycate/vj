@@ -14,43 +14,9 @@ import {
 } from 'lucide-react';
 import AdminSubpageShell from '@/components/admin/AdminSubpageShell';
 import { ALL_WORKSHEETS, type WorksheetGrade } from '@/data/worksheets/index';
-import {
-  READING_5_INDICATORS,
-  DESIRABLE_8_TRAITS,
-  calculateStudentReading,
-  calculateStudentTrait,
-  getStudentOverallReading,
-  getStudentOverallTrait,
-  getStudentRationale,
-  formatGradeLevelText,
-  type EvaluatableStudent,
-} from '@/utils/pp5Evaluation';
 
 type GradeFilter = 'ALL' | WorksheetGrade;
-type GradebookViewMode = 'scores' | 'pp5';
 
-function buildEvaluatableFromWorksheets(s: any): EvaluatableStudent {
-  const subs = Object.values(s.submissions || {}) as Array<{
-    score: number;
-    maxScore: number;
-    accuracy: number;
-  }>;
-  const completedCount = subs.length;
-  const avgAcc =
-    completedCount > 0
-      ? Math.round(subs.reduce((sum, item) => sum + Number(item.accuracy || 0), 0) / completedCount)
-      : 0;
-
-  return {
-    id: s.id,
-    student_id: s.studentId,
-    student_name: s.studentName,
-    classroom_id: s.classroom,
-    worksheetsCompleted: completedCount,
-    worksheetAccuracy: avgAcc,
-    accuracy: avgAcc,
-  };
-}
 
 export default function AdminWorksheetsPage() {
   const router = useRouter();
@@ -64,7 +30,6 @@ export default function AdminWorksheetsPage() {
   const [selectedClassroom, setSelectedClassroom] = useState<string>('ALL');
   const [targetLockClassroom, setTargetLockClassroom] = useState<string>('ALL');
   const [selectedGradeFilter, setSelectedGradeFilter] = useState<GradeFilter>('M1');
-  const [gradebookView, setGradebookView] = useState<GradebookViewMode>('scores');
   const [updatingUnitId, setUpdatingUnitId] = useState<string | null>(null);
 
   // Check teacher session
@@ -194,17 +159,20 @@ export default function AdminWorksheetsPage() {
       ...visibleUnits.map((u) => u.unitId),
     ];
     const rows = filteredStudents.map((s) => {
-      const evalSt = buildEvaluatableFromWorksheets(s);
+      const subs = Object.values(s.submissions || {}) as Array<{ score: number; maxScore: number }>;
+      const totalScore = subs.reduce((sum, x) => sum + Number(x.score || 0), 0);
+      const totalMax = subs.reduce((sum, x) => sum + Number(x.maxScore || 0), 0);
+      const accuracyPct = totalMax > 0 ? `${Math.round((totalScore / totalMax) * 100)}%` : '';
       const unitScores = visibleUnits.map((u) => {
         const sub = s.submissions?.[u.unitId];
-        return sub ? `${sub.score}/${sub.maxScore}` : '-';
+        return sub ? `${sub.score}/${sub.maxScore}` : '';
       });
       return [
         s.studentId,
         s.studentName,
         s.classroom,
-        evalSt.worksheetsCompleted || 0,
-        `${evalSt.worksheetAccuracy || 0}%`,
+        subs.length,
+        accuracyPct,
         ...unitScores,
       ];
     });
@@ -230,60 +198,6 @@ export default function AdminWorksheetsPage() {
     document.body.removeChild(link);
   };
 
-  const exportPP5CSV = () => {
-    const headers = [
-      'รหัสนักเรียน',
-      'ชื่อ-นามสกุล',
-      'ห้องเรียน',
-      'จำนวนใบงานที่ส่ง',
-      'ความแม่นยำเฉลี่ย (%)',
-      ...READING_5_INDICATORS.map((r) => `อ่านคิดวิเคราะห์_${r.short}`),
-      'สรุปการอ่านคิดวิเคราะห์ (0-3)',
-      'สรุปคุณลักษณะอันพึงประสงค์ (0-3)',
-      'ข้อสังเกตและเหตุผลประกอบ ปพ.5',
-    ];
-
-    const rows = filteredStudents.map((s) => {
-      const ev = buildEvaluatableFromWorksheets(s);
-      const readingScores = READING_5_INDICATORS.map((ind) => {
-        const sc = calculateStudentReading(ev, ind.id);
-        return sc === -1 ? 'รอประเมิน' : sc;
-      });
-      const overallR = getStudentOverallReading(ev);
-      const overallT = getStudentOverallTrait(ev);
-      return [
-        s.studentId,
-        s.studentName,
-        s.classroom,
-        ev.worksheetsCompleted || 0,
-        `${ev.worksheetAccuracy || 0}%`,
-        ...readingScores,
-        overallR === -1 ? 'รอประเมิน' : overallR,
-        overallT === -1 ? 'รอประเมิน' : overallT,
-        getStudentRationale(ev),
-      ];
-    });
-
-    const csvContent =
-      '\uFEFF' +
-      [
-        headers.join(','),
-        ...rows.map((r) => r.map((c: any) => `"${c}"`).join(',')),
-      ].join('\n');
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.setAttribute('href', url);
-    link.setAttribute(
-      'download',
-      `ประเมินปพ5_ใบงาน_${selectedClassroom}_${new Date()
-        .toISOString()
-        .slice(0, 10)}.csv`
-    );
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-  };
 
   if (loading || !authorized) {
     return (
@@ -309,7 +223,7 @@ export default function AdminWorksheetsPage() {
                 ระบบจัดการแบบฝึกหัดคำศัพท์ 57 บท (A2 Oxford 3000)
               </h1>
               <p className="text-xs text-slate-400 mt-1">
-                ควบคุมการเปิด/ปิดใบงานแยกตามห้องเรียน และเชื่อมโยงคะแนนเข้าสู่การประเมิน ปพ.5 อัตโนมัติ
+                ควบคุมการเปิด/ปิดใบงานแยกตามห้องเรียน และส่งออกหลักฐานคะแนนเชิงวิชาการ
               </p>
             </div>
 
@@ -330,14 +244,6 @@ export default function AdminWorksheetsPage() {
             >
               <Download className="w-4 h-4" />
               <span>Export คะแนนรายบท (.csv)</span>
-            </button>
-            <button
-              type="button"
-              onClick={exportPP5CSV}
-              className="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-slate-950 font-black text-xs flex items-center gap-1.5 shadow-lg shadow-emerald-500/20 cursor-pointer"
-            >
-              <Award className="w-4 h-4" />
-              <span>Export ปพ.5 อ่านคิดวิเคราะห์ (.csv)</span>
             </button>
           </div>
         </div>
@@ -523,8 +429,8 @@ export default function AdminWorksheetsPage() {
                   <span>
                     {u.questions.length} ข้อ •{' '}
                     {u.type === 'matching'
-                      ? 'จับคู่คำนิยาม (ปพ.5 ข้อ 1-2)'
-                      : 'บริบทประโยค (ปพ.5 ข้อ 3-5)'}
+                      ? 'จับคู่คำนิยาม (หลักฐานคำศัพท์)'
+                      : 'บริบทประโยค (หลักฐานการอ่าน)'}
                   </span>
                   <Link
                     href={`/challenge/worksheets/${u.unitId}`}
@@ -545,42 +451,14 @@ export default function AdminWorksheetsPage() {
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
             <div>
               <h2 className="text-base font-black text-white">
-                สมุดบันทึกคะแนนและการประเมิน ปพ.5 รายบุคคล
+                สมุดบันทึกคะแนนใบงานเชิงวิชาการรายบุคคล
               </h2>
               <p className="text-xs text-slate-400">
-                เชื่อมโยงผลสัมฤทธิ์ใบงานคำศัพท์สู่ตัวชี้วัดการอ่าน คิดวิเคราะห์ และเขียน (5 ตัวชี้วัด) และคุณลักษณะอันพึงประสงค์
+                แสดงเฉพาะคะแนนใบงานจริงแยกตามบทและห้องเรียน เพื่อใช้เป็นหลักฐานทางวิชาการ
               </p>
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              {/* View Switcher */}
-              <div className="flex items-center gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800">
-                <button
-                  type="button"
-                  onClick={() => setGradebookView('scores')}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer flex items-center gap-1 ${
-                    gradebookView === 'scores'
-                      ? 'bg-emerald-500 text-slate-950 font-black'
-                      : 'text-slate-400 hover:text-white'
-                  }`}
-                >
-                  <BookOpen className="w-3.5 h-3.5" />
-                  <span>คะแนนรายบท</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setGradebookView('pp5')}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer flex items-center gap-1 ${
-                    gradebookView === 'pp5'
-                      ? 'bg-amber-400 text-slate-950 font-black'
-                      : 'text-slate-400 hover:text-white'
-                  }`}
-                >
-                  <Award className="w-3.5 h-3.5" />
-                  <span>ประเมิน ปพ.5 (อ่านคิดวิเคราะห์)</span>
-                </button>
-              </div>
-
               {/* Classroom Filter */}
               <div className="flex items-center gap-2">
                 <span className="text-xs text-slate-400 font-bold">ห้องเรียน:</span>
@@ -601,7 +479,6 @@ export default function AdminWorksheetsPage() {
           </div>
 
           {/* Table View 1: Raw Unit Scores */}
-          {gradebookView === 'scores' ? (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
@@ -653,104 +530,6 @@ export default function AdminWorksheetsPage() {
                 </tbody>
               </table>
             </div>
-          ) : (
-            /* Table View 2: P.P.5 Authentic Assessment View */
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead>
-                  <tr className="border-b border-slate-800 text-slate-400">
-                    <th className="py-2.5 px-3">รหัส</th>
-                    <th className="py-2.5 px-3">ชื่อ-นามสกุล</th>
-                    <th className="py-2.5 px-2 text-center">ห้อง</th>
-                    <th className="py-2.5 px-2 text-center">ใบงานที่ส่ง</th>
-                    <th className="py-2.5 px-2 text-center">ความแม่นยำ</th>
-                    {READING_5_INDICATORS.map((ind) => (
-                      <th
-                        key={ind.id}
-                        className="py-2.5 px-2 text-center text-sky-300"
-                        title={ind.name}
-                      >
-                        {ind.short}
-                      </th>
-                    ))}
-                    <th className="py-2.5 px-2 text-center text-emerald-300">
-                      สรุปอ่านคิดวิเคราะห์
-                    </th>
-                    <th className="py-2.5 px-2 text-center text-amber-300">
-                      สรุปคุณลักษณะ 8
-                    </th>
-                    <th className="py-2.5 px-3">ข้อสังเกต ปพ.5 รายบุคคล</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-800/60">
-                  {filteredStudents.map((s) => {
-                    const ev = buildEvaluatableFromWorksheets(s);
-                    const overallR = getStudentOverallReading(ev);
-                    const overallT = getStudentOverallTrait(ev);
-                    const badgeR = formatGradeLevelText(overallR);
-                    const badgeT = formatGradeLevelText(overallT);
-
-                    return (
-                      <tr key={s.id} className="hover:bg-slate-800/30">
-                        <td className="py-2.5 px-3 font-mono font-bold text-slate-300">
-                          {s.studentId}
-                        </td>
-                        <td className="py-2.5 px-3 font-bold text-white">{s.studentName}</td>
-                        <td className="py-2.5 px-2 text-center text-slate-400">
-                          {s.classroom}
-                        </td>
-                        <td className="py-2.5 px-2 text-center font-mono font-bold text-white">
-                          {ev.worksheetsCompleted || 0} บท
-                        </td>
-                        <td className="py-2.5 px-2 text-center font-mono font-bold text-amber-300">
-                          {ev.worksheetAccuracy || 0}%
-                        </td>
-                        {READING_5_INDICATORS.map((ind) => {
-                          const sc = calculateStudentReading(ev, ind.id);
-                          return (
-                            <td
-                              key={ind.id}
-                              className="py-2.5 px-2 text-center font-mono font-bold"
-                            >
-                              {sc === -1 ? (
-                                <span className="text-slate-600">-</span>
-                              ) : (
-                                <span className="text-sky-300">{sc}</span>
-                              )}
-                            </td>
-                          );
-                        })}
-                        <td className="py-2.5 px-2 text-center">
-                          <span
-                            className={`px-2 py-0.5 rounded-lg border text-[10px] font-bold ${badgeR.color}`}
-                          >
-                            {badgeR.label}
-                          </span>
-                        </td>
-                        <td className="py-2.5 px-2 text-center">
-                          <span
-                            className={`px-2 py-0.5 rounded-lg border text-[10px] font-bold ${badgeT.color}`}
-                          >
-                            {badgeT.label}
-                          </span>
-                        </td>
-                        <td className="py-2.5 px-3 text-slate-300 max-w-xs">
-                          {getStudentRationale(ev)}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                  {filteredStudents.length === 0 && (
-                    <tr>
-                      <td colSpan={13} className="py-6 text-center text-slate-500">
-                        ไม่พบข้อมูลนักเรียนในห้องเรียนนี้
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
-          )}
         </div>
       </div>
       </div>

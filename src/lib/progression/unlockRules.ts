@@ -67,6 +67,13 @@ export interface UnlockCheckInput {
    * After V3 migration is deployed and backfilled, this must not override prerequisite rules.
    */
   legacyCurrentStage?: number;
+
+  /**
+   * Optional set of World Boss checkpoint stages (10, 20, ..., 100) whose
+   * Checkpoint Post-Test has been passed by the student.
+   * When provided, unlocking stage 11, 21, ..., 91 requires stage-1 to be in this set.
+   */
+  passedCheckpoints?: Set<number>;
 }
 
 // ─── Prerequisite Resolution ──────────────────────────────────────────────────
@@ -162,6 +169,19 @@ export function isStageUnlocked(input: UnlockCheckInput): boolean {
     for (const required of prerequisites) {
       if (!completedStages.has(required)) return false;
     }
+
+    // Hard Checkpoint Post-Test Gate: clearing boss stage 10..90 requires passing its checkpoint
+    // before entering the first stage of the next world (11..91).
+    if (
+      input.passedCheckpoints !== undefined &&
+      targetStageNumber > 1 &&
+      targetStageNumber <= 91 &&
+      targetStageNumber % 10 === 1
+    ) {
+      const checkpointStage = targetStageNumber - 1;
+      if (!input.passedCheckpoints.has(checkpointStage)) return false;
+    }
+
     return true;
   }
 
@@ -206,4 +226,21 @@ export function getMaxUnlockedStage(
   }
 
   return maxUnlocked;
+}
+
+/**
+ * Returns the lowest World Boss checkpoint stage (10, 20, ..., 100) that the student
+ * has completed in Campaign but has not yet passed its Checkpoint Post-Test, or null.
+ */
+export function getPendingCheckpointGate(
+  completedStages: Set<number> | null | undefined,
+  passedCheckpoints: Set<number> | null | undefined
+): number | null {
+  if (!completedStages || !passedCheckpoints) return null;
+  for (let checkpoint = 10; checkpoint <= 100; checkpoint += 10) {
+    if (completedStages.has(checkpoint) && !passedCheckpoints.has(checkpoint)) {
+      return checkpoint;
+    }
+  }
+  return null;
 }

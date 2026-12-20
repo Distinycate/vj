@@ -13,7 +13,7 @@ import {
   getWorldNumber,
   getWorldStageRange,
 } from '@/lib/progression/worldHierarchy';
-import { isStageUnlocked } from '@/lib/progression/unlockRules';
+import { getPendingCheckpointGate, isStageUnlocked } from '@/lib/progression/unlockRules';
 import { buildCampaignQuestion } from '@/lib/quizUtils';
 import { toLiveGameQuestion } from '@/lib/liveGameQuestions';
 
@@ -107,11 +107,7 @@ export async function POST(request: Request) {
             .eq('is_active', true)
             .limit(100)
         : Promise.resolve({ data: null }),
-      supabaseAdmin
-        .from('students')
-        .select('is_skull')
-        .eq('id', session.subjectId)
-        .maybeSingle(),
+      Promise.resolve({ data: null }),
       supabaseAdmin.from('live_game_answers').select('attempt_id', { head: true }).limit(0),
     ]);
     if (answerLedger.error) {
@@ -139,11 +135,49 @@ export async function POST(request: Request) {
       completedStages = new Set();
     }
 
+    // Hard Gate: after clearing world boss (10, 20, ..., 90), INTERNAL students must pass
+    // the corresponding Checkpoint Post-Test before unlocking the next world (11, 21, ..., 91).
+    let passedCheckpoints: Set<number> | undefined = undefined;
+    if (!isExternalStudent && completedStages) {
+      const cpRes = await supabaseAdmin
+        .from('post_tests')
+        .select('stage_checkpoint, passed, score, total_questions')
+        .eq('student_id', session.subjectId)
+        .not('stage_checkpoint', 'is', null);
+      if (!cpRes.error && Array.isArray(cpRes.data)) {
+        passedCheckpoints = new Set<number>();
+        for (const row of cpRes.data as any[]) {
+          const cp = Number(row.stage_checkpoint);
+          const ratio = row.total_questions > 0 ? Number(row.score) / Number(row.total_questions) : 0;
+          if (Number.isInteger(cp) && (row.passed === true || (row.passed == null && ratio >= 0.7))) {
+            passedCheckpoints.add(cp);
+          }
+        }
+      } else if (cpRes.error && cpRes.error.code !== '42703' && cpRes.error.code !== '42P01') {
+        throw cpRes.error;
+      }
+    }
+
     const unlocked = isStageUnlocked({
       targetStageNumber: stageNumber,
       completedStages,
       legacyCurrentStage,
+      passedCheckpoints,
     });
+
+    if (!unlocked && passedCheckpoints !== undefined) {
+      const pendingCheckpoint = getPendingCheckpointGate(completedStages, passedCheckpoints);
+      if (pendingCheckpoint && stageNumber > pendingCheckpoint && stageNumber <= pendingCheckpoint + 10) {
+        return NextResponse.json(
+          {
+            error: `กรุณาสอบ Checkpoint Post-Test ด่าน ${pendingCheckpoint} ให้ผ่านก่อนปลดล็อกโลกถัดไป`,
+            code: 'CHECKPOINT_POSTTEST_REQUIRED',
+            checkpointStage: pendingCheckpoint,
+          },
+          { status: 409 }
+        );
+      }
+    }
 
     if (!unlocked) {
       return NextResponse.json(
@@ -290,10 +324,10 @@ export async function POST(request: Request) {
 
     for (let i = 0; i < shuffledTargets.length; i++) {
       const target = shuffledTargets[i];
-      const isSkullStudent = Boolean(studentRes?.data?.is_skull);
+      const isAdaptiveSupport = false; // Replaced stigma is_skull flag with quiet adaptive difficulty
       const basicType = i % 2 === 0 ? 'meaning_mc' : 'word_mc';
       const mixedTypes = ['meaning_mc', 'word_mc', 'spelling', 'listening_mc', 'context_mc'] as const;
-      const preferred = isExternalStudent || isSkullStudent ? basicType
+      const preferred = isExternalStudent || isAdaptiveSupport ? basicType
         : missionLevel === 1 && i % 5 === 2 ? 'listening_mc'
         : missionLevel === 1 && i % 5 === 4 ? 'context_mc'
         : missionLevel === 3 && i % 2 === 1 ? 'spelling'

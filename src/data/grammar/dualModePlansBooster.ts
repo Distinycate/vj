@@ -82,8 +82,8 @@ function buildPastExamDualModePlan(opts: {
           },
           paper: {
             title: `วิเคราะห์และแก้ไขข้อผิดพลาด (Error Reflection Sheet)`,
-            steps: [`เทียบคำตอบกับ onet-key.pdf สำหรับปี ${year}`, 'เลือก 2 ข้อที่ยากที่สุดมาเขียนอธิบายวิธีหลบกับดักด้วยภาษาของตัวเอง'],
-            resourceRef: '/pdfs/onet-key.pdf',
+            steps: [`เทียบคำตอบกับ เฉลยครู (เฉพาะครูผู้สอน) สำหรับปี ${year}`, 'เลือก 2 ข้อที่ยากที่สุดมาเขียนอธิบายวิธีหลบกับดักด้วยภาษาของตัวเอง'],
+            resourceRef: '/api/admin/onet-key?type=pdf',
             deliverable: 'บันทึกถอดบทเรียน 2 ข้อในกระดาษ',
           },
           notebook: {
