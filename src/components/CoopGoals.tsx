@@ -199,9 +199,6 @@ export default function CoopGoals({ onRewardClaimed }: { onRewardClaimed?: (newC
                 <Building2 className="w-5 h-5 text-amber-400" />
               </div>
               <div>
-                <span className="text-[10px] font-black uppercase text-amber-400 tracking-wider bg-amber-500/10 px-2 py-0.5 rounded-full border border-amber-500/20">
-                  บ้านโคกยาง
-                </span>
                 <h4 className="text-base font-black text-white mt-0.5">ภารกิจเกียรติยศโรงเรียน</h4>
               </div>
             </div>

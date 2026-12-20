@@ -2,6 +2,7 @@
 
 import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
+import Image from 'next/image';
 import Link from 'next/link';
 import {
   CheckCircle2,
@@ -767,7 +768,7 @@ function BattleStudentControllerInner() {
       <div className="min-h-[100dvh] bg-[#090B16] text-white flex flex-col items-center justify-center p-5 text-center">
         <div className="max-w-sm w-full rounded-3xl bg-slate-900 border-2 border-amber-400/60 p-6 space-y-4 shadow-2xl">
           <div className="w-24 h-24 mx-auto rounded-2xl bg-slate-950 border border-slate-800 p-1">
-            <img src={myPreset.spriteSrc} alt={myPreset.name} className="w-full h-full object-contain" />
+            <Image src={myPreset.spriteSrc} alt={myPreset.name} width={96} height={96} className="w-full h-full object-contain" />
           </div>
           <div>
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/20 text-amber-300 text-xs font-black mb-1">
@@ -825,7 +826,7 @@ function BattleStudentControllerInner() {
       <div className="min-h-[100dvh] bg-[#090B16] text-white flex flex-col items-center justify-center p-5 text-center">
         <div className="max-w-sm w-full rounded-3xl bg-slate-900 border-2 border-amber-400/50 p-6 space-y-4 shadow-2xl">
           <div className="w-32 h-32 mx-auto rounded-2xl bg-slate-950 border border-slate-800 p-2">
-            <img src={myPreset.spriteSrc} alt={myPreset.name} className="w-full h-full object-contain" />
+            <Image src={myPreset.spriteSrc} alt={myPreset.name} width={112} height={112} priority className="w-full h-full object-contain" />
           </div>
           <div>
             <span className="px-3 py-1 rounded-full bg-amber-400/20 text-amber-300 text-xs font-mono font-black">
@@ -871,7 +872,7 @@ function BattleStudentControllerInner() {
         <div className="flex items-center justify-between">
           <Link
             href="/"
-            className="inline-flex items-center gap-1 text-xs font-bold text-slate-400 hover:text-white"
+            className="min-h-10 inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-bold text-slate-300 hover:text-white hover:bg-slate-800/70 transition"
           >
             <ArrowLeft className="w-4 h-4" /> หน้าแรก VJ
           </Link>

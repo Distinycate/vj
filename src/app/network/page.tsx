@@ -477,8 +477,6 @@ export default function NetworkHomePage() {
             Vocab Journey Lite • นวัตกรรมการจัดการเรียนรู้ภาษาอังกฤษเพื่อโรงเรียนเครือข่ายและพันธมิตร
           </p>
           <div className="flex items-center justify-center gap-4 text-xs font-bold text-slate-500">
-            <span>รร.บ้านโคกยาง</span>
-            <span>•</span>
             <span>สพป.บุรีรัมย์ เขต 3</span>
             <span>•</span>
             <button

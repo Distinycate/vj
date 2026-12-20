@@ -357,7 +357,7 @@ export default function GrammarBibleView({
                     );
                     if (first) handleSelectSheet(first.id);
                   }}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-extrabold border transition cursor-pointer ${
+                  className={`min-h-10 px-3 py-2 rounded-xl text-xs font-extrabold border transition cursor-pointer inline-flex items-center ${
                     active
                       ? 'bg-emerald-400 text-slate-950 border-emerald-300 shadow'
                       : 'bg-slate-950 text-slate-300 border-slate-800 hover:border-slate-600'
@@ -418,7 +418,7 @@ export default function GrammarBibleView({
                   setSelectedCategory('all');
                   setSearchText('');
                 }}
-                className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition cursor-pointer ${
+                className={`min-h-9 px-3 py-1.5 rounded-lg text-[11px] font-bold border transition cursor-pointer inline-flex items-center ${
                   active
                     ? 'bg-sky-400 text-slate-950 border-sky-300'
                     : 'bg-slate-950 text-slate-300 border-slate-800 hover:border-sky-400/50'
@@ -529,7 +529,7 @@ export default function GrammarBibleView({
                 <button
                   type="button"
                   onClick={() => printChapterA4(currentSheet)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 text-xs font-bold transition cursor-pointer"
+                  className="min-h-10 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 text-xs font-bold transition cursor-pointer"
                 >
                   <Printer className="w-3.5 h-3.5 text-sky-300" />
                   พิมพ์ชีท A4 บทนี้
@@ -539,14 +539,14 @@ export default function GrammarBibleView({
                   <button
                     type="button"
                     onClick={() => onGoToUnit(currentSheet.relatedUnitNumber!)}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-black transition cursor-pointer"
+                    className="min-h-10 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-black transition cursor-pointer"
                   >
                     เปิดสไลด์สอนบทนี้ <ArrowRight className="w-3.5 h-3.5" />
                   </button>
                 ) : (
                   <Link
                     href="/challenge/grammar"
-                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-black transition"
+                    className="min-h-10 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-black transition"
                   >
                     ฝึกทำโจทย์แกรมม่า <ArrowRight className="w-3.5 h-3.5" />
                   </Link>

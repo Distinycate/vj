@@ -11,7 +11,7 @@ const adminSource = readFileSync('src/app/admin/page.tsx', 'utf8');
 
 test('landing page keeps focused login and real entry links without demo or judge showcase', () => {
   assert.match(homeSource, /Vocab Journey/);
-  assert.match(homeSource, /โรงเรียนบ้านโคกยาง/);
+  assert.doesNotMatch(homeSource, /โรงเรียนบ้านโคกยาง/);
   assert.match(homeSource, /\/api\/auth\/login/);
   assert.doesNotMatch(homeSource, /showAboutModal|useDemoStore|demo\.judge|โหมดทดลอง|Innovator Profile/);
 });

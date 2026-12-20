@@ -1,5 +1,7 @@
 'use client';
 
+import Image from 'next/image';
+
 import { useEffect, useRef, useState } from 'react';
 import { CheckCircle2, Heart, Loader2, Lock, LogOut, Skull, Trophy, XCircle, Zap } from 'lucide-react';
 import { getFighterPreset, type FighterId } from '@/lib/battle/battleTypes';
@@ -78,7 +80,7 @@ export default function SurvivalMobile({
       <div className="min-h-[100dvh] bg-[#06100f] text-white flex flex-col items-center justify-center p-5 text-center">
         <div className="max-w-sm w-full rounded-3xl bg-slate-900 border-2 border-emerald-500/60 p-6 space-y-4 shadow-2xl">
           <div className="w-28 h-28 mx-auto rounded-2xl bg-slate-950 border border-slate-800 p-2">
-            <img src={preset.spriteSrc} alt={preset.name} className="w-full h-full object-contain" />
+            <Image src={preset.spriteSrc} alt={preset.name} width={96} height={96} priority className="w-full h-full object-contain" />
           </div>
           <div>
             <span className="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-mono font-black">
@@ -113,7 +115,7 @@ export default function SurvivalMobile({
       <div className="min-h-[100dvh] bg-[#06100f] text-white flex flex-col items-center justify-center p-5 text-center">
         <div className="max-w-sm w-full rounded-3xl bg-slate-900 border-2 border-emerald-400/60 p-6 space-y-4 shadow-2xl">
           <div className="w-24 h-24 mx-auto rounded-2xl bg-slate-950 border border-slate-800 p-1">
-            <img src={preset.spriteSrc} alt={preset.name} className="w-full h-full object-contain" />
+            <Image src={preset.spriteSrc} alt={preset.name} width={88} height={88} className="w-full h-full object-contain" />
           </div>
           <div>
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-400/20 text-emerald-300 text-xs font-black mb-1">

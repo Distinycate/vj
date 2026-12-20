@@ -12,7 +12,7 @@ import {
 } from '@/utils/cardBattle';
 import CardWorkflowPanel from './CardWorkflowPanel';
 
-type CardPageTab = 'overview' | 'cards' | 'behavior' | 'workflow' | 'history';
+type CardPageTab = 'overview' | 'cards' | 'workflow' | 'history';
 
 interface StudentSummary {
   id: string;
@@ -362,7 +362,7 @@ export default function CardManagementDashboard({
               <Ticket className="w-6 h-6 text-fuchsia-400" />
             </div>
             <div>
-              <h1 className="text-2xl font-black text-white">Teacher Card & P.P.5 Dashboard</h1>
+              <h1 className="text-2xl font-black text-white">Teacher Card Dashboard</h1>
               <p className="text-slate-400 text-xs">ครูผู้สอน: {teacher.name} • จัดการการ์ด ตั๋วรางวัล และกิจกรรมห้องเรียน (แยกขาดจากคะแนนสอบวิจัย)</p>
             </div>
           </div>
@@ -443,14 +443,6 @@ export default function CardManagementDashboard({
             }`}
           >
             <Package className="w-4 h-4" /> คลังการ์ด
-          </button>
-          <button
-            onClick={() => setTab('behavior')}
-            className={`px-4 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2 transition ${
-              tab === 'behavior' ? 'bg-fuchsia-500 text-white shadow-md' : 'text-slate-400 hover:text-white'
-            }`}
-          >
-            <BarChart3 className="w-4 h-4" /> สถิติเชิงบวก vs ควรติดตาม
           </button>
           <button
             onClick={() => setTab('workflow')}
@@ -599,47 +591,6 @@ export default function CardManagementDashboard({
         )}
 
         {/* Tab: P.P.5 8 Desirable Characteristics Matrix */}
-
-        {/* Tab: Behavior Analytics (Top Positive vs Needs Attention) */}
-        {tab === 'behavior' && (
-          <div className="bg-slate-900/60 border border-slate-800 rounded-3xl p-6">
-            <h3 className="text-lg font-black text-white mb-4">สถิติพฤติกรรมเชิงบวก vs พฤติกรรมที่ต้องติดตาม</h3>
-            <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-4">
-              {students.map((student) => {
-                const studentActions = actions.filter((a) => a.student_id === student.id);
-                const positiveActions = studentActions.filter((a) => ['COIN_AWARD', 'TICKET_AWARD'].includes(a.action_type));
-                const correctiveActions = studentActions.filter((a) => ['COIN_REMOVAL', 'TICKET_REMOVAL', 'CARD_REMOVAL'].includes(a.action_type));
-                return (
-                  <div key={student.id} className="bg-slate-950 border border-slate-800 rounded-2xl p-5 shadow-md">
-                    <div className="flex justify-between items-start">
-                      <div>
-                        <h4 className="font-bold text-white text-sm">{student.student_name}</h4>
-                        <p className="text-[11px] text-slate-500">{student.student_id}</p>
-                      </div>
-                      <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                        positiveActions.length >= correctiveActions.length
-                          ? 'bg-emerald-500/10 text-emerald-300 border border-emerald-500/20'
-                          : 'bg-rose-500/10 text-rose-300 border border-rose-500/20'
-                      }`}>
-                        {positiveActions.length >= correctiveActions.length ? 'เชิงบวกเด่น' : 'ควรติดตาม'}
-                      </span>
-                    </div>
-                    <div className="grid grid-cols-2 gap-2 mt-3">
-                      <div className="bg-emerald-500/10 rounded-xl p-2.5 text-center border border-emerald-500/20">
-                        <div className="text-[10px] text-emerald-300 font-bold">เชิงบวก</div>
-                        <div className="text-xl font-black text-emerald-400">{positiveActions.length} ครั้ง</div>
-                      </div>
-                      <div className="bg-rose-500/10 rounded-xl p-2.5 text-center border border-rose-500/20">
-                        <div className="text-[10px] text-rose-300 font-bold">ควรติดตาม</div>
-                        <div className="text-xl font-black text-rose-400">{correctiveActions.length} ครั้ง</div>
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        )}
 
         {/* Tab: Workflow */}
         {tab === 'workflow' && <CardWorkflowPanel teacher={teacher} classroomId={classroomId} />}

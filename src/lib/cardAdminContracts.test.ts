@@ -61,7 +61,8 @@ test('self-registered card teachers receive a card-only role', () => {
 test('card-teacher and admin sessions use separate dashboard entry points', () => {
   assert.match(cardTeacherAccess, /vocab_journey_card_teacher/);
   assert.match(cardTeacherAccess, /\/card-teacher\/dashboard/);
-  assert.match(cardTeacherDashboard, /vocab_journey_card_teacher/);
+  assert.match(cardTeacherDashboard, /\/api\/auth\/me/);
+  assert.match(cardTeacherDashboard, /teacherType !== 'NETWORK'/);
   assert.doesNotMatch(cardTeacherDashboard, /vocab_journey_teacher/);
   assert.match(adminCardPage, /vocab_journey_teacher/);
   assert.doesNotMatch(adminCardPage, /vocab_journey_card_teacher/);

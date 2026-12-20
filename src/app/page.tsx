@@ -302,9 +302,6 @@ export default function Home() {
             </div>
             <div className="flex items-center gap-2 min-w-0">
               <span className="font-black text-white text-base sm:text-lg tracking-tight truncate">Vocab Journey</span>
-              <span className="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md bg-white/[0.05] border border-white/[0.08] text-[11px] font-medium text-slate-400">
-                โรงเรียนบ้านโคกยาง
-              </span>
             </div>
           </div>
 

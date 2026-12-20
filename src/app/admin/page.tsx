@@ -41,6 +41,7 @@ import { getAdminInitialData, getAdminClassroomStats, getAdminAnalyticsDatasets 
 
 export default function AdminPage() {
   const [teacher, setTeacher] = useState<any>(null);
+  const [checkingSession, setCheckingSession] = useState(true);
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [loginError, setLoginError] = useState('');
@@ -187,34 +188,71 @@ export default function AdminPage() {
     }
   }, [selectedClassroom]);
 
+  // Single-sign-on rehydration: always verify the HTTP-only session cookie via /api/auth/me
+  // even when localStorage is empty, so logged-in teachers/admins never get bounced to login again.
   useEffect(() => {
+    let active = true;
     async function verifyTeacherSession() {
-      const saved = localStorage.getItem('vocab_journey_teacher');
-      if (!saved) return;
       try {
-        const parsed = JSON.parse(saved);
-        if (parsed.role !== 'ADMIN' && parsed.role !== 'TEACHER') {
-          localStorage.setItem('vocab_journey_card_teacher', JSON.stringify(parsed));
-          window.location.href = '/card-teacher/dashboard';
-          return;
+        let cached: Record<string, any> | null = null;
+        try {
+          const saved = localStorage.getItem('vocab_journey_teacher');
+          cached = saved ? JSON.parse(saved) : null;
+        } catch {
+          cached = null;
         }
-        const meRes = await fetch('/api/auth/me');
+
+        const meRes = await fetch('/api/auth/me', { cache: 'no-store' });
+        if (!active) return;
+
         if (meRes.ok) {
           const meJson = await meRes.json();
-          if (meJson.authenticated && (meJson.role === 'ADMIN' || meJson.role === 'TEACHER')) {
-            setTeacher({ ...parsed, ...meJson.user, role: meJson.role });
+          const role = meJson?.role ?? meJson?.user?.role;
+          const isInternalTeacher =
+            meJson?.authenticated &&
+            (role === 'ADMIN' || role === 'TEACHER') &&
+            meJson?.user?.teacherType !== 'NETWORK';
+
+          if (isInternalTeacher) {
+            const merged = { ...(cached ?? {}), ...meJson.user, role };
+            try {
+              localStorage.setItem('vocab_journey_teacher', JSON.stringify(merged));
+            } catch {}
+            setTeacher(merged);
+            return;
+          }
+
+          if (meJson?.authenticated && role === 'CARD_TEACHER') {
+            window.location.href = '/card-teacher/dashboard';
             return;
           }
         }
-        // Session cookie missing or expired -> clear stale localStorage so teacher logs in cleanly
-        localStorage.removeItem('vocab_journey_teacher');
+
+        // Session cookie missing or expired -> clear stale localStorage cleanly
+        try {
+          localStorage.removeItem('vocab_journey_teacher');
+        } catch {}
         setTeacher(null);
       } catch {
-        setTeacher(null);
+        if (active) setTeacher(null);
+      } finally {
+        if (active) setCheckingSession(false);
       }
     }
     verifyTeacherSession();
+    return () => {
+      active = false;
+    };
   }, []);
+
+  // Sliding session keep-alive every 15 minutes while admin/teacher is working
+  useEffect(() => {
+    if (!teacher) return;
+    const id = window.setInterval(() => {
+      fetch('/api/auth/keep-alive', { method: 'POST', credentials: 'include' }).catch(() => {});
+    }, 15 * 60 * 1000);
+    return () => window.clearInterval(id);
+  }, [teacher]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -673,35 +711,21 @@ export default function AdminPage() {
     });
   }, [classroomMetrics, studentSearch, studentFilter]);
 
-  if (!teacher) {
+  if (checkingSession) {
     return (
-      <div className="min-h-screen bg-[#070b14] flex items-center justify-center p-4">
-        <div className="bg-slate-900 border border-slate-800 p-8 rounded-3xl w-full max-w-md shadow-2xl">
-          <div className="text-center mb-6">
-            <div className="w-16 h-16 rounded-2xl bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center mx-auto mb-4">
-              <Shield className="w-9 h-9 text-indigo-400" aria-hidden="true" />
-            </div>
-            <h1 className="text-2xl font-bold text-white">ระบบจัดการครูผู้สอน</h1>
-            <p className="text-sm text-slate-400 mt-1">Vocab Journey · พื้นที่ครูและแอดมิน</p>
-          </div>
-          {loginError && <div role="alert" className="bg-rose-500/10 border border-rose-500/30 text-rose-300 p-3 rounded-xl text-sm font-medium mb-4">{loginError}</div>}
-          <form onSubmit={handleLogin} className="space-y-4">
-            <div>
-              <label htmlFor="admin-username" className="text-slate-200 text-sm font-bold block mb-1.5">ชื่อผู้ใช้ (Username)</label>
-              <input id="admin-username" type="text" value={username} onChange={e => setUsername(e.target.value)} className="w-full min-h-11 bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-white focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/30" />
-            </div>
-            <div>
-              <label htmlFor="admin-password" className="text-slate-200 text-sm font-bold block mb-1.5">รหัสผ่าน (Password)</label>
-              <input id="admin-password" type="password" value={password} onChange={e => setPassword(e.target.value)} className="w-full min-h-11 bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-white focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/30" />
-            </div>
-            <button type="submit" disabled={isLoading} className="w-full min-h-12 bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-3 rounded-xl shadow-sm transition-colors cursor-pointer mt-2">
-              {isLoading ? 'กำลังเข้าสู่ระบบ...' : 'เข้าสู่ระบบ'}
-            </button>
-            <button type="button" onClick={() => window.location.href = '/'} className="w-full min-h-11 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold py-2.5 rounded-xl flex items-center justify-center gap-2 transition-colors cursor-pointer">
-              <Home className="w-4 h-4" aria-hidden="true" /> กลับหน้าเข้าใช้งาน
-            </button>
-          </form>
-        </div>
+      <div className="min-h-screen bg-[#070b14] flex items-center justify-center p-4 text-slate-300 text-sm font-bold">
+        กำลังเข้าสู่พื้นที่ครูและแอดมิน...
+      </div>
+    );
+  }
+
+  if (!teacher) {
+    if (typeof window !== 'undefined') {
+      window.location.replace('/');
+    }
+    return (
+      <div className="min-h-screen bg-[#070b14] flex items-center justify-center p-4 text-slate-300 text-sm font-bold">
+        กำลังพาไปหน้าเข้าสู่ระบบหลัก...
       </div>
     );
   }
@@ -871,21 +895,6 @@ export default function AdminPage() {
                   </div>
                 </div>
                 <div className="bg-slate-900/60 border border-slate-800/90 px-4 py-3.5 rounded-2xl flex items-center gap-3">
-                  <BrainCircuit className="w-5 h-5 text-indigo-300 shrink-0" aria-hidden="true" />
-                  <div className="min-w-0">
-                    <p className="text-xs font-medium text-slate-400">จุดอ่อนของห้อง</p>
-                    {analyticsDataStatus === 'LOADING' || analyticsDataStatus === 'IDLE' ? (
-                      <p className="text-xs text-slate-400 mt-0.5">กำลังวิเคราะห์...</p>
-                    ) : analyticsDataStatus === 'ERROR' ? (
-                      <button type="button" onClick={() => loadAnalyticsDatasets()} className="text-xs text-rose-300 underline font-bold cursor-pointer">
-                        โหลดไม่สำเร็จ · ลองใหม่
-                      </button>
-                    ) : (
-                      <p className="text-base font-bold text-indigo-200 uppercase truncate">{classroomMetrics.weakestSkill || 'ยังไม่มีข้อมูล'}</p>
-                    )}
-                  </div>
-                </div>
-                <div className="bg-slate-900/60 border border-slate-800/90 px-4 py-3.5 rounded-2xl flex items-center gap-3">
                   <Star className="w-5 h-5 text-amber-400 shrink-0" aria-hidden="true" />
                   <div className="min-w-0">
                     <p className="text-xs font-medium text-slate-400">ดาวสะสมรวม</p>
@@ -901,7 +910,7 @@ export default function AdminPage() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <div className="grid grid-cols-1 gap-6">
                 <div className="bg-slate-900/40 border border-slate-800 rounded-3xl p-5">
                   <div className="flex items-center gap-2.5 mb-4">
                     <div className="w-8 h-8 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400">
@@ -915,49 +924,6 @@ export default function AdminPage() {
                   <TeamLeaderboard scope="class" classroomId={selectedClassroom} />
                 </div>
                 
-                <div className="bg-indigo-500/10 border border-indigo-500/20 rounded-3xl p-6">
-                  <div className="flex items-center gap-3 mb-4">
-                    <div className="bg-indigo-500/20 p-2 rounded-xl"><Sparkles className="w-5 h-5 text-indigo-400" /></div>
-                    <h3 className="text-lg font-black text-white">AI Teacher Insight</h3>
-                  </div>
-                  
-                  <div className="bg-slate-900/60 rounded-2xl p-4 mb-3 border border-slate-800">
-                    <span className="text-xs font-bold text-slate-400 uppercase block mb-1">💡 ข้อค้นพบหลัก</span>
-                    {analyticsDataStatus === 'LOADING' || analyticsDataStatus === 'IDLE' ? (
-                      <div className="flex items-center gap-2 text-sm text-slate-400 py-1">
-                        <div className="w-4 h-4 border-2 border-indigo-500/30 border-t-indigo-500 rounded-full animate-spin"></div>
-                        <span>กำลังวิเคราะห์ข้อมูลทักษะและคำศัพท์...</span>
-                      </div>
-                    ) : analyticsDataStatus === 'ERROR' ? (
-                      <div className="flex items-center justify-between text-sm text-rose-300 py-1">
-                        <span>ไม่สามารถโหลดข้อมูลทักษะจุดอ่อนได้</span>
-                        <button 
-                          onClick={() => loadAnalyticsDatasets()}
-                          className="text-xs text-indigo-400 underline hover:text-indigo-300 font-bold"
-                        >
-                          ลองโหลดใหม่
-                        </button>
-                      </div>
-                    ) : (
-                      <p className="text-sm text-indigo-200">
-                        พัฒนาการเฉลี่ย: {classroomMetrics.avgGain} · ทักษะที่ควรเสริม: <strong className="text-fuchsia-400">{classroomMetrics.weakestSkill || 'ยังไม่มีข้อมูล'}</strong>
-                      </p>
-                    )}
-                  </div>
-                  
-                  <div className="bg-slate-900/60 rounded-2xl p-4 border border-slate-800">
-                    <span className="text-xs font-bold text-slate-400 uppercase block mb-1">🎯 สิ่งที่ควรทำ</span>
-                    {analyticsDataStatus === 'LOADING' || analyticsDataStatus === 'IDLE' ? (
-                      <p className="text-sm text-slate-400 py-1">รอการวิเคราะห์จุดอ่อนเพื่อสร้างคำแนะนำ...</p>
-                    ) : analyticsDataStatus === 'ERROR' ? (
-                      <p className="text-sm text-slate-400 py-1">ติดตามนักเรียนกลุ่มเสี่ยง {classroomMetrics.highRiskCount} คนอย่างใกล้ชิด</p>
-                    ) : (
-                      <p className="text-sm text-indigo-200">
-                        ควรเน้นจัดกิจกรรมกลุ่มหรือมอบหมายใบงานเสริมในทักษะ {classroomMetrics.weakestSkill || 'N/A'} และติดตามนักเรียนกลุ่มเสี่ยง {classroomMetrics.highRiskCount} คนอย่างใกล้ชิด
-                      </p>
-                    )}
-                  </div>
-                </div>
               </div>
 
               <div className="mt-8">

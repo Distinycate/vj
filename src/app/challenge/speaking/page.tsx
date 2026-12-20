@@ -463,7 +463,7 @@ export default function SpeakingLabPage() {
           <div className="flex items-center gap-3">
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 text-sm font-bold text-slate-600 hover:text-indigo-700 bg-slate-100 hover:bg-indigo-50 px-3 py-1.5 rounded-xl transition"
+              className="min-h-10 inline-flex items-center gap-1.5 text-sm font-bold text-slate-600 hover:text-indigo-700 bg-slate-100 hover:bg-indigo-50 px-3 py-2 rounded-xl transition"
             >
               <ArrowLeft className="w-4 h-4" />
               หน้าหลัก
@@ -493,7 +493,7 @@ export default function SpeakingLabPage() {
           <button
             type="button"
             onClick={() => setBandFilter('ALL')}
-            className={`px-3 py-1.5 rounded-xl text-xs font-extrabold border transition ${
+            className={`min-h-10 px-3 py-2 rounded-xl text-xs font-extrabold border transition inline-flex items-center ${
               bandFilter === 'ALL'
                 ? 'bg-slate-900 text-white border-slate-900'
                 : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'
@@ -512,7 +512,7 @@ export default function SpeakingLabPage() {
                   const first = SPEAKING_MISSIONS.find((m) => m.cefrBand === band);
                   if (first) selectMission(first.id);
                 }}
-                className={`px-3 py-1.5 rounded-xl text-xs font-extrabold border transition ${
+                className={`min-h-10 px-3 py-2 rounded-xl text-xs font-extrabold border transition inline-flex items-center ${
                   bandFilter === band
                     ? 'bg-rose-600 text-white border-rose-600'
                     : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'
@@ -590,14 +590,14 @@ export default function SpeakingLabPage() {
                   <button
                     type="button"
                     onClick={() => setAccent(accent === 'en-US' ? 'en-GB' : 'en-US')}
-                    className="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700"
+                    className="min-h-9 px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 inline-flex items-center"
                   >
                     สำเนียง: {accent === 'en-US' ? '🇺🇸 US' : '🇬🇧 UK'}
                   </button>
                   <button
                     type="button"
                     onClick={() => setRate(rate === 0.75 ? 0.95 : 0.75)}
-                    className="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700"
+                    className="min-h-9 px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 inline-flex items-center"
                   >
                     ความเร็ว: {rate === 0.75 ? '0.75x ช้าชัด' : '0.95x ปกติ'}
                   </button>
@@ -715,7 +715,7 @@ export default function SpeakingLabPage() {
                       onClick={() =>
                         speakWithOptions(currentMission.modelResponse, { accent, rate })
                       }
-                      className="inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold"
+                      className="min-h-9 inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold"
                     >
                       <Play className="w-3.5 h-3.5" />
                       ฟังตัวอย่างเต็ม
@@ -817,7 +817,7 @@ export default function SpeakingLabPage() {
                         type="button"
                         disabled={aiFeedbackBusy}
                         onClick={handleRequestAiFeedback}
-                        className="inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-xs font-bold transition"
+                        className="min-h-9 inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-xs font-bold transition"
                       >
                         <Sparkles className="w-3.5 h-3.5" />
                         {aiFeedbackBusy ? 'กำลังวิเคราะห์...' : 'วิเคราะห์รายคำด้วย AI'}
@@ -875,7 +875,7 @@ export default function SpeakingLabPage() {
                                   ? 'ออกเสียงชัดเจน (คลิกเพื่อฟังซ้ำ)'
                                   : item.tipTh || 'คลิกเพื่อฟังเสียงช้า'
                               }
-                              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold border transition hover:scale-105 ${
+                              className={`min-h-9 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold border transition hover:scale-105 ${
                                 item.status === 'correct'
                                   ? 'bg-emerald-50 text-emerald-800 border-emerald-300'
                                   : item.status === 'close'
@@ -917,7 +917,7 @@ export default function SpeakingLabPage() {
                                 <button
                                   type="button"
                                   onClick={() => speakWithOptions(rw.word, { accent, rate: 0.75 })}
-                                  className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-bold"
+                                  className="shrink-0 min-h-9 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-bold"
                                 >
                                   <Volume2 className="w-3.5 h-3.5" />
                                   ฟังช้าๆ

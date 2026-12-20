@@ -189,7 +189,7 @@ export default function NetworkRegisterPage() {
               <p className="text-xs font-black tracking-widest text-cyan-300 uppercase">External School Network</p>
               <h1 className="text-2xl sm:text-3xl font-black text-white mt-1">สมัครใช้งานสำหรับโรงเรียนเครือข่าย</h1>
               <p className="text-sm text-slate-400 mt-2 leading-relaxed">
-                บัญชีนี้เป็น Guest สำหรับเผยแพร่นวัตกรรม ใช้ฝึกด่าน 1–100 และดูสถิติส่วนตัว โดยไม่เข้าร่วม Team Battle, Leaderboard, Event หรือระบบการ์ดของโรงเรียนบ้านโคกยาง
+                บัญชีนี้เป็น Guest สำหรับเผยแพร่นวัตกรรม ใช้ฝึกด่าน 1–100 และดูสถิติส่วนตัว โดยไม่เข้าร่วม Team Battle, Leaderboard, Event หรือระบบการ์ดของโรงเรียนหลัก
               </p>
             </div>
           </div>

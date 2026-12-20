@@ -1,5 +1,7 @@
 'use client';
 
+import Image from 'next/image';
+
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { motion } from 'framer-motion';
 import { Loader2, LogOut, Trophy } from 'lucide-react';
@@ -293,7 +295,7 @@ export default function BossRaidMobile({
       <div className="min-h-[100dvh] bg-[#070914] text-white flex flex-col items-center justify-center p-5 text-center">
         <div className="max-w-sm w-full rounded-3xl bg-[#0D1022] border-2 border-[#A855F7]/60 p-6 space-y-4 shadow-2xl">
           <div className="w-24 h-24 mx-auto rounded-2xl bg-[#070914] border border-slate-800 p-2">
-            <img src={preset.spriteSrc} alt={preset.name} className="w-full h-full object-contain" />
+            <Image src={preset.spriteSrc} alt={preset.name} width={80} height={80} priority className="w-full h-full object-contain" />
           </div>
           <div>
             <span className="px-3 py-1 rounded-full bg-[#A855F7]/20 text-purple-200 text-xs font-mono font-black">

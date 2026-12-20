@@ -45,7 +45,7 @@ test('Part 3 & 5: VJ Lite Homepage and Standalone Student Login page should cont
   assert.match(networkHomePage, /mode=register/);
 
   // School footer attribution (innovator bio showcase removed from runtime)
-  assert.match(networkHomePage, /รร\.บ้านโคกยาง/);
+  assert.doesNotMatch(networkHomePage, /รร\.บ้านโคกยาง/);
   assert.match(networkHomePage, /สพป\.บุรีรัมย์ เขต 3/);
   assert.doesNotMatch(networkHomePage, /Innovator Profile|ประวัติและข้อมูลผู้จัดทำนวัตกรรม/);
 

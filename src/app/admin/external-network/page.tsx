@@ -137,7 +137,7 @@ export default function ExternalNetworkAdminPage() {
                 </div>
               </div>
               <p className="text-sm text-slate-400 mt-3">
-                แสดงเฉพาะผู้ใช้ `EXTERNAL` สำหรับหลักฐานการเผยแพร่นวัตกรรม โดยไม่ปนกับข้อมูลนักเรียนโรงเรียนบ้านโคกยาง
+                แสดงเฉพาะผู้ใช้ `EXTERNAL` สำหรับหลักฐานการเผยแพร่นวัตกรรม โดยไม่ปนกับข้อมูลนักเรียนโรงเรียนหลัก
               </p>
             </div>
             <div className="grid grid-cols-1 min-[420px]:grid-cols-3 gap-2">
