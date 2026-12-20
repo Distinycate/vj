@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { z } from 'zod';
 import { requireInternalTeacherRole } from '@/lib/server/session';
 import { supabaseAdmin } from '@/lib/server/supabaseAdmin';
 import { assertSameOrigin } from '@/lib/server/security';
@@ -152,10 +153,16 @@ export async function PATCH(request: Request) {
     assertSameOrigin(request);
     await requireInternalTeacherRole(['TEACHER', 'ADMIN']);
 
-    const body = await request.json().catch(() => null);
-    if (!body || !body.studentId) {
+    const studentPatchSchema = z.object({
+      studentId: z.string().uuid(),
+      updates: z.record(z.string(), z.unknown()).optional(),
+    }).passthrough();
+    const rawJson = await request.json().catch(() => null);
+    const parsed = studentPatchSchema.safeParse(rawJson);
+    if (!parsed.success) {
       return NextResponse.json({ error: 'Missing studentId' }, { status: 400 });
     }
+    const body = parsed.data;
 
     const rawUpdates = body.updates && typeof body.updates === 'object' ? body.updates : body;
     const updateFields: Record<string, unknown> = {};

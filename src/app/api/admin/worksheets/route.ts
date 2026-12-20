@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { z } from 'zod';
 import { requireInternalTeacherRole } from '@/lib/server/session';
 import { supabaseAdmin } from '@/lib/server/supabaseAdmin';
 import { assertSameOrigin } from '@/lib/server/security';
@@ -115,12 +116,21 @@ export async function POST(request: Request) {
     assertSameOrigin(request);
     await requireInternalTeacherRole(['ADMIN', 'TEACHER']);
 
+    const worksheetConfigSchema = z.object({
+      unitId: z.string().trim().min(1).max(80).optional(),
+      unitIds: z.array(z.string().trim().min(1).max(80)).min(1).max(200).optional(),
+      isOpen: z.boolean().optional(),
+      allowedClassrooms: z.array(z.string().trim().min(1).max(40)).optional(),
+    }).refine((v) => Boolean(v.unitId || (v.unitIds && v.unitIds.length > 0)), {
+      message: 'Missing unitId or unitIds',
+    });
     const body = await request.json().catch(() => null);
-    if (!body || (!body.unitId && !body.unitIds)) {
+    const parsed = worksheetConfigSchema.safeParse(body);
+    if (!parsed.success) {
       return NextResponse.json({ error: 'Missing unitId or unitIds' }, { status: 400 });
     }
 
-    const { unitId, unitIds, isOpen, allowedClassrooms } = body;
+    const { unitId, unitIds, isOpen, allowedClassrooms } = parsed.data;
     const targetUnitIds: string[] = unitIds || (unitId ? [unitId] : []);
     const openStatus = Boolean(isOpen);
     const rooms = Array.isArray(allowedClassrooms) && allowedClassrooms.length > 0 ? allowedClassrooms : ['ALL'];

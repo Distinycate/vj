@@ -42,5 +42,9 @@ export default function CardTeacherDashboardPage() {
     );
   }
 
-  return <CardManagementDashboard teacher={teacher} />;
+  return (
+    <div className="teacher-theme">
+      <CardManagementDashboard teacher={teacher} />
+    </div>
+  );
 }

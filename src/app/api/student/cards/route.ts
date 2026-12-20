@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { z } from 'zod';
 import { requireSession } from '@/lib/server/session';
 import { supabaseAdmin } from '@/lib/server/supabaseAdmin';
 import { assertSameOrigin } from '@/lib/server/security';
@@ -112,7 +113,20 @@ export async function POST(request: Request) {
       );
     }
     const studentId = session.subjectId;
-    const body = await request.json();
+    const studentCardPostSchema = z.object({
+      action: z.string().trim().min(1).max(60),
+      cardId: z.string().uuid().optional().nullable(),
+      targetId: z.string().uuid().optional().nullable(),
+      targetCardId: z.string().uuid().optional().nullable(),
+      targetCard2Id: z.string().uuid().optional().nullable(),
+      metadata: z.record(z.string(), z.unknown()).optional().nullable(),
+    }).passthrough();
+    const rawBody = await request.json().catch(() => null);
+    const parsedBody = studentCardPostSchema.safeParse(rawBody);
+    if (!parsedBody.success) {
+      return NextResponse.json({ error: 'ข้อมูลคำขอการ์ดไม่ถูกต้อง' }, { status: 400 });
+    }
+    const body = parsedBody.data as Record<string, any>;
     const { action, cardId, targetId, targetCardId, targetCard2Id, metadata } = body;
 
     if (action === 'use_card') {
@@ -136,25 +150,43 @@ export async function POST(request: Request) {
       const cardCode = card.card_code;
       const effectType = card.effect_type;
 
-      // Deduct 1 card from attacker inventory (and delete if quantity reaches 0 so it disappears immediately)
-      const nextQty = inventoryItem.quantity - 1;
+      // Atomic optimistic-lock deduction to prevent TOCTOU double-spend under concurrent requests
+      const currentQty = Number(inventoryItem.quantity);
+      const nextQty = currentQty - 1;
       let deductErr: any = null;
+      let deductedRow: { id: string } | null = null;
       if (nextQty <= 0) {
         const res = await supabaseAdmin
           .from('card_inventory')
           .delete()
-          .eq('id', inventoryItem.id);
+          .eq('id', inventoryItem.id)
+          .eq('student_id', studentId)
+          .eq('quantity', currentQty)
+          .select('id')
+          .maybeSingle();
         deductErr = res.error;
+        deductedRow = res.data;
       } else {
         const res = await supabaseAdmin
           .from('card_inventory')
           .update({ quantity: nextQty, updated_at: new Date().toISOString() })
-          .eq('id', inventoryItem.id);
+          .eq('id', inventoryItem.id)
+          .eq('student_id', studentId)
+          .eq('quantity', currentQty)
+          .select('id')
+          .maybeSingle();
         deductErr = res.error;
+        deductedRow = res.data;
       }
 
       if (deductErr) {
         return NextResponse.json({ error: 'ไม่สามารถหักการ์ดจากคลังได้' }, { status: 500 });
+      }
+      if (!deductedRow) {
+        return NextResponse.json(
+          { error: 'การ์ดถูกใช้ไปแล้วหรือมีการเปลี่ยนแปลง กรุณารีเฟรชแล้วลองใหม่' },
+          { status: 409 },
+        );
       }
 
       // 1. SELF-BUFF: SHIELD & REFLECT

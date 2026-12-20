@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { z } from 'zod';
 import { requireSession } from '@/lib/server/session';
 import { supabaseAdmin } from '@/lib/server/supabaseAdmin';
 import { assertSameOrigin } from '@/lib/server/security';
@@ -142,13 +143,21 @@ export async function PATCH(request: Request) {
       return NextResponse.json({ error: 'Only students can update profile attributes' }, { status: 403 });
     }
 
+    const profilePatchSchema = z.object({
+      avatarSeed: z.string().trim().min(1).max(50).optional(),
+      avatarStyle: z.string().trim().min(1).max(50).optional(),
+    });
     const body = await request.json().catch(() => null);
-    const { avatarSeed, avatarStyle } = body || {};
+    const parsed = profilePatchSchema.safeParse(body);
+    if (!parsed.success) {
+      return NextResponse.json({ error: 'No valid updates provided' }, { status: 400 });
+    }
+    const { avatarSeed, avatarStyle } = parsed.data;
 
     // Restrict student profile PATCH strictly to cosmetic avatar preferences (never rank/scores)
     const updates: Record<string, string> = {};
-    if (avatarSeed && typeof avatarSeed === 'string') updates.avatar_seed = avatarSeed.slice(0, 50);
-    if (avatarStyle && typeof avatarStyle === 'string') updates.avatar_style = avatarStyle.slice(0, 50);
+    if (avatarSeed) updates.avatar_seed = avatarSeed;
+    if (avatarStyle) updates.avatar_style = avatarStyle;
 
     if (Object.keys(updates).length === 0) {
       return NextResponse.json({ error: 'No valid updates provided' }, { status: 400 });

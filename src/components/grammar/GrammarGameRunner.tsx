@@ -14,15 +14,8 @@ import {
   XCircle,
 } from 'lucide-react';
 import type { GrammarCurriculumId, GrammarGameType } from '@/lib/grammar/types';
-import {
-  GRAMMAR_GAMES_CATALOG,
-  buildGrammarDetectiveItems,
-  buildPhrasePuzzleItems,
-  buildSentenceBuilderItems,
-  buildWordClassHunterItems,
-  getSharedQuestionPoolForGame,
-  getSyntaxTreeItemsForGame,
-} from '@/lib/grammar/gameAdapters';
+import { GRAMMAR_GAMES_CATALOG } from '@/lib/grammar/gamesCatalog';
+import type { GrammarGameBundle } from '@/lib/grammar/gameBundleServer';
 import { ADVANCED_MODULES, FOUNDATION_MODULES } from '@/lib/grammar/catalog';
 import { getRuntimeShuffledOptions, hashString } from '@/lib/grammar/optionShuffle';
 import { WORD_CLASS_LIST, WORD_CLASS_TAXONOMY } from '@/lib/grammar/taxonomy';
@@ -33,11 +26,15 @@ import { puzzleAudio } from '@/lib/puzzle/puzzleAudio';
 interface GrammarGameRunnerProps {
   gameType: GrammarGameType;
   initialModuleId?: string;
+  initialBundle: GrammarGameBundle;
+  initialSeed?: number;
 }
 
 export default function GrammarGameRunner({
   gameType,
   initialModuleId,
+  initialBundle,
+  initialSeed,
 }: GrammarGameRunnerProps) {
   const meta =
     GRAMMAR_GAMES_CATALOG.find((g) => g.id === gameType) ?? GRAMMAR_GAMES_CATALOG[0];
@@ -48,7 +45,10 @@ export default function GrammarGameRunner({
     return meta.curriculumFocus === 'advanced' ? 'advanced' : 'foundation';
   });
   const [moduleFilter, setModuleFilter] = useState<string>(initialModuleId ?? 'all');
-  const [sessionSeed, setSessionSeed] = useState<number>(() => hashString(`${gameType}:${initialModuleId ?? 'all'}`));
+  const defaultSeed = initialSeed ?? hashString(`${gameType}:${initialModuleId ?? 'all'}`);
+  const [sessionSeed, setSessionSeed] = useState<number>(defaultSeed);
+  const [bundle, setBundle] = useState<GrammarGameBundle>(initialBundle);
+  const [hasInteracted, setHasInteracted] = useState(false);
   const [soundOn, setSoundOn] = useState(true);
   const [index, setIndex] = useState(0);
   const [score, setScore] = useState(0);
@@ -60,10 +60,41 @@ export default function GrammarGameRunner({
   } | null>(null);
   const [selectedWordTokens, setSelectedWordTokens] = useState<string[]>([]);
 
-  // Randomize seed on client mount so every visit gets fresh questions
+  const initialCurriculumVal: GrammarCurriculumId | 'all' = initialModuleId?.startsWith('A-')
+    ? 'advanced'
+    : initialModuleId?.startsWith('F-')
+      ? 'foundation'
+      : meta.curriculumFocus === 'advanced'
+        ? 'advanced'
+        : 'foundation';
+
+  // Fetch fresh server-sliced game items whenever filters or reshuffle seed change
   useEffect(() => {
-    setSessionSeed(Math.floor(Math.random() * 2147483647) || 1);
-  }, [gameType]);
+    const isInitial =
+      !hasInteracted &&
+      curriculum === initialCurriculumVal &&
+      moduleFilter === (initialModuleId ?? 'all') &&
+      sessionSeed === defaultSeed;
+    if (isInitial) return;
+
+    let active = true;
+    const params = new URLSearchParams({
+      gameType,
+      curriculum,
+      moduleId: moduleFilter,
+      limit: '10',
+      seed: String(sessionSeed),
+    });
+    fetch(`/api/grammar/game-items?${params.toString()}`, { cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (active && data?.bundle) setBundle(data.bundle as GrammarGameBundle);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [gameType, curriculum, moduleFilter, sessionSeed, hasInteracted, initialCurriculumVal, initialModuleId, defaultSeed]);
 
   const availableModules = useMemo(() => {
     if (curriculum === 'foundation') return FOUNDATION_MODULES;
@@ -71,45 +102,7 @@ export default function GrammarGameRunner({
     return [...FOUNDATION_MODULES, ...ADVANCED_MODULES];
   }, [curriculum]);
 
-  const filterOpts = useMemo(
-    () => ({
-      curriculum: curriculum === 'all' ? undefined : curriculum,
-      moduleId: moduleFilter === 'all' ? undefined : moduleFilter,
-      limit: 10,
-      seed: sessionSeed,
-    }),
-    [curriculum, moduleFilter, sessionSeed],
-  );
-
-  const wchItems = useMemo(
-    () => (gameType === 'word-class-hunter' ? buildWordClassHunterItems(filterOpts) : []),
-    [gameType, filterOpts],
-  );
-  const sbItems = useMemo(
-    () => (gameType === 'sentence-builder' ? buildSentenceBuilderItems(filterOpts) : []),
-    [gameType, filterOpts],
-  );
-  const ppItems = useMemo(
-    () => (gameType === 'phrase-puzzle' ? buildPhrasePuzzleItems(filterOpts) : []),
-    [gameType, filterOpts],
-  );
-  const gdItems = useMemo(
-    () => (gameType === 'grammar-detective' ? buildGrammarDetectiveItems(filterOpts) : []),
-    [gameType, filterOpts],
-  );
-  const stItems = useMemo(
-    () => (gameType === 'syntax-tree-builder' ? getSyntaxTreeItemsForGame(filterOpts) : []),
-    [gameType, filterOpts],
-  );
-  const mcqItems = useMemo(
-    () =>
-      gameType === 'transformation-challenge' ||
-      gameType === 'sentence-decoder' ||
-      gameType === 'grammar-boss-battle'
-        ? getSharedQuestionPoolForGame(gameType, filterOpts)
-        : [],
-    [gameType, filterOpts],
-  );
+  const { wchItems, sbItems, ppItems, gdItems, stItems, mcqItems } = bundle;
 
   const totalItems =
     wchItems.length ||
@@ -145,7 +138,8 @@ export default function GrammarGameRunner({
     setFeedback(null);
     setSelectedWordTokens([]);
     if (reshuffle) {
-      setSessionSeed(Math.floor(Math.random() * 2147483647) || Date.now());
+      setHasInteracted(true);
+      setSessionSeed(Math.floor(Math.random() * 2147483647) || 1);
     }
   };
 

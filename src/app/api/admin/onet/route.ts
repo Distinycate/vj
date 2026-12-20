@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { z } from 'zod';
 import { requireInternalTeacherRole } from '@/lib/server/session';
 import { supabaseAdmin } from '@/lib/server/supabaseAdmin';
 import { assertSameOrigin } from '@/lib/server/security';
@@ -187,15 +188,17 @@ export async function POST(request: Request) {
     assertSameOrigin(request);
     await requireInternalTeacherRole(['ADMIN', 'TEACHER']);
 
+    const onetConfigSchema = z.object({
+      year: z.union([z.number().int().min(2550).max(2600), z.string().regex(/^\d{4}$/)]),
+      isOpen: z.boolean(),
+      allowedClassrooms: z.array(z.string().trim().min(1).max(40)).optional().default([]),
+    });
     const body = await request.json().catch(() => null);
-    if (!body) {
-      return NextResponse.json({ error: 'Missing request body' }, { status: 400 });
-    }
-
-    const { year, isOpen, allowedClassrooms } = body;
-    if (!year || typeof isOpen !== 'boolean') {
+    const parsed = onetConfigSchema.safeParse(body);
+    if (!parsed.success) {
       return NextResponse.json({ error: 'Invalid parameters: year and isOpen are required' }, { status: 400 });
     }
+    const { year, isOpen, allowedClassrooms } = parsed.data;
 
     // Load existing event settings
     const { data: existingEvent } = await supabaseAdmin
