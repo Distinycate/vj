@@ -16,9 +16,21 @@ export interface LivePollQuestionState {
 
 export interface LivePollAnswerPayload {
   voterId: string;
+  /** Display name (real name when logged into VJ, or student-entered name for guests). */
+  voterName?: string;
+  /** Kept for backward compatibility with older clients. */
+  nickname?: string;
+  isAuthenticated?: boolean;
   choice: LivePollChoice;
-  nickname: string;
   questionKey: string;
+  answeredAt: number;
+}
+
+export interface LivePollVoterRecord {
+  voterId: string;
+  voterName: string;
+  isAuthenticated: boolean;
+  choice: LivePollChoice;
   answeredAt: number;
 }
 
@@ -56,16 +68,22 @@ export function buildPublicQuestionPayload(state: LivePollQuestionState): LivePo
 }
 
 /**
- * Computes strictly anonymous A/B/C/D aggregates for the teacher TV bar chart.
- * Never returns student names or IDs so wrong answers are never exposed to the class.
+ * Computes A/B/C/D aggregates for the teacher mini-pill & bar chart.
+ * Accepts either a choice map or full voter record map.
  */
 export function computePollDistribution(
-  answersByVoter: Map<string, LivePollChoice> | Record<string, LivePollChoice>
+  answersByVoter:
+    | Map<string, LivePollChoice | LivePollVoterRecord>
+    | Record<string, LivePollChoice | LivePollVoterRecord>
 ): LivePollDistribution {
   const counts: Record<LivePollChoice, number> = { A: 0, B: 0, C: 0, D: 0 };
-  const entries = answersByVoter instanceof Map ? Array.from(answersByVoter.values()) : Object.values(answersByVoter);
+  const entries =
+    answersByVoter instanceof Map
+      ? Array.from(answersByVoter.values())
+      : Object.values(answersByVoter);
 
-  for (const choice of entries) {
+  for (const item of entries) {
+    const choice = typeof item === 'string' ? item : item?.choice;
     if (choice === 'A' || choice === 'B' || choice === 'C' || choice === 'D') {
       counts[choice] += 1;
     }
@@ -80,6 +98,47 @@ export function computePollDistribution(
   };
 
   return { totalResponded, counts, percents };
+}
+
+/**
+ * Upserts a voter's response keyed by voterId so changing an answer never double-counts.
+ */
+export function upsertVoterAnswer(
+  current: Record<string, LivePollVoterRecord>,
+  payload: LivePollAnswerPayload,
+  activeQuestionKey: string
+): Record<string, LivePollVoterRecord> {
+  if (payload.questionKey !== activeQuestionKey) return current;
+  if (!payload.voterId || !isValidLivePollChoice(payload.choice)) return current;
+  const cleanName = (payload.voterName || payload.nickname || 'ไม่ระบุชื่อ').trim().slice(0, 48) || 'ไม่ระบุชื่อ';
+  return {
+    ...current,
+    [payload.voterId]: {
+      voterId: payload.voterId,
+      voterName: cleanName,
+      isAuthenticated: Boolean(payload.isAuthenticated),
+      choice: payload.choice,
+      answeredAt: payload.answeredAt || Date.now(),
+    },
+  };
+}
+
+/**
+ * Groups student voter records by A/B/C/D for the expandable teacher inspector.
+ */
+export function groupVotersByChoice(
+  records: Record<string, LivePollVoterRecord>
+): Record<LivePollChoice, LivePollVoterRecord[]> {
+  const grouped: Record<LivePollChoice, LivePollVoterRecord[]> = { A: [], B: [], C: [], D: [] };
+  for (const rec of Object.values(records)) {
+    if (isValidLivePollChoice(rec.choice)) {
+      grouped[rec.choice].push(rec);
+    }
+  }
+  for (const key of LIVE_POLL_CHOICES) {
+    grouped[key].sort((a, b) => a.answeredAt - b.answeredAt);
+  }
+  return grouped;
 }
 
 export function isValidLivePollChoice(value: unknown): value is LivePollChoice {

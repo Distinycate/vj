@@ -3,7 +3,7 @@
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { CheckCircle2, Home, Radio, Send } from 'lucide-react';
+import { CheckCircle2, Home, Lock, Radio, Send } from 'lucide-react';
 import { supabase } from '@/utils/supabase/client';
 import {
   buildLivePollChannelName,
@@ -17,7 +17,9 @@ function LivePollStudentInner() {
   const params = useSearchParams();
   const initialRoom = normalizeRoomCode(params?.get('room') || '');
   const [roomInput, setRoomInput] = useState(initialRoom);
-  const [nickname, setNickname] = useState('');
+  const [guestName, setGuestName] = useState('');
+  const [authName, setAuthName] = useState<string | null>(null);
+  const [authChecked, setAuthChecked] = useState(false);
   const [joinedRoom, setJoinedRoom] = useState('');
   const [question, setQuestion] = useState<LivePollQuestionState | null>(null);
   const [selectedChoice, setSelectedChoice] = useState<LivePollChoice | null>(null);
@@ -26,15 +28,43 @@ function LivePollStudentInner() {
 
   const voterIdRef = useRef('');
   useEffect(() => {
-    const saved = window.sessionStorage.getItem('vj_live_voter_id');
-    if (saved) {
-      voterIdRef.current = saved;
+    const savedId = window.sessionStorage.getItem('vj_live_voter_id');
+    if (savedId) {
+      voterIdRef.current = savedId;
     } else {
-      const id = crypto.randomUUID ? crypto.randomUUID() : `v-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+      const id = crypto.randomUUID
+        ? crypto.randomUUID()
+        : `v-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
       voterIdRef.current = id;
       window.sessionStorage.setItem('vj_live_voter_id', id);
     }
+    const savedGuest = window.sessionStorage.getItem('vj_live_guest_name');
+    if (savedGuest) setGuestName(savedGuest);
+
+    // Check if student is already logged into VJ — lock real name automatically
+    fetch('/api/auth/me', { credentials: 'include' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.authenticated && data?.user) {
+          const fullName =
+            data.user.student_name ||
+            data.user.name ||
+            [data.user.first_name, data.user.last_name].filter(Boolean).join(' ') ||
+            '';
+          if (fullName.trim()) {
+            setAuthName(fullName.trim());
+            if (data.user.id) {
+              voterIdRef.current = `u-${data.user.id}`;
+            }
+          }
+        }
+      })
+      .catch(() => undefined)
+      .finally(() => setAuthChecked(true));
   }, []);
+
+  const displayName = (authName ?? guestName).trim() || 'ผู้เรียน';
+  const isAuthenticated = Boolean(authName);
 
   const channelRef = useRef<ReturnType<typeof supabase.channel> | null>(null);
 
@@ -42,13 +72,17 @@ function LivePollStudentInner() {
     if (!joinedRoom) return;
     setClosedMessage('');
     const channel = supabase.channel(buildLivePollChannelName(joinedRoom), {
-      config: { broadcast: { self: false }, presence: { key: voterIdRef.current || `guest-${Date.now()}` } },
+      config: {
+        broadcast: { self: false },
+        presence: { key: voterIdRef.current || `guest-${Date.now()}` },
+      },
     });
 
     channel
       .on('broadcast', { event: 'poll_question' }, ({ payload }) => {
         const next = payload as LivePollQuestionState;
         if (!next?.questionKey) return;
+        setClosedMessage('');
         setQuestion((prev) => {
           if (prev?.questionKey !== next.questionKey) {
             setSelectedChoice(null);
@@ -57,13 +91,22 @@ function LivePollStudentInner() {
           return next;
         });
       })
+      .on('broadcast', { event: 'poll_reset' }, ({ payload }) => {
+        const next = payload as LivePollQuestionState | undefined;
+        setSelectedChoice(null);
+        setSubmittedForKey('');
+        setClosedMessage('');
+        if (next?.questionKey) {
+          setQuestion(next);
+        }
+      })
       .on('broadcast', { event: 'poll_close' }, () => {
         setClosedMessage('ครูจบช่วงรับคำตอบสดแล้ว');
         setQuestion(null);
       })
       .subscribe((status) => {
         if (status === 'SUBSCRIBED') {
-          channel.track({ role: 'student', nickname: nickname.trim() || 'ผู้เรียน' }).catch(() => undefined);
+          channel.track({ role: 'student', voterName: displayName, isAuthenticated }).catch(() => undefined);
           channel.send({ type: 'broadcast', event: 'poll_request_state', payload: {} }).catch(() => undefined);
         }
       });
@@ -73,12 +116,17 @@ function LivePollStudentInner() {
       supabase.removeChannel(channel);
       channelRef.current = null;
     };
-  }, [joinedRoom, nickname]);
+  }, [joinedRoom, displayName, isAuthenticated]);
 
   const handleJoin = (e: React.FormEvent) => {
     e.preventDefault();
     const code = normalizeRoomCode(roomInput);
     if (code.length !== 6) return;
+    if (!isAuthenticated) {
+      const clean = guestName.trim();
+      if (!clean) return;
+      window.sessionStorage.setItem('vj_live_guest_name', clean);
+    }
     setJoinedRoom(code);
   };
 
@@ -91,8 +139,10 @@ function LivePollStudentInner() {
       event: 'poll_answer',
       payload: {
         voterId: voterIdRef.current || `anon-${Date.now()}`,
+        voterName: displayName,
+        nickname: displayName,
+        isAuthenticated,
         choice,
-        nickname: nickname.trim() || 'ผู้เรียน',
         questionKey: question.questionKey,
         answeredAt: Date.now(),
       },
@@ -107,47 +157,59 @@ function LivePollStudentInner() {
 
   if (!joinedRoom) {
     return (
-      <div className="min-h-screen bg-slate-950 text-slate-100 flex items-center justify-center p-4">
-        <div className="vj-surface-elevated w-full max-w-md p-6 sm:p-8 space-y-5">
+      <div className="min-h-screen bg-slate-50 text-slate-900 flex items-center justify-center p-4">
+        <div className="w-full max-w-md rounded-2xl bg-white border border-slate-200 shadow-sm p-6 sm:p-8 space-y-5">
           <div className="flex items-center gap-3">
-            <div className="p-3 rounded-2xl bg-emerald-500/20 text-emerald-300">
+            <div className="p-3 rounded-xl bg-blue-50 text-blue-700">
               <Radio className="w-6 h-6" />
             </div>
             <div>
-              <h1 className="text-xl font-bold text-white">ตอบคำถามสดหน้าห้องเรียน</h1>
-              <p className="text-xs text-slate-400">ใส่รหัสห้อง 6 หลักจากจอทีวีครู (ไม่ต้องล็อกอิน)</p>
+              <h1 className="text-xl font-bold text-slate-900">ตอบคำถามสดหน้าห้องเรียน</h1>
+              <p className="text-xs text-slate-500">กรอกรหัสห้อง 6 หลักจากหน้าจอครู</p>
             </div>
           </div>
 
           <form onSubmit={handleJoin} className="space-y-4">
             <div>
-              <label className="text-xs font-bold text-slate-300 block mb-1.5">รหัสห้อง 6 หลัก</label>
+              <label className="text-xs font-bold text-slate-700 block mb-1.5">รหัสห้อง 6 หลัก</label>
               <input
                 type="text"
                 value={roomInput}
                 onChange={(e) => setRoomInput(normalizeRoomCode(e.target.value))}
                 placeholder="เช่น AB12CD"
                 maxLength={6}
-                className="w-full px-4 py-3.5 rounded-xl bg-slate-950 border border-slate-700 text-white font-mono text-2xl text-center tracking-[0.25em]"
+                className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 font-mono text-2xl text-center tracking-[0.25em] focus:outline-none focus:ring-2 focus:ring-blue-500"
                 required
               />
             </div>
 
-            <div>
-              <label className="text-xs font-bold text-slate-300 block mb-1.5">ชื่อเล่น (ไม่บังคับ)</label>
-              <input
-                type="text"
-                value={nickname}
-                onChange={(e) => setNickname(e.target.value.slice(0, 24))}
-                placeholder="เช่น น้องมายด์"
-                className="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-white"
-              />
-            </div>
+            {isAuthenticated ? (
+              <div className="rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-3 flex items-center gap-2 text-sm text-emerald-800">
+                <Lock className="w-4 h-4 shrink-0" />
+                <span>
+                  เข้าสู่ระบบในชื่อ: <strong>{authName}</strong>
+                </span>
+              </div>
+            ) : (
+              <div>
+                <label className="text-xs font-bold text-slate-700 block mb-1.5">
+                  ชื่อของคุณ {authChecked ? '(ไม่ได้ล็อกอิน — ตั้งชื่อก่อนตอบ)' : ''}
+                </label>
+                <input
+                  type="text"
+                  value={guestName}
+                  onChange={(e) => setGuestName(e.target.value.slice(0, 32))}
+                  placeholder="เช่น ด.ช.ก้อง หรือ น้องฟ้า ม.2/1"
+                  className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  required
+                />
+              </div>
+            )}
 
             <button
               type="submit"
-              disabled={normalizeRoomCode(roomInput).length !== 6}
-              className="w-full min-h-12 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-50 text-slate-950 font-bold flex items-center justify-center gap-2 cursor-pointer"
+              disabled={normalizeRoomCode(roomInput).length !== 6 || (!isAuthenticated && !guestName.trim())}
+              className="w-full min-h-12 py-3 rounded-xl bg-blue-700 hover:bg-blue-800 disabled:opacity-50 text-white font-bold flex items-center justify-center gap-2 cursor-pointer"
             >
               <Send className="w-4 h-4" />
               เข้าร่วมห้องตอบสด
@@ -156,7 +218,7 @@ function LivePollStudentInner() {
 
           <Link
             href="/"
-            className="flex items-center justify-center gap-2 text-xs text-slate-400 hover:text-white pt-1"
+            className="flex items-center justify-center gap-2 text-xs text-slate-500 hover:text-slate-800 pt-1"
           >
             <Home className="w-3.5 h-3.5" /> กลับหน้าหลัก VJ
           </Link>
@@ -166,33 +228,37 @@ function LivePollStudentInner() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col justify-center items-center p-4">
-      <div className="vj-surface-elevated w-full max-w-md p-6 space-y-5">
+    <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col justify-center items-center p-4">
+      <div className="w-full max-w-md rounded-2xl bg-white border border-slate-200 shadow-sm p-6 space-y-5">
         <div className="flex items-center justify-between gap-2">
-          <div>
-            <span className="text-xs text-emerald-400 font-mono font-bold">ห้อง {joinedRoom}</span>
-            <h1 className="text-lg font-bold text-white">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2 text-xs text-blue-700 font-semibold">
+              <span className="font-mono font-bold">ห้อง {joinedRoom}</span>
+              <span>•</span>
+              <span className="truncate">{displayName}</span>
+            </div>
+            <h1 className="text-lg font-bold text-slate-900 mt-0.5">
               {question ? question.label : 'กำลังรอโจทย์จากครู...'}
             </h1>
           </div>
           <button
             type="button"
             onClick={() => setJoinedRoom('')}
-            className="text-xs px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 cursor-pointer"
+            className="text-xs px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer shrink-0"
           >
             ออกห้อง
           </button>
         </div>
 
         {closedMessage ? (
-          <div className="p-6 rounded-2xl bg-slate-900 border border-slate-800 text-center space-y-2">
-            <p className="text-sm text-slate-300">{closedMessage}</p>
-            <Link href="/" className="inline-flex items-center gap-1.5 text-emerald-400 text-sm font-bold">
+          <div className="p-6 rounded-xl bg-slate-50 border border-slate-200 text-center space-y-2">
+            <p className="text-sm text-slate-600">{closedMessage}</p>
+            <Link href="/" className="inline-flex items-center gap-1.5 text-blue-700 text-sm font-bold">
               <Home className="w-4 h-4" /> กลับหน้าหลัก
             </Link>
           </div>
         ) : !question ? (
-          <div className="p-8 rounded-2xl bg-slate-900 border border-slate-800 text-center text-slate-400 text-sm">
+          <div className="p-8 rounded-xl bg-slate-50 border border-slate-200 text-center text-slate-500 text-sm">
             เชื่อมต่อแล้ว — รอคุณครูกดเปิดโจทย์บนจอทีวีครับ
           </div>
         ) : (
@@ -207,12 +273,12 @@ function LivePollStudentInner() {
                     type="button"
                     disabled={!question.isOpen || isRevealed}
                     onClick={() => handleSubmitChoice(ch)}
-                    className={`min-h-[84px] rounded-2xl border-2 text-3xl font-bold transition cursor-pointer disabled:cursor-default ${
+                    className={`min-h-[88px] rounded-2xl border-2 text-3xl font-bold transition cursor-pointer disabled:cursor-default ${
                       isCorrect
-                        ? 'bg-emerald-500 text-slate-950 border-emerald-300'
+                        ? 'bg-green-600 text-white border-green-700'
                         : isSelected
-                          ? 'bg-sky-500 text-slate-950 border-sky-300'
-                          : 'bg-slate-900 hover:bg-slate-800 text-white border-slate-700'
+                          ? 'bg-blue-700 text-white border-blue-800'
+                          : 'bg-slate-50 hover:bg-blue-50 text-slate-900 border-slate-300'
                     }`}
                   >
                     {ch}
@@ -222,17 +288,17 @@ function LivePollStudentInner() {
             </div>
 
             {statusTone === 'correct' && (
-              <div className="p-4 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-200 text-sm font-bold flex items-center gap-2">
+              <div className="p-4 rounded-xl bg-green-50 border border-green-200 text-green-800 text-sm font-bold flex items-center gap-2">
                 <CheckCircle2 className="w-5 h-5" /> เยี่ยมมาก! คุณตอบถูกข้อ {question.correctChoice}
               </div>
             )}
             {statusTone === 'review' && (
-              <div className="p-4 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-200 text-sm">
-                เฉลยคือข้อ <strong>{question.correctChoice}</strong> — ดูวิธีคิดบนจอครูได้เลยครับ
+              <div className="p-4 rounded-xl bg-red-50 border border-red-200 text-red-800 text-sm">
+                เฉลยคือข้อ <strong>{question.correctChoice}</strong> — ดูคำอธิบายบนจอครูได้เลยครับ
               </div>
             )}
             {!isRevealed && submittedForKey === question.questionKey && (
-              <p className="text-center text-xs text-sky-300 font-semibold">
+              <p className="text-center text-xs text-blue-700 font-semibold">
                 ส่งคำตอบข้อ {selectedChoice} แล้ว • เปลี่ยนคำตอบได้จนกว่าครูจะกดเฉลย
               </p>
             )}
@@ -245,7 +311,13 @@ function LivePollStudentInner() {
 
 export default function LivePollPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-slate-950 text-slate-400 flex items-center justify-center">กำลังโหลดห้องตอบสด...</div>}>
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-slate-50 text-slate-500 flex items-center justify-center">
+          กำลังโหลดห้องตอบสด...
+        </div>
+      }
+    >
       <LivePollStudentInner />
     </Suspense>
   );

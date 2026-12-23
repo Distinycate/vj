@@ -2,13 +2,76 @@
 
 เอกสารฉบับนี้จัดทำขึ้นเพื่อใช้เป็นฐานข้อมูลสำหรับเขียนคู่มือการใช้งาน รายงานนวัตกรรม หรือส่งต่อให้ทีมพัฒนาระบบ โดยสรุปว่า Vocab Journey คืออะไร ทำอะไรได้บ้าง มีที่มาอย่างไร มีประโยชน์ต่อผู้เรียน ครู โรงเรียน และการเผยแพร่นวัตกรรมอย่างไร
 
-อัปเดตตามสถานะโปรเจกต์ปัจจุบัน: 26 กรกฎาคม 2026
+อัปเดตตามสถานะโปรเจกต์ปัจจุบัน: 20 ธันวาคม 2026 (branch `main`, commit `868b4ee`)
+
+---
+
+## 0. สถานะล่าสุดของระบบ (อัปเดต 20 ธันวาคม 2026)
+
+> **Repo:** `https://github.com/Distinycate/vj.git` • **Branch:** `main` (`5c01a8b` → `868b4ee`)  
+> **Deploy:** เชื่อมต่อ Vercel Git auto-deploy (`projectName: "vj"`)  
+> **Stack:** Next.js `16.5.1` (Turbopack) • React `19.2.4` • Tailwind CSS v4 • Supabase (Postgres + Realtime) • Zod `4.6.7`
+
+### 0.1 สุขภาพโค้ด & การทดสอบล่าสุด (Verified)
+- `npm run lint`: **0 errors, 25 warnings** (ลดจาก `1 error, 29 warnings`)
+- `npm run typecheck`: **0 errors**
+- `npm test`: **437 / 437 passed** (0 fail)
+- `npm run build`: **PASS** (`117 / 117` routes)
+- **Database Migrations (รันบน Supabase Production ครบแล้ว):**
+  1. `supabase/migrations/20261220213500_private_assessment_and_checkpoint_gate.sql`
+  2. `supabase/migrations/20261220220000_curriculum40_config_and_artifacts.sql`
+  3. `supabase/migrations/20261220223000_network_student_summary.sql`
+
+### 0.2 สรุปการปรับปรุงใหญ่ที่ขึ้นระบบแล้ว (Phase 1–4 + Hardening + Cleanup)
+- **การวัดผลวิจัย & ความปลอดภัย (`private-v1`):**
+  - Pre-Test / Checkpoint Post-Test ตรวจคำตอบบน Server 100% (ไม่รับ `score` จาก Client) แยก `first_score` (ล็อกไว้วิจัย) และ `best_score` (ใช้ปลดล็อกด่าน)
+  - Hard Checkpoint Gate ทุก 10 ด่าน (`10–90`) — ไม่ผ่านต้องทวนคำผิด 1 รอบก่อนสอบซ่อม
+  - แยก Missing Data (`null` / ช่องว่างใน CSV) ออกจาก `0` ทุกจุด
+  - ย้ายเฉลย `onet-key.pdf` + `key-p1..4.jpg` ออกจาก `public/` ไป `private_assets/` (teacher-only API)
+  - ปิด TOCTOU double-spend ใน `api/student/cards` (optimistic lock → `409 Conflict`) และเพิ่ม Zod validation บน mutating API ครบ
+  - แท็ก Writing/Speaking เป็นโหมดฝึกซ้อมเท่านั้น (`researchEligible: false`)
+- **สิ่งที่ตัดออก / คงไว้:**
+  - **ตัดออกแล้ว:** ระบบ ปพ.5 อัตโนมัติ (`pp5Evaluation.ts`), `& P.P.5 Dashboard`, สถานะ `is_skull`, `OPENAI_API_KEY`, `AI Teacher Insight`, `จุดอ่อนของห้อง` (`Skill Gap Analysis`), `สถิติพฤติกรรมเชิงบวก vs พฤติกรรมที่ต้องติดตาม`, `ภาพรวม Event Center ระดับโรงเรียน`, ข้อความ `โรงเรียนบ้านโคกยาง`, หน้าทดลอง/ซ้ำ (`/design-prototype`, `/battle/preview`, `/executive` → redirect), และหน้า Login แยก `"ระบบจัดการครูผู้สอน"` (ใช้ Login เดียวที่ `/` + SSO cookie `vj_session` + Keep-Alive 15 นาที)
+  - **คงไว้ 100%:** ระบบการ์ด/กาชา/ครูการ์ด (`Teacher Card Dashboard`, แยกขาดจากคะแนนวิจัย และปิดในเครือข่าย) และเนื้อหาขั้นสูง `A-M01`–`A-M12` / `C1–C2` (Lazy Loading)
+- **UX ภาษาไทย, โหมดสอน BBL & ตอบสด QR:**
+  - ฟอนต์มีหัว `IBM Plex Sans Thai Looped` + `Nunito` (`line-height: 1.65`) + ตัวแปรสี BBL 5 หน้าที่
+  - `scripts/lint_thai_content.ts` (Unicode NFC) ผ่าน 89 ไฟล์ใน `src/data/` = 0 issues
+  - Interactive Live Teaching: QR + รหัสห้อง 6 หลักผ่าน Supabase Realtime (0 DB write) ใน `/admin/teach`, `/admin/onet/tv`, `/live`
+  - Error / Loading / Not-Found boundaries, `.teacher-theme` (`user-select: text`), ย้าย 7 battle sprites → `next/image`, ขยาย mobile tap targets ≥ 36px, และอัปเกรด `card-teacher/dashboard` ให้เช็กสิทธิ์ผ่าน `/api/auth/me`
+- **หลักสูตรไวยากรณ์ 10 บท / 40 คาบ (`G01.1`–`G10.4` + `ADV-01`–`ADV-03`):**
+  - เปิดใช้งานที่ `/grammar?tab=curriculum40` ครบ 5 ขั้นต่อคาบ (สอนสี BBL → แบบฝึก/QR → O-NET เสริม → `My Artifact` → ปิดคาบ `Exit Ticket` / `Bomb Pass` / `Boss Raid`)
+  - บันทึกสวิตช์เปิด–ปิดบทและ `My Artifact` ลง DB (`curriculum40_room_configs`, `curriculum40_artifacts`)
+  - `?lesson=Gxx.x` เปิดสไลด์ตรง Unit ใน `/admin/teach` และกรองโจทย์อัตโนมัติใน Boss Raid / Bomb Pass
+- **ระบบเครือข่ายแบบเบา (Lightweight Network):**
+  - **โหมด A (0 ข้อมูลเด็ก):** เปิดกระดานสอน BBL, `/live`, Boss Raid, Bomb Pass จาก `/network` และ `/network/teacher/dashboard`
+  - **โหมด B (1 แถว/รหัสย่อ • 0 PII):** ตาราง `network_student_summary` + `/api/network/summary` (Zod `.strict()` ปฏิเสธ PII) + Export CSV แยก Missing
+  - บล็อก `EXTERNAL` ด้วย `403` ทั้ง `GET/POST /api/student/cards` และ `POST /api/shop/purchase`
+
+### 0.3 ผลลดขนาด Bundle ที่วัดได้จริง (Gzipped JS)
+- `/grammar/diagnostic`: `1,674 KB gz` → **`315 KB gz`** (**−81.2%**)
+- `/grammar/games/[gameType]`: `1,505 KB gz` → **`288 KB gz`** (**−80.9%**)
+- `/admin`: `527 KB gz` → **`328 KB gz`** (**−37.8%**)
+
+### 0.4 การจัดระเบียบโฟลเดอร์ (ย้าย 54 ไฟล์จาก root)
+- `docs/handoffs/` — เอกสารบริบทและส่งมอบงาน (`4` ไฟล์ รวมไฟล์นี้)
+- `docs/runbooks/` — คู่มือปฏิบัติการและ cutover (`4` ไฟล์)
+- `supabase/legacy/` — สคริปต์ SQL รุ่นเก่า (`46` ไฟล์; migration ใหม่ยังอยู่ใน `supabase/migrations/`)
+
+### 0.5 งานต่อยอดรอบถัดไป (Backlog)
+- ติดตั้ง `@vercel/speed-insights`, `@vercel/analytics`, และ `src/instrumentation.ts` (OpenTelemetry spans)
+- ลด chunk `3ks_ag4u2y8h3.js` (~`593 KB gz`) ที่ใช้ร่วมกันใน `/admin/teach`, `/challenge/grammar`, `/challenge/textbook`
+- พิจารณาย้ายสื่อขนาดใหญ่ใน `public/` (~100 MB) ไป Vercel Blob / Supabase Storage
+- ลด `backdrop-blur` ที่เหลือ และแยก God Components (> 1,000 LOC) เช่น `GrammarPresentationDeck.tsx`, `Dashboard.tsx`, `admin/page.tsx`
+- ย้าย student screen switching จาก Zustand `currentScreen` ไป App Router URL routes ใน v4
+- เก็บ ESLint warnings ที่เหลือ `25` จุด (`window.location.href` → `useRouter().push()`)
+
+> หมายเหตุ: เนื้อหาส่วนที่ 1–ท้ายเอกสารด้านล่างเก็บไว้เป็นบันทึกบริบทและแนวคิดทางการศึกษารุ่นแรก (กรกฎาคม 2026) โดยให้ยึดหัวข้อ **0. สถานะล่าสุดของระบบ** ด้านบนเป็นข้อมูลปัจจุบัน
 
 ---
 
 ## 1. ภาพรวมของระบบ
 
-**Vocab Journey** คือ Web Application เพื่อการเรียนรู้คำศัพท์ภาษาอังกฤษแบบเกมมิฟิเคชัน (Gamification) และการเรียนรู้เชิงปรับตัว (Adaptive Learning) สำหรับนักเรียนโรงเรียนบ้านโคกยาง โดยออกแบบให้ผู้เรียนฝึกคำศัพท์ผ่านเส้นทางการผจญภัย 100 ด่าน พร้อมระบบทบทวนคำศัพท์ ระบบวิเคราะห์ผลรายบุคคล ระบบทีม ระบบการ์ดเชื่อมโลกจริง และแดชบอร์ดสำหรับครู/ผู้บริหาร
+**Vocab Journey** คือ Web Application เพื่อการเรียนรู้คำศัพท์ภาษาอังกฤษแบบเกมมิฟิเคชัน (Gamification) และการเรียนรู้เชิงปรับตัว (Adaptive Learning) สำหรับนักเรียนโรงเรียนหลัก โดยออกแบบให้ผู้เรียนฝึกคำศัพท์ผ่านเส้นทางการผจญภัย 100 ด่าน พร้อมระบบทบทวนคำศัพท์ ระบบวิเคราะห์ผลรายบุคคล ระบบทีม ระบบการ์ดเชื่อมโลกจริง และแดชบอร์ดสำหรับครู/ผู้บริหาร
 
 แนวคิดหลักของระบบคือ “เปลี่ยนการท่องจำคำศัพท์ให้เป็นการผจญภัย” เพื่อแก้ปัญหาผู้เรียนมีคลังคำศัพท์น้อย เบื่อการท่องจำแบบเดิม และขาดข้อมูลสะท้อนกลับที่ช่วยให้ครูรู้ว่าควรซ่อมเสริมใคร ตรงคำไหน และอย่างไร
 
@@ -66,7 +129,7 @@ Vocab Journey จึงถูกออกแบบให้เป็นนวั
 
 ### 4.1 นักเรียนภายในโรงเรียน
 
-นักเรียนโรงเรียนบ้านโคกยางเป็นผู้ใช้งานหลัก สามารถสมัคร/เข้าสู่ระบบ เล่นด่าน ฝึกคำศัพท์ ทบทวนคำผิด ใช้เหรียญ แลกการ์ด เข้าร่วมทีม และเข้าร่วมกิจกรรมพิเศษได้
+นักเรียนโรงเรียนหลักเป็นผู้ใช้งานหลัก สามารถสมัคร/เข้าสู่ระบบ เล่นด่าน ฝึกคำศัพท์ ทบทวนคำผิด ใช้เหรียญ แลกการ์ด เข้าร่วมทีม และเข้าร่วมกิจกรรมพิเศษได้
 
 ### 4.2 ครู/แอดมิน
 
@@ -82,7 +145,7 @@ Vocab Journey จึงถูกออกแบบให้เป็นนวั
 
 ### 4.5 นักเรียนเครือข่ายภายนอก (External School Network / Guest)
 
-นักเรียนจากโรงเรียนอื่นสามารถสมัครใช้งานผ่านโมดูลเครือข่ายภายนอก เพื่อใช้บางส่วนของระบบสำหรับการเผยแพร่นวัตกรรม โดยข้อมูลถูกแยกจากนักเรียนภายใน ไม่ปะปนกับ Team Battle, Leaderboard และระบบการ์ดของโรงเรียนบ้านโคกยาง
+นักเรียนจากโรงเรียนอื่นสามารถสมัครใช้งานผ่านโมดูลเครือข่ายภายนอก เพื่อใช้บางส่วนของระบบสำหรับการเผยแพร่นวัตกรรม โดยข้อมูลถูกแยกจากนักเรียนภายใน ไม่ปะปนกับ Team Battle, Leaderboard และระบบการ์ดของโรงเรียนหลัก
 
 ---
 
